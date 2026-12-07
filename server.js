@@ -78,7 +78,20 @@ app.get('/health', (_req, res) => {
   });
 });
 
-app.get('/', async (req, res) => {
+const SPA_ROUTES = [
+  '/',
+  '/dashboard',
+  '/login',
+  '/master-data',
+  '/sales-order',
+  '/order-list',
+  '/shipping-list',
+  '/order-balance',
+  '/order-report',
+  '/shipping-report'
+];
+
+app.get(SPA_ROUTES, async (req, res) => {
   if (req.query && req.query.action) {
     try {
       const result = await callGasRpc('handleApiRequestRaw', [req.query.action, req.query]);

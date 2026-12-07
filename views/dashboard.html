@@ -128,6 +128,10 @@
       display: flex;
     }
 
+    body:not(.erp-authed) .app {
+      display: none !important;
+    }
+
     /* =========================
        SIDEBAR
     ========================== */
@@ -5491,6 +5495,15 @@
   })();
 
   function destroyDashboardCharts() {
+    var chartIds = ['productionTrendChart', 'defectChart', 'downtimeChart', 'inventoryChart', 'departmentChart'];
+    chartIds.forEach(function(id) {
+      try {
+        if (typeof Chart !== 'undefined' && typeof Chart.getChart === 'function') {
+          var existing = Chart.getChart(id) || Chart.getChart(document.getElementById(id));
+          if (existing && typeof existing.destroy === 'function') existing.destroy();
+        }
+      } catch(e) {}
+    });
     try { if (productionTrendChart && typeof productionTrendChart.destroy === 'function') productionTrendChart.destroy(); } catch(e) {}
     try { if (defectChart && typeof defectChart.destroy === 'function') defectChart.destroy(); } catch(e) {}
     try { if (downtimeChart && typeof downtimeChart.destroy === 'function') downtimeChart.destroy(); } catch(e) {}
@@ -5627,6 +5640,9 @@
       initializeCharts();
       loadCurrentUser();
       loadDashboard();
+      if (typeof erpRouteByCurrentPath === 'function') {
+        erpRouteByCurrentPath();
+      }
       // Đảm bảo DOM và theme dark hoàn toàn vẽ xong trước khi tắt màn hình khởi động
       setTimeout(notifyAppReadyToParent, 350);
     }
@@ -5968,6 +5984,7 @@
   }
 
   function showAuthLoginScreen() {
+    document.body.classList.remove('erp-authed');
     var overlay = document.getElementById('authLoginOverlay');
     var app = document.querySelector('.app');
     if (overlay) {
@@ -5995,6 +6012,7 @@
   }
 
   function showAppDashboard() {
+    document.body.classList.add('erp-authed');
     var overlay = document.getElementById('authLoginOverlay');
     var app = document.querySelector('.app');
     if (overlay) {
@@ -6104,6 +6122,9 @@
             // 7. Tải phân quyền menu và dữ liệu dashboard mới cho user
             fetchUserMenuPermissions();
             loadDashboard();
+            if (typeof erpRouteByCurrentPath === 'function') {
+              erpRouteByCurrentPath();
+            }
 
             if (typeof showDashboardToast === 'function') {
               showDashboardToast(result.message || t.btn_login, 'success');
@@ -6389,6 +6410,7 @@
       showAccessDeniedModal('dashboard');
       return;
     }
+    if (typeof erpSetModuleUrl === 'function') erpSetModuleUrl('/');
     document.body.classList.remove('sidebar-open');
     if (typeof resetToDashboardView === 'function') {
       resetToDashboardView();
@@ -6601,6 +6623,7 @@
   ======================================================== */
 
   function initializeCharts() {
+    destroyDashboardCharts();
     var data = getDemoDashboardData().charts;
 
     productionTrendChart = createProductionTrendChart(data.productionTrend);
@@ -7582,6 +7605,47 @@
   }
   window.openCompoundReportModule = openCompoundReportModule;
 
+  // --- Clean URL Router (History API) ---
+  function erpSetModuleUrl(slug) {
+    try {
+      if (window.history && typeof window.history.pushState === 'function') {
+        var targetPath = slug.startsWith('/') ? slug : ('/' + slug);
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState({ erpPath: targetPath }, '', targetPath);
+        }
+      }
+    } catch (_e) {}
+  }
+  window.erpSetModuleUrl = erpSetModuleUrl;
+
+  function erpRouteByCurrentPath(pathnameOverride) {
+    var p = String(pathnameOverride || window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+    if (p === '/master-data' && typeof openMappingSettingsModule === 'function') {
+      openMappingSettingsModule();
+    } else if ((p === '/sales-order' || p === '/order-list') && typeof openOrderList === 'function') {
+      openOrderList();
+    } else if (p === '/shipping-list' && typeof openShippingList === 'function') {
+      openShippingList();
+    } else if (p === '/order-balance' && typeof openOrderBalance === 'function') {
+      openOrderBalance();
+    } else if (p === '/order-report' && typeof openOrderReport === 'function') {
+      openOrderReport();
+    } else if (p === '/shipping-report' && typeof openShippingReport === 'function') {
+      openShippingReport();
+    }
+  }
+  window.erpRouteByCurrentPath = erpRouteByCurrentPath;
+
+  window.addEventListener('popstate', function() {
+    if (!document.body.classList.contains('erp-authed')) return;
+    var p = String(window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+    if (p === '/' || p === '/dashboard') {
+      if (typeof openDashboardPage === 'function') openDashboardPage();
+    } else {
+      erpRouteByCurrentPath(p);
+    }
+  });
+
   // --- 5. Sales & Orders ---
   function openOrderList(event) {
     if (event && event.preventDefault) event.preventDefault();
@@ -7589,6 +7653,7 @@
       showAccessDeniedModal('order-list');
       return;
     }
+    erpSetModuleUrl('/sales-order');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('salesNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7611,6 +7676,7 @@
       showAccessDeniedModal('shipping-list');
       return;
     }
+    erpSetModuleUrl('/shipping-list');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('salesNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7633,6 +7699,7 @@
       showAccessDeniedModal('order-balance');
       return;
     }
+    erpSetModuleUrl('/order-balance');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('salesNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7654,6 +7721,7 @@
       showAccessDeniedModal('order-report');
       return;
     }
+    erpSetModuleUrl('/order-report');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('salesNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7674,6 +7742,7 @@
       showAccessDeniedModal('shipping-report');
       return;
     }
+    erpSetModuleUrl('/shipping-report');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('salesNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7695,6 +7764,7 @@
       showAccessDeniedModal('mapping-settings');
       return;
     }
+    erpSetModuleUrl('/master-data');
     document.body.classList.remove('sidebar-open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="mapping-settings"]'); if (target) target.classList.add('active');
