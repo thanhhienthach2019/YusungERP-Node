@@ -175,8 +175,10 @@ function getIpOrderListData_() {
         });
         return { headers: headers, rows: rows, records: records };
       }
+      return { headers: [], rows: [], records: [] };
     } catch (e) {
       Logger.log("getIpOrderListData_ Supabase error: " + e.message);
+      return { headers: [], rows: [], records: [] };
     }
   }
 
@@ -241,8 +243,10 @@ function getIpProductionRecords_() {
         });
         return { headers: prodHeaders, rows: rows, records: records };
       }
+      return { headers: prodHeaders, rows: [prodHeaders], records: [] };
     } catch (e) {
       Logger.log("getIpProductionRecords_ Supabase error: " + e.message);
+      return { headers: prodHeaders, rows: [prodHeaders], records: [] };
     }
   }
 
@@ -304,8 +308,10 @@ function getIpProductionPlanRows_() {
         });
         return { headers: planHeaders, rows: rows, records: records };
       }
+      return { headers: planHeaders, rows: [planHeaders], records: [] };
     } catch (e) {
       Logger.log("getIpProductionPlanRows_ Supabase error: " + e.message);
+      return { headers: planHeaders, rows: [planHeaders], records: [] };
     }
   }
 
@@ -337,8 +343,10 @@ function getIpPlanningPriorityMap_() {
         });
         return priorityMap;
       }
+      return priorityMap;
     } catch (e) {
       Logger.log("getIpPlanningPriorityMap_ Supabase error: " + e.message);
+      return priorityMap;
     }
   }
 
@@ -966,8 +974,14 @@ function getIpMachinesList_() {
         });
         if (machines.length > 0) return machines;
       }
+      const fallbackMachines = [];
+      for (let i = 1; i <= 34; i++) {
+        fallbackMachines.push("Máy " + (i < 10 ? "0" + i : i));
+      }
+      return fallbackMachines;
     } catch (e) {
       Logger.log("getIpMachinesList_ Supabase error: " + e.message);
+      return [];
     }
   }
 
@@ -3637,7 +3651,7 @@ function getProductionMoldInfoData(sessionToken, options) {
   try {
     const planRes = getIpProductionPlanRows_();
     const planData = planRes.rows;
-    const planSheet = getIpProductionPlanSheet_();
+    const planSheet = isSupabaseIpEnabled_() ? null : getIpProductionPlanSheet_();
 
     if (!planData || planData.length < 2) {
       return {

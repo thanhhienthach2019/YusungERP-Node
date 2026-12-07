@@ -6541,41 +6541,11 @@
     var mc = document.getElementById('mainContent');
     if (!mc) return false;
 
-    var host = getErpCacheHost_();
-    // Save current DOM into cache bucket (skip saving if only loading placeholder)
-    if (!mc.querySelector('.erp-route-loading')) {
-      var curBucket = document.getElementById('erp-cache-' + curKey);
-      if (!curBucket) {
-        curBucket = document.createElement('div');
-        curBucket.id = 'erp-cache-' + curKey;
-        host.appendChild(curBucket);
-      } else {
-        curBucket.innerHTML = '';
-      }
-      var titleEl = document.getElementById('pageTitle');
-      if (titleEl) curBucket.dataset.pageTitle = titleEl.textContent || '';
-      while (mc.firstChild) {
-        curBucket.appendChild(mc.firstChild);
-      }
-    } else {
-      mc.innerHTML = '';
+    // Clear old module DOM to keep browser memory light & fast across 23+ modules
+    if (typeof destroyDashboardCharts === 'function') {
+      destroyDashboardCharts();
     }
-
     window._erpCurrentCacheKey = normKey;
-
-    var targetBucket = document.getElementById('erp-cache-' + normKey);
-    if (targetBucket && targetBucket.childNodes.length > 0) {
-      while (targetBucket.firstChild) {
-        mc.appendChild(targetBucket.firstChild);
-      }
-      var titleEl2 = document.getElementById('pageTitle');
-      if (titleEl2 && targetBucket.dataset.pageTitle) {
-        titleEl2.textContent = targetBucket.dataset.pageTitle;
-      }
-      return true;
-    }
-
-    // Immediate professional loading state so there is never a blank black screen
     mc.innerHTML = '<div class="erp-route-loading"><div class="erp-route-loading-spinner"></div><div class="erp-route-loading-text">Loading...</div></div>';
     return false;
   }
