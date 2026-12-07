@@ -178,16 +178,37 @@ function createGasContext() {
       formatDate: function (date, tz, fmt) {
         const d = date instanceof Date ? date : new Date(date);
         if (isNaN(d.getTime())) return '';
-        const parts = new Intl.DateTimeFormat('en-CA', {
-          timeZone: tz || 'Asia/Ho_Chi_Minh',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false
-        }).formatToParts(d);
+        let safeTz = String(tz || 'Asia/Ho_Chi_Minh').trim();
+        const gmtMatch = safeTz.match(/^(?:GMT|UTC)\s*([+-])\s*(\d{1,2})(?::?00)?$/i);
+        if (gmtMatch) {
+          const sign = gmtMatch[1] === '+' ? '-' : '+';
+          const hrs = parseInt(gmtMatch[2], 10);
+          safeTz = hrs === 0 ? 'UTC' : ('Etc/GMT' + sign + hrs);
+        }
+        let parts;
+        try {
+          parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: safeTz,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).formatToParts(d);
+        } catch (_e) {
+          parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).formatToParts(d);
+        }
         const map = {};
         parts.forEach((p) => { map[p.type] = p.value; });
         return String(fmt || 'yyyy-MM-dd')
