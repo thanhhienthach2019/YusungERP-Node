@@ -1117,7 +1117,7 @@
       var count = (mappingSettingsState.data[k] && mappingSettingsState.data[k].length) || 0;
       var catTitle = getCategoryTitle(k);
       tabsHtml += `
-        <button type="button" class="mapset-tab-btn ${isActive}" onclick="switchMappingCategory('${k}')">
+        <button type="button" class="mapset-tab-btn ${isActive}" data-cat="${k}" onclick="switchMappingCategory('${k}')">
           <i class="fa-solid ${c.icon}"></i>
           <span>${catTitle}</span>
           <span class="mapset-tab-badge">${count}</span>
@@ -1153,9 +1153,6 @@
             </div>
           </div>
           <div class="mapset-header-actions" style="display:flex;align-items:center;gap:10px;">
-            <span id="mapsetDbBadge" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);">
-              <i class="fa-solid fa-database"></i> <span>Supabase Cloud</span>
-            </span>
             <button class="mapset-btn mapset-btn-outline" onclick="loadMappingData()" title="Làm mới danh mục từ hệ thống">
               <i class="fa-solid fa-rotate"></i> <span>${escapeMapsetHtml(txtRefresh)}</span>
             </button>
@@ -1186,11 +1183,11 @@
 
           <div class="mapset-kpi-card">
             <div class="mapset-kpi-icon indigo">
-              <i class="fa-solid ${curCat.icon}"></i>
+              <i id="mapsetActiveCatIcon" class="fa-solid ${curCat.icon}"></i>
             </div>
             <div class="mapset-kpi-meta">
               <h4>${escapeMapsetHtml(txtActiveCat)}</h4>
-              <p class="val">${escapeMapsetHtml(curCatTitle)} (${curCatCount})</p>
+              <p class="val" id="mapsetActiveCatVal">${escapeMapsetHtml(curCatTitle)} (${curCatCount})</p>
             </div>
           </div>
 
@@ -1222,13 +1219,13 @@
               </div>
               <span class="mapset-col-pill">
                 <i class="fa-solid fa-table-columns" style="color:#2563eb;"></i>
-                ${escapeMapsetHtml(txtColStorage)}: <b>${curCat.colInfo}</b>
+                ${escapeMapsetHtml(txtColStorage)}: <b id="mapsetColInfoText">${curCat.colInfo}</b>
               </span>
             </div>
             <div class="mapset-toolbar-right">
               <button class="mapset-btn mapset-btn-success" onclick="openAddMappingModal()">
                 <i class="fa-solid fa-plus"></i>
-                <span>${escapeMapsetHtml(txtBtnAdd)} (${escapeMapsetHtml(curCatTitle)})</span>
+                <span id="mapsetBtnAddLabel">${escapeMapsetHtml(txtBtnAdd)} (${escapeMapsetHtml(curCatTitle)})</span>
               </button>
             </div>
           </div>
@@ -1435,7 +1432,41 @@
     mappingSettingsState.activeCategory = catKey;
     mappingSettingsState.searchQuery = '';
     mappingSettingsState.currentPage = 1;
-    renderMappingSettingsPage();
+
+    var tableContainer = document.getElementById('mapsetTableContainer');
+    if (!tableContainer) {
+      renderMappingSettingsPage();
+      return;
+    }
+
+    // Update only active tab, KPI active category, toolbar labels, and table body (no full-page flicker)
+    document.querySelectorAll('.mapset-tab-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-cat') === catKey);
+    });
+
+    var curCat = MAPSET_CATEGORIES[catKey];
+    var curCatTitle = getCategoryTitle(catKey);
+    var curCatCount = (mappingSettingsState.data[catKey] || []).length;
+
+    var iconEl = document.getElementById('mapsetActiveCatIcon');
+    if (iconEl) iconEl.className = 'fa-solid ' + curCat.icon;
+
+    var valEl = document.getElementById('mapsetActiveCatVal');
+    if (valEl) valEl.textContent = curCatTitle + ' (' + curCatCount + ')';
+
+    var searchEl = document.getElementById('mapsetSearchInput');
+    if (searchEl) searchEl.value = '';
+
+    var colEl = document.getElementById('mapsetColInfoText');
+    if (colEl) colEl.textContent = curCat.colInfo;
+
+    var btnAddEl = document.getElementById('mapsetBtnAddLabel');
+    if (btnAddEl) {
+      var txtBtnAdd = typeof t === 'function' ? t('mapset_btn_add', 'Thêm Mới Bản Ghi') : 'Thêm Mới Bản Ghi';
+      btnAddEl.textContent = txtBtnAdd + ' (' + curCatTitle + ')';
+    }
+
+    tableContainer.innerHTML = renderMappingTableHtml();
   }
 
   function filterMappingTable(query) {
