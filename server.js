@@ -69,11 +69,43 @@ function renderHtmlView(viewName) {
   return html;
 }
 
+let lastSupabasePingAt = 0;
+let lastSupabasePingOk = null;
+const SUPABASE_PING_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+function pingSupabaseIfDue_() {
+  const now = Date.now();
+  if (now - lastSupabasePingAt < SUPABASE_PING_INTERVAL_MS) return;
+  const sbUrl = process.env.SUPABASE_URL;
+  const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!sbUrl || !sbKey) return;
+
+  lastSupabasePingAt = now;
+  fetch(sbUrl.replace(/\/+$/, '') + '/rest/v1/master_mapping?select=id&limit=1', {
+    method: 'GET',
+    headers: {
+      apikey: sbKey,
+      Authorization: 'Bearer ' + sbKey
+    }
+  })
+    .then((r) => {
+      lastSupabasePingOk = r.ok;
+    })
+    .catch(() => {
+      lastSupabasePingOk = false;
+    });
+}
+
 app.get('/health', (_req, res) => {
+  pingSupabaseIfDue_();
   res.json({
     ok: true,
     service: 'yusung-erp-node',
-    modules: ['auth', 'master-data', 'sales-orders'],
+    modules: ['auth', 'master-data', 'sales-orders', 'compound', 'cp', 'ip', 'tm', 'user-management'],
+    supabaseKeepAlive: {
+      lastPingAt: lastSupabasePingAt ? new Date(lastSupabasePingAt).toISOString() : null,
+      lastOk: lastSupabasePingOk
+    },
     timestamp: new Date().toISOString()
   });
 });
