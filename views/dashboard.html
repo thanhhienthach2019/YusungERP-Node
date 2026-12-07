@@ -7249,8 +7249,6 @@
     }
 
     _loadingModules[m] = [onReady];
-    var loadingMsg = typeof t === 'function' ? (t('msg_loading_module') || t('loading_module', 'Đang tải phân hệ...')) : 'Đang tải phân hệ...';
-    showToast(loadingMsg);
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -7332,6 +7330,7 @@
       showAccessDeniedModal('production-planning');
       return;
     }
+    erpSetModuleUrl('/production-planning');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('mfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7349,6 +7348,7 @@
       showAccessDeniedModal('ip-production');
       return;
     }
+    erpSetModuleUrl('/ip-production');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('mfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7366,6 +7366,7 @@
       showAccessDeniedModal('production-info');
       return;
     }
+    erpSetModuleUrl('/production-info');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('mfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7383,6 +7384,7 @@
       showAccessDeniedModal('barcode-production');
       return;
     }
+    erpSetModuleUrl('/barcode-production');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('mfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7400,6 +7402,7 @@
       showAccessDeniedModal('cp-planning');
       return;
     }
+    erpSetModuleUrl('/cp-planning');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('cpMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7417,6 +7420,7 @@
       showAccessDeniedModal('cp-production');
       return;
     }
+    erpSetModuleUrl('/cp-production');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('cpMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7434,6 +7438,7 @@
       showAccessDeniedModal('cp-outbound');
       return;
     }
+    erpSetModuleUrl('/cp-outbound');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('cpMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7451,6 +7456,7 @@
       showAccessDeniedModal('cp-inventory');
       return;
     }
+    erpSetModuleUrl('/cp-inventory');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('cpMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7468,6 +7474,7 @@
       showAccessDeniedModal('cp-info');
       return;
     }
+    erpSetModuleUrl('/cp-info');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('cpMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7485,6 +7492,7 @@
       showAccessDeniedModal('cp-barcode');
       return;
     }
+    erpSetModuleUrl('/cp-barcode');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('cpMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7503,6 +7511,7 @@
       showAccessDeniedModal('cp-report');
       return;
     }
+    erpSetModuleUrl('/cp-report');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('cpMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7525,6 +7534,7 @@
       showAccessDeniedModal('tm-production');
       return;
     }
+    erpSetModuleUrl('/tm-production');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('tmMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7542,6 +7552,7 @@
       showAccessDeniedModal('tm-report');
       return;
     }
+    erpSetModuleUrl('/tm-report');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('tmMfgNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7560,6 +7571,7 @@
       showAccessDeniedModal('compound-main');
       return;
     }
+    erpSetModuleUrl('/compound');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('compoundNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7577,6 +7589,7 @@
       showAccessDeniedModal('compound-order');
       return;
     }
+    erpSetModuleUrl('/compound-order');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('compoundNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7594,6 +7607,7 @@
       showAccessDeniedModal('compound-report');
       return;
     }
+    erpSetModuleUrl('/compound-report');
     document.body.classList.remove('sidebar-open');
     var g = document.getElementById('compoundNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
@@ -7620,19 +7634,33 @@
 
   function erpRouteByCurrentPath(pathnameOverride) {
     var p = String(pathnameOverride || window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
-    if (p === '/master-data' && typeof openMappingSettingsModule === 'function') {
-      openMappingSettingsModule();
-    } else if ((p === '/sales-order' || p === '/order-list') && typeof openOrderList === 'function') {
-      openOrderList();
-    } else if (p === '/shipping-list' && typeof openShippingList === 'function') {
-      openShippingList();
-    } else if (p === '/order-balance' && typeof openOrderBalance === 'function') {
-      openOrderBalance();
-    } else if (p === '/order-report' && typeof openOrderReport === 'function') {
-      openOrderReport();
-    } else if (p === '/shipping-report' && typeof openShippingReport === 'function') {
-      openShippingReport();
-    }
+    var routeMap = {
+      '/master-data': function() { if (typeof openMappingSettingsModule === 'function') openMappingSettingsModule(); },
+      '/user-management': function() { if (typeof openUserManagement === 'function') openUserManagement(); },
+      '/sales-order': function() { if (typeof openOrderList === 'function') openOrderList(); },
+      '/order-list': function() { if (typeof openOrderList === 'function') openOrderList(); },
+      '/shipping-list': function() { if (typeof openShippingList === 'function') openShippingList(); },
+      '/order-balance': function() { if (typeof openOrderBalance === 'function') openOrderBalance(); },
+      '/order-report': function() { if (typeof openOrderReport === 'function') openOrderReport(); },
+      '/shipping-report': function() { if (typeof openShippingReport === 'function') openShippingReport(); },
+      '/compound': function() { if (typeof openCompoundModule === 'function') openCompoundModule(); },
+      '/compound-order': function() { if (typeof openCompoundOrderModule === 'function') openCompoundOrderModule(); },
+      '/compound-report': function() { if (typeof openCompoundReportModule === 'function') openCompoundReportModule(); },
+      '/cp-planning': function() { if (typeof openCpPlanning === 'function') openCpPlanning(); },
+      '/cp-production': function() { if (typeof openCpProduction === 'function') openCpProduction(); },
+      '/cp-outbound': function() { if (typeof openCpOutbound === 'function') openCpOutbound(); },
+      '/cp-inventory': function() { if (typeof openCpInventory === 'function') openCpInventory(); },
+      '/cp-info': function() { if (typeof openCpInfo === 'function') openCpInfo(); },
+      '/cp-barcode': function() { if (typeof openCpBarcode === 'function') openCpBarcode(); },
+      '/cp-report': function() { if (typeof openCpReport === 'function') openCpReport(); },
+      '/production-planning': function() { if (typeof openProductionPlanning === 'function') openProductionPlanning(); },
+      '/ip-production': function() { if (typeof openIpProduction === 'function') openIpProduction(); },
+      '/production-info': function() { if (typeof openProductionInfo === 'function') openProductionInfo(); },
+      '/barcode-production': function() { if (typeof openBarcodeProduction === 'function') openBarcodeProduction(); },
+      '/tm-production': function() { if (typeof openTmProduction === 'function') openTmProduction(); },
+      '/tm-report': function() { if (typeof openTmReport === 'function') openTmReport(); }
+    };
+    if (routeMap[p]) routeMap[p]();
   }
   window.erpRouteByCurrentPath = erpRouteByCurrentPath;
 
@@ -7781,6 +7809,7 @@
       showAccessDeniedModal('user-management');
       return;
     }
+    erpSetModuleUrl('/user-management');
     document.body.classList.remove('sidebar-open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="users"]'); if (target) target.classList.add('active');

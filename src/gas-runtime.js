@@ -260,6 +260,12 @@ function createGasContext() {
     'OrderList.js',
     'ShippingList.js',
     'OrderReport.js',
+    'CompoundLogo.js',
+    'CompoundService.js',
+    'CpInventoryService.js',
+    'CpProductionService.js',
+    'IpProduction.js',
+    'TmProductionService.js',
     'Dashboard.js',
     'Code.js'
   ];

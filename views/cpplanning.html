@@ -1,0 +1,1935 @@
+<!-- ============================================================
+     PHÂN HỆ: PRODUCTION PLANNING - KẾ HOẠCH & TỜ GẠCH (CP_MM)
+     (Tách riêng độc lập khỏi CP Production)
+     ============================================================ -->
+
+<style>
+  /* Planning Page Styles */
+  .cp-plan-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: #1e293b;
+    font-family: inherit;
+    padding-bottom: 40px;
+  }
+  .cp-plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .cp-plan-title-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cp-plan-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+  }
+  .cp-plan-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .cp-plan-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 3px;
+  }
+  .cp-plan-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cp-plan-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cp-plan-btn-primary { background: #0284c7; color: #fff; }
+  .cp-plan-btn-primary:hover { background: #0369a1; }
+  .cp-plan-btn-success { background: #059669; color: #fff; }
+  .cp-plan-btn-success:hover { background: #047857; }
+  .cp-plan-btn-outline { background: #fff; border-color: #cbd5e1; color: #334155; }
+  .cp-plan-btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+
+  .cp-plan-filter-bar {
+    background: #ffffff;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .cp-plan-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .cp-plan-input, .cp-plan-select {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    color: #0f172a;
+    background: #ffffff;
+    outline: none;
+  }
+  .cp-plan-input:focus, .cp-plan-select:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  }
+
+  .cp-plan-table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+  .cp-plan-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .cp-plan-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .cp-plan-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+  }
+  .cp-plan-table tr:hover td {
+    background: #f8fafc;
+  }
+
+  .cp-plan-model-tabs-box {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 10px 14px;
+    min-height: 96px;
+  }
+  .cp-plan-tabs-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 8px;
+    min-height: 76px;
+    max-height: 84px;
+    overflow-y: auto;
+    padding: 2px 2px 4px 2px;
+  }
+  .cp-plan-tabs-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .cp-plan-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+  .cp-plan-tabs-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+  body.theme-dark .cp-plan-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #475569;
+  }
+  body.theme-dark .cp-plan-tabs-scroll::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
+  .cp-plan-model-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    transition: all 0.15s ease;
+  }
+  .cp-plan-model-tab:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .cp-plan-model-tab.active {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+  }
+
+  /* Pantone Sub-Tabs inside Model Tab */
+  .cp-plan-pantone-tabs-wrap {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .cp-plan-pantone-tabs-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding-top: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cp-plan-pantone-tabs-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 82px;
+    overflow-y: auto;
+    padding: 2px 2px 4px 2px;
+    flex: 1;
+  }
+  .cp-plan-pantone-tabs-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .cp-plan-pantone-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+  .cp-plan-pantone-tabs-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+  .cp-plan-pantone-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .cp-plan-pantone-tab:hover {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .cp-plan-pantone-tab.active {
+    background: #d97706;
+    border-color: #d97706;
+    color: #ffffff;
+  }
+  .cp-plan-pantone-tab .cp-pt-icon {
+    color: #d97706;
+    font-size: 11px;
+  }
+  .cp-plan-pantone-tab.active .cp-pt-icon {
+    color: #ffffff;
+  }
+  .cp-plan-pantone-tab .cp-pt-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: rgba(100, 116, 139, 0.14);
+    color: inherit;
+  }
+  .cp-plan-pantone-tab.active .cp-pt-badge {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+
+  /* Modals */
+  .cp-plan-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 16px;
+  }
+  .cp-plan-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 820px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  .cp-plan-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+  }
+  .cp-plan-modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ============================================================
+     DARK MODE: PRODUCTION PLANNING (CP)
+     ============================================================ */
+  body.theme-dark .cp-plan-page {
+    color: #f1f5f9;
+  }
+  body.theme-dark .cp-plan-header,
+  body.theme-dark .cp-plan-filter-bar,
+  body.theme-dark .cp-plan-modal {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .cp-plan-page div[style*="background:#ffffff"],
+  body.theme-dark .cp-plan-page div[style*="background: #ffffff"],
+  body.theme-dark .cp-plan-page div[style*="background:white"],
+  body.theme-dark .cp-plan-page div[style*="background: white"] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-plan-title,
+  body.theme-dark .cp-plan-modal-title {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-plan-subtitle,
+  body.theme-dark .cp-plan-filter-group label,
+  body.theme-dark .cp-plan-remain-hint,
+  body.theme-dark .cp-plan-page span[data-i18n="cp_plan_remain_hint"] {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-plan-btn-outline {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .cp-plan-btn-outline:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+  }
+  body.theme-dark .cp-plan-input,
+  body.theme-dark .cp-plan-select {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"],
+  body.theme-dark .cp-plan-input[type="date"] {
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator,
+  body.theme-dark .cp-plan-input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.9;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  body.theme-dark .cp-plan-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+  body.theme-dark .cp-plan-input::placeholder {
+    color: #64748b !important;
+  }
+  body.theme-dark .cp-plan-input[readonly] {
+    background: #1e293b !important;
+    color: #cbd5e1 !important;
+  }
+
+  /* Model Tabs */
+  body.theme-dark .cp-plan-model-tabs-box {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .cp-plan-model-tab {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .cp-plan-model-tab:hover {
+    background: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-plan-model-tab.active {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0284c7 !important;
+  }
+  body.theme-dark .cp-plan-model-tab span[style*="background:#e0f2fe"] {
+    background: rgba(14, 165, 233, 0.25) !important;
+    color: #38bdf8 !important;
+  }
+
+  /* Pantone Sub-Tabs Dark Mode */
+  body.theme-dark .cp-plan-pantone-tabs-wrap {
+    border-top-color: #334155 !important;
+  }
+  body.theme-dark .cp-plan-pantone-tabs-label {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-plan-pantone-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #475569;
+  }
+  body.theme-dark .cp-plan-pantone-tabs-scroll::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
+  body.theme-dark .cp-plan-pantone-tab {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .cp-plan-pantone-tab:hover {
+    background: #334155 !important;
+    border-color: #64748b !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-plan-pantone-tab.active {
+    background: #d97706 !important;
+    color: #ffffff !important;
+    border-color: #d97706 !important;
+  }
+  body.theme-dark .cp-plan-pantone-tab .cp-pt-icon {
+    color: #f59e0b !important;
+  }
+  body.theme-dark .cp-plan-pantone-tab.active .cp-pt-icon {
+    color: #ffffff !important;
+  }
+  body.theme-dark .cp-plan-pantone-tab .cp-pt-badge {
+    background: rgba(148, 163, 184, 0.2) !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .cp-plan-pantone-tab.active .cp-pt-badge {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+  }
+
+  /* Bulk Selection Bar */
+  body.theme-dark #cpPlanBulkActionBar {
+    background: rgba(30, 58, 138, 0.35) !important;
+    border-color: #3b82f6 !important;
+  }
+  body.theme-dark #cpPlanBulkText {
+    color: #93c5fd !important;
+  }
+  body.theme-dark #cpPlanBulkText strong {
+    color: #f8fafc !important;
+  }
+
+  /* Table */
+  body.theme-dark .cp-plan-table-wrap {
+    border-color: #334155 !important;
+  }
+  body.theme-dark .cp-plan-table {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-plan-table th {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-plan-table td {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  body.theme-dark .cp-plan-table tr:hover td {
+    background: #273549 !important;
+  }
+  body.theme-dark .cp-plan-table th[style*="#ecfdf5"] {
+    background: rgba(34, 197, 94, 0.22) !important;
+    color: #4ade80 !important;
+  }
+  body.theme-dark .cp-plan-table th[style*="#fdf4ff"] {
+    background: rgba(168, 85, 247, 0.22) !important;
+    color: #c084fc !important;
+  }
+
+  /* Modal Details */
+  body.theme-dark .cp-plan-modal-header {
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark #cpPlanModalBulkBox {
+    background: rgba(34, 197, 94, 0.15) !important;
+    border-color: #059669 !important;
+    color: #86efac !important;
+  }
+  body.theme-dark #cpPlanModalBulkTitle {
+    color: #4ade80 !important;
+  }
+  body.theme-dark #cpPlanModalTotalBatchesCalc {
+    background: #0f172a !important;
+    border-color: #059669 !important;
+    color: #4ade80 !important;
+  }
+  body.theme-dark #cpPlanDetailContent {
+    color: #f1f5f9 !important;
+  }
+  body.theme-dark #cpPlanProcessingOverlay > div {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark #cpPlanProcessingText {
+    color: #f8fafc !important;
+  }
+</style>
+
+<div id="cpPlanningRoot"></div>
+
+<!-- Modal 1: Lập Kế Hoạch Tờ Gạch Mới -->
+<div class="cp-plan-modal-backdrop" id="cpCreatePlanModal">
+  <div class="cp-plan-modal">
+    <div class="cp-plan-modal-header">
+      <div class="cp-plan-modal-title">
+        <i class="fa-solid fa-file-circle-plus" style="color:#0284c7;"></i>
+        <span id="cpPlanModalHeaderTitle" data-i18n="cp_plan_modal_create_title">Lập Kế Hoạch Tờ Gạch Sản Xuất Mới</span>
+      </div>
+      <button type="button" class="cp-plan-btn cp-plan-btn-outline" style="padding:4px 8px;" onclick="closeCpPlanModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div>
+      <div style="margin-bottom:12px;" id="cpPlanModalSingleOrderGroup">
+        <label style="display:block; margin-bottom:4px; font-weight:700; font-size:12.5px;" data-i18n="lbl_select_order_to_produce">Chọn Đơn Hàng Cần Sản Xuất:</label>
+        <select id="cpPlanModalOrderSelect" class="cp-plan-select" style="width:100%;" onchange="onCpPlanOrderChange()">
+          <option value="" data-i18n="lbl_select_order_placeholder">-- Chọn đơn có mẻ còn lại --</option>
+        </select>
+      </div>
+
+      <div id="cpPlanModalBulkBox" style="display:none; margin-bottom:14px; padding:12px 14px; background:#f0fdf4; border:1px solid #86efac; border-radius:10px;">
+        <input type="hidden" id="cpPlanModalBulkSlips" value="">
+        <input type="hidden" id="cpPlanModalFixedEtd" value="">
+        <div style="font-size:12.5px; font-weight:800; color:#065f46; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+          <i class="fa-solid fa-layer-group"></i> <span id="cpPlanModalBulkTitle" data-i18n="lbl_selected_orders_for_bulk">Đã chọn các đơn hàng sau để lập chung tờ gạch:</span>
+        </div>
+        <div id="cpPlanModalBulkChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:12px;">
+        <div>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_model">Model Code:</label>
+          <input type="text" id="cpPlanModalModel" class="cp-plan-input" readonly style="width:100%; background:#f1f5f9; font-weight:700;">
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_pantone">Pantone Code / Màu:</label>
+          <input type="text" id="cpPlanModalPantone" class="cp-plan-input" readonly style="width:100%; background:#f1f5f9; font-weight:700;">
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_separator_color">Màu Ngăn / Separator:</label>
+          <input type="text" id="cpPlanModalSeparator" class="cp-plan-input" readonly style="width:100%; background:#f1f5f9; font-weight:700;">
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size_ls">Kích Cỡ Mẻ (Size L/S):</label>
+          <div style="display:flex; gap:16px; margin-top:8px;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="radio" name="cpPlanModalBatchType" value="L" checked onchange="onCpPlanBatchTypeRadioChange()">
+              <strong style="color:#0284c7;">SIZE L</strong>
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="radio" name="cpPlanModalBatchType" value="S" onchange="onCpPlanBatchTypeRadioChange()">
+              <strong style="color:#7c3aed;">SIZE S</strong>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:12px;">
+        <div>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_plan_date">Ngày Kế Hoạch:</label>
+          <input type="date" id="cpPlanModalDate" class="cp-plan-input" style="width:100%;">
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_work_shift">Ca Sản Xuất:</label>
+          <select id="cpPlanModalShift" class="cp-plan-select" style="width:100%;">
+            <option value="Ca A" data-i18n="opt_shift_a">Shift A</option>
+            <option value="Ca B" data-i18n="opt_shift_b">Shift B</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_total_plan_weight">Tổng Khối Lượng (Kg):</label>
+          <input type="number" step="0.1" id="cpPlanModalTotalKg" class="cp-plan-input" style="width:100%; font-weight:700;" oninput="onCpPlanAutoSplitParamsChange()">
+        </div>
+        <div>
+          <label id="cpPlanModalBatchesLabel" style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_calculated_batches">Số Mẻ Tính Ra (70kg/mẻ):</label>
+          <div id="cpPlanModalTotalBatchesCalc" style="padding:8px 12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; font-weight:800; color:#059669; text-align:center;">0 mẻ</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_plan_note">Ghi Chú Kế Hoạch:</label>
+        <input type="text" id="cpPlanModalNote" class="cp-plan-input" style="width:100%;" placeholder="Ghi chú thêm về tờ gạch kế hoạch..." data-i18n-placeholder="placeholder_plan_note">
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #e2e8f0; padding-top:14px;">
+      <button type="button" class="cp-plan-btn cp-plan-btn-outline" onclick="closeCpPlanModal()" data-i18n="btn_cancel">Hủy Bỏ</button>
+      <button type="button" class="cp-plan-btn cp-plan-btn-primary" onclick="submitCpProductionPlan()">
+        <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_plan">Lưu Kế Hoạch Tờ Gạch</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Chi Tiết Tờ Gạch -->
+<div class="cp-plan-modal-backdrop" id="cpPlanDetailModal">
+  <div class="cp-plan-modal" style="max-width: 760px;">
+    <div class="cp-plan-modal-header">
+      <div class="cp-plan-modal-title">
+        <i class="fa-solid fa-file-lines" style="color:#2563eb;"></i>
+        <span data-i18n="cp_plan_modal_detail_title">Chi Tiết Tờ Gạch Kế Hoạch</span>
+      </div>
+      <button type="button" class="cp-plan-btn cp-plan-btn-outline" style="padding:4px 8px;" onclick="closeCpPlanDetailModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="cpPlanDetailContent" style="font-size:13px; color:#1e293b; line-height:1.6;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
+      <button type="button" class="cp-plan-btn cp-plan-btn-outline" onclick="closeCpPlanDetailModal()" data-i18n="btn_close">Đóng</button>
+      <button type="button" class="cp-plan-btn cp-plan-btn-primary" onclick="printCpJobSheetFromModal()">
+        <i class="fa-solid fa-print"></i> <span data-i18n="btn_print_sheet_a4">In Tờ Gạch (A4)</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Processing Overlay -->
+<div id="cpPlanProcessingOverlay" style="position:fixed; inset:0; background:rgba(15,23,42,0.5); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; z-index:9999;">
+  <div style="background:#ffffff; border-radius:14px; padding:24px 32px; display:flex; flex-direction:column; align-items:center; gap:12px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+    <i class="fa-solid fa-spinner fa-spin" style="font-size:32px; color:#0284c7;"></i>
+    <div id="cpPlanProcessingText" style="font-size:14px; font-weight:700; color:#0f172a;" data-i18n="msg_processing_data">Đang xử lý dữ liệu...</div>
+  </div>
+</div>
+
+<!-- Hidden Iframe In Ấn -->
+<iframe id="cpPlanHiddenIframe" style="position:fixed; right:0; bottom:0; width:0; height:0; border:none; visibility:hidden;"></iframe>
+
+<script>
+  /* Planning State */
+  var cpPlanState = {
+    planningData: null,
+    activePlanModelTab: '',
+    activePlanPantoneTab: 'ALL',
+    selectedPlanBulk: null
+  };
+
+  function escapeCpPlanHtml(val) {
+    if (val === null || val === undefined) return '';
+    return String(val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function showCpPlanProcessing(text) {
+    var el = document.getElementById('cpPlanProcessingOverlay');
+    var txt = document.getElementById('cpPlanProcessingText');
+    if (txt) txt.textContent = text || (typeof t === 'function' ? t('msg_processing_data', 'Đang xử lý dữ liệu...') : 'Đang xử lý dữ liệu...');
+    if (el) el.style.display = 'flex';
+  }
+
+  function hideCpPlanProcessing() {
+    var el = document.getElementById('cpPlanProcessingOverlay');
+    if (el) el.style.display = 'none';
+  }
+
+  /* Open & Render Module */
+  function openCpPlanning(event) {
+    openCpPlanningPage(event);
+  }
+
+  function openCpPlanningPage(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    document.body.classList.remove('sidebar-open');
+
+    var mfgGroup = document.getElementById('cpMfgNavGroup');
+    if (mfgGroup) mfgGroup.classList.add('open');
+
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var targetNav = document.querySelector('.nav a[data-page="cp-planning"]');
+    if (targetNav) targetNav.classList.add('active');
+
+    if (typeof setText === 'function') {
+      setText('pageTitle', typeof t === 'function' ? t('nav_cp_planning', 'Production Planning') : 'Production Planning');
+    }
+
+    renderCpPlanningPage();
+    loadCpPlanningData();
+  }
+
+  function renderCpPlanningPage() {
+    var main = document.getElementById('mainContent');
+    if (!main) return;
+
+    var todayIso = new Date().toISOString().slice(0, 10);
+
+    main.innerHTML = `
+      <div class="cp-plan-page">
+        <!-- Header Bar -->
+        <div class="cp-plan-header">
+          <div class="cp-plan-title-box">
+            <div class="cp-plan-icon-badge">
+              <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div>
+              <div class="cp-plan-title" data-i18n="cp_plan_title">Production Planning (Kế Hoạch & Tờ Gạch)</div>
+              <div class="cp-plan-subtitle" data-i18n="cp_plan_subtitle">Lập kế hoạch tờ gạch sản xuất Compound, điều độ các mẻ SIZE L & SIZE S theo ngày</div>
+            </div>
+          </div>
+          <div class="cp-plan-actions" style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="cp-plan-btn cp-plan-btn-success" onclick="openCreateCpPlanModal()">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="btn_create_job_sheet">Lên Kế Hoạch Tờ Gạch Mới</span>
+            </button>
+            <button type="button" class="cp-plan-btn cp-plan-btn-outline" onclick="loadCpPlanningData()">
+              <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm mới</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="cp-plan-filter-bar">
+          <div class="cp-plan-filter-group">
+            <label style="font-weight:700; font-size:12.5px;" data-i18n="lbl_plan_date">Ngày Kế Hoạch:</label>
+            <input type="date" id="cpPlanFilterDate" class="cp-plan-input" value="${todayIso}" onchange="loadCpPlanningData()">
+            <label style="font-weight:700; font-size:12.5px;" data-i18n="lbl_work_shift">Ca Làm Việc:</label>
+            <select id="cpPlanFilterShift" class="cp-plan-select" onchange="loadCpPlanningData()">
+              <option value="ALL" data-i18n="opt_all_shifts">Tất Cả Ca</option>
+              <option value="Ca A" data-i18n="opt_shift_a">Ca A</option>
+              <option value="Ca B" data-i18n="opt_shift_b">Ca B</option>
+            </select>
+            <button type="button" class="cp-plan-btn cp-plan-btn-primary" onclick="loadCpPlanningData()">
+              <i class="fa-solid fa-filter"></i> <span data-i18n="btn_filter_plan">Lọc Kế Hoạch</span>
+            </button>
+          </div>
+          <div class="cp-plan-filter-group">
+            <button type="button" class="cp-plan-btn cp-plan-btn-outline" onclick="window.print()">
+              <i class="fa-solid fa-print"></i> <span data-i18n="btn_print_report">In Báo Cáo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Model Tabs Bar & Pantone Sub-Tabs -->
+        <div class="cp-plan-model-tabs-box" style="background:#ffffff; border-radius:12px; border:1px solid #e2e8f0; padding:10px 14px;">
+          <div class="cp-plan-tabs-scroll" id="cpPlanModelTabsBar"></div>
+          <div class="cp-plan-pantone-tabs-wrap" id="cpPlanPantoneTabsWrap" style="display:none;">
+            <div class="cp-plan-pantone-tabs-label">
+              <i class="fa-solid fa-palette" style="color:#d97706;"></i>
+              <span data-i18n="col_pantone_code">Pantone Code</span>:
+            </div>
+            <div class="cp-plan-pantone-tabs-scroll" id="cpPlanPantoneTabsBar"></div>
+          </div>
+        </div>
+
+        <!-- Bảng 1: Đơn hàng còn lại chờ lập kế hoạch -->
+        <div style="background:#ffffff; border-radius:14px; border:1px solid #e2e8f0; padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+            <div style="font-size:14px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-clock-rotate-left" style="color:#0284c7;"></i> <span data-i18n="cp_plan_remain_title">Đơn Hàng Chờ Lập Kế Hoạch (Ưu Tiên Theo ETD)</span>
+            </div>
+            <span style="font-size:12px; color:#64748b;" data-i18n="cp_plan_remain_hint">Tích chọn checkbox để lập chung tờ gạch cho nhiều đơn</span>
+          </div>
+
+          <!-- Bulk bar -->
+          <div id="cpPlanBulkActionBar" style="display:none; margin-bottom:12px; padding:10px 16px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; align-items:center; justify-content:space-between; gap:12px;">
+            <div style="font-size:13px; font-weight:700; color:#1e40af;" id="cpPlanBulkText">Đã chọn 0 đơn hàng</div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="cp-plan-btn cp-plan-btn-outline" onclick="clearCpPlanSelectedRows()" data-i18n="btn_uncheck">Bỏ chọn</button>
+              <button type="button" class="cp-plan-btn cp-plan-btn-primary" onclick="openCreateCpPlanModalBulk()" data-i18n="btn_create_bulk_sheet">Lập Tờ Gạch Chung</button>
+            </div>
+          </div>
+
+          <div class="cp-plan-table-wrap">
+            <table class="cp-plan-table" id="cpPlanRemainTable">
+              <thead>
+                <tr>
+                  <th data-i18n="col_slip_no">SỐ PHIẾU</th>
+                  <th data-i18n="col_model">MODEL</th>
+                  <th data-i18n="col_pantone">PANTONE</th>
+                  <th data-i18n="col_separator_color">MÀU NGĂN</th>
+                  <th data-i18n="col_fixed_etd">ETD</th>
+                  <th data-i18n="col_total_ordered_kg">ĐẶT HÀNG (KG)</th>
+                  <th data-i18n="col_total_produced_kg_short">ĐÃ SX (KG)</th>
+                  <th data-i18n="col_remain_balance_kg">CÒN LẠI (KG)</th>
+                  <th style="text-align:center; background:#ecfdf5; color:#065f46;" data-i18n="col_sheet_size_l">TỜ GẠCH SIZE L</th>
+                  <th style="text-align:center; background:#fdf4ff; color:#701a75;" data-i18n="col_sheet_size_s">TỜ GẠCH SIZE S</th>
+                </tr>
+              </thead>
+              <tbody id="cpPlanRemainTableBody">
+                <tr><td colspan="10" style="padding:20px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="msg_loading_orders">Đang tải dữ liệu đơn hàng...</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bảng 2: Danh sách tờ gạch đã lập -->
+        <div style="background:#ffffff; border-radius:14px; border:1px solid #e2e8f0; padding:16px;">
+          <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-table-list" style="color:#059669;"></i> <span data-i18n="cp_plan_created_title">Danh Sách Tờ Gạch Kế Hoạch Đã Lập</span>
+          </div>
+          <div class="cp-plan-table-wrap">
+            <table class="cp-plan-table" id="cpPlanTable">
+              <thead>
+                <tr>
+                  <th data-i18n="col_plan_id">MÃ KẾ HOẠCH</th>
+                  <th data-i18n="col_plan_date">NGÀY KẾ HOẠCH</th>
+                  <th data-i18n="col_work_shift">CA SX</th>
+                  <th data-i18n="col_model">MODEL CODE</th>
+                  <th data-i18n="col_pantone">PANTONE CODE</th>
+                  <th data-i18n="col_separator_color">MÀU NGĂN</th>
+                  <th data-i18n="col_batch_size">KÍCH CỠ</th>
+                  <th data-i18n="col_total_batches">SỐ MẺ</th>
+                  <th data-i18n="col_weight_kg">KHỐI LƯỢNG (KG)</th>
+                  <th data-i18n="col_order_name">ĐƠN HÀNG</th>
+                  <th data-i18n="col_fixed_etd">FIXED ETD</th>
+                  <th data-i18n="lbl_plan_note">GHI CHÚ</th>
+                  <th data-i18n="col_created_by">NGƯỜI LẬP</th>
+                  <th data-i18n="col_actions">THAO TÁC</th>
+                </tr>
+              </thead>
+              <tbody id="cpPlanTableBody">
+                <tr><td colspan="14" style="padding:20px; color:#94a3b8; text-align:center;"><span data-i18n="msg_no_plans_for_date">Chưa có tờ gạch nào cho ngày đã chọn.</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (typeof applyTranslations === 'function') applyTranslations();
+  }
+
+  /* Load Data from Backend */
+  function loadCpPlanningData() {
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+    var filterDate = document.getElementById('cpPlanFilterDate') ? document.getElementById('cpPlanFilterDate').value : '';
+    var filterShift = document.getElementById('cpPlanFilterShift') ? document.getElementById('cpPlanFilterShift').value : 'ALL';
+
+    var tbodyPlan = document.getElementById('cpPlanTableBody');
+    var tbodyRem = document.getElementById('cpPlanRemainTableBody');
+    var loadingPlansText = typeof t === 'function' ? t('msg_loading_plans', 'Đang tải danh sách tờ gạch...') : 'Đang tải danh sách tờ gạch...';
+    var loadingOrdersText = typeof t === 'function' ? t('msg_loading_orders', 'Đang tải dữ liệu đơn hàng...') : 'Đang tải dữ liệu đơn hàng...';
+    if (tbodyPlan) tbodyPlan.innerHTML = '<tr><td colspan="13" style="padding:16px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> ' + loadingPlansText + '</td></tr>';
+    if (tbodyRem) tbodyRem.innerHTML = '<tr><td colspan="10" style="padding:16px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> ' + loadingOrdersText + '</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.status) {
+          if (tbodyPlan) tbodyPlan.innerHTML = `<tr><td colspan="13" style="padding:16px; color:#ef4444;">${(res && res.message) || 'Lỗi tải kế hoạch'}</td></tr>`;
+          if (tbodyRem) tbodyRem.innerHTML = `<tr><td colspan="10" style="padding:16px; color:#ef4444;">${(res && res.message) || 'Lỗi tải đơn'}</td></tr>`;
+          return;
+        }
+        cpPlanState.planningData = res.data;
+        renderCpPlanModelTabs(res.data.modelTabs || []);
+        renderCpPlanPantoneTabs();
+        renderCpPlanRemainOrders();
+        renderCpPlanTable(res.data.plans || []);
+      })
+      .withFailureHandler(function(err) {
+        if (tbodyPlan) tbodyPlan.innerHTML = `<tr><td colspan="13" style="padding:16px; color:#ef4444;">Lỗi: ${err.message}</td></tr>`;
+        if (tbodyRem) tbodyRem.innerHTML = `<tr><td colspan="10" style="padding:16px; color:#ef4444;">Lỗi: ${err.message}</td></tr>`;
+      })
+      .getCpProductionPlanData(token, {
+        filterDate: filterDate,
+        filterShift: filterShift
+      });
+  }
+
+  function triggerSyncCpToSupabase(btn) {
+    if (!confirm('Bạn có muốn đồng bộ toàn bộ dữ liệu Raw Material Production (5 bảng CP) từ Google Sheets sang Supabase Cloud không?')) {
+      return;
+    }
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+    var origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang đồng bộ...</span>';
+    }
+    if (typeof showToast === 'function') {
+      showToast('Đang đồng bộ 5 bảng CP Production sang Supabase Cloud...', 'info');
+    }
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+        if (res && res.status) {
+          if (typeof showToast === 'function') showToast(res.message || 'Đồng bộ Supabase thành công!', 'success');
+          loadCpPlanningData();
+        } else {
+          if (typeof showToast === 'function') showToast((res && res.message) || 'Đồng bộ thất bại', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+        if (typeof showToast === 'function') showToast('Lỗi: ' + (err.message || err), 'error');
+      })
+      .syncCpProductionToSupabaseApi(token);
+  }
+
+  function renderCpPlanModelTabs(tabs) {
+    var bar = document.getElementById('cpPlanModelTabsBar');
+    if (!bar) return;
+    bar.innerHTML = '';
+
+    var validTabs = tabs || [];
+    if (validTabs.length === 0) {
+      cpPlanState.activePlanModelTab = '';
+      cpPlanState.activePlanPantoneTab = 'ALL';
+      renderCpPlanPantoneTabs();
+      return;
+    }
+
+    // Tự động chọn Model Code đầu tiên nếu chưa chọn hoặc Model hiện tại không nằm trong danh sách
+    var exists = validTabs.some(function(t) { return t.modelCode === cpPlanState.activePlanModelTab; });
+    if (!exists) {
+      cpPlanState.activePlanModelTab = validTabs[0].modelCode;
+      cpPlanState.activePlanPantoneTab = 'ALL';
+    }
+
+    // Không render tab 'Tất Cả Model', chỉ render từng Model Code
+    validTabs.forEach(function(t) {
+      var tabDiv = document.createElement('div');
+      tabDiv.className = 'cp-plan-model-tab ' + (cpPlanState.activePlanModelTab === t.modelCode ? 'active' : '');
+      tabDiv.setAttribute('data-model', t.modelCode);
+      tabDiv.onclick = function() { switchCpPlanModelTab(t.modelCode); };
+      tabDiv.innerHTML = `<span>${escapeCpPlanHtml(t.modelCode)}</span> <span style="font-size:11px; background:#e0f2fe; color:#0284c7; padding:1px 6px; border-radius:10px;">${t.count || t.availableCount || 0}</span>`;
+      bar.appendChild(tabDiv);
+    });
+  }
+
+  function renderCpPlanPantoneTabs() {
+    var wrap = document.getElementById('cpPlanPantoneTabsWrap');
+    var bar = document.getElementById('cpPlanPantoneTabsBar');
+    if (!wrap || !bar) return;
+
+    var activeModel = cpPlanState.activePlanModelTab;
+    if (!activeModel || !cpPlanState.planningData) {
+      wrap.style.display = 'none';
+      bar.innerHTML = '';
+      return;
+    }
+
+    var allOrders = cpPlanState.planningData.availableOrders || [];
+    var allPlans = cpPlanState.planningData.plans || [];
+
+    var pendingOrders = allOrders.filter(function(o) {
+      if (o.isCompleted || String(o.status || '').toUpperCase() === 'COMPLETED') return false;
+      return o.modelCode === activeModel;
+    });
+
+    var pantoneCounts = {};
+    pendingOrders.forEach(function(o) {
+      var pCode = String(o.pantoneCode || '-').trim();
+      pantoneCounts[pCode] = (pantoneCounts[pCode] || 0) + 1;
+    });
+
+    // Bổ sung các Pantone có trong danh sách tờ gạch đã lập thuộc Model đang chọn (nếu chưa có trong đơn chờ)
+    allPlans.forEach(function(p) {
+      if (p.modelCode === activeModel) {
+        var pCode = String(p.pantoneCode || '-').trim();
+        if (pantoneCounts[pCode] === undefined) {
+          pantoneCounts[pCode] = 0;
+        }
+      }
+    });
+
+    var pantoneList = Object.keys(pantoneCounts).sort(function(a, b) {
+      return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+    });
+
+    if (pantoneList.length === 0) {
+      wrap.style.display = 'none';
+      bar.innerHTML = '';
+      cpPlanState.activePlanPantoneTab = 'ALL';
+      return;
+    }
+
+    if (cpPlanState.activePlanPantoneTab !== 'ALL' && pantoneList.indexOf(cpPlanState.activePlanPantoneTab) === -1) {
+      cpPlanState.activePlanPantoneTab = 'ALL';
+    }
+
+    bar.innerHTML = '';
+    var allLabel = typeof t === 'function' ? t('filter_all', 'All') : 'All';
+
+    // Tab All (Tất cả Pantone Code của Model đang chọn)
+    var allTab = document.createElement('div');
+    allTab.className = 'cp-plan-pantone-tab ' + (cpPlanState.activePlanPantoneTab === 'ALL' ? 'active' : '');
+    allTab.setAttribute('data-pantone', 'ALL');
+    allTab.onclick = function() { switchCpPlanPantoneTab('ALL'); };
+    allTab.innerHTML = `<i class="fa-solid fa-layer-group cp-pt-icon"></i><span>${escapeCpPlanHtml(allLabel)}</span><span class="cp-pt-badge">${pendingOrders.length}</span>`;
+    bar.appendChild(allTab);
+
+    // Từng Tab Pantone Code theo Model Code
+    pantoneList.forEach(function(pCode) {
+      var pTab = document.createElement('div');
+      pTab.className = 'cp-plan-pantone-tab ' + (cpPlanState.activePlanPantoneTab === pCode ? 'active' : '');
+      pTab.setAttribute('data-pantone', pCode);
+      pTab.onclick = function() { switchCpPlanPantoneTab(pCode); };
+      var cnt = pantoneCounts[pCode] || 0;
+      pTab.innerHTML = `<i class="fa-solid fa-palette cp-pt-icon"></i><span>${escapeCpPlanHtml(pCode)}</span><span class="cp-pt-badge">${cnt}</span>`;
+      bar.appendChild(pTab);
+    });
+
+    wrap.style.display = 'flex';
+  }
+
+  function switchCpPlanModelTab(mCode) {
+    cpPlanState.activePlanModelTab = mCode;
+    cpPlanState.activePlanPantoneTab = 'ALL';
+    clearCpPlanSelectedRows();
+    document.querySelectorAll('#cpPlanModelTabsBar .cp-plan-model-tab').forEach(function(el) {
+      el.classList.toggle('active', el.getAttribute('data-model') === mCode);
+    });
+    renderCpPlanPantoneTabs();
+    renderCpPlanRemainOrders();
+    if (cpPlanState.planningData) {
+      renderCpPlanTable(cpPlanState.planningData.plans || []);
+    }
+  }
+
+  function switchCpPlanPantoneTab(pCode) {
+    cpPlanState.activePlanPantoneTab = pCode || 'ALL';
+    clearCpPlanSelectedRows();
+    document.querySelectorAll('#cpPlanPantoneTabsBar .cp-plan-pantone-tab').forEach(function(el) {
+      el.classList.toggle('active', el.getAttribute('data-pantone') === cpPlanState.activePlanPantoneTab);
+    });
+    renderCpPlanRemainOrders();
+    if (cpPlanState.planningData) {
+      renderCpPlanTable(cpPlanState.planningData.plans || []);
+    }
+  }
+
+  function renderCpPlanRemainOrders() {
+    var tbody = document.getElementById('cpPlanRemainTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    var allOrders = (cpPlanState.planningData && cpPlanState.planningData.availableOrders) || [];
+    var activePantone = cpPlanState.activePlanPantoneTab || 'ALL';
+    var filtered = allOrders.filter(function(o) {
+      if (o.isCompleted || String(o.status || '').toUpperCase() === 'COMPLETED') return false;
+      var matchModel = cpPlanState.activePlanModelTab ? (o.modelCode === cpPlanState.activePlanModelTab) : true;
+      if (!matchModel) return false;
+      if (activePantone && activePantone !== 'ALL') {
+        var oPantone = String(o.pantoneCode || '-').trim();
+        if (oPantone !== activePantone) return false;
+      }
+      return true;
+    });
+
+    // Sắp xếp tăng dần theo: Model Code -> Pantone Code -> Separator -> Fixed ETD
+    filtered.sort(function(a, b) {
+      // 1. Model Code
+      var mA = String(a.modelCode || "").trim().toUpperCase();
+      var mB = String(b.modelCode || "").trim().toUpperCase();
+      if (mA !== mB) return mA.localeCompare(mB);
+
+      // 2. Pantone Code
+      var pA = String(a.pantoneCode || "").trim().toUpperCase();
+      var pB = String(b.pantoneCode || "").trim().toUpperCase();
+      if (pA !== pB) return pA.localeCompare(pB);
+
+      // 3. Separator
+      var sA = String(a.separator || "").trim().toUpperCase();
+      var sB = String(b.separator || "").trim().toUpperCase();
+      if (sA !== sB) return sA.localeCompare(sB);
+
+      // 4. Fixed ETD
+      var parseEtd = function(str) {
+        if (!str) return 9999999999999;
+        var s = String(str).trim();
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+          var parts = s.split("/");
+          return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])).getTime();
+        }
+        var d = new Date(s);
+        return isNaN(d.getTime()) ? 9999999999999 : d.getTime();
+      };
+      return parseEtd(a.fixedEtd || a.cpEtd || a.etdStr) - parseEtd(b.fixedEtd || b.cpEtd || b.etdStr);
+    });
+
+    if (filtered.length === 0) {
+      var emptyMsg = typeof t === 'function' ? t('msg_no_remain_orders_for_model', 'Không có đơn hàng nào còn tồn cần lập kế hoạch cho Model này.') : 'Không có đơn hàng nào còn tồn cần lập kế hoạch cho Model này.';
+      tbody.innerHTML = `<tr><td colspan="10" style="padding:24px; color:#94a3b8; text-align:center;">${emptyMsg}</td></tr>`;
+      return;
+    }
+
+    filtered.forEach(function(o) {
+      var tr = document.createElement('tr');
+      var remL = Number(o.remainWeightL) || 0;
+      var remS = Number(o.remainWeightS) || 0;
+      var totKg = (o.orderTotalKg !== undefined && o.orderTotalKg !== null)
+        ? Number(o.orderTotalKg)
+        : (Number(o.totalNetKg) || (Number(o.orderWeightL || 0) + Number(o.orderWeightS || 0)) || (Number(o.netWeightL || 0) + Number(o.netWeightS || 0)) || 0);
+      var prodKg = (o.prodTotalKg !== undefined && o.prodTotalKg !== null)
+        ? Number(o.prodTotalKg)
+        : (Number(o.totalProdKg) || (Number(o.prodWeightL || 0) + Number(o.prodWeightS || 0)) || 0);
+      var remKg = (o.remainTotalKg !== undefined && o.remainTotalKg !== null)
+        ? Number(o.remainTotalKg)
+        : (Number(o.totalRemainKg) || (remL + remS) || 0);
+
+      var etdText = o.fixedEtd || o.cpEtd || o.etdStr || '-';
+      var sepText = o.separator || '-';
+      var pantoneText = o.pantoneCode || '-';
+
+      var statusSufficientTxt = (typeof t === 'function') ? t('lbl_status_sufficient', 'Đã đủ') : 'Đã đủ';
+      var itemEtdVal = o.fixedEtd || o.cpEtd || '';
+      var btnL = remL > 0
+        ? `<div style="display:flex; align-items:center; justify-content:center; gap:6px;">
+             <input type="checkbox" class="cp-plan-chk cp-plan-chk-l" 
+                    data-slip="${o.slipNo}" 
+                    data-kg="${remL}" 
+                    data-model="${o.modelCode}" 
+                    data-pantone="${o.pantoneCode || ''}" 
+                    data-separator="${o.separator || ''}" 
+                    data-fixedetd="${itemEtdVal}" 
+                    data-batchtype="L" 
+                    onchange="onCpPlanCheckChange(this, 'L')" 
+                    style="cursor:pointer; width:16px; height:16px; accent-color:#059669;">
+             <button type="button" class="cp-plan-btn cp-plan-btn-success" style="padding:4px 8px; font-size:11px;" onclick="openCreateCpPlanModal('${o.slipNo}', 'L', null, '${itemEtdVal}')">
+               <i class="fa-solid fa-plus"></i> ${remL.toLocaleString()} kg
+             </button>
+           </div>`
+        : `<span style="color:#94a3b8; font-size:11px;">${statusSufficientTxt}</span>`;
+
+      var btnS = remS > 0
+        ? `<div style="display:flex; align-items:center; justify-content:center; gap:6px;">
+             <input type="checkbox" class="cp-plan-chk cp-plan-chk-s" 
+                    data-slip="${o.slipNo}" 
+                    data-kg="${remS}" 
+                    data-model="${o.modelCode}" 
+                    data-pantone="${o.pantoneCode || ''}" 
+                    data-separator="${o.separator || ''}" 
+                    data-fixedetd="${itemEtdVal}" 
+                    data-batchtype="S" 
+                    onchange="onCpPlanCheckChange(this, 'S')" 
+                    style="cursor:pointer; width:16px; height:16px; accent-color:#7c3aed;">
+             <button type="button" class="cp-plan-btn cp-plan-btn-primary" style="padding:4px 8px; font-size:11px; background:#7c3aed;" onclick="openCreateCpPlanModal('${o.slipNo}', 'S', null, '${itemEtdVal}')">
+               <i class="fa-solid fa-plus"></i> ${remS.toLocaleString()} kg
+             </button>
+           </div>`
+        : `<span style="color:#94a3b8; font-size:11px;">${statusSufficientTxt}</span>`;
+
+      tr.innerHTML = `
+        <td><strong>${o.slipNo}</strong></td>
+        <td><strong>${o.modelCode}</strong></td>
+        <td>${pantoneText}</td>
+        <td>${sepText}</td>
+        <td style="color:#0284c7; font-weight:700;">${etdText}</td>
+        <td>${Number(totKg).toLocaleString()} kg</td>
+        <td style="color:#059669; font-weight:700;">${Number(prodKg).toLocaleString()} kg</td>
+        <td style="color:#dc2626; font-weight:800;">${Number(remKg).toLocaleString()} kg</td>
+        <td style="text-align:center;">${btnL}</td>
+        <td style="text-align:center;">${btnS}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function onCpPlanCheckChange(clickedEl, clickedBatchType) {
+    var allChecked = Array.from(document.querySelectorAll('.cp-plan-chk:checked'));
+    var bulkBar = document.getElementById('cpPlanBulkActionBar');
+    var bulkTxt = document.getElementById('cpPlanBulkText');
+
+    if (allChecked.length === 0) {
+      if (bulkBar) bulkBar.style.display = 'none';
+      cpPlanState.selectedPlanBulk = null;
+      // Mở lại toàn bộ checkbox khi không còn đơn nào được tích
+      document.querySelectorAll('.cp-plan-chk').forEach(function(cb) {
+        cb.disabled = false;
+        if (cb.parentElement) cb.parentElement.style.opacity = '1';
+      });
+      return;
+    }
+
+    function normVal(val) {
+      var s = String(val || '').trim().toUpperCase();
+      return (s === '-' || s === 'N/A' || s === 'NONE') ? '' : s;
+    }
+
+    // Tiêu chuẩn khóa: lấy từ checkbox ĐẦU TIÊN được tích chọn
+    var firstCb = allChecked[0];
+    var lockedBatchType = firstCb.getAttribute('data-batchtype');
+    var lockedModel = normVal(firstCb.getAttribute('data-model'));
+    var lockedPantone = normVal(firstCb.getAttribute('data-pantone'));
+    var lockedSep = normVal(firstCb.getAttribute('data-separator'));
+
+    // Nếu người dùng vừa click vào checkbox không hợp lệ
+    if (clickedEl && clickedEl.checked) {
+      var thisBatchType = clickedEl.getAttribute('data-batchtype');
+      var thisModel = normVal(clickedEl.getAttribute('data-model'));
+      var thisPantone = normVal(clickedEl.getAttribute('data-pantone'));
+      var thisSep = normVal(clickedEl.getAttribute('data-separator'));
+
+      if (thisBatchType !== lockedBatchType || thisModel !== lockedModel || thisPantone !== lockedPantone || thisSep !== lockedSep) {
+        clickedEl.checked = false;
+        var warnMsg = '';
+        if (thisBatchType !== lockedBatchType) {
+          warnMsg = (typeof t === 'function')
+            ? t('msg_warn_single_batch_type', 'Trong 1 lần tạo tờ gạch sản xuất, chỉ được chọn duy nhất SIZE {size} (không được chọn lẫn lộn SIZE L và SIZE S)!').replace('{size}', lockedBatchType)
+            : ('Trong 1 lần tạo tờ gạch sản xuất, chỉ được chọn duy nhất SIZE ' + lockedBatchType + ' (không được chọn lẫn lộn SIZE L và SIZE S)!');
+        } else if (thisModel !== lockedModel || thisPantone !== lockedPantone) {
+          var defColor = (typeof t === 'function') ? t('lbl_default_color', 'Màu gốc') : 'Màu gốc';
+          warnMsg = (typeof t === 'function')
+            ? t('msg_warn_same_model_pantone', 'Chỉ được gộp những đơn hàng CÙNG Model Code ({model}) và CÙNG Pantone Code ({pantone})!')
+                .replace('{model}', firstCb.getAttribute('data-model') || '')
+                .replace('{pantone}', firstCb.getAttribute('data-pantone') || defColor)
+            : ('Chỉ được gộp những đơn hàng CÙNG Model Code (' + (firstCb.getAttribute('data-model') || '') + ') và CÙNG Pantone Code (' + (firstCb.getAttribute('data-pantone') || defColor) + ')!');
+        } else {
+          warnMsg = (typeof t === 'function')
+            ? t('msg_warn_same_separator', 'Chỉ được gộp những đơn hàng CÙNG Màu Ngăn / Separator ({sep})!').replace('{sep}', firstCb.getAttribute('data-separator') || '-')
+            : ('Chỉ được gộp những đơn hàng CÙNG Màu Ngăn / Separator (' + (firstCb.getAttribute('data-separator') || '-') + ')!');
+        }
+        if (typeof showToast === 'function') {
+          showToast(warnMsg, 'warning');
+        } else {
+          alert(warnMsg);
+        }
+        allChecked = Array.from(document.querySelectorAll('.cp-plan-chk:checked'));
+        if (allChecked.length === 0) {
+          clearCpPlanSelectedRows();
+          return;
+        }
+      }
+    }
+
+    // Cập nhật trạng thái disabled cho các checkbox còn lại trong bảng
+    document.querySelectorAll('.cp-plan-chk').forEach(function(cb) {
+      var cbBatchType = cb.getAttribute('data-batchtype');
+      var cbModel = normVal(cb.getAttribute('data-model'));
+      var cbPantone = normVal(cb.getAttribute('data-pantone'));
+      var cbSep = normVal(cb.getAttribute('data-separator'));
+
+      var isEligible = (cbBatchType === lockedBatchType && cbModel === lockedModel && cbPantone === lockedPantone && cbSep === lockedSep);
+      if (!isEligible) {
+        cb.disabled = true;
+        cb.checked = false;
+        if (cb.parentElement) cb.parentElement.style.opacity = '0.35';
+      } else {
+        cb.disabled = false;
+        if (cb.parentElement) cb.parentElement.style.opacity = '1';
+      }
+    });
+
+    var rawModel = firstCb.getAttribute('data-model') || '';
+    var rawPantone = firstCb.getAttribute('data-pantone') || '';
+    var rawSep = firstCb.getAttribute('data-separator') || '';
+    var divisor = (lockedBatchType === 'S') ? 35 : 70;
+
+    var slips = [];
+    var items = [];
+    var totKg = 0;
+    allChecked.forEach(function(cb) {
+      var s = cb.getAttribute('data-slip');
+      var kg = Number(cb.getAttribute('data-kg')) || 0;
+      var b = Math.ceil(kg / divisor);
+      var etd = cb.getAttribute('data-fixedetd') || '';
+      slips.push(s);
+      totKg += kg;
+      items.push({
+        slipNo: s,
+        fixedEtd: etd,
+        weightKg: kg,
+        planWeightKg: kg,
+        batches: b,
+        planBatches: b,
+        batchType: lockedBatchType,
+        modelCode: rawModel,
+        pantoneCode: rawPantone,
+        separator: rawSep
+      });
+    });
+    totKg = Math.round(totKg * 10) / 10;
+
+    cpPlanState.selectedPlanBulk = {
+      batchType: lockedBatchType,
+      slips: slips,
+      items: items,
+      totalKg: totKg,
+      modelCode: rawModel,
+      pantoneCode: rawPantone,
+      separator: rawSep
+    };
+
+    if (bulkBar) bulkBar.style.display = 'flex';
+    if (bulkTxt) {
+      var sizeBadge = lockedBatchType === 'L'
+        ? '<span style="color:#059669; font-weight:800; background:#dcfce7; padding:2px 8px; border-radius:8px;">SIZE L</span>'
+        : '<span style="color:#7c3aed; font-weight:800; background:#f3e8ff; padding:2px 8px; border-radius:8px;">SIZE S</span>';
+      var sepDisplay = (rawSep && rawSep !== '-') ? ` &bull; Separator: <strong>${rawSep}</strong>` : '';
+      var lblSel = (typeof t === 'function') ? t('lbl_bulk_selected_prefix', 'Đã chọn') : 'Đã chọn';
+      var lblOrd = (typeof t === 'function') ? t('lbl_bulk_orders_suffix', 'đơn hàng') : 'đơn hàng';
+      var lblDef = (typeof t === 'function') ? t('lbl_default_color', 'Màu gốc') : 'Màu gốc';
+      var lblTot = (typeof t === 'function') ? t('lbl_bulk_total_weight', 'Tổng khối lượng:') : 'Tổng khối lượng:';
+      bulkTxt.innerHTML = `${lblSel} <strong>${slips.length}</strong> ${lblOrd} (${rawModel} &bull; ${rawPantone || lblDef}${sepDisplay}) &bull; ${sizeBadge} &bull; ${lblTot} <strong style="color:#0f172a; font-size:14px;">${totKg.toLocaleString()} kg</strong>`;
+    }
+  }
+
+  function clearCpPlanSelectedRows() {
+    document.querySelectorAll('.cp-plan-chk').forEach(function(cb) {
+      cb.checked = false;
+      cb.disabled = false;
+      if (cb.parentElement) cb.parentElement.style.opacity = '1';
+    });
+    var bulkBar = document.getElementById('cpPlanBulkActionBar');
+    if (bulkBar) bulkBar.style.display = 'none';
+    cpPlanState.selectedPlanBulk = null;
+  }
+
+  function openCreateCpPlanModalBulk() {
+    if (!cpPlanState.selectedPlanBulk) return;
+    openCreateCpPlanModal(null, cpPlanState.selectedPlanBulk.batchType, cpPlanState.selectedPlanBulk);
+  }
+
+  function openCreateCpPlanModal(singleSlipNo, forcedBatchType, bulkObj, forcedFixedEtd) {
+    var modal = document.getElementById('cpCreatePlanModal');
+    if (!modal) return;
+
+    var fixedEtdInp = document.getElementById('cpPlanModalFixedEtd');
+    if (fixedEtdInp) fixedEtdInp.value = forcedFixedEtd || '';
+
+    var orderSel = document.getElementById('cpPlanModalOrderSelect');
+    var bulkBox = document.getElementById('cpPlanModalBulkBox');
+    var singleGroup = document.getElementById('cpPlanModalSingleOrderGroup');
+    var bulkChips = document.getElementById('cpPlanModalBulkChips');
+    var totalKgInp = document.getElementById('cpPlanModalTotalKg');
+    var modelInp = document.getElementById('cpPlanModalModel');
+    var pantoneInp = document.getElementById('cpPlanModalPantone');
+    var sepInp = document.getElementById('cpPlanModalSeparator');
+    var dateInp = document.getElementById('cpPlanModalDate');
+    var noteInp = document.getElementById('cpPlanModalNote');
+    var radioL = document.querySelector('input[name="cpPlanModalBatchType"][value="L"]');
+    var radioS = document.querySelector('input[name="cpPlanModalBatchType"][value="S"]');
+
+    if (dateInp && !dateInp.value) {
+      dateInp.value = new Date().toISOString().slice(0, 10);
+    }
+    if (noteInp) noteInp.value = '';
+
+    var allOrders = (cpPlanState.planningData && cpPlanState.planningData.availableOrders) || [];
+
+    if (bulkObj) {
+      if (singleGroup) singleGroup.style.display = 'none';
+      if (bulkBox) bulkBox.style.display = 'block';
+      if (bulkChips) {
+        bulkChips.innerHTML = bulkObj.slips.map(function(s) {
+          return `<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:12px; font-weight:700; font-size:12px;">${s}</span>`;
+        }).join(' ');
+      }
+      document.getElementById('cpPlanModalBulkSlips').value = bulkObj.slips.join(',');
+      if (modelInp) modelInp.value = bulkObj.modelCode || '';
+      if (pantoneInp) pantoneInp.value = bulkObj.pantoneCode || '';
+      if (sepInp) sepInp.value = bulkObj.separator || '';
+      if (totalKgInp) totalKgInp.value = bulkObj.totalKg || 0;
+
+      // Khóa cứng loại Size cho đơn gộp
+      if (bulkObj.batchType === 'L') {
+        if (radioL) { radioL.checked = true; radioL.disabled = false; }
+        if (radioS) { radioS.checked = false; radioS.disabled = true; }
+      } else {
+        if (radioS) { radioS.checked = true; radioS.disabled = false; }
+        if (radioL) { radioL.checked = false; radioL.disabled = true; }
+      }
+    } else {
+      if (singleGroup) singleGroup.style.display = 'block';
+      if (bulkBox) bulkBox.style.display = 'none';
+      document.getElementById('cpPlanModalBulkSlips').value = '';
+
+      if (orderSel) {
+        var chooseTxt = (typeof t === 'function') ? t('msg_select_order_choose', '-- Chọn đơn hàng --') : '-- Chọn đơn hàng --';
+        var remLTxt = (typeof t === 'function') ? t('lbl_remain_short_l', 'Còn L:') : 'Còn L:';
+        var remSTxt = (typeof t === 'function') ? t('lbl_remain_short_s', 'S:') : 'S:';
+        orderSel.innerHTML = `<option value="">${chooseTxt}</option>`;
+        allOrders.forEach(function(o) {
+          var opt = document.createElement('option');
+          opt.value = o.slipNo;
+          opt.textContent = `${o.slipNo} • ${o.modelCode} • ${o.pantoneCode || ''} (${remLTxt} ${o.remainWeightL}kg, ${remSTxt} ${o.remainWeightS}kg)`;
+          orderSel.appendChild(opt);
+        });
+
+        if (singleSlipNo) {
+          orderSel.value = singleSlipNo;
+        }
+      }
+
+      // Khóa hoặc mở radio size
+      if (forcedBatchType) {
+        if (forcedBatchType === 'L') {
+          if (radioL) { radioL.checked = true; radioL.disabled = false; }
+          if (radioS) { radioS.checked = false; radioS.disabled = true; }
+        } else {
+          if (radioS) { radioS.checked = true; radioS.disabled = false; }
+          if (radioL) { radioL.checked = false; radioL.disabled = true; }
+        }
+      } else {
+        if (radioL) radioL.disabled = false;
+        if (radioS) radioS.disabled = false;
+      }
+
+      onCpPlanOrderChange(forcedBatchType);
+    }
+
+    onCpPlanAutoSplitParamsChange();
+    if (typeof applyTranslations === 'function') applyTranslations(modal);
+    modal.style.display = 'flex';
+  }
+
+  function closeCpPlanModal() {
+    var modal = document.getElementById('cpCreatePlanModal');
+    if (modal) modal.style.display = 'none';
+    var radioL = document.querySelector('input[name="cpPlanModalBatchType"][value="L"]');
+    var radioS = document.querySelector('input[name="cpPlanModalBatchType"][value="S"]');
+    if (radioL) radioL.disabled = false;
+    if (radioS) radioS.disabled = false;
+  }
+
+  function onCpPlanBatchTypeRadioChange() {
+    var bulkBox = document.getElementById('cpPlanModalBulkBox');
+    if (bulkBox && bulkBox.style.display !== 'none') {
+      onCpPlanAutoSplitParamsChange();
+      return;
+    }
+    var orderSel = document.getElementById('cpPlanModalOrderSelect');
+    if (orderSel && orderSel.value) {
+      var slipNo = orderSel.value;
+      var allOrders = (cpPlanState.planningData && cpPlanState.planningData.availableOrders) || [];
+      var matched = allOrders.find(function(o) { return o.slipNo === slipNo; });
+      var totalKgInp = document.getElementById('cpPlanModalTotalKg');
+      var bType = document.querySelector('input[name="cpPlanModalBatchType"]:checked') ? document.querySelector('input[name="cpPlanModalBatchType"]:checked').value : 'L';
+      if (matched && totalKgInp) {
+        var kg = (bType === 'L') ? (matched.remainWeightL || 0) : (matched.remainWeightS || 0);
+        totalKgInp.value = kg;
+      }
+    }
+    onCpPlanAutoSplitParamsChange();
+  }
+
+  function onCpPlanOrderChange(forcedBatchType) {
+    var orderSel = document.getElementById('cpPlanModalOrderSelect');
+    if (!orderSel) return;
+    var slipNo = orderSel.value;
+    var allOrders = (cpPlanState.planningData && cpPlanState.planningData.availableOrders) || [];
+    var matched = allOrders.find(function(o) { return o.slipNo === slipNo; });
+
+    var modelInp = document.getElementById('cpPlanModalModel');
+    var pantoneInp = document.getElementById('cpPlanModalPantone');
+    var sepInp = document.getElementById('cpPlanModalSeparator');
+    var totalKgInp = document.getElementById('cpPlanModalTotalKg');
+
+    if (matched) {
+      if (modelInp) modelInp.value = matched.modelCode || '';
+      if (pantoneInp) pantoneInp.value = matched.pantoneCode || '';
+      if (sepInp) sepInp.value = matched.separator || '';
+      var fixedEtdInp = document.getElementById('cpPlanModalFixedEtd');
+      if (fixedEtdInp) fixedEtdInp.value = matched.fixedEtd || matched.cpEtd || '';
+
+      var bType = forcedBatchType || (document.querySelector('input[name="cpPlanModalBatchType"]:checked') ? document.querySelector('input[name="cpPlanModalBatchType"]:checked').value : 'L');
+      var kg = (bType === 'L') ? (matched.remainWeightL || 0) : (matched.remainWeightS || 0);
+      if (totalKgInp) totalKgInp.value = kg;
+    } else {
+      if (modelInp) modelInp.value = '';
+      if (pantoneInp) pantoneInp.value = '';
+      if (sepInp) sepInp.value = '';
+      if (totalKgInp) totalKgInp.value = '';
+      var fixedEtdInp = document.getElementById('cpPlanModalFixedEtd');
+      if (fixedEtdInp) fixedEtdInp.value = '';
+    }
+
+    onCpPlanAutoSplitParamsChange();
+  }
+
+  function onCpPlanAutoSplitParamsChange() {
+    var totalKg = Number(document.getElementById('cpPlanModalTotalKg') ? document.getElementById('cpPlanModalTotalKg').value : 0) || 0;
+    var bType = document.querySelector('input[name="cpPlanModalBatchType"]:checked') ? document.querySelector('input[name="cpPlanModalBatchType"]:checked').value : 'L';
+    var divisor = (bType === 'S') ? 35 : 70;
+    var batches = Math.ceil(totalKg / divisor);
+    var calcEl = document.getElementById('cpPlanModalTotalBatchesCalc');
+    var uBatches = (typeof t === 'function') ? t('unit_batches', 'mẻ') : 'mẻ';
+    if (calcEl) {
+      calcEl.textContent = batches + ' ' + uBatches + ' (~' + (batches * divisor) + ' kg)';
+    }
+    var lblDivisor = document.getElementById('cpPlanModalBatchesLabel');
+    if (lblDivisor) {
+      var baseLbl = (typeof t === 'function') ? t('lbl_calculated_batches', 'Số Mẻ Tính Ra') : 'Số Mẻ Tính Ra';
+      lblDivisor.textContent = baseLbl + ' (' + divisor + 'kg/' + uBatches + '):';
+    }
+  }
+
+  function submitCpProductionPlan() {
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+    var bulkSlips = document.getElementById('cpPlanModalBulkSlips') ? document.getElementById('cpPlanModalBulkSlips').value : '';
+    var singleSlip = document.getElementById('cpPlanModalOrderSelect') ? document.getElementById('cpPlanModalOrderSelect').value : '';
+    var slips = bulkSlips || singleSlip;
+
+    var modelCode = document.getElementById('cpPlanModalModel') ? document.getElementById('cpPlanModalModel').value.trim() : '';
+    var pantoneCode = document.getElementById('cpPlanModalPantone') ? document.getElementById('cpPlanModalPantone').value.trim() : '';
+    var separator = document.getElementById('cpPlanModalSeparator') ? document.getElementById('cpPlanModalSeparator').value.trim() : '';
+    var planDate = document.getElementById('cpPlanModalDate') ? document.getElementById('cpPlanModalDate').value : '';
+    var shift = document.getElementById('cpPlanModalShift') ? document.getElementById('cpPlanModalShift').value : 'Ca A';
+    var batchType = document.querySelector('input[name="cpPlanModalBatchType"]:checked') ? document.querySelector('input[name="cpPlanModalBatchType"]:checked').value : 'L';
+    var divisor = (batchType === 'S') ? 35 : 70;
+    var totalKg = Number(document.getElementById('cpPlanModalTotalKg') ? document.getElementById('cpPlanModalTotalKg').value : 0) || 0;
+    var note = document.getElementById('cpPlanModalNote') ? document.getElementById('cpPlanModalNote').value.trim() : '';
+
+    if (!modelCode) {
+      var msgModel = (typeof t === 'function') ? t('msg_err_select_order_or_model', 'Vui lòng chọn đơn hàng hoặc nhập Model Code.') : 'Vui lòng chọn đơn hàng hoặc nhập Model Code.';
+      alert(msgModel);
+      return;
+    }
+    if (totalKg <= 0) {
+      var msgWeight = (typeof t === 'function') ? t('msg_err_plan_weight_gt_zero', 'Khối lượng lập kế hoạch phải lớn hơn 0 kg.') : 'Khối lượng lập kế hoạch phải lớn hơn 0 kg.';
+      alert(msgWeight);
+      return;
+    }
+
+    closeCpPlanModal();
+    var msgSaving = (typeof t === 'function') ? t('msg_saving_plan', 'Đang lưu kế hoạch tờ gạch...') : 'Đang lưu kế hoạch tờ gạch...';
+    showCpPlanProcessing(msgSaving);
+
+    var modalFixedEtd = document.getElementById('cpPlanModalFixedEtd') ? document.getElementById('cpPlanModalFixedEtd').value : '';
+    var items = [];
+    if (cpPlanState.selectedPlanBulk && cpPlanState.selectedPlanBulk.items && cpPlanState.selectedPlanBulk.items.length > 0) {
+      items = cpPlanState.selectedPlanBulk.items.map(function(it) {
+        var itKg = Number(it.weightKg || it.planWeightKg || 0);
+        var itBatches = Number(it.batches || it.planBatches || Math.ceil(itKg / divisor)) || 1;
+        return {
+          slipNo: it.slipNo,
+          fixedEtd: it.fixedEtd || modalFixedEtd,
+          weightKg: itKg,
+          planWeightKg: itKg,
+          batches: itBatches,
+          planBatches: itBatches,
+          batchType: batchType,
+          modelCode: it.modelCode || modelCode,
+          pantoneCode: it.pantoneCode || pantoneCode,
+          separator: it.separator || separator
+        };
+      });
+    } else if (singleSlip) {
+      var singleBatches = Math.ceil(totalKg / divisor) || 1;
+      items = [{
+        slipNo: singleSlip,
+        fixedEtd: modalFixedEtd,
+        weightKg: totalKg,
+        planWeightKg: totalKg,
+        batches: singleBatches,
+        planBatches: singleBatches,
+        batchType: batchType,
+        modelCode: modelCode,
+        pantoneCode: pantoneCode,
+        separator: separator
+      }];
+    } else if (slips) {
+      var slipList = String(slips).split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      var eachKg = slipList.length > 0 ? (totalKg / slipList.length) : totalKg;
+      var eachBatches = Math.ceil(eachKg / divisor) || 1;
+      slipList.forEach(function(sl) {
+        items.push({
+          slipNo: sl,
+          fixedEtd: modalFixedEtd,
+          weightKg: eachKg,
+          planWeightKg: eachKg,
+          batches: eachBatches,
+          planBatches: eachBatches,
+          batchType: batchType,
+          modelCode: modelCode,
+          pantoneCode: pantoneCode,
+          separator: separator
+        });
+      });
+    }
+
+    var payload = {
+      planDate: planDate,
+      shift: shift,
+      modelCode: modelCode,
+      pantoneCode: pantoneCode,
+      separator: separator,
+      slips: slips,
+      slipNos: slips,
+      fixedEtd: modalFixedEtd,
+      items: items,
+      orders: items,
+      batchType: batchType,
+      planWeightKg: totalKg,
+      note: note
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideCpPlanProcessing();
+        if (res && res.status) {
+          var msgSuccess = (typeof t === 'function') ? t('msg_plan_created_success', 'Lập kế hoạch tờ gạch thành công: ') : 'Lập kế hoạch tờ gạch thành công: ';
+          alert(msgSuccess + (res.planId || ''));
+          clearCpPlanSelectedRows();
+          loadCpPlanningData();
+        } else {
+          var msgFailed = (typeof t === 'function') ? t('msg_plan_create_failed', 'Lỗi lập kế hoạch: ') : 'Lỗi lập kế hoạch: ';
+          alert(msgFailed + (res ? res.message : 'Không xác định'));
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideCpPlanProcessing();
+        var msgSys = (typeof t === 'function') ? t('msg_system_error', 'Lỗi hệ thống: ') : 'Lỗi hệ thống: ';
+        alert(msgSys + err.message);
+      })
+      .saveCpProductionPlan(token, payload);
+  }
+
+  function renderCpPlanTable(plans) {
+    var tbody = document.getElementById('cpPlanTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    var activePantone = cpPlanState.activePlanPantoneTab || 'ALL';
+    var filtered = (plans || []).filter(function(p) {
+      var matchModel = cpPlanState.activePlanModelTab ? (p.modelCode === cpPlanState.activePlanModelTab) : true;
+      if (!matchModel) return false;
+      if (activePantone && activePantone !== 'ALL') {
+        var pPantone = String(p.pantoneCode || '-').trim();
+        if (pPantone !== activePantone) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      var noPlanMsg = typeof t === 'function' ? t('msg_no_plans_for_model', 'Chưa có tờ gạch nào cho Model này.') : 'Chưa có tờ gạch nào cho Model này.';
+      tbody.innerHTML = `<tr><td colspan="14" style="padding:20px; color:#94a3b8; text-align:center;">${noPlanMsg}</td></tr>`;
+      return;
+    }
+
+    var titleView = (typeof t === 'function') ? t('title_view_detail', 'Xem chi tiết') : 'Xem chi tiết';
+    var titlePrint = (typeof t === 'function') ? t('title_print_sheet', 'In tờ gạch A4') : 'In tờ gạch A4';
+    var titleDelete = (typeof t === 'function') ? t('title_delete_sheet', 'Xóa tờ gạch') : 'Xóa tờ gạch';
+    var uBatches = (typeof t === 'function') ? t('unit_batches', 'mẻ') : 'mẻ';
+
+    filtered.forEach(function(p) {
+      var tr = document.createElement('tr');
+      var bTypeBadge = (p.batchType === 'L')
+        ? '<span style="background:#e0f2fe; color:#0284c7; padding:2px 8px; border-radius:10px; font-weight:700;">SIZE L</span>'
+        : '<span style="background:#f3e8ff; color:#7c3aed; padding:2px 8px; border-radius:10px; font-weight:700;">SIZE S</span>';
+
+      var bDiv = (p.batchType === 'S') ? 35 : 70;
+      var pBatches = p.totalBatches || p.planBatches || (p.batchType === 'S' ? p.planBatchS : p.planBatchL) || Math.ceil((p.planWeightKg || 0) / bDiv);
+
+      tr.innerHTML = `
+        <td><strong style="font-family:monospace; color:#0284c7;">${p.planId}</strong></td>
+        <td>${p.planDate || '-'}</td>
+        <td><strong>${p.shift || 'Ca A'}</strong></td>
+        <td><strong>${p.modelCode}</strong></td>
+        <td>${p.pantoneCode || '-'}</td>
+        <td>${p.separator || '-'}</td>
+        <td>${bTypeBadge}</td>
+        <td><strong>${pBatches} ${uBatches}</strong></td>
+        <td style="color:#059669; font-weight:800;">${Number(p.planWeightKg || 0).toLocaleString()} kg</td>
+        <td style="font-size:12px; font-weight:700; color:#1e293b;">${p.slipNos || '-'}</td>
+        <td style="font-size:12px; color:#0284c7; font-weight:700;">${p.fixedEtd || '-'}</td>
+        <td style="font-size:12px; color:#64748b;">${p.note || '-'}</td>
+        <td style="font-size:12px;">${p.createdBy || '-'}</td>
+        <td>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="cp-plan-btn cp-plan-btn-outline" style="padding:4px 8px; font-size:11px;" onclick="openCpPlanDetailModal('${p.planId}')" title="${titleView}">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+            <button type="button" class="cp-plan-btn cp-plan-btn-outline" style="padding:4px 8px; font-size:11px;" onclick="printSingleJobSheet('${p.planId}')" title="${titlePrint}">
+              <i class="fa-solid fa-print"></i>
+            </button>
+            <button type="button" class="cp-plan-btn cp-plan-btn-outline" style="padding:4px 8px; font-size:11px; color:#ef4444;" onclick="deleteCpPlanRecord('${p.planId}')" title="${titleDelete}">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function openCpPlanDetailModal(planId) {
+    var plans = (cpPlanState.planningData && cpPlanState.planningData.plans) || [];
+    var p = plans.find(function(item) { return item.planId === planId; });
+    if (!p) return;
+
+    var modal = document.getElementById('cpPlanDetailModal');
+    var content = document.getElementById('cpPlanDetailContent');
+    if (!modal || !content) return;
+
+    var bDiv = (p.batchType === 'S') ? 35 : 70;
+    var numBatches = p.totalBatches || p.planBatches || (p.batchType === 'S' ? p.planBatchS : p.planBatchL) || Math.ceil((p.planWeightKg || 0) / bDiv);
+    var uBatches = (typeof t === 'function') ? t('unit_batches', 'mẻ') : 'mẻ';
+
+    var lblPlanId = (typeof t === 'function') ? t('lbl_plan_id_title', 'Mã Tờ Gạch:') : 'Mã Tờ Gạch:';
+    var lblPlanDate = (typeof t === 'function') ? t('lbl_plan_date', 'Ngày Kế Hoạch:') : 'Ngày Kế Hoạch:';
+    var lblWorkShift = (typeof t === 'function') ? t('lbl_work_shift', 'Ca Làm Việc:') : 'Ca Làm Việc:';
+    var lblModel = (typeof t === 'function') ? t('col_model', 'Model Code:') : 'Model Code:';
+    var lblPantone = (typeof t === 'function') ? t('col_pantone', 'Pantone Code:') : 'Pantone Code:';
+    var lblBatchSize = (typeof t === 'function') ? t('lbl_batch_size', 'Kích Cỡ:') : 'Kích Cỡ:';
+    var lblTotalWeight = (typeof t === 'function') ? t('lbl_total_plan_weight', 'Tổng Khối Lượng:') : 'Tổng Khối Lượng:';
+    var lblEstBatches = (typeof t === 'function') ? t('lbl_est_batches', 'Số Mẻ Dự Kiến:') : 'Số Mẻ Dự Kiến:';
+    var lblOrderName = (typeof t === 'function') ? t('col_order_name', 'Đơn Hàng:') : 'Đơn Hàng:';
+    var lblNote = (typeof t === 'function') ? t('lbl_plan_note', 'Ghi Chú:') : 'Ghi Chú:';
+
+    content.innerHTML = `
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:14px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+          <div><strong>${lblPlanId}</strong> <span style="color:#0284c7; font-weight:800; font-family:monospace;">${p.planId}</span></div>
+          <div><strong>${lblPlanDate}</strong> ${p.planDate || '-'}</div>
+          <div><strong>${lblWorkShift}</strong> ${p.shift || 'Ca A'}</div>
+          <div><strong>${lblModel}</strong> <strong>${p.modelCode}</strong></div>
+          <div><strong>${lblPantone}</strong> ${p.pantoneCode || '-'}</div>
+          <div><strong>${lblBatchSize}</strong> SIZE ${p.batchType || 'L'}</div>
+          <div><strong>${lblTotalWeight}</strong> <strong style="color:#059669;">${Number(p.planWeightKg || 0).toLocaleString()} kg</strong></div>
+          <div><strong>${lblEstBatches}</strong> <strong>${numBatches} ${uBatches} (${bDiv}kg/${uBatches})</strong></div>
+          <div><strong>${lblOrderName}</strong> ${p.slipNos || '-'}</div>
+          <div><strong>${lblNote}</strong> ${p.note || '-'}</div>
+        </div>
+      </div>
+    `;
+
+    modal.setAttribute('data-cur-plan-id', planId);
+    if (typeof applyTranslations === 'function') applyTranslations(modal);
+    modal.style.display = 'flex';
+  }
+
+  function closeCpPlanDetailModal() {
+    var modal = document.getElementById('cpPlanDetailModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function printSingleJobSheet(planId) {
+    openCpPlanDetailModal(planId);
+    printCpJobSheetFromModal();
+  }
+
+  function printCpJobSheetFromModal() {
+    var modal = document.getElementById('cpPlanDetailModal');
+    var planId = modal ? modal.getAttribute('data-cur-plan-id') : '';
+    var plans = (cpPlanState.planningData && cpPlanState.planningData.plans) || [];
+    var p = plans.find(function(item) { return item.planId === planId; });
+    if (!p) return;
+
+    var iframe = document.getElementById('cpPlanHiddenIframe');
+    if (!iframe) return;
+
+    var bDiv = (p.batchType === 'S') ? 35 : 70;
+    var numBatches = p.totalBatches || p.planBatches || (p.batchType === 'S' ? p.planBatchS : p.planBatchL) || Math.ceil((p.planWeightKg || 0) / bDiv);
+    var uBatches = (typeof t === 'function') ? t('unit_batches', 'mẻ') : 'mẻ';
+    var docTitle = (typeof t === 'function') ? t('print_sheet_doc_title', 'Tờ Gạch Sản Xuất - ') : 'Tờ Gạch Sản Xuất - ';
+    var mainTitle = (typeof t === 'function') ? t('print_sheet_main_title', 'TỜ GẠCH KẾ HOẠCH SẢN XUẤT COMPOUND') : 'TỜ GẠCH KẾ HOẠCH SẢN XUẤT COMPOUND';
+    var subCompany = (typeof t === 'function') ? t('print_sheet_sub_company', 'YUSUNG ADVANCED TECH • PHÂN HỆ SẢN XUẤT COMPOUND') : 'YUSUNG ADVANCED TECH • PHÂN HỆ SẢN XUẤT COMPOUND';
+
+    var colNo = (typeof t === 'function') ? t('print_col_no', 'STT') : 'STT';
+    var colBatchDetail = (typeof t === 'function') ? t('print_col_batch_detail', 'Chi Tiết Mẻ Luyện') : 'Chi Tiết Mẻ Luyện';
+    var colSpec = (typeof t === 'function') ? t('print_col_spec', 'Quy Cách') : 'Quy Cách';
+    var colCompleted = (typeof t === 'function') ? t('print_col_completed', 'Hoàn Thành') : 'Hoàn Thành';
+    var colSign = (typeof t === 'function') ? t('print_col_sign', 'Ký Nhận') : 'Ký Nhận';
+    var batchPrefix = (typeof t === 'function') ? t('print_batch_prefix', 'Mẻ số') : 'Mẻ số';
+
+    var lblPlanId = (typeof t === 'function') ? t('col_plan_id', 'Mã Kế Hoạch:') : 'Mã Kế Hoạch:';
+    var lblPlanDate = (typeof t === 'function') ? t('col_plan_date', 'Ngày SX:') : 'Ngày SX:';
+    var lblWorkShift = (typeof t === 'function') ? t('lbl_work_shift', 'Ca Làm Việc:') : 'Ca Làm Việc:';
+    var lblModel = (typeof t === 'function') ? t('col_model', 'Model Code:') : 'Model Code:';
+    var lblPantone = (typeof t === 'function') ? t('col_pantone', 'Pantone Code:') : 'Pantone Code:';
+    var lblBatchSize = (typeof t === 'function') ? t('lbl_batch_size_ls', 'Kích Cỡ Mẻ:') : 'Kích Cỡ Mẻ:';
+    var lblTotalWeight = (typeof t === 'function') ? t('lbl_total_plan_weight', 'Tổng Khối Lượng:') : 'Tổng Khối Lượng:';
+    var lblEstBatches = (typeof t === 'function') ? t('lbl_est_batches', 'Số Mẻ Dự Kiến:') : 'Số Mẻ Dự Kiến:';
+    var lblOrderName = (typeof t === 'function') ? t('col_order_name', 'Đơn Hàng:') : 'Đơn Hàng:';
+
+    var rowsHtml = '';
+    for (var i = 1; i <= numBatches; i++) {
+      rowsHtml += `
+        <tr>
+          <td style="text-align:center; padding:6px; border:1px solid #000;">${i}</td>
+          <td style="padding:6px; border:1px solid #000; font-weight:bold;">${batchPrefix} ${i} (SIZE ${p.batchType || 'L'})</td>
+          <td style="text-align:center; padding:6px; border:1px solid #000;">70 kg</td>
+          <td style="text-align:center; padding:6px; border:1px solid #000;">[ &nbsp; ]</td>
+          <td style="padding:6px; border:1px solid #000;"></td>
+        </tr>
+      `;
+    }
+
+    var html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>${docTitle} ${p.planId}</title>
+        <style>
+          @page { size: A4 portrait; margin: 15mm; }
+          body { font-family: Arial, sans-serif; font-size: 13px; color: #000; margin: 0; }
+          .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
+          .title { font-size: 20px; font-weight: bold; text-transform: uppercase; }
+          .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; font-size: 13px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+          th { background: #eee; padding: 8px; border: 1px solid #000; text-align: left; }
+          td { border: 1px solid #000; padding: 6px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div class="title">${mainTitle}</div>
+          <div style="font-size:12px; margin-top:4px;">${subCompany}</div>
+        </div>
+        <div class="meta">
+          <div><strong>${lblPlanId}</strong> ${p.planId}</div>
+          <div><strong>${lblPlanDate}</strong> ${p.planDate || '-'}</div>
+          <div><strong>${lblWorkShift}</strong> ${p.shift || 'Ca A'}</div>
+          <div><strong>${lblModel}</strong> ${p.modelCode}</div>
+          <div><strong>${lblPantone}</strong> ${p.pantoneCode || '-'}</div>
+          <div><strong>${lblBatchSize}</strong> SIZE ${p.batchType || 'L'}</div>
+          <div><strong>${lblTotalWeight}</strong> ${Number(p.planWeightKg || 0).toLocaleString()} kg</div>
+          <div><strong>${lblEstBatches}</strong> ${numBatches} ${uBatches}</div>
+          <div style="grid-column: span 2;"><strong>${lblOrderName}</strong> ${p.slipNos || '-'}</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px; text-align:center;">${colNo}</th>
+              <th>${colBatchDetail}</th>
+              <th style="width:90px; text-align:center;">${colSpec}</th>
+              <th style="width:80px; text-align:center;">${colCompleted}</th>
+              <th style="width:120px;">${colSign}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(html);
+    iframe.contentDocument.close();
+
+    setTimeout(function() {
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      } catch(err) {
+        window.print();
+      }
+    }, 250);
+  }
+
+  function deleteCpPlanRecord(planId) {
+    var confirmMsg = (typeof t === 'function')
+      ? t('confirm_delete_plan', 'Bạn có chắc chắn muốn xóa tờ gạch kế hoạch {planId}?').replace('{planId}', planId)
+      : ('Bạn có chắc chắn muốn xóa tờ gạch kế hoạch ' + planId + '?');
+    if (!confirm(confirmMsg)) return;
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+
+    var msgDeleting = (typeof t === 'function') ? t('msg_deleting_plan', 'Đang xóa tờ gạch...') : 'Đang xóa tờ gạch...';
+    showCpPlanProcessing(msgDeleting);
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideCpPlanProcessing();
+        if (res && res.status) {
+          var msgDelSuccess = (typeof t === 'function') ? t('msg_plan_deleted_success', 'Đã xóa tờ gạch thành công.') : 'Đã xóa tờ gạch thành công.';
+          alert(msgDelSuccess);
+          loadCpPlanningData();
+        } else {
+          var msgDelFailed = (typeof t === 'function') ? t('msg_plan_delete_failed', 'Lỗi xóa tờ gạch: ') : 'Lỗi xóa tờ gạch: ';
+          alert(msgDelFailed + (res ? res.message : 'Không xác định'));
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideCpPlanProcessing();
+        var msgSysErr = (typeof t === 'function') ? t('msg_system_error', 'Lỗi hệ thống: ') : 'Lỗi hệ thống: ';
+        alert(msgSysErr + err.message);
+      })
+      .deleteCpProductionPlan(token, planId);
+  }
+
+  // Lắng nghe sự kiện chuyển đổi ngôn ngữ
+  window.addEventListener('erpLanguageChanged', function() {
+    var activeNav = document.querySelector('.nav a[data-page="cp-planning"].active');
+    var page = document.getElementById('mainContent');
+    if (activeNav && page) {
+      if (typeof setText === 'function') {
+        setText('pageTitle', typeof t === 'function' ? t('nav_cp_planning', 'Production Planning (CP)') : 'Production Planning (CP)');
+      }
+      if (typeof applyTranslations === 'function') {
+        applyTranslations(document.getElementById('cpCreatePlanModal'));
+        applyTranslations(document.getElementById('cpPlanDetailModal'));
+        applyTranslations(page);
+      }
+      if (cpPlanState.planningData) {
+        renderCpPlanModelTabs(cpPlanState.planningData.modelTabs || []);
+        renderCpPlanPantoneTabs();
+        renderCpPlanRemainOrders();
+        renderCpPlanTable(cpPlanState.planningData.plans || []);
+      }
+    }
+  });
+</script>
+

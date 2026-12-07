@@ -83,12 +83,29 @@ const SPA_ROUTES = [
   '/dashboard',
   '/login',
   '/master-data',
+  '/user-management',
   '/sales-order',
   '/order-list',
   '/shipping-list',
   '/order-balance',
   '/order-report',
-  '/shipping-report'
+  '/shipping-report',
+  '/compound',
+  '/compound-order',
+  '/compound-report',
+  '/cp-planning',
+  '/cp-production',
+  '/cp-outbound',
+  '/cp-inventory',
+  '/cp-info',
+  '/cp-barcode',
+  '/cp-report',
+  '/production-planning',
+  '/ip-production',
+  '/production-info',
+  '/barcode-production',
+  '/tm-production',
+  '/tm-report'
 ];
 
 app.get(SPA_ROUTES, async (req, res) => {

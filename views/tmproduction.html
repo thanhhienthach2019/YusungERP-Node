@@ -1,0 +1,2294 @@
+<!-- ============================================================
+     TM MANUFACTURING - TRIMMING PRODUCTION MODULE (TM_MM)
+     Phân hệ Quản Lý Sản Xuất Cắt Biên (Xưởng D & Gia Công Ngoài)
+     ============================================================ -->
+
+<style>
+/* ============================================================
+   TM MANUFACTURING STYLES
+   ============================================================ */
+.tm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #1e293b;
+  font-family: inherit;
+  padding-bottom: 40px;
+  width: 100%;
+}
+
+body.theme-dark .tm-page {
+  color: #f1f5f9;
+}
+
+/* Header Bar */
+.tm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #ffffff;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+body.theme-dark .tm-header {
+  background: #111c2e !important;
+  border-color: #24344d !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+.tm-title-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tm-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.tm-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+body.theme-dark .tm-title {
+  color: #f8fafc;
+}
+
+.tm-subtitle {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+body.theme-dark .tm-subtitle {
+  color: #94a3b8;
+}
+
+.tm-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.tm-btn-primary {
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+.tm-btn-primary:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.tm-btn-success {
+  background: #059669;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+}
+.tm-btn-success:hover {
+  background: #047857;
+  transform: translateY(-1px);
+}
+
+.tm-btn-indigo {
+  background: #6366f1;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+}
+.tm-btn-indigo:hover {
+  background: #4f46e5;
+  transform: translateY(-1px);
+}
+
+.tm-btn-outline {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+.tm-btn-outline:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+body.theme-dark .tm-btn-outline {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+body.theme-dark .tm-btn-outline:hover {
+  background: #27354a;
+  border-color: #475569;
+  color: #fff;
+}
+
+.tm-btn-danger {
+  background: #ef4444;
+  color: #fff;
+}
+.tm-btn-danger:hover {
+  background: #dc2626;
+}
+
+/* KPI Summary Cards */
+.tm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.tm-kpi-card {
+  background: #ffffff;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  position: relative;
+  overflow: hidden;
+}
+
+body.theme-dark .tm-kpi-card {
+  background: #111c2e !important;
+  border-color: #24344d !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+.tm-kpi-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tm-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+body.theme-dark .tm-kpi-label {
+  color: #94a3b8;
+}
+
+.tm-kpi-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+body.theme-dark .tm-kpi-value {
+  color: #f8fafc;
+}
+
+.tm-kpi-sub {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body.theme-dark .tm-kpi-sub {
+  color: #94a3b8;
+}
+
+.tm-kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.tm-kpi-in {
+  background: rgba(14, 165, 233, 0.12);
+  color: #0284c7;
+}
+.tm-kpi-out {
+  background: rgba(99, 102, 241, 0.12);
+  color: #6366f1;
+}
+.tm-kpi-return {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+.tm-kpi-balance {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+}
+
+body.theme-dark .tm-kpi-in {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38bdf8 !important;
+}
+body.theme-dark .tm-kpi-out {
+  background: rgba(129, 140, 248, 0.16) !important;
+  color: #818cf8 !important;
+}
+body.theme-dark .tm-kpi-return {
+  background: rgba(52, 211, 153, 0.16) !important;
+  color: #34d399 !important;
+}
+body.theme-dark .tm-kpi-balance {
+  background: rgba(251, 191, 36, 0.16) !important;
+  color: #fbbf24 !important;
+}
+
+/* Tabs Navigation */
+.tm-tabs-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  overflow-x: auto;
+}
+
+body.theme-dark .tm-tabs-nav {
+  background: #0f172a !important;
+  border-color: #24344d !important;
+}
+
+.tm-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+body.theme-dark .tm-tab-btn {
+  color: #94a3b8;
+}
+
+.tm-tab-btn:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+body.theme-dark .tm-tab-btn:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tm-tab-btn.active {
+  background: #ffffff;
+  color: #2563eb;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+body.theme-dark .tm-tab-btn.active {
+  background: #1e293b;
+  color: #38bdf8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.tm-tab-badge {
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+body.theme-dark .tm-tab-badge {
+  background: #334155;
+  color: #cbd5e1;
+}
+
+.tm-tab-btn.active .tm-tab-badge {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+
+body.theme-dark .tm-tab-btn.active .tm-tab-badge {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+/* Card Container */
+.tm-card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+body.theme-dark .tm-card {
+  background: #111c2e !important;
+  border-color: #24344d !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Grid Toolbar */
+.tm-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tm-toolbar-left,
+.tm-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tm-hint-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+body.theme-dark .tm-hint-badge {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+/* Interactive Grid Table */
+.tm-table-wrap {
+  position: relative;
+  overflow: auto;
+  max-height: calc(100vh - 270px);
+  min-height: 520px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+body.theme-dark .tm-table-wrap {
+  border-color: #24344d;
+  background: #0d1524;
+}
+
+.tm-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  font-size: 12px;
+}
+
+.tm-table th,
+.tm-table td {
+  padding: 0;
+  border-right: 1px solid #edf1f5;
+  border-bottom: 1px solid #edf1f5;
+  white-space: nowrap;
+}
+
+body.theme-dark .tm-table th,
+body.theme-dark .tm-table td {
+  border-right-color: #1e2c40;
+  border-bottom-color: #1e2c40;
+}
+
+/* Sticky Header */
+.tm-table th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 6px 8px;
+  text-align: center;
+  height: 38px;
+  user-select: none;
+}
+
+body.theme-dark .tm-table th {
+  background: #162235 !important;
+  color: #cbd5e1 !important;
+}
+
+.tm-size-th {
+  min-width: 62px;
+  width: 62px;
+  max-width: 62px;
+  padding: 3px 2px !important;
+  line-height: 1.15;
+  text-align: center !important;
+}
+
+.tm-size-num {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0284c7;
+}
+
+body.theme-dark .tm-size-num {
+  color: #38bdf8;
+}
+
+.tm-size-mm {
+  font-size: 9px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+body.theme-dark .tm-size-mm {
+  color: #94a3b8;
+}
+
+/* Sticky First Columns */
+.tm-col-select,
+.tm-cell-select {
+  position: sticky !important;
+  left: 0 !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  z-index: 12 !important;
+  background: #ffffff;
+  text-align: center;
+}
+
+body.theme-dark .tm-col-select,
+body.theme-dark .tm-cell-select {
+  background: #111c2e !important;
+}
+
+.tm-table th.tm-col-select {
+  z-index: 15 !important;
+  background: #f8fafc !important;
+}
+
+body.theme-dark .tm-table th.tm-col-select {
+  background: #162235 !important;
+}
+
+.tm-col-no,
+.tm-cell-no {
+  position: sticky !important;
+  left: 38px !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  z-index: 12 !important;
+  background: #ffffff;
+  text-align: center;
+  font-weight: 700;
+  color: #64748b;
+}
+
+body.theme-dark .tm-col-no,
+body.theme-dark .tm-cell-no {
+  background: #111c2e !important;
+  color: #94a3b8;
+}
+
+.tm-table th.tm-col-no {
+  z-index: 15 !important;
+  background: #f8fafc !important;
+}
+
+body.theme-dark .tm-table th.tm-col-no {
+  background: #162235 !important;
+}
+
+/* Cell Inputs */
+.tm-cell-input {
+  width: 100%;
+  height: 34px;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  color: inherit;
+}
+
+select.tm-cell-input {
+  cursor: pointer;
+  background-color: transparent;
+}
+
+select.tm-cell-input option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body.theme-dark select.tm-cell-input {
+  background-color: transparent;
+  color: #f8fafc !important;
+}
+
+body.theme-dark select.tm-cell-input option {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+.tm-cell-input:focus {
+  background: #eef6ff !important;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+}
+
+body.theme-dark .tm-cell-input:focus {
+  background: rgba(59, 130, 246, 0.18) !important;
+  box-shadow: inset 0 0 0 2px #38bdf8;
+  color: #ffffff;
+}
+
+body.theme-dark select.tm-cell-input:focus {
+  background-color: #162235 !important;
+  color: #ffffff !important;
+}
+
+/* Combo Dropdown Cells */
+.tm-combo-cell {
+  position: relative;
+  padding: 0 !important;
+}
+
+.tm-combo {
+  width: 100%;
+  height: 34px;
+  border: 0;
+  outline: none;
+  padding: 6px 26px 6px 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tm-combo:focus {
+  background: #eef6ff !important;
+  box-shadow: inset 0 0 0 2px #3b82f6 !important;
+  cursor: text;
+}
+
+body.theme-dark .tm-combo:focus {
+  background: rgba(59, 130, 246, 0.2) !important;
+  box-shadow: inset 0 0 0 2px #38bdf8 !important;
+  color: #ffffff !important;
+}
+
+.tm-combo-arrow {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: #94a3b8;
+  pointer-events: none;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.tm-combo:focus + .tm-combo-arrow {
+  color: #3b82f6;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+body.theme-dark .tm-combo:focus + .tm-combo-arrow {
+  color: #38bdf8;
+}
+
+/* Validation Invalid Cell - Matching OrderList Exactly */
+.tm-combo-cell.tm-invalid,
+.tm-invalid {
+  background: #fff1f2 !important;
+  box-shadow: inset 0 0 0 2px #ef4444 !important;
+  cursor: help;
+}
+
+body.theme-dark .tm-combo-cell.tm-invalid,
+body.theme-dark .tm-invalid {
+  background: rgba(239, 68, 68, 0.25) !important;
+  box-shadow: inset 0 0 0 2px #ef4444 !important;
+}
+
+.tm-combo-cell.tm-invalid .tm-combo,
+.tm-invalid input {
+  background: transparent !important;
+  color: #b91c1c !important;
+}
+
+body.theme-dark .tm-combo-cell.tm-invalid .tm-combo,
+body.theme-dark .tm-invalid input {
+  color: #fca5a5 !important;
+}
+
+.tm-combo-cell.tm-invalid::after {
+  content: "!";
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tm-cell-size {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-cell-total {
+  background: #f8fafc;
+  font-weight: 800;
+  text-align: right;
+  padding: 6px 10px;
+  color: #0f172a;
+}
+
+body.theme-dark .tm-cell-total {
+  background: #162235;
+  color: #f8fafc;
+}
+
+/* Sticky Footer for Grand Total */
+.tm-table tfoot th,
+.tm-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: #e2e8f0;
+  font-weight: 800;
+  color: #0f172a;
+  border-top: 2px solid #cbd5e1;
+  padding: 6px 8px;
+  height: 36px;
+}
+
+body.theme-dark .tm-table tfoot th,
+body.theme-dark .tm-table tfoot td {
+  background: #162235 !important;
+  color: #f8fafc !important;
+  border-top-color: #24344d;
+}
+
+.tm-table tfoot .tm-col-select,
+.tm-table tfoot .tm-col-no {
+  z-index: 15 !important;
+  background: #e2e8f0 !important;
+}
+
+body.theme-dark .tm-table tfoot .tm-col-select,
+body.theme-dark .tm-table tfoot .tm-col-no {
+  background: #162235 !important;
+}
+
+/* Modal Styling */
+.tm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tm-modal-content {
+  background: #ffffff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 680px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.theme-dark .tm-modal-content {
+  background: #111c2e;
+  border-color: #24344d;
+  color: #f8fafc;
+}
+
+.tm-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+body.theme-dark .tm-modal-header {
+  border-bottom-color: #24344d;
+}
+
+.tm-modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.tm-modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+body.theme-dark .tm-modal-footer {
+  border-top-color: #24344d;
+}
+
+.tm-textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  font-family: monospace;
+  font-size: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  outline: none;
+  resize: vertical;
+}
+
+body.theme-dark .tm-textarea {
+  background: #0d1524;
+  border-color: #24344d;
+  color: #f8fafc;
+}
+
+/* History Filters Bar */
+.tm-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+body.theme-dark .tm-filter-bar {
+  background: #0f172a;
+  border-color: #24344d;
+}
+
+.tm-filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tm-filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+body.theme-dark .tm-filter-label {
+  color: #94a3b8;
+}
+
+.tm-input-sm {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 12px;
+  outline: none;
+  background: #ffffff;
+  color: inherit;
+}
+
+body.theme-dark .tm-input-sm {
+  background: #111c2e;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.tm-badge-type {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.tm-badge-in-int {
+  background: rgba(14, 165, 233, 0.15);
+  color: #0284c7;
+}
+.tm-badge-out-int {
+  background: rgba(99, 102, 241, 0.15);
+  color: #6366f1;
+}
+.tm-badge-in-out {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+.tm-badge-out-out {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+/* Loading Overlay */
+#tmLoadingOverlay {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 10000;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+}
+</style>
+
+<!-- TM Production Container Root -->
+<div id="tmProductionRoot" style="display: none; width: 100%;">
+  <!-- Injected via JavaScript renderTmProductionPage() -->
+</div>
+
+<!-- TM Excel Paste Modal -->
+<div id="tmExcelModal" class="tm-modal-overlay" style="display: none;">
+  <div class="tm-modal-content">
+    <div class="tm-modal-header">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-file-excel" style="color: #10b981; font-size: 20px;"></i>
+        <h3 style="margin: 0; font-size: 16px; font-weight: 800;" data-i18n="tm_excel_modal_title">Dán Dữ Liệu Từ Excel</h3>
+      </div>
+      <button type="button" class="tm-btn tm-btn-outline" onclick="closeTmExcelModal()" style="padding: 4px 10px;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="tm-modal-body">
+      <p style="font-size: 12px; color: #64748b; margin: 0;" data-i18n="tm_excel_modal_desc">
+        Copy các cột từ Excel (Ngày, Ca, Xưởng/Đối tác, Model, Pantone, Separator, Ghi chú, Size 1..15) rồi paste vào ô dưới:
+      </p>
+      <textarea id="tmExcelTextarea" class="tm-textarea" placeholder="Dán (Ctrl + V) dữ liệu bảng Excel vào đây..."></textarea>
+      <div style="font-size: 11px; color: #0284c7; background: rgba(2, 132, 199, 0.08); padding: 8px 12px; border-radius: 8px;" data-i18n="tm_excel_modal_tip">
+        <i class="fa-solid fa-lightbulb"></i> Mẹo: Bạn cũng có thể click trực tiếp vào bất kỳ ô nào trên bảng và nhấn <b>Ctrl + V</b> mà không cần mở form này!
+      </div>
+    </div>
+    <div class="tm-modal-footer">
+      <button type="button" class="tm-btn tm-btn-outline" onclick="closeTmExcelModal()" data-i18n="tm_btn_cancel">Hủy</button>
+      <button type="button" class="tm-btn tm-btn-primary" onclick="importFromTmExcelModal()">
+        <i class="fa-solid fa-download"></i> <span data-i18n="tm_excel_modal_btn_import">Đưa Vào Bảng</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TM New Partner Modal -->
+<div id="tmPartnerModal" class="tm-modal-overlay" style="display: none;">
+  <div class="tm-modal-content" style="max-width: 480px;">
+    <div class="tm-modal-header">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-handshake" style="color: #6366f1; font-size: 20px;"></i>
+        <h3 style="margin: 0; font-size: 16px; font-weight: 800;" data-i18n="tm_modal_partner_title">Thêm Đối Tác Cắt Biên Ngoài</h3>
+      </div>
+      <button type="button" class="tm-btn tm-btn-outline" onclick="closeTmPartnerModal()" style="padding: 4px 10px;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="tm-modal-body">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label style="font-size: 12px; font-weight: 700;" data-i18n="tm_modal_partner_name">Tên Nhà Đối Tác / Xưởng Gia Công: *</label>
+        <input type="text" id="tmNewPartnerName" class="tm-input-sm" placeholder="VD: Cơ sở Cắt Biên Phát Đạt" required>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label style="font-size: 12px; font-weight: 700;" data-i18n="tm_modal_partner_phone">Số Điện Thoại:</label>
+        <input type="text" id="tmNewPartnerPhone" class="tm-input-sm" placeholder="VD: 0908 123 456">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label style="font-size: 12px; font-weight: 700;" data-i18n="tm_modal_partner_address">Địa Chỉ / Khu Vực:</label>
+        <input type="text" id="tmNewPartnerAddress" class="tm-input-sm" placeholder="VD: TP. Tân Uyên, Bình Dương">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label style="font-size: 12px; font-weight: 700;" data-i18n="tm_modal_partner_notes">Ghi Chú:</label>
+        <input type="text" id="tmNewPartnerNotes" class="tm-input-sm" placeholder="VD: Gia công chuyên đế IP chất lượng cao">
+      </div>
+    </div>
+    <div class="tm-modal-footer">
+      <button type="button" class="tm-btn tm-btn-outline" onclick="closeTmPartnerModal()" data-i18n="tm_btn_cancel">Hủy</button>
+      <button type="button" class="tm-btn tm-btn-success" onclick="saveNewTmPartner()">
+        <i class="fa-solid fa-check"></i> <span data-i18n="tm_btn_save_partner">Lưu Đối Tác</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TM Loading Notification -->
+<div id="tmLoadingOverlay" style="display: none;">
+  <i class="fa-solid fa-spinner fa-spin" style="color: #38bdf8;"></i>
+  <span id="tmLoadingText">Đang tải dữ liệu TM Manufacturing...</span>
+</div>
+
+<script>
+/**
+ * ============================================================
+ * TM PRODUCTION JAVASCRIPT CONTROLLER
+ * ============================================================
+ */
+/**
+ * Standard 29 sizes for immediate shell rendering
+ */
+var TM_STANDARD_SIZES = [
+  { size: "1", mm: "160" }, { size: "1.5", mm: "165" }, { size: "2", mm: "170" }, { size: "2.5", mm: "175" },
+  { size: "3", mm: "180" }, { size: "3.5", mm: "185" }, { size: "4", mm: "190" }, { size: "4.5", mm: "195" },
+  { size: "5", mm: "200" }, { size: "5.5", mm: "205" }, { size: "6", mm: "210" }, { size: "6.5", mm: "215" },
+  { size: "7", mm: "220" }, { size: "7.5", mm: "225" }, { size: "8", mm: "230" }, { size: "8.5", mm: "235" },
+  { size: "9", mm: "240" }, { size: "9.5", mm: "245" }, { size: "10", mm: "250" }, { size: "10.5", mm: "255" },
+  { size: "11", mm: "260" }, { size: "11.5", mm: "265" }, { size: "12", mm: "270" }, { size: "12.5", mm: "275" },
+  { size: "13", mm: "280" }, { size: "13.5", mm: "285" }, { size: "14", mm: "290" }, { size: "14.5", mm: "295" },
+  { size: "15", mm: "300" }
+];
+
+var cachedDepts = [];
+try {
+  cachedDepts = JSON.parse(localStorage.getItem('TM_CACHED_DEPTS') || '[]');
+} catch(e) {}
+if (!cachedDepts || cachedDepts.length === 0) {
+  cachedDepts = [{ name: 'Xưởng IP (C)' }, { name: 'Xưởng IP (B)' }];
+}
+
+var tmState = {
+  isPasting: false,
+  currentTab: 'IN_INTERNAL', // 'IN_INTERNAL' | 'OUT_OUTSOURCE' | 'RETURN_OUTSOURCE'
+  today: new Date().toISOString().slice(0, 10),
+  sizes: TM_STANDARD_SIZES.slice(),
+  mappings: {
+    models: [],
+    pantones: [],
+    separators: []
+  },
+  partners: [],
+  departments: cachedDepts,
+  kpi: {
+    inInternalToday: 0,
+    inInternalTotal: 0,
+    outInternalToday: 0,
+    outInternalTotal: 0,
+    inOutsourceToday: 0,
+    inOutsourceTotal: 0,
+    outOutsourceToday: 0,
+    outOutsourceTotal: 0,
+    inhouseBalance: 0,
+    outsourceBalance: 0,
+    totalBalance: 0
+  },
+  // Active Grid Data per tab
+  grids: {
+    IN_INTERNAL: [],
+    OUT_OUTSOURCE: [],
+    RETURN_OUTSOURCE: []
+  },
+  // History table
+  historyRecords: [],
+  historySubTab: 'LOGS' // 'LOGS' | 'BALANCE'
+};
+
+/**
+ * Show / Hide Small Loading Toast (Bottom-Right Floating Pill)
+ */
+function showTmLoading(msg) {
+  var el = document.getElementById('tmLoadingOverlay');
+  var txt = document.getElementById('tmLoadingText');
+  if (el) {
+    if (txt) txt.textContent = msg || (typeof t === 'function' ? t('tm_loading_data', 'Đang tải dữ liệu TM Manufacturing...') : 'Đang tải dữ liệu TM Manufacturing...');
+    el.style.display = 'flex';
+  }
+}
+
+function hideTmLoading() {
+  var el = document.getElementById('tmLoadingOverlay');
+  if (el) el.style.display = 'none';
+}
+
+/**
+ * Open & Render Entry Point
+ */
+function openTmProductionPage(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  if (document.body && document.body.classList) {
+    document.body.classList.remove('sidebar-open');
+  }
+
+  var tmMfgGroup = document.getElementById('tmMfgNavGroup');
+  if (tmMfgGroup) tmMfgGroup.classList.add('open');
+
+  document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+  var targetNav = document.querySelector('.nav a[data-page="tm-production"]');
+  if (targetNav) targetNav.classList.add('active');
+
+  if (typeof setText === 'function') {
+    setText('pageTitle', typeof t === 'function' ? t('nav_tm_production', 'TM Production') : 'TM Production');
+  }
+
+  renderTmProductionPage();
+  loadTmProductionData();
+}
+window._openTmProductionDirect = openTmProductionPage;
+
+/**
+ * Render Shell UI into #mainContent
+ */
+function renderTmProductionPage() {
+  var main = document.getElementById('mainContent');
+  if (!main) return;
+
+  var html = `
+    <div class="tm-page">
+      <!-- Top Header -->
+      <div class="tm-header">
+        <div class="tm-title-box">
+          <div class="tm-icon-badge">
+            <i class="fa-solid fa-scissors"></i>
+          </div>
+          <div>
+            <div class="tm-title" data-i18n="tm_title">TM Manufacturing & Trimming Production</div>
+            <div class="tm-subtitle" data-i18n="tm_subtitle">Quản lý nhận vào cắt biên xưởng D, xuất gia công ngoài (Outsourcing) và nhận về sau gia công</div>
+          </div>
+        </div>
+        <div class="tm-header-actions">
+          <button type="button" class="tm-btn tm-btn-indigo" onclick="openTmPartnerModal()">
+            <i class="fa-solid fa-handshake"></i> <span data-i18n="tm_btn_manage_partners">Quản Lý Đối Tác</span>
+          </button>
+          <button type="button" class="tm-btn tm-btn-outline" onclick="loadTmProductionData(true)">
+            <i class="fa-solid fa-arrows-rotate"></i> <span data-i18n="tm_btn_refresh">Làm Mới</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tm-tabs-nav">
+        <button type="button" class="tm-tab-btn active" id="tabBtn_IN_INTERNAL" onclick="switchTmTab('IN_INTERNAL')">
+          <i class="fa-solid fa-download"></i>
+          <span data-i18n="tm_tab_in_internal">1. Nhận Vào Cắt Biên Nội Bộ (Xưởng D)</span>
+          <span class="tm-tab-badge" id="tmTabBadge_IN_INTERNAL">0</span>
+        </button>
+        <button type="button" class="tm-tab-btn" id="tabBtn_OUT_OUTSOURCE" onclick="switchTmTab('OUT_OUTSOURCE')">
+          <i class="fa-solid fa-arrow-up-from-bracket"></i>
+          <span data-i18n="tm_tab_out_outsource">2. Xuất Cắt Biên Ngoài (Outsourcing)</span>
+          <span class="tm-tab-badge" id="tmTabBadge_OUT_OUTSOURCE">0</span>
+        </button>
+        <button type="button" class="tm-tab-btn" id="tabBtn_RETURN_OUTSOURCE" onclick="switchTmTab('RETURN_OUTSOURCE')">
+          <i class="fa-solid fa-truck-ramp-box"></i>
+          <span data-i18n="tm_tab_return_outsource">3. Nhận Về Hàng Cắt Biên</span>
+          <span class="tm-tab-badge" id="tmTabBadge_RETURN_OUTSOURCE">0</span>
+        </button>
+      </div>
+
+      <!-- Main Dynamic Content Container -->
+      <div id="tmTabContent">
+        <!-- Injected immediately via renderTmActiveTab() -->
+      </div>
+    </div>
+  `;
+
+  main.innerHTML = html;
+  // Render table columns and grid immediately without waiting for server response
+  renderTmActiveTab();
+  if (typeof applyTranslations === 'function') {
+    applyTranslations(main);
+  }
+}
+
+/**
+ * Load Initial Data from Backend
+ */
+function loadTmProductionData(isManualRefresh) {
+  var loadMsg = typeof t === 'function' ? t('tm_loading_data', 'Đang tải dữ liệu TM Manufacturing...') : 'Đang tải dữ liệu TM Manufacturing...';
+  showTmLoading(loadMsg);
+
+  var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('ERP_SESSION_TOKEN') || '');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      hideTmLoading();
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast(res ? res.message : 'Không thể tải dữ liệu TM.', 'error');
+        return;
+      }
+      var d = res.data;
+      tmState.today = d.today || new Date().toISOString().slice(0, 10);
+      if (d.sizes && d.sizes.length > 0) {
+        tmState.sizes = d.sizes;
+      }
+      tmState.mappings = d.mappings || { models: [], pantones: [], separators: [] };
+      tmState.partners = d.partners || [];
+      if (d.departments && d.departments.length > 0) {
+        tmState.departments = d.departments;
+        try { localStorage.setItem('TM_CACHED_DEPTS', JSON.stringify(d.departments)); } catch(e) {}
+      }
+      var firstDeptName = (tmState.departments && tmState.departments.length > 0) ? tmState.departments[0].name : '';
+      (tmState.grids['IN_INTERNAL'] || []).forEach(function(r) {
+        if (!r.partnerOrDept) {
+          r.partnerOrDept = firstDeptName;
+        }
+      });
+      tmState.kpi = d.kpi || {};
+
+      updateTmKpiDisplay();
+
+      // Ensure empty arrays for tabs
+      ['IN_INTERNAL', 'OUT_OUTSOURCE', 'RETURN_OUTSOURCE'].forEach(function(tab) {
+        if (!tmState.grids[tab]) {
+          tmState.grids[tab] = [];
+        }
+      });
+
+      renderTmActiveTab();
+      if (isManualRefresh && typeof showToast === 'function') {
+        showToast(typeof t === 'function' ? t('msg_refresh_success', 'Làm mới dữ liệu thành công!') : 'Làm mới dữ liệu thành công!', 'success');
+      }
+    })
+    .withFailureHandler(function(err) {
+      hideTmLoading();
+      if (typeof showToast === 'function') {
+        showToast((typeof t === 'function' ? t('msg_server_error', 'Lỗi kết nối máy chủ: ') : 'Lỗi kết nối máy chủ: ') + err.message, 'error');
+      }
+    })
+    .getTmProductionInitialData(token);
+}
+
+/**
+ * Update KPI visual metrics
+ */
+function updateTmKpiDisplay() {
+  var k = tmState.kpi;
+  var setText = function(id, val) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = Number(val || 0).toLocaleString();
+  };
+  setText('tmKpiInInt', k.inInternalTotal);
+  setText('tmKpiInIntToday', k.inInternalToday);
+
+  setText('tmKpiOutOut', k.outInternalTotal);
+  setText('tmKpiOutOutToday', k.outInternalToday);
+
+  setText('tmKpiReturnOut', k.outOutsourceTotal);
+  setText('tmKpiReturnOutToday', k.outOutsourceToday);
+
+  setText('tmKpiTotalWip', k.totalBalance);
+  setText('tmKpiInhouseWip', k.inhouseBalance);
+  setText('tmKpiOutsourceWip', k.outsourceBalance);
+
+  // Update badges
+  ['IN_INTERNAL', 'OUT_OUTSOURCE', 'RETURN_OUTSOURCE'].forEach(function(tab) {
+    var b = document.getElementById('tmTabBadge_' + tab);
+    if (b) b.textContent = tmState.grids[tab] ? tmState.grids[tab].length : 0;
+  });
+}
+
+/**
+ * Create Empty Row Model
+ * Default Xưởng Nguồn for IN_INTERNAL is the first element in option data
+ */
+function createEmptyTmRow(tab) {
+  var sizesMap = {};
+  tmState.sizes.forEach(function(s) {
+    sizesMap[s.size] = '';
+  });
+  var firstDept = (tmState.departments && tmState.departments.length > 0) ? tmState.departments[0].name : '';
+  var firstPartner = (tmState.partners && tmState.partners.length > 0) ? tmState.partners[0].name : '';
+  return {
+    date: tmState.today || new Date().toISOString().slice(0, 10),
+    shift: 'Shift A',
+    partnerOrDept: tab === 'IN_INTERNAL' ? firstDept : firstPartner,
+    modelCode: '',
+    pantoneCode: '',
+    separator: '',
+    note: '',
+    sizes: sizesMap,
+    totalPairs: 0
+  };
+}
+
+/**
+ * Switch Active Tab
+ */
+function switchTmTab(tabKey) {
+  tmState.currentTab = tabKey;
+  document.querySelectorAll('.tm-tab-btn').forEach(function(btn) {
+    btn.classList.remove('active');
+  });
+  var activeBtn = document.getElementById('tabBtn_' + tabKey);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  renderTmActiveTab();
+}
+
+/**
+ * Render Current Active Tab View
+ */
+function renderTmActiveTab() {
+  var container = document.getElementById('tmTabContent');
+  if (!container) return;
+
+  // Render Grid View for IN_INTERNAL, OUT_OUTSOURCE, RETURN_OUTSOURCE
+  var tabKey = tmState.currentTab;
+  var rows = tmState.grids[tabKey] || [];
+  var isOutsourceTab = (tabKey === 'OUT_OUTSOURCE' || tabKey === 'RETURN_OUTSOURCE');
+  var partnerColKey = isOutsourceTab ? 'tm_col_partner' : 'tm_col_source_dept';
+  var partnerColTitle = isOutsourceTab
+    ? (typeof t === 'function' ? t('tm_col_partner', 'Đối Tác Cắt Biên Ngoài') : 'Đối Tác Cắt Biên Ngoài')
+    : (typeof t === 'function' ? t('tm_col_source_dept', 'Xưởng Nguồn / Bộ Phận') : 'Xưởng Nguồn / Bộ Phận');
+
+  var html = `
+    <div class="tm-card">
+      <!-- Toolbar -->
+      <div class="tm-toolbar">
+        <div class="tm-toolbar-left">
+          <button type="button" class="tm-btn tm-btn-primary" onclick="addTmRow()">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="tm_btn_add_row">Thêm Dòng</span>
+          </button>
+          <button type="button" class="tm-btn tm-btn-outline" onclick="addTmRows(5)">
+            <i class="fa-solid fa-layer-group"></i> <span data-i18n="tm_btn_add_5_rows">+5 Dòng</span>
+          </button>
+          <button type="button" class="tm-btn tm-btn-outline" onclick="deleteSelectedTmRows()">
+            <i class="fa-solid fa-trash-can" style="color: #ef4444;"></i> <span data-i18n="tm_btn_delete_rows">Xóa Dòng Chọn</span>
+          </button>
+          <button type="button" class="tm-btn tm-btn-outline" onclick="clearTmGrid()">
+            <i class="fa-solid fa-eraser"></i> <span data-i18n="tm_btn_clear_grid">Làm Sạch</span>
+          </button>
+        </div>
+        <div class="tm-toolbar-right">
+          <button type="button" class="tm-btn tm-btn-success" onclick="saveCurrentTmTab()" style="padding: 10px 22px; font-size: 14px;">
+            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="tm_btn_save">Lưu Giao Dịch</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Datalist Autocompletes for Mappings & Departments (Loaded dynamically from Google Sheets) -->
+      <datalist id="tmModelDatalist">
+        ${(tmState.mappings.models || []).map(function(m) { return '<option value="' + escapeHtml(m) + '">'; }).join('')}
+      </datalist>
+      <datalist id="tmPantoneDatalist">
+        ${(tmState.mappings.pantones || []).map(function(p) { return '<option value="' + escapeHtml(p) + '">'; }).join('')}
+      </datalist>
+      <datalist id="tmSeparatorDatalist">
+        ${(tmState.mappings.separators || []).map(function(s) { return '<option value="' + escapeHtml(s) + '">'; }).join('')}
+      </datalist>
+      <datalist id="tmPartnerDatalist">
+        ${(tmState.partners || []).map(function(pt) { return '<option value="' + escapeHtml(pt.name) + '">'; }).join('')}
+      </datalist>
+      <datalist id="tmDeptDatalist">
+        ${(tmState.departments || []).map(function(d) { return '<option value="' + escapeHtml(d.name) + '">'; }).join('')}
+      </datalist>
+
+      <!-- Table Grid Wrap -->
+      <div class="tm-table-wrap" id="tmGridWrap">
+        <table class="tm-table" id="tmGridTable">
+          <thead>
+            <tr>
+              <th class="tm-col-select">
+                <input type="checkbox" id="tmSelectAllRows" onchange="toggleSelectAllTmRows(this)">
+              </th>
+              <th class="tm-col-no" data-i18n="tm_col_no">STT</th>
+              <th style="min-width: 105px;" data-i18n="tm_col_date">Ngày</th>
+              <th style="min-width: 85px;" data-i18n="tm_col_shift">Ca</th>
+              <th style="min-width: 150px;" data-i18n="${partnerColKey}">${partnerColTitle}</th>
+              <th style="width: 140px; min-width: 140px;" data-i18n="tm_col_model">Model Code</th>
+              <th style="width: 150px; min-width: 150px;" data-i18n="tm_col_pantone">Pantone Code</th>
+              <th style="width: 80px; min-width: 80px;" data-i18n="tm_col_separator">Separator</th>
+              <th style="width: 90px; min-width: 90px; text-align: right;" data-i18n="tm_col_total_pairs">Tổng Đôi</th>
+              <!-- 29 Sizes -->
+              ${tmState.sizes.map(function(s) {
+                return `
+                  <th class="tm-size-th">
+                    <div class="tm-size-num">${escapeHtml(s.size)}</div>
+                    <div class="tm-size-mm">${escapeHtml(s.mm)}</div>
+                  </th>
+                `;
+              }).join('')}
+              <th style="min-width: 140px;" data-i18n="tm_col_note">Ghi Chú</th>
+              <th style="min-width: 44px; text-align: center;" data-i18n="tm_col_action_delete">Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="tmGridTbody">
+            <!-- Row items injected here -->
+          </tbody>
+          <tfoot>
+            <tr id="tmGridFooter">
+              <!-- Footer sums injected here -->
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  `;
+
+  container.innerHTML = html;
+  renderTmGridRows();
+  attachTmPasteHandler();
+  if (typeof applyTranslations === 'function') {
+    applyTranslations(container);
+  }
+}
+
+/**
+ * Validate Mapping Value Helper
+ */
+function validateMappingValue(type, val) {
+  val = String(val || '').trim().toUpperCase();
+  if (!val) return true;
+  var validSet;
+  if (type === 'model') {
+    validSet = new Set((tmState.mappings.models || []).map(function(m) { return String(m).trim().toUpperCase(); }));
+  } else if (type === 'pantone') {
+    validSet = new Set((tmState.mappings.pantones || []).map(function(p) { return String(p).trim().toUpperCase(); }));
+  } else if (type === 'separator') {
+    validSet = new Set((tmState.mappings.separators || []).map(function(s) { return String(s).trim().toUpperCase(); }));
+  } else if (type === 'partner') {
+    validSet = new Set((tmState.partners || []).map(function(pt) { return String(pt.name).trim().toUpperCase(); }));
+  }
+  if (!validSet || validSet.size === 0) return true;
+  return validSet.has(val);
+}
+
+/**
+ * Real-time Inline Handler for Combo Inputs
+ */
+function handleTmComboInput(input, rowIdx, field) {
+  if (tmState.isPasting) return;
+  if (!input || !input.isConnected) return;
+  var val = input.value;
+  var tabKey = tmState.currentTab;
+  var row = tmState.grids[tabKey][rowIdx];
+  if (row) row[field] = val;
+
+  var type = input.dataset.mappingKey;
+  var isValid = validateMappingValue(type, val);
+  var cell = input.closest('.tm-combo-cell');
+  if (cell) {
+    if (!isValid && val.trim() !== '') {
+      cell.classList.add('tm-invalid');
+      cell.title = "Giá trị '" + val + "' không tồn tại trong Mapping Master. Vui lòng chọn hoặc nhập mã hợp lệ.";
+    } else {
+      cell.classList.remove('tm-invalid');
+      cell.removeAttribute('title');
+    }
+  }
+}
+
+function handleTmComboChange(input, rowIdx, field) {
+  if (tmState.isPasting) return;
+  if (!input || !input.isConnected) return;
+  handleTmComboInput(input, rowIdx, field);
+}
+
+function handleTmComboBlur(input, rowIdx, field) {
+  if (tmState.isPasting) return;
+  if (!input || !input.isConnected) return;
+  handleTmComboInput(input, rowIdx, field);
+}
+
+/**
+ * Render Table Rows for Grid
+ */
+function renderTmGridRows() {
+  var tbody = document.getElementById('tmGridTbody');
+  if (!tbody) return;
+
+  var tabKey = tmState.currentTab;
+  var rows = tmState.grids[tabKey] || [];
+  var isOutsourceTab = (tabKey === 'OUT_OUTSOURCE' || tabKey === 'RETURN_OUTSOURCE');
+
+  if (rows.length === 0) {
+    var emptyTitle = typeof t === 'function' ? t('tm_empty_title', 'Chưa có dòng dữ liệu nào') : 'Chưa có dòng dữ liệu nào';
+    var emptyHint = typeof t === 'function' ? t('tm_empty_hint', 'Bấm <b>+ Thêm Dòng</b> để bắt đầu nhập giao dịch') : 'Bấm <b>+ Thêm Dòng</b> để bắt đầu nhập giao dịch';
+    var addFirstRowTxt = typeof t === 'function' ? t('tm_btn_add_first_row', 'Thêm Dòng Đầu Tiên') : 'Thêm Dòng Đầu Tiên';
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="40" style="text-align: center; padding: 50px 20px; color: #94a3b8;">
+          <div style="font-size: 32px; margin-bottom: 10px; opacity: 0.6;"><i class="fa-solid fa-inbox"></i></div>
+          <div style="font-size: 14px; font-weight: 700; color: #64748b; margin-bottom: 6px;" data-i18n="tm_empty_title">${emptyTitle}</div>
+          <div style="font-size: 12px; color: #94a3b8; margin-bottom: 14px;" data-i18n="tm_empty_hint">${emptyHint}</div>
+          <button type="button" class="tm-btn tm-btn-primary" onclick="addTmRow()" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 7px 16px;">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="tm_btn_add_first_row">${addFirstRowTxt}</span>
+          </button>
+        </td>
+      </tr>
+    `;
+    renderTmGridFooter();
+    var bEmpty = document.getElementById('tmTabBadge_' + tabKey);
+    if (bEmpty) bEmpty.textContent = '0';
+    return;
+  }
+
+  var validModelSet = new Set((tmState.mappings.models || []).map(function(m) { return String(m).trim().toUpperCase(); }));
+  var validPantoneSet = new Set((tmState.mappings.pantones || []).map(function(p) { return String(p).trim().toUpperCase(); }));
+  var validSeparatorSet = new Set((tmState.mappings.separators || []).map(function(s) { return String(s).trim().toUpperCase(); }));
+  var validPartnerSet = new Set((tmState.partners || []).map(function(pt) { return String(pt.name).trim().toUpperCase(); }));
+
+  var firstDeptName = (tmState.departments && tmState.departments.length > 0) ? tmState.departments[0].name : '';
+  var phPartner = isOutsourceTab ? (typeof t === 'function' ? t('tm_ph_choose_partner', 'Chọn nhà đối tác...') : 'Chọn nhà đối tác...') : firstDeptName;
+  var phModel = typeof t === 'function' ? t('tm_ph_choose_model', 'Chọn hoặc gõ Model...') : 'Chọn hoặc gõ Model...';
+  var phPantone = typeof t === 'function' ? t('tm_ph_choose_pantone', 'Chọn hoặc gõ Pantone...') : 'Chọn hoặc gõ Pantone...';
+  var phSep = typeof t === 'function' ? t('tm_ph_empty_sep', 'Trống') : 'Trống';
+  var phNote = typeof t === 'function' ? t('tm_ph_note', 'Ghi chú...') : 'Ghi chú...';
+  var tipDelete = typeof t === 'function' ? t('tm_tip_delete_row', 'Xóa dòng này') : 'Xóa dòng này';
+
+  var rowsHtml = rows.map(function(row, idx) {
+    var modelUpper = String(row.modelCode || '').trim().toUpperCase();
+    var pantoneUpper = String(row.pantoneCode || '').trim().toUpperCase();
+    var sepUpper = String(row.separator || '').trim().toUpperCase();
+    var partnerUpper = String(row.partnerOrDept || '').trim().toUpperCase();
+
+    var isModelInvalid = modelUpper && validModelSet.size > 0 && !validModelSet.has(modelUpper);
+    var isPantoneInvalid = pantoneUpper && validPantoneSet.size > 0 && !validPantoneSet.has(pantoneUpper);
+    var isSepInvalid = (sepUpper && sepUpper !== '-' && validSeparatorSet.size > 0 && !validSeparatorSet.has(sepUpper));
+    var isPartnerInvalid = isOutsourceTab && partnerUpper && validPartnerSet.size > 0 && !validPartnerSet.has(partnerUpper);
+
+    if (!isOutsourceTab && !row.partnerOrDept) {
+      row.partnerOrDept = firstDeptName;
+    }
+
+    var deptCellHtml = '';
+    if (!isOutsourceTab) {
+      // Tab 1: SOURCE DEPT is a standard dropdown select like Shift (no search)
+      var currentDept = row.partnerOrDept || firstDeptName;
+      deptCellHtml = `
+        <td>
+          <select class="tm-cell-input" onchange="updateTmCell(${idx}, 'partnerOrDept', this.value)">
+            ${(tmState.departments || []).map(function(dept) {
+              return '<option value="' + escapeHtml(dept.name) + '"' + (currentDept === dept.name ? ' selected' : '') + '>' + escapeHtml(dept.name) + '</option>';
+            }).join('')}
+          </select>
+        </td>
+      `;
+    } else {
+      // Tab 2 & 3: OUTSOURCING PARTNER
+      deptCellHtml = `
+        <td class="tm-combo-cell ${isPartnerInvalid ? 'tm-invalid' : ''}" title="${isPartnerInvalid ? 'Vui lòng chọn đối tác từ danh sách.' : ''}">
+          <input type="text" class="tm-cell-input tm-combo" list="tmPartnerDatalist" value="${escapeHtml(row.partnerOrDept || '')}" data-mapping-key="partner" data-row-index="${idx}" oninput="handleTmComboInput(this, ${idx}, 'partnerOrDept')" onchange="handleTmComboChange(this, ${idx}, 'partnerOrDept')" onblur="handleTmComboBlur(this, ${idx}, 'partnerOrDept')" placeholder="${escapeHtml(phPartner)}" autocomplete="off">
+          <i class="fa-solid fa-chevron-down tm-combo-arrow"></i>
+        </td>
+      `;
+    }
+
+    return `
+      <tr data-row-index="${idx}">
+        <td class="tm-cell-select">
+          <input type="checkbox" class="tm-row-check" data-row-index="${idx}">
+        </td>
+        <td class="tm-cell-no">${idx + 1}</td>
+        <td>
+          <input type="date" class="tm-cell-input" value="${escapeHtml(row.date)}" onchange="updateTmCell(${idx}, 'date', this.value)">
+        </td>
+        <td>
+          <select class="tm-cell-input" onchange="updateTmCell(${idx}, 'shift', this.value)">
+            <option value="Shift A" ${row.shift === 'Shift A' ? 'selected' : ''}>Shift A</option>
+            <option value="Shift B" ${row.shift === 'Shift B' ? 'selected' : ''}>Shift B</option>
+            <option value="Shift C" ${row.shift === 'Shift C' ? 'selected' : ''}>Shift C</option>
+          </select>
+        </td>
+        ${deptCellHtml}
+        <td class="tm-combo-cell ${isModelInvalid ? 'tm-invalid' : ''}" title="${isModelInvalid ? 'Model Code \'' + escapeHtml(row.modelCode) + '\' không tồn tại trong Mapping Master.' : ''}">
+          <input type="text" class="tm-cell-input tm-combo" list="tmModelDatalist" value="${escapeHtml(row.modelCode)}" data-mapping-key="model" data-row-index="${idx}" oninput="handleTmComboInput(this, ${idx}, 'modelCode')" onchange="handleTmComboChange(this, ${idx}, 'modelCode')" onblur="handleTmComboBlur(this, ${idx}, 'modelCode')" autocomplete="off">
+          <i class="fa-solid fa-chevron-down tm-combo-arrow"></i>
+        </td>
+        <td class="tm-combo-cell ${isPantoneInvalid ? 'tm-invalid' : ''}" title="${isPantoneInvalid ? 'Pantone Code \'' + escapeHtml(row.pantoneCode) + '\' không tồn tại trong Mapping Master.' : ''}">
+          <input type="text" class="tm-cell-input tm-combo" list="tmPantoneDatalist" value="${escapeHtml(row.pantoneCode)}" data-mapping-key="pantone" data-row-index="${idx}" oninput="handleTmComboInput(this, ${idx}, 'pantoneCode')" onchange="handleTmComboChange(this, ${idx}, 'pantoneCode')" onblur="handleTmComboBlur(this, ${idx}, 'pantoneCode')" autocomplete="off">
+          <i class="fa-solid fa-chevron-down tm-combo-arrow"></i>
+        </td>
+        <td class="tm-combo-cell ${isSepInvalid ? 'tm-invalid' : ''}" title="${isSepInvalid ? 'Separator \'' + escapeHtml(row.separator) + '\' không tồn tại trong Mapping Master.' : ''}">
+          <input type="text" class="tm-cell-input tm-combo" list="tmSeparatorDatalist" value="${escapeHtml(row.separator || '')}" data-mapping-key="separator" data-row-index="${idx}" oninput="handleTmComboInput(this, ${idx}, 'separator')" onchange="handleTmComboChange(this, ${idx}, 'separator')" onblur="handleTmComboBlur(this, ${idx}, 'separator')" autocomplete="off" style="text-align: center;">
+          <i class="fa-solid fa-chevron-down tm-combo-arrow"></i>
+        </td>
+        <td class="tm-cell-total" id="tmRowTotal_${idx}">
+          ${Number(row.totalPairs || 0).toLocaleString()}
+        </td>
+        <!-- 29 Sizes -->
+        ${tmState.sizes.map(function(s) {
+          var val = (row.sizes && row.sizes[s.size] !== undefined && row.sizes[s.size] !== '') ? row.sizes[s.size] : '';
+          return `
+            <td>
+              <input type="text" inputmode="numeric" class="tm-cell-input tm-cell-size" value="${escapeHtml(val)}" onchange="updateTmSizeCell(${idx}, '${s.size}', this.value)" onfocus="this.select()">
+            </td>
+          `;
+        }).join('')}
+        <td>
+          <input type="text" class="tm-cell-input" value="${escapeHtml(row.note)}" onchange="updateTmCell(${idx}, 'note', this.value)">
+        </td>
+        <td style="text-align: center;">
+          <button type="button" class="tm-btn tm-btn-outline" onclick="removeTmRow(${idx})" style="padding: 4px 8px; color: #ef4444;" title="${escapeHtml(tipDelete)}">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  tbody.innerHTML = rowsHtml;
+  renderTmGridFooter();
+
+  // Update badge
+  var b = document.getElementById('tmTabBadge_' + tabKey);
+  if (b) b.textContent = rows.length;
+}
+
+/**
+ * Render Footer Totals
+ */
+function renderTmGridFooter() {
+  var tfootTr = document.getElementById('tmGridFooter');
+  if (!tfootTr) return;
+
+  var tabKey = tmState.currentTab;
+  var rows = tmState.grids[tabKey] || [];
+
+  // Calculate size sums
+  var sizeSums = {};
+  var grandTotal = 0;
+  tmState.sizes.forEach(function(s) {
+    sizeSums[s.size] = 0;
+  });
+
+  rows.forEach(function(r) {
+    grandTotal += Number(r.totalPairs || 0);
+    tmState.sizes.forEach(function(s) {
+      var num = Number((r.sizes && r.sizes[s.size]) || 0);
+      sizeSums[s.size] += num;
+    });
+  });
+
+  var totalTxt = typeof t === 'function' ? t('col_total', 'TỔNG') : 'TỔNG';
+  var summaryPattern = typeof t === 'function'
+    ? t('tm_total_summary', 'TỔNG CỘNG: {count} DÒNG | {total} ĐÔI')
+    : 'TỔNG CỘNG: {count} DÒNG | {total} ĐÔI';
+  var summaryText = summaryPattern
+    .replace('{count}', '<b>' + rows.length + '</b>')
+    .replace('{total}', '<b>' + grandTotal.toLocaleString() + '</b>');
+
+  var footHtml = `
+    <th class="tm-col-select"></th>
+    <th class="tm-col-no">${totalTxt}</th>
+    <th colspan="6" style="text-align: left; padding-left: 10px;">
+      ${summaryText}
+    </th>
+    <th style="text-align: right; padding-right: 10px; color: #2563eb; font-size: 13px; font-weight: 800;">
+      ${grandTotal.toLocaleString()}
+    </th>
+    ${tmState.sizes.map(function(s) {
+      var sum = sizeSums[s.size];
+      return `
+        <th style="text-align: right; padding-right: 8px;">
+          ${sum > 0 ? sum.toLocaleString() : '-'}
+        </th>
+      `;
+    }).join('')}
+    <th></th>
+    <th></th>
+  `;
+
+  tfootTr.innerHTML = footHtml;
+}
+
+/**
+ * Update Cell Value
+ */
+function updateTmCell(rowIdx, field, value) {
+  if (tmState.isPasting) return;
+  var tabKey = tmState.currentTab;
+  var row = tmState.grids[tabKey][rowIdx];
+  if (!row) return;
+  row[field] = value;
+}
+
+/**
+ * Update Size Cell & Recalculate Row Total
+ */
+function updateTmSizeCell(rowIdx, sizeKey, value) {
+  if (tmState.isPasting) return;
+  var tabKey = tmState.currentTab;
+  var row = tmState.grids[tabKey][rowIdx];
+  if (!row) return;
+
+  value = String(value || '').replace(/,/g, '').trim();
+  var num = parseInt(value, 10);
+  if (isNaN(num) || num < 0) {
+    num = 0;
+    row.sizes[sizeKey] = '';
+  } else {
+    row.sizes[sizeKey] = num > 0 ? num : '';
+  }
+
+  // Recalculate row total
+  var rowTotal = 0;
+  tmState.sizes.forEach(function(s) {
+    var v = Number(row.sizes[s.size] || 0);
+    rowTotal += v;
+  });
+  row.totalPairs = rowTotal;
+
+  var totalCell = document.getElementById('tmRowTotal_' + rowIdx);
+  if (totalCell) {
+    totalCell.textContent = rowTotal.toLocaleString();
+  }
+
+  renderTmGridFooter();
+}
+
+/**
+ * Add Single Row
+ * Tab 1 (IN_INTERNAL) defaults to first department in option data (or previous row)
+ */
+function addTmRow() {
+  var tabKey = tmState.currentTab;
+  var newRow = createEmptyTmRow(tabKey);
+  var list = tmState.grids[tabKey];
+  if (list.length > 0) {
+    var prev = list[list.length - 1];
+    newRow.date = prev.date;
+    newRow.shift = prev.shift;
+    newRow.partnerOrDept = prev.partnerOrDept || newRow.partnerOrDept;
+  }
+  list.push(newRow);
+  renderTmGridRows();
+}
+
+/**
+ * Add Multiple Rows
+ */
+function addTmRows(count) {
+  var tabKey = tmState.currentTab;
+  count = count || 5;
+  for (var i = 0; i < count; i++) {
+    addTmRow();
+  }
+}
+
+/**
+ * Remove Row
+ */
+function removeTmRow(idx) {
+  var tabKey = tmState.currentTab;
+  var list = tmState.grids[tabKey];
+  if (list && list.length > 0) {
+    list.splice(idx, 1);
+  }
+  renderTmGridRows();
+}
+
+/**
+ * Toggle Select All Rows
+ */
+function toggleSelectAllTmRows(masterCheckbox) {
+  var isChecked = masterCheckbox.checked;
+  document.querySelectorAll('.tm-row-check').forEach(function(chk) {
+    chk.checked = isChecked;
+  });
+}
+
+/**
+ * Delete Selected Rows
+ */
+function deleteSelectedTmRows() {
+  var tabKey = tmState.currentTab;
+  var checks = Array.from(document.querySelectorAll('.tm-row-check'));
+  var selectedIndices = checks.filter(function(chk) { return chk.checked; }).map(function(chk) {
+    return parseInt(chk.dataset.rowIndex, 10);
+  });
+
+  if (selectedIndices.length === 0) {
+    if (typeof showToast === 'function') {
+      showToast(typeof t === 'function' ? t('tm_msg_delete_select_warn', 'Vui lòng tích chọn ít nhất một dòng để xóa.') : 'Vui lòng tích chọn ít nhất một dòng để xóa.', 'warning');
+    }
+    return;
+  }
+
+  // Filter out selected
+  var remaining = tmState.grids[tabKey].filter(function(_, idx) {
+    return selectedIndices.indexOf(idx) === -1;
+  });
+
+  tmState.grids[tabKey] = remaining;
+
+  var master = document.getElementById('tmSelectAllRows');
+  if (master) master.checked = false;
+
+  renderTmGridRows();
+  if (typeof showToast === 'function') {
+    var delMsg = typeof t === 'function'
+      ? t('tm_msg_delete_success', 'Đã xóa {count} dòng được chọn.').replace('{count}', selectedIndices.length)
+      : 'Đã xóa ' + selectedIndices.length + ' dòng được chọn.';
+    showToast(delMsg, 'info');
+  }
+}
+
+/**
+ * Clear Entire Grid
+ */
+function clearTmGrid() {
+  var tabKey = tmState.currentTab;
+  tmState.grids[tabKey] = [];
+  renderTmGridRows();
+  if (typeof showToast === 'function') {
+    showToast(typeof t === 'function' ? t('tm_msg_grid_cleared', 'Đã làm sạch bảng nhập liệu.') : 'Đã làm sạch bảng nhập liệu.', 'info');
+  }
+}
+
+/**
+ * ============================================================
+ * EXCEL COPY / PASTE HANDLER
+ * ============================================================
+ */
+function attachTmPasteHandler() {
+  var table = document.getElementById('tmGridTable');
+  if (!table) return;
+
+  table.removeEventListener('paste', handleTmTableDirectPaste);
+  table.addEventListener('paste', handleTmTableDirectPaste);
+}
+
+function handleTmTableDirectPaste(e) {
+  var target = e.target;
+  if (!target || (!target.classList.contains('tm-cell-input') && !target.classList.contains('tm-combo'))) return;
+
+  var clipboard = e.clipboardData || window.clipboardData;
+  if (!clipboard) return;
+
+  var text = clipboard.getData('text');
+  if (!text) return;
+
+  var lines = text.replace(/\r/g, '').split('\n').filter(function(line) {
+    return line.trim() !== '';
+  });
+
+  if (lines.length === 0) return;
+
+  var matrix = lines.map(function(line) {
+    return line.split('\t');
+  });
+
+  // If simple single-cell paste without tabs or newlines
+  if (matrix.length === 1 && matrix[0].length === 1) {
+    if (target.classList.contains('tm-cell-size')) {
+      e.preventDefault();
+      var clean = String(matrix[0][0] || '').replace(/,/g, '').trim();
+      var num = parseInt(clean, 10);
+      var tr = target.closest('tr');
+      if (tr) {
+        var rIdx = parseInt(tr.dataset.rowIndex, 10);
+        var allSizeInputs = Array.from(tr.querySelectorAll('.tm-cell-size'));
+        var sIdx = allSizeInputs.indexOf(target);
+        if (sIdx >= 0 && tmState.sizes[sIdx]) {
+          var szKey = tmState.sizes[sIdx].size;
+          updateTmSizeCell(rIdx, szKey, (!isNaN(num) && num > 0) ? num : '');
+          target.value = (!isNaN(num) && num > 0) ? num : '';
+        }
+      }
+      return;
+    }
+    return;
+  }
+
+  e.preventDefault();
+
+  // Blur currently focused element to prevent stale blur events from firing on detached elements
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    try { document.activeElement.blur(); } catch(err) {}
+  }
+
+  tmState.isPasting = true;
+
+  try {
+    var tr = target.closest('tr');
+    if (!tr) return;
+
+    var startRowIdx = parseInt(tr.dataset.rowIndex, 10);
+    if (isNaN(startRowIdx)) startRowIdx = 0;
+
+    var tabKey = tmState.currentTab;
+    var rows = tmState.grids[tabKey];
+
+    // Ensure enough rows in state
+    var requiredLength = startRowIdx + matrix.length;
+    while (rows.length < requiredLength) {
+      rows.push(createEmptyTmRow(tabKey));
+    }
+
+    // Detect which column is focused
+    var allInputs = Array.from(tr.querySelectorAll('.tm-cell-input, .tm-combo'));
+    var startColIdx = allInputs.indexOf(target);
+    if (startColIdx === -1) startColIdx = 0;
+
+    // Input fields order in each row:
+    // 0: date, 1: shift, 2: partnerOrDept, 3: modelCode, 4: pantoneCode, 5: separator, 6..34: 29 sizes, 35: note
+    var fieldKeys = ['date', 'shift', 'partnerOrDept', 'modelCode', 'pantoneCode', 'separator'];
+    tmState.sizes.forEach(function(s) {
+      fieldKeys.push('size_' + s.size);
+    });
+    fieldKeys.push('note');
+
+    // Check if user is pasting specifically into a size column (indices 6 to 6 + sizes.length - 1)
+    var isSizeColumn = target.classList.contains('tm-cell-size') || (startColIdx >= 6 && startColIdx < 6 + tmState.sizes.length);
+    var startSizeIdx = -1;
+    if (isSizeColumn) {
+      var allSizeInputs = Array.from(tr.querySelectorAll('.tm-cell-size'));
+      startSizeIdx = allSizeInputs.indexOf(target);
+      if (startSizeIdx === -1) {
+        startSizeIdx = Math.max(0, startColIdx - 6);
+      }
+    }
+
+    matrix.forEach(function(sourceCols, rOffset) {
+      var currRowIdx = startRowIdx + rOffset;
+      var rowObj = rows[currRowIdx];
+      if (!rowObj) return;
+
+      if (isSizeColumn) {
+        // PURE QUANTITY PASTE: ONLY MODIFY SIZES, NEVER TOUCH METADATA (MODEL, PANTONE, ETC.)
+        sourceCols.forEach(function(val, cOffset) {
+          var targetSizeIdx = startSizeIdx + cOffset;
+          if (targetSizeIdx < tmState.sizes.length) {
+            var szKey = tmState.sizes[targetSizeIdx].size;
+            var cleanVal = String(val || '').replace(/,/g, '').trim();
+            var num = parseInt(cleanVal, 10);
+            rowObj.sizes[szKey] = (!isNaN(num) && num > 0) ? num : '';
+          }
+        });
+      } else {
+        // METADATA / GENERAL PASTE
+        sourceCols.forEach(function(val, cOffset) {
+          var colIdx = startColIdx + cOffset;
+          if (colIdx >= fieldKeys.length) return;
+
+          var fieldKey = fieldKeys[colIdx];
+          var cleanVal = String(val || '').trim();
+
+          if (fieldKey.indexOf('size_') === 0) {
+            var szKey = fieldKey.replace('size_', '');
+            var num = parseInt(cleanVal.replace(/,/g, ''), 10);
+            rowObj.sizes[szKey] = (!isNaN(num) && num > 0) ? num : '';
+          } else {
+            rowObj[fieldKey] = cleanVal;
+          }
+        });
+      }
+
+      // Recalculate row total
+      var rowTotal = 0;
+      tmState.sizes.forEach(function(s) {
+        var v = Number(rowObj.sizes[s.size] || 0);
+        rowTotal += v;
+      });
+      rowObj.totalPairs = rowTotal;
+    });
+
+    renderTmGridRows();
+    if (typeof showToast === 'function') {
+      showToast('Đã dán thành công ' + matrix.length + ' dòng từ Excel!', 'success');
+    }
+  } finally {
+    setTimeout(function() {
+      tmState.isPasting = false;
+    }, 250);
+  }
+}
+
+/**
+ * Excel Modal Handlers
+ */
+function openTmExcelModal() {
+  var m = document.getElementById('tmExcelModal');
+  var ta = document.getElementById('tmExcelTextarea');
+  if (m) {
+    if (ta) ta.value = '';
+    if (typeof applyTranslations === 'function') applyTranslations(m);
+    m.style.display = 'flex';
+    setTimeout(function() { if (ta) ta.focus(); }, 100);
+  }
+}
+
+function closeTmExcelModal() {
+  var m = document.getElementById('tmExcelModal');
+  if (m) m.style.display = 'none';
+}
+
+function importFromTmExcelModal() {
+  var ta = document.getElementById('tmExcelTextarea');
+  var text = (ta ? ta.value : '').trim();
+  if (!text) {
+    if (typeof showToast === 'function') showToast('Vui lòng dán dữ liệu vào ô trước khi nhấn import.', 'warning');
+    return;
+  }
+
+  var lines = text.replace(/\r/g, '').split('\n').filter(function(line) {
+    return line.trim() !== '';
+  });
+
+  if (lines.length === 0) return;
+
+  var tabKey = tmState.currentTab;
+  var isOutsourceTab = (tabKey === 'OUT_OUTSOURCE' || tabKey === 'RETURN_OUTSOURCE');
+  var firstDept = (tmState.departments && tmState.departments.length > 0) ? tmState.departments[0].name : '';
+  var firstPartner = (tmState.partners && tmState.partners.length > 0) ? tmState.partners[0].name : '';
+  var defaultDept = isOutsourceTab ? firstPartner : firstDept;
+
+  var parsedRows = [];
+
+  lines.forEach(function(line) {
+    var cols = line.split('\t').map(function(c) { return c.trim(); });
+    var row = createEmptyTmRow(tabKey);
+
+    if (cols.length >= 7) {
+      var isCol0Date = /^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}$/.test(cols[0]);
+      if (isCol0Date) {
+        row.date = cols[0];
+        row.shift = cols[1] || 'Shift A';
+        row.partnerOrDept = cols[2] || defaultDept;
+        row.modelCode = cols[3] || '';
+        row.pantoneCode = cols[4] || '';
+        row.separator = (cols[5] && cols[5] !== '-') ? cols[5] : '';
+        
+        // Check if cols[6] is Total (followed by 29 sizes and Note)
+        var hasTotalCol = (cols.length >= 37);
+        var sizeStart = hasTotalCol ? 7 : 6;
+        for (var i = 0; i < tmState.sizes.length; i++) {
+          var szKey = tmState.sizes[i].size;
+          var val = cols[sizeStart + i];
+          if (val !== undefined && val !== '') {
+            var num = parseInt(val.replace(/,/g, ''), 10);
+            row.sizes[szKey] = (!isNaN(num) && num > 0) ? num : '';
+          }
+        }
+        var noteIdx = sizeStart + tmState.sizes.length;
+        row.note = (cols[noteIdx] !== undefined) ? cols[noteIdx] : (hasTotalCol ? '' : (cols[6] || ''));
+      } else {
+        // Col 0 is Model Code
+        row.partnerOrDept = defaultDept;
+        row.modelCode = cols[0] || '';
+        row.pantoneCode = cols[1] || '';
+        row.separator = (cols[2] && cols[2] !== '-') ? cols[2] : '';
+        row.note = cols[3] || '';
+        var sizeStart2 = 4;
+        for (var j = 0; j < tmState.sizes.length; j++) {
+          var szKey2 = tmState.sizes[j].size;
+          var val2 = cols[sizeStart2 + j];
+          if (val2 !== undefined && val2 !== '') {
+            var num2 = parseInt(val2.replace(/,/g, ''), 10);
+            row.sizes[szKey2] = (!isNaN(num2) && num2 > 0) ? num2 : '';
+          }
+        }
+      }
+    } else {
+      row.partnerOrDept = defaultDept;
+      row.modelCode = cols[0] || '';
+      row.pantoneCode = cols[1] || '';
+      row.separator = (cols[2] && cols[2] !== '-') ? cols[2] : '';
+      row.note = cols[3] || '';
+    }
+
+    // Calculate row total
+    var rowTotal = 0;
+    tmState.sizes.forEach(function(s) {
+      var v = Number(row.sizes[s.size] || 0);
+      rowTotal += v;
+    });
+    row.totalPairs = rowTotal;
+
+    parsedRows.push(row);
+  });
+
+  if (parsedRows.length > 0) {
+    if (tmState.grids[tabKey].length === 1 && tmState.grids[tabKey][0].totalPairs === 0 && !tmState.grids[tabKey][0].modelCode) {
+      tmState.grids[tabKey] = parsedRows;
+    } else {
+      tmState.grids[tabKey] = tmState.grids[tabKey].concat(parsedRows);
+    }
+    renderTmGridRows();
+    closeTmExcelModal();
+    if (typeof showToast === 'function') showToast('Đã nhập thành công ' + parsedRows.length + ' dòng dữ liệu!', 'success');
+  }
+}
+
+/**
+ * ============================================================
+ * PARTNER MANAGEMENT MODAL
+ * ============================================================
+ */
+function openTmPartnerModal() {
+  var m = document.getElementById('tmPartnerModal');
+  if (m) {
+    document.getElementById('tmNewPartnerName').value = '';
+    document.getElementById('tmNewPartnerPhone').value = '';
+    document.getElementById('tmNewPartnerAddress').value = '';
+    document.getElementById('tmNewPartnerNotes').value = '';
+    if (typeof applyTranslations === 'function') applyTranslations(m);
+    m.style.display = 'flex';
+  }
+}
+
+function closeTmPartnerModal() {
+  var m = document.getElementById('tmPartnerModal');
+  if (m) m.style.display = 'none';
+}
+
+function saveNewTmPartner() {
+  var name = document.getElementById('tmNewPartnerName').value.trim();
+  if (!name) {
+    if (typeof showToast === 'function') showToast('Vui lòng nhập tên đối tác gia công.', 'warning');
+    return;
+  }
+
+  var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('ERP_SESSION_TOKEN') || '');
+  var payload = {
+    name: name,
+    phone: document.getElementById('tmNewPartnerPhone').value.trim(),
+    address: document.getElementById('tmNewPartnerAddress').value.trim(),
+    notes: document.getElementById('tmNewPartnerNotes').value.trim()
+  };
+
+  showTmLoading('Đang lưu đối tác mới...');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      hideTmLoading();
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast(res ? res.message : 'Lỗi thêm đối tác.', 'error');
+        return;
+      }
+      closeTmPartnerModal();
+      if (res.partner) {
+        tmState.partners.push(res.partner);
+      }
+      if (typeof showToast === 'function') showToast(res.message || 'Thêm đối tác thành công!', 'success');
+      renderTmActiveTab();
+    })
+    .withFailureHandler(function(err) {
+      hideTmLoading();
+      if (typeof showToast === 'function') showToast('Lỗi máy chủ: ' + err.message, 'error');
+    })
+    .addTmPartner(token, payload);
+}
+
+/**
+ * ============================================================
+ * SAVE TO DATABASE HANDLER
+ * ============================================================
+ */
+function saveCurrentTmTab() {
+  var tabKey = tmState.currentTab;
+  var rows = tmState.grids[tabKey] || [];
+
+  if (rows.length === 0) {
+    if (typeof showToast === 'function') {
+      showToast(typeof t === 'function' ? t('tm_msg_empty_grid_save', 'Bảng chưa có dòng dữ liệu nào.') : 'Bảng chưa có dòng dữ liệu nào.', 'warning');
+    }
+    return;
+  }
+
+  // Validation
+  var isOutsourceTab = (tabKey === 'OUT_OUTSOURCE' || tabKey === 'RETURN_OUTSOURCE');
+  var validModelSet = new Set((tmState.mappings.models || []).map(function(m) { return String(m).trim().toUpperCase(); }));
+  var validPantoneSet = new Set((tmState.mappings.pantones || []).map(function(p) { return String(p).trim().toUpperCase(); }));
+  var validSeparatorSet = new Set((tmState.mappings.separators || []).map(function(s) { return String(s).trim().toUpperCase(); }));
+
+  var hasError = false;
+  var errorMsg = '';
+
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var lineNo = i + 1;
+    var modelUpper = String(r.modelCode || '').trim().toUpperCase();
+    var pantoneUpper = String(r.pantoneCode || '').trim().toUpperCase();
+    var sepUpper = String(r.separator || '').trim().toUpperCase();
+
+    if (!r.date) {
+      hasError = true;
+      errorMsg = typeof t === 'function'
+        ? t('tm_val_date_req', 'Dòng {line}: Vui lòng chọn Ngày giao dịch.').replace('{line}', lineNo)
+        : 'Dòng ' + lineNo + ': Vui lòng chọn Ngày giao dịch.';
+      break;
+    }
+    if (!modelUpper) {
+      hasError = true;
+      errorMsg = typeof t === 'function'
+        ? t('tm_val_model_req', 'Dòng {line}: Vui lòng nhập Model Code.').replace('{line}', lineNo)
+        : 'Dòng ' + lineNo + ': Vui lòng nhập Model Code.';
+      break;
+    }
+    if (validModelSet.size > 0 && !validModelSet.has(modelUpper)) {
+      hasError = true;
+      errorMsg = typeof t === 'function'
+        ? t('tm_val_model_invalid', "Dòng {line}: Model Code '{code}' không tồn tại trong Mapping Master.").replace('{line}', lineNo).replace('{code}', r.modelCode)
+        : 'Dòng ' + lineNo + ": Model Code '" + r.modelCode + "' không tồn tại trong Mapping Master.";
+      break;
+    }
+    if (!pantoneUpper) {
+      hasError = true;
+      errorMsg = typeof t === 'function'
+        ? t('tm_val_pantone_req', 'Dòng {line}: Vui lòng nhập Pantone Code.').replace('{line}', lineNo)
+        : 'Dòng ' + lineNo + ': Vui lòng nhập Pantone Code.';
+      break;
+    }
+    if (validPantoneSet.size > 0 && !validPantoneSet.has(pantoneUpper)) {
+      hasError = true;
+      errorMsg = typeof t === 'function'
+        ? t('tm_val_pantone_invalid', "Dòng {line}: Pantone Code '{code}' không tồn tại trong Mapping Master.").replace('{line}', lineNo).replace('{code}', r.pantoneCode)
+        : 'Dòng ' + lineNo + ": Pantone Code '" + r.pantoneCode + "' không tồn tại trong Mapping Master.";
+      break;
+    }
+    if (sepUpper && sepUpper !== '-' && validSeparatorSet.size > 0 && !validSeparatorSet.has(sepUpper)) {
+      hasError = true;
+      errorMsg = typeof t === 'function'
+        ? t('tm_val_sep_invalid', "Dòng {line}: Separator '{code}' không tồn tại trong Mapping Master.").replace('{line}', lineNo).replace('{code}', r.separator)
+        : 'Dòng ' + lineNo + ": Separator '" + r.separator + "' không tồn tại trong Mapping Master.";
+      break;
+    }
+    if (isOutsourceTab && !String(r.partnerOrDept || '').trim()) {
+      hasError = true;
+      errorMsg = typeof t === 'function'
+        ? t('tm_val_partner_req', 'Dòng {line}: Vui lòng chọn Đối Tác Cắt Biên Ngoài.').replace('{line}', lineNo)
+        : 'Dòng ' + lineNo + ': Vui lòng chọn Đối Tác Cắt Biên Ngoài.';
+      break;
+    }
+    if (Number(r.totalPairs || 0) <= 0) {
+      hasError = true;
+      errorMsg = typeof t === 'function'
+        ? t('tm_val_qty_gt_zero', 'Dòng {line}: Tổng số lượng đôi phải lớn hơn 0.').replace('{line}', lineNo)
+        : 'Dòng ' + lineNo + ': Tổng số lượng đôi phải lớn hơn 0.';
+      break;
+    }
+  }
+
+  if (hasError) {
+    if (typeof showToast === 'function') showToast(errorMsg, 'error');
+    return;
+  }
+
+  var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('ERP_SESSION_TOKEN') || '');
+  var payload = {
+    tabType: tabKey,
+    rows: rows
+  };
+
+  showTmLoading(typeof t === 'function' ? t('tm_saving_data', 'Đang lưu giao dịch cắt biên vào Database...') : 'Đang lưu giao dịch cắt biên vào Database...');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      hideTmLoading();
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast(res ? res.message : 'Lỗi lưu dữ liệu.', 'error');
+        return;
+      }
+      if (typeof showToast === 'function') {
+        showToast(res.message || (typeof t === 'function' ? t('tm_msg_saved_success', 'Lưu giao dịch thành công!') : 'Lưu giao dịch thành công!'), 'success');
+      }
+
+      // Update KPI
+      if (res.kpi) {
+        tmState.kpi = res.kpi;
+        updateTmKpiDisplay();
+      }
+
+      // Reset grid to 0 rows (ready for next transactions)
+      tmState.grids[tabKey] = [];
+      renderTmGridRows();
+    })
+    .withFailureHandler(function(err) {
+      hideTmLoading();
+      if (typeof showToast === 'function') {
+        showToast((typeof t === 'function' ? t('msg_server_error', 'Lỗi máy chủ: ') : 'Lỗi máy chủ: ') + err.message, 'error');
+      }
+    })
+    .saveTmTransactions(token, payload);
+}
+
+/**
+ * String HTML escape helper
+ */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+</script>

@@ -1,0 +1,2458 @@
+<!-- ============================================================
+  PRODUCTION INFORMATION (THÔNG TIN SẢN XUẤT)
+  - Tab 1: Chi tiết theo Máy, Model Code & Pantone Code (29 sizes 1 160 to 15 300)
+  - Tab 2: Hiển thị gộp theo Model Code & Số Máy (29 sizes 1 160 to 15 300)
+  - Lọc theo ngày (mặc định nạp ngày mới nhất)
+  - In ấn báo cáo chuẩn A4 Landscape chuyên nghiệp
+  - Hỗ trợ đa ngôn ngữ VI, KO, ZH, EN
+  ============================================================ -->
+
+<style>
+  /* Base Page Styles - Đồng bộ IP Production */
+  .pinf-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: #1e293b;
+    font-family: inherit;
+  }
+
+  /* Header Section */
+  .pinf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .pinf-title-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pinf-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+  }
+
+  .pinf-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .pinf-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .pinf-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Subnav Tabs */
+  .pinf-subnav {
+    display: inline-flex;
+    gap: 4px;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    width: fit-content;
+  }
+
+  .pinf-subnav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .pinf-subnav-btn:hover {
+    color: #0f172a;
+  }
+
+  .pinf-subnav-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .pinf-subnav-badge {
+    padding: 1px 6px;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #475569;
+    display: inline-block;
+  }
+
+  .pinf-subnav-btn.active .pinf-subnav-badge {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  /* KPI Summary Cards - Đồng bộ IP Production */
+  .pinf-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+  }
+
+  .pinf-kpi-card {
+    background: #ffffff;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .pinf-kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #94a3b8;
+  }
+
+  .pinf-kpi-card.kpi-blue::before { background: #2563eb; }
+  .pinf-kpi-card.kpi-indigo::before { background: #4338ca; }
+  .pinf-kpi-card.kpi-teal::before { background: #0d9488; }
+  .pinf-kpi-card.kpi-amber::before { background: #d97706; }
+
+  .pinf-kpi-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .pinf-kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .pinf-kpi-sub {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  /* Filters Bar - Đồng bộ IP Production */
+  .pinf-filters-card {
+    background: #ffffff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pinf-filters-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .pinf-input-box {
+    position: relative;
+    min-width: 200px;
+  }
+
+  .pinf-input-box i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  .pinf-input {
+    width: 100%;
+    padding: 7px 12px 7px 32px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 12px;
+    color: #0f172a;
+    background: #f8fafc;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .pinf-input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .pinf-select {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    background: #ffffff;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .pinf-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  /* Searchable Dropdowns (Machine & Model) */
+  .pinf-searchable-box {
+    position: relative;
+    min-width: 165px;
+  }
+  .pinf-searchable-input-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .pinf-searchable-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .pinf-searchable-input {
+    width: 100%;
+    padding: 7px 46px 7px 32px !important;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f172a;
+    background: #f8fafc;
+    outline: none;
+    transition: all 0.2s;
+    cursor: text;
+  }
+  .pinf-searchable-input:focus {
+    border-color: #0284c7;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  }
+  .pinf-searchable-clear {
+    position: absolute;
+    right: 26px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 3px;
+    line-height: 1;
+    z-index: 2;
+    transition: color 0.15s;
+  }
+  .pinf-searchable-clear:hover {
+    color: #ef4444;
+  }
+  .pinf-searchable-chevron {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 10px;
+    cursor: pointer;
+    z-index: 2;
+    transition: transform 0.2s, color 0.15s;
+  }
+  .pinf-searchable-chevron:hover {
+    color: #0284c7;
+  }
+  .pinf-searchable-box.open .pinf-searchable-chevron {
+    transform: translateY(-50%) rotate(180deg);
+    color: #0284c7;
+  }
+  .pinf-searchable-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 250px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    z-index: 1050;
+  }
+  .pinf-searchable-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.12s, color 0.12s;
+  }
+  .pinf-searchable-item:last-child {
+    border-bottom: none;
+  }
+  .pinf-searchable-item:hover {
+    background: #f0f9ff;
+    color: #0284c7;
+  }
+  .pinf-searchable-item.active-item {
+    background: #e0f2fe;
+    color: #0284c7;
+    font-weight: 700;
+  }
+  .pinf-searchable-item.all-option {
+    font-style: italic;
+    color: #64748b;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .pinf-searchable-item.all-option:hover {
+    background: #f0f9ff;
+    color: #0284c7;
+  }
+  .pinf-searchable-empty {
+    padding: 10px 12px;
+    color: #94a3b8;
+    font-size: 12px;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* Buttons - Đồng bộ IP Production */
+  .pinf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .pinf-btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  }
+
+  .pinf-btn-primary:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-1px);
+  }
+
+  .pinf-btn-outline {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #475569;
+  }
+
+  .pinf-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+
+  /* Table Container - Đồng bộ IP Production */
+  .pinf-table-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pinf-table-wrapper {
+    overflow-x: auto;
+    max-height: calc(100vh - 330px);
+    scrollbar-width: thin;
+  }
+
+  .pinf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    color: #1e293b;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .pinf-table th,
+  .pinf-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #f1f5f9;
+  }
+
+  .pinf-table thead th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+    font-size: 11px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 2px solid #cbd5e1;
+    border-right: 1px solid #e2e8f0;
+  }
+
+  .pinf-table thead tr:nth-child(2) th {
+    top: 31px;
+    z-index: 9;
+    background: #f8fafc;
+    color: #475569;
+    border-bottom: 2px solid #cbd5e1;
+  }
+
+  .pinf-th-size {
+    min-width: 44px;
+    padding: 4px 2px !important;
+    text-align: center !important;
+  }
+
+  .pinf-td-size {
+    text-align: center;
+    padding: 6px 2px !important;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+  }
+
+  .pinf-td-size.has-mold {
+    font-weight: 700;
+    color: #0369a1;
+    background: #f0f9ff;
+  }
+
+  .pinf-td-size.empty-size {
+    color: #cbd5e1;
+  }
+
+  .pinf-table tbody tr:hover td {
+    background-color: #f8fafc;
+  }
+
+  .pinf-table tbody tr:hover td.has-mold {
+    background-color: #e0f2fe;
+  }
+
+  .pinf-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .pinf-badge-machine {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+  }
+
+  .pinf-badge-pantone {
+    background: #e0e7ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+  }
+
+  .pinf-badge-plan {
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+  }
+
+  .pinf-tr-subtotal td {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #0f172a;
+    border-top: 1px dashed #94a3b8;
+    border-bottom: 2px solid #cbd5e1;
+  }
+
+  .pinf-tr-grand-total td {
+    background: #1e293b !important;
+    color: #ffffff !important;
+    font-weight: 800;
+    font-size: 12px;
+    border-top: 2px solid #0f172a;
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+  }
+
+  .pinf-tr-grand-total td.has-mold {
+    background: #0f172a !important;
+    color: #38bdf8 !important;
+  }
+
+  /* Empty State */
+  .pinf-empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: #64748b;
+  }
+
+  .pinf-empty-state i {
+    font-size: 44px;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+
+  .pinf-empty-state p {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Loading State */
+  .pinf-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 20px;
+    color: #64748b;
+    gap: 12px;
+  }
+
+  .pinf-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: pinfSpin 0.8s linear infinite;
+  }
+
+  @keyframes pinfSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Print Modal Styles */
+  .pinf-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(3px);
+    z-index: 1050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .pinf-modal-box {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 1100px;
+    max-height: 94vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .pinf-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: #1e293b;
+    color: #ffffff;
+  }
+
+  .pinf-modal-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pinf-modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    background: #f8fafc;
+    flex: 1;
+  }
+
+  .pinf-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 20px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  /* Print Page Layout Styling */
+  .pinf-print-sheet {
+    background: #ffffff;
+    padding: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    font-family: inherit;
+  }
+
+  .pinf-print-company {
+    font-size: 15px;
+    font-weight: 900;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .pinf-print-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #1e3a8a;
+    text-transform: uppercase;
+    margin: 6px 0 2px;
+  }
+
+  .pinf-print-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .pinf-print-tbl th,
+  .pinf-print-tbl td {
+    border: 1px solid #0f172a;
+    padding: 3px 1px;
+    font-size: 8px;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  .pinf-print-tbl thead th {
+    background: #f1f5f9;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  /* ============================================================
+     THEME DARK CHO PRODUCTION INFO (IP)
+  ============================================================ */
+  body.theme-dark .pinf-page {
+    color: #f1f5f9;
+  }
+  body.theme-dark .pinf-header,
+  body.theme-dark .pinf-kpi-card,
+  body.theme-dark .pinf-filters-card,
+  body.theme-dark .pinf-table-card,
+  body.theme-dark .pinf-modal-box {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .pinf-title,
+  body.theme-dark .pinf-kpi-val,
+  body.theme-dark .pinf-modal-title {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .pinf-subtitle,
+  body.theme-dark .pinf-kpi-lbl,
+  body.theme-dark .pinf-kpi-sub {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .pinf-input,
+  body.theme-dark .pinf-select {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"],
+  body.theme-dark .pinf-input[type="date"] {
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator,
+  body.theme-dark .pinf-input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.9;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  body.theme-dark .pinf-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+  body.theme-dark .pinf-subnav {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .pinf-subnav-btn {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .pinf-subnav-btn.active {
+    background: #1e293b !important;
+    color: #38bdf8 !important;
+  }
+  body.theme-dark .pinf-subnav-badge {
+    background: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .pinf-subnav-btn.active .pinf-subnav-badge {
+    background: rgba(14, 165, 233, 0.25) !important;
+    color: #38bdf8 !important;
+  }
+  body.theme-dark .pinf-btn-outline {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .pinf-btn-outline:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+  }
+
+  /* Table Dark Mode */
+  body.theme-dark .pinf-table {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .pinf-table thead th,
+  body.theme-dark .pinf-table thead tr:nth-child(2) th {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .pinf-table td {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  body.theme-dark .pinf-table tbody tr:hover td {
+    background: #273549 !important;
+  }
+
+  /* SIZE CELLS IN DARK MODE (SHARP CONTRAST) */
+  body.theme-dark .pinf-td-size.has-mold {
+    background: rgba(14, 165, 233, 0.22) !important;
+    color: #38bdf8 !important;
+    font-weight: 800 !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .pinf-table tbody tr:hover td.has-mold {
+    background: rgba(14, 165, 233, 0.38) !important;
+    color: #7dd3fc !important;
+  }
+  body.theme-dark .pinf-td-size.empty-size {
+    background: #1e293b !important;
+    color: #475569 !important;
+    border-color: #334155 !important;
+  }
+
+  /* Badges in Dark Mode */
+  body.theme-dark .pinf-badge-machine {
+    background: rgba(37, 99, 235, 0.2) !important;
+    color: #60a5fa !important;
+    border-color: rgba(59, 130, 246, 0.4) !important;
+  }
+  body.theme-dark .pinf-badge-pantone {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #a5b4fc !important;
+    border-color: rgba(99, 102, 241, 0.4) !important;
+  }
+  body.theme-dark .pinf-modal-body {
+    background: #0f172a !important;
+  }
+  body.theme-dark .pinf-modal-footer {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+  }
+
+  /* Searchable Dropdowns Dark Mode */
+  body.theme-dark .pinf-searchable-input {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .pinf-searchable-input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+  }
+  body.theme-dark .pinf-searchable-dropdown {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6) !important;
+  }
+  body.theme-dark .pinf-searchable-item {
+    color: #cbd5e1 !important;
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark .pinf-searchable-item:hover {
+    background: #334155 !important;
+    color: #38bdf8 !important;
+  }
+  body.theme-dark .pinf-searchable-item.active-item {
+    background: rgba(14, 165, 233, 0.25) !important;
+    color: #38bdf8 !important;
+  }
+  body.theme-dark .pinf-searchable-item.all-option {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark .pinf-searchable-item.all-option:hover {
+    background: #334155 !important;
+    color: #38bdf8 !important;
+  }
+</style>
+
+<script>
+  /**
+   * ============================================================
+   * PRODUCTION INFO MODULE STATE & CONTROLLER
+   * ============================================================
+   */
+  var pinfState = {
+    currentTab: 'detail', // 'detail' | 'grouped'
+    hasSearched: false,
+    detailedList: [],
+    standardSizes: [],
+    machinesList: [],
+    modelsList: [],
+    datesList: [],
+    latestDate: '',
+    stats: {},
+    filters: {
+      search: '',
+      date: '',
+      machine: '',
+      model: ''
+    }
+  };
+
+  /**
+   * Helper format numbers
+   */
+  function pinfFormatNum(n) {
+    if (n === null || n === undefined || isNaN(n)) return '0';
+    return Number(n).toLocaleString('vi-VN');
+  }
+
+  /**
+   * Helper i18n
+   */
+  function pinfTr(key, def) {
+    return typeof t === 'function' ? t(key, def) : def;
+  }
+
+  /**
+   * Calculate size mm (1 -> 160, 1.5 -> 165, ..., 15 -> 300)
+   */
+  function pinfGetSizeMm(sizeStr) {
+    var num = parseFloat(sizeStr);
+    if (isNaN(num)) return '';
+    var idx = Math.round((num - 1) / 0.5);
+    return String(160 + idx * 5);
+  }
+
+  /**
+   * Format machine numbers compactly: e.g. ["Máy 01", "Máy 18", "Máy 19"] -> "01-18-19"
+   */
+  function formatPinfMachineNumbers(machinesList) {
+    if (!machinesList || machinesList.length === 0) return '-';
+    var numList = [];
+    machinesList.forEach(function(m) {
+      var str = String(m || '').trim();
+      if (!str || str === '-') return;
+      var matches = str.match(/\d+/g);
+      if (matches && matches.length > 0) {
+        matches.forEach(function(n) {
+          var val = parseInt(n, 10);
+          if (!isNaN(val)) {
+            var padded = (val < 10 && n.length === 1) ? ('0' + val) : n;
+            numList.push(padded);
+          } else {
+            numList.push(n);
+          }
+        });
+      } else {
+        numList.push(str);
+      }
+    });
+    var unique = Array.from(new Set(numList)).sort(function(a, b) {
+      var na = parseInt(a, 10);
+      var nb = parseInt(b, 10);
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return a.localeCompare(b);
+    });
+    return unique.join('-') || '-';
+  }
+
+  /**
+   * Main entry point when clicking "Thông Tin Sản Xuất" menu item
+   */
+  function openProductionInfo(event) {
+    if (event && event.preventDefault) event.preventDefault();
+
+    document.body.classList.remove('sidebar-open');
+
+    // Open manufacturing nav-group if any
+    var mfgGroup = document.getElementById('mfgNavGroup');
+    if (mfgGroup) mfgGroup.classList.add('open');
+
+    // Update active state in nav
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var targetNav = document.querySelector('.nav a[data-page="production-info"]');
+    if (targetNav) targetNav.classList.add('active');
+
+    // Update page title
+    var pageTitleEl = document.getElementById('pageTitle');
+    if (pageTitleEl) pageTitleEl.textContent = pinfTr('nav_production_info', 'Thông Tin Sản Xuất');
+
+    renderProductionInfoPage();
+    loadProductionInfoData();
+  }
+
+  /**
+   * Render Page Skeleton into #mainContent
+   */
+  function renderProductionInfoPage() {
+    var container = document.getElementById('mainContent');
+    if (!container) return;
+
+    container.innerHTML = `
+      <div class="pinf-page">
+
+        <!-- 1. Header Bar -->
+        <div class="pinf-header">
+          <div class="pinf-title-box">
+            <div class="pinf-icon-badge">
+              <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div>
+              <div class="pinf-title" data-i18n="title_production_info">THÔNG TIN KHUÔN SẢN XUẤT</div>
+              <div class="pinf-subtitle" data-i18n="subtitle_production_info">Bố trí khuôn theo từng máy và gộp theo Model Code - Cỡ size 1 (160) đến 15 (300)</div>
+            </div>
+          </div>
+
+          <div class="pinf-header-actions">
+            <button type="button" class="pinf-btn pinf-btn-outline" onclick="loadProductionInfoData()">
+              <i class="fa-solid fa-rotate"></i>
+              <span data-i18n="btn_refresh">Làm mới</span>
+            </button>
+            <button type="button" class="pinf-btn pinf-btn-primary" onclick="openProductionInfoPrint()">
+              <i class="fa-solid fa-print"></i>
+              <span data-i18n="lbl_print_report">In Báo Cáo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Subnav Navigation Tabs -->
+        <div class="pinf-subnav">
+          <button type="button" class="pinf-subnav-btn active" id="pinfTabBtnDetail" onclick="switchPinfTab('detail')">
+            <i class="fa-solid fa-microchip"></i>
+            <span data-i18n="tab_prod_info_detail">Gộp Theo Số Máy (Machines)</span>
+            <span class="pinf-subnav-badge" id="pinfBadgeDetail">0</span>
+          </button>
+          <button type="button" class="pinf-subnav-btn" id="pinfTabBtnGrouped" onclick="switchPinfTab('grouped')">
+            <i class="fa-solid fa-cubes"></i>
+            <span data-i18n="tab_prod_info_grouped">Gộp Theo Model Code</span>
+            <span class="pinf-subnav-badge" id="pinfBadgeGrouped">0</span>
+          </button>
+        </div>
+
+        <!-- 3. KPI Summary Cards -->
+        <div class="pinf-kpi-grid">
+          <div class="pinf-kpi-card kpi-blue">
+            <span class="pinf-kpi-lbl" data-i18n="kpi_active_machines">Máy Sản Xuất</span>
+            <span class="pinf-kpi-val" id="pinfKpiMachines">0</span>
+            <span class="pinf-kpi-sub" data-i18n="lbl_active_machines_sub">Máy đang phân công</span>
+          </div>
+
+          <div class="pinf-kpi-card kpi-indigo">
+            <span class="pinf-kpi-lbl" data-i18n="kpi_total_models">Tổng Số Model</span>
+            <span class="pinf-kpi-val" id="pinfKpiModels">0</span>
+            <span class="pinf-kpi-sub" data-i18n="lbl_total_models_sub">Hình thể hoạt động</span>
+          </div>
+
+          <div class="pinf-kpi-card kpi-teal">
+            <span class="pinf-kpi-lbl" data-i18n="kpi_total_pantones">Tổng Số Pantone</span>
+            <span class="pinf-kpi-val" id="pinfKpiPantones">0</span>
+            <span class="pinf-kpi-sub" data-i18n="lbl_total_pantones_sub">Màu sắc bố trí</span>
+          </div>
+
+          <div class="pinf-kpi-card kpi-amber">
+            <span class="pinf-kpi-lbl" data-i18n="kpi_total_molds_allocated">Tổng Số Khuôn</span>
+            <span class="pinf-kpi-val" id="pinfKpiMolds">0</span>
+            <span class="pinf-kpi-sub" data-i18n="lbl_total_molds_sub">Khuôn mẫu vận hành</span>
+          </div>
+        </div>
+
+        <!-- 4. Filter Toolbar -->
+        <div class="pinf-filters-card">
+          <div class="pinf-filters-group">
+            <div class="pinf-input-box" style="min-width: 200px;">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="pinfSearchInput" class="pinf-input" placeholder="Tìm kiếm máy, Model, Pantone..." data-i18n-placeholder="placeholder_search_input" onkeydown="if(event.key==='Enter') executePinfSearch()" oninput="if(pinfState.hasSearched) handlePinfFilterChange()">
+            </div>
+
+            <!-- Date Calendar Selector -->
+            <div class="pinf-input-box pinf-date-picker-wrap" style="min-width: 160px;">
+              <i class="fa-solid fa-calendar-day"></i>
+              <input type="date" id="pinfFilterDate" class="pinf-input" style="padding-left: 32px; width: 100%; cursor: pointer;" onchange="onPinfDateChange()" onkeydown="if(event.key==='Enter') executePinfSearch()">
+            </div>
+
+            <!-- Search Button -->
+            <button type="button" class="pinf-btn" id="pinfBtnSearch" onclick="executePinfSearch()" style="background:#0284c7; color:#ffffff; font-weight:700; padding:8px 16px; border:none; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 1px 3px rgba(2,132,199,0.25); transition:all 0.15s ease;">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span data-i18n="btn_search">Tìm Kiếm</span>
+            </button>
+
+            <!-- Searchable Machine Dropdown (From IP_MACHINES with status = ACTIVE) -->
+            <div class="pinf-searchable-box" id="pinfMachineBox" style="min-width: 165px;">
+              <div class="pinf-searchable-input-wrap">
+                <i class="fa-solid fa-microchip pinf-searchable-icon"></i>
+                <input type="text" id="pinfMachineInput" class="pinf-input pinf-searchable-input" placeholder="Tất cả máy" data-i18n-placeholder="lbl_all_machines" autocomplete="off" onfocus="openPinfMachineDropdown()" oninput="filterPinfMachineDropdown(this.value)">
+                <button type="button" class="pinf-searchable-clear" id="pinfMachineClearBtn" onclick="clearPinfMachineSelection(event)" title="Xóa chọn" style="display:none;">&times;</button>
+                <i class="fa-solid fa-chevron-down pinf-searchable-chevron" onclick="togglePinfMachineDropdown(event)"></i>
+              </div>
+              <div id="pinfMachineDropdownList" class="pinf-searchable-dropdown" style="display:none;"></div>
+              <input type="hidden" id="pinfSelectMachine" value="">
+            </div>
+
+            <!-- Searchable Model Dropdown (From MAPPING Col B - Model Code) -->
+            <div class="pinf-searchable-box" id="pinfModelBox" style="min-width: 165px;">
+              <div class="pinf-searchable-input-wrap">
+                <i class="fa-solid fa-layer-group pinf-searchable-icon"></i>
+                <input type="text" id="pinfModelInput" class="pinf-input pinf-searchable-input" placeholder="Tất cả Model" data-i18n-placeholder="lbl_all_models" autocomplete="off" onfocus="openPinfModelDropdown()" oninput="filterPinfModelDropdown(this.value)">
+                <button type="button" class="pinf-searchable-clear" id="pinfModelClearBtn" onclick="clearPinfModelSelection(event)" title="Xóa chọn" style="display:none;">&times;</button>
+                <i class="fa-solid fa-chevron-down pinf-searchable-chevron" onclick="togglePinfModelDropdown(event)"></i>
+              </div>
+              <div id="pinfModelDropdownList" class="pinf-searchable-dropdown" style="display:none;"></div>
+              <input type="hidden" id="pinfSelectModel" value="">
+            </div>
+
+            <button type="button" class="pinf-btn pinf-btn-outline" onclick="resetPinfFilters()">
+              <i class="fa-solid fa-filter-circle-xmark"></i>
+              <span data-i18n="btn_reset">Đặt lại</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Content View Containers -->
+        <div class="pinf-table-card">
+          <div id="pinfLoadingState" class="pinf-loading">
+            <div class="pinf-spinner"></div>
+            <span data-i18n="lbl_loading_prod_info">Đang tải thông tin khuôn sản xuất...</span>
+          </div>
+
+          <!-- Tab 1: Detailed View Table -->
+          <div class="pinf-table-wrapper" id="pinfDetailWrapper" style="display: none;">
+            <table class="pinf-table" id="pinfDetailTable">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="width: 40px; text-align: center;" data-i18n="col_no">STT</th>
+                  <th rowspan="2" style="min-width: 90px;" data-i18n="lbl_machine">Số Máy</th>
+                  <th rowspan="2" style="min-width: 140px;" data-i18n="col_model_code">Model Code</th>
+                  <th rowspan="2" style="min-width: 110px;" data-i18n="col_pantone_code">Pantone Code</th>
+                  <th colspan="29" style="text-align: center; border-bottom: 1px solid #334155;" data-i18n="lbl_mold_size_range">CỠ SIZE KHUÔN (SIZE 1 - 15 / 160 - 300 MM)</th>
+                  <th rowspan="2" style="min-width: 90px; text-align: center;" data-i18n="lbl_total_molds_col">Tổng Khuôn</th>
+                  <th rowspan="2" style="min-width: 140px;" data-i18n="col_note">Ghi Chú</th>
+                </tr>
+                <tr id="pinfDetailSizeHeaders">
+                  <!-- Injected via JS -->
+                </tr>
+              </thead>
+              <tbody id="pinfDetailTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+              <tfoot id="pinfDetailTableFoot">
+                <!-- Injected via JS -->
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Tab 2: Grouped View Table -->
+          <div class="pinf-table-wrapper" id="pinfGroupedWrapper" style="display: none;">
+            <table class="pinf-table" id="pinfGroupedTable">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="width: 40px; text-align: center;" data-i18n="col_no">STT</th>
+                  <th rowspan="2" style="min-width: 130px;" data-i18n="col_model_code">Model Code</th>
+                  <th rowspan="2" style="min-width: 95px; text-align: center;" data-i18n="lbl_machine">Số Máy</th>
+                  <th rowspan="2" style="min-width: 140px;" data-i18n="lbl_pantone_list">Danh Sách Pantone</th>
+                  <th rowspan="2" style="min-width: 85px; text-align: center;" data-i18n="lbl_plan_count">Số Kế Hoạch</th>
+                  <th colspan="29" style="text-align: center; border-bottom: 1px solid #334155;" data-i18n="lbl_mold_summary_size_range">TỔNG HỢP SỐ KHUÔN THEO CỠ SIZE (SIZE 1 - 15 / 160 - 300 MM)</th>
+                  <th rowspan="2" style="min-width: 90px; text-align: center;" data-i18n="lbl_total_molds_col">Tổng Khuôn</th>
+                </tr>
+                <tr id="pinfGroupedSizeHeaders">
+                  <!-- Injected via JS -->
+                </tr>
+              </thead>
+              <tbody id="pinfGroupedTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+              <tfoot id="pinfGroupedTableFoot">
+                <!-- Injected via JS -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    // Initialize translations in skeleton
+    if (typeof applyTranslations === 'function') {
+      applyTranslations();
+    }
+  }
+
+  /**
+   * Switch between Tab 1 (Detail) and Tab 2 (Grouped)
+   */
+  function switchPinfTab(tab) {
+    pinfState.currentTab = tab;
+    var btnD = document.getElementById('pinfTabBtnDetail');
+    var btnG = document.getElementById('pinfTabBtnGrouped');
+    var wrapD = document.getElementById('pinfDetailWrapper');
+    var wrapG = document.getElementById('pinfGroupedWrapper');
+
+    if (btnD) btnD.classList.toggle('active', tab === 'detail');
+    if (btnG) btnG.classList.toggle('active', tab === 'grouped');
+
+    if (wrapD) wrapD.style.display = tab === 'detail' ? 'block' : 'none';
+    if (wrapG) wrapG.style.display = tab === 'grouped' ? 'block' : 'none';
+
+    if (tab === 'detail') {
+      renderPinfDetailTable();
+    } else {
+      renderPinfGroupedTable();
+    }
+  }
+
+  /**
+   * Fetch Data from Backend
+   */
+    function syncIpSoleMoldingToSupabaseUi() {
+    var token = getValidSessionToken();
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      alert("Môi trường Google Script không khả dụng.");
+      return;
+    }
+    if (!confirm("Bạn có chắc chắn muốn đồng bộ toàn bộ 8 bảng dữ liệu IP Sole Molding từ Google Sheets sang Supabase Cloud không?")) {
+      return;
+    }
+    showLoading(true, "Đang đồng bộ dữ liệu IP Sole Molding sang Supabase Cloud...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showLoading(false);
+        if (res && res.status) {
+          alert("Đồng bộ thành công!\n\n" + (res.message || "Đã đẩy dữ liệu sang Supabase Cloud."));
+          loadProductionInfoData();
+        } else {
+          alert("Lỗi đồng bộ: " + ((res && res.message) || "Không xác định"));
+        }
+      })
+      .withFailureHandler(function(err) {
+        showLoading(false);
+        alert("Lỗi kết nối khi đồng bộ: " + (err.message || err));
+      })
+      .syncIpSoleMoldingToSupabaseApi(token);
+  }
+
+  function loadProductionInfoData() {
+    var loadingEl = document.getElementById('pinfLoadingState');
+    var wrapD = document.getElementById('pinfDetailWrapper');
+    var wrapG = document.getElementById('pinfGroupedWrapper');
+
+    if (loadingEl) loadingEl.style.display = 'flex';
+    if (wrapD) wrapD.style.display = 'none';
+    if (wrapG) wrapG.style.display = 'none';
+
+    var token = typeof requireSession === 'function' ? requireSession() : null;
+    if (!token) {
+      if (loadingEl) loadingEl.style.display = 'none';
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (!res || res.status !== true) {
+          showToast((pinfTr('msg_server_error', 'Lỗi máy chủ') || 'Error') + ': ' + ((res && res.message) || ''));
+          return;
+        }
+
+        var d = res.data || {};
+        pinfState.detailedList = d.detailedList || [];
+        pinfState.standardSizes = d.standardSizes || [];
+        pinfState.machinesList = d.machinesList || [];
+        pinfState.modelsList = d.modelsList || [];
+        pinfState.datesList = d.datesList || [];
+        pinfState.latestDate = d.latestDate || '';
+
+        // Không load dữ liệu default: Để trống các trường lọc và chờ người dùng chọn
+        pinfState.filters.date = '';
+        pinfState.filters.search = '';
+        pinfState.filters.machine = '';
+        pinfState.filters.model = '';
+        pinfState.hasSearched = false;
+
+        // Reset các giá trị input trên giao diện về rỗng
+        var dInp = document.getElementById('pinfFilterDate');
+        if (dInp) dInp.value = '';
+        var sInp = document.getElementById('pinfSearchInput');
+        if (sInp) sInp.value = '';
+        var mInp = document.getElementById('pinfMachineInput');
+        if (mInp) mInp.value = '';
+        var mHid = document.getElementById('pinfSelectMachine');
+        if (mHid) mHid.value = '';
+        var modInp = document.getElementById('pinfModelInput');
+        if (modInp) modInp.value = '';
+        var modHid = document.getElementById('pinfSelectModel');
+        if (modHid) modHid.value = '';
+
+        // Populate Filter Selects
+        populatePinfFilterSelects();
+
+        // Update KPIs
+        updatePinfKpis();
+
+        // Render Size Headers for both tables
+        renderPinfSizeHeaders();
+
+        // Switch to current tab and render
+        switchPinfTab(pinfState.currentTab);
+      })
+      .withFailureHandler(function(err) {
+        if (loadingEl) loadingEl.style.display = 'none';
+        showToast((pinfTr('msg_server_error', 'Lỗi kết nối máy chủ') || 'Server Error') + ': ' + (err ? err.message : ''));
+      })
+      .getProductionMoldInfoData(token, {});
+  }
+
+  /**
+   * Update KPI Cards based on current filtered dataset
+   */
+  function updatePinfKpis() {
+    var elMach = document.getElementById('pinfKpiMachines');
+    var elMod = document.getElementById('pinfKpiModels');
+    var elPan = document.getElementById('pinfKpiPantones');
+    var elMol = document.getElementById('pinfKpiMolds');
+
+    if (!pinfState.hasSearched) {
+      if (elMach) elMach.textContent = '0';
+      if (elMod) elMod.textContent = '0';
+      if (elPan) elPan.textContent = '0';
+      if (elMol) elMol.textContent = '0';
+      return;
+    }
+
+    var list = getFilteredDetailList();
+    var machSet = new Set();
+    var modSet = new Set();
+    var panSet = new Set();
+    var sumMolds = 0;
+
+    list.forEach(function(row) {
+      if (row.machine && row.machine !== '-') machSet.add(row.machine);
+      if (row.modelCode && row.modelCode !== '-') modSet.add(row.modelCode);
+      if (row.pantoneCode && row.pantoneCode !== '-') panSet.add(row.pantoneCode);
+      sumMolds += (Number(row.totalMolds) || 0);
+    });
+
+    if (elMach) elMach.textContent = pinfFormatNum(machSet.size);
+    if (elMod) elMod.textContent = pinfFormatNum(modSet.size);
+    if (elPan) elPan.textContent = pinfFormatNum(panSet.size);
+    if (elMol) elMol.textContent = pinfFormatNum(sumMolds);
+  }
+
+  /**
+   * Helper: Chuẩn hóa ngày thành định dạng YYYY-MM-DD để so sánh chính xác
+   */
+  function pinfNormalizeDateYmd(dStr) {
+    if (!dStr) return '';
+    dStr = String(dStr).trim();
+    var mYmd = dStr.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (mYmd) {
+      return mYmd[1] + '-' + ('0' + mYmd[2]).slice(-2) + '-' + ('0' + mYmd[3]).slice(-2);
+    }
+    var mDmy = dStr.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (mDmy) {
+      return mDmy[3] + '-' + ('0' + mDmy[2]).slice(-2) + '-' + ('0' + mDmy[1]).slice(-2);
+    }
+    return dStr;
+  }
+
+  /**
+   * Helper: Định dạng hiển thị ngày DD/MM/YYYY cho báo cáo in
+   */
+  function pinfFormatDisplayDate(dStr) {
+    if (!dStr) return '';
+    dStr = String(dStr).trim();
+    var mYmd = dStr.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (mYmd) {
+      return ('0' + mYmd[3]).slice(-2) + '/' + ('0' + mYmd[2]).slice(-2) + '/' + mYmd[1];
+    }
+    return dStr;
+  }
+
+  /**
+   * Populate Filter Selects (Date, Machine, Model)
+   */
+  function populatePinfFilterSelects() {
+    var dateInp = document.getElementById('pinfFilterDate');
+    var inpMach = document.getElementById('pinfMachineInput');
+    var hidMach = document.getElementById('pinfSelectMachine');
+    var inpMod = document.getElementById('pinfModelInput');
+    var hidMod = document.getElementById('pinfSelectModel');
+
+    // 1. Không tự gán ngày mặc định (chỉ giữ nếu người dùng đã chủ động chọn)
+    if (dateInp) {
+      dateInp.value = pinfState.filters.date || '';
+    }
+
+    // 2. Machine input
+    if (inpMach && hidMach) {
+      inpMach.value = pinfState.filters.machine || '';
+      hidMach.value = pinfState.filters.machine || '';
+      inpMach.placeholder = pinfTr('lbl_all_machines', 'Tất cả máy');
+      var clearBtnM = document.getElementById('pinfMachineClearBtn');
+      if (clearBtnM) clearBtnM.style.display = pinfState.filters.machine ? 'inline-block' : 'none';
+    }
+
+    // 3. Model input
+    if (inpMod && hidMod) {
+      inpMod.value = pinfState.filters.model || '';
+      hidMod.value = pinfState.filters.model || '';
+      inpMod.placeholder = pinfTr('lbl_all_models', 'Tất cả Model');
+      var clearBtnMod = document.getElementById('pinfModelClearBtn');
+      if (clearBtnMod) clearBtnMod.style.display = pinfState.filters.model ? 'inline-block' : 'none';
+    }
+  }
+
+  /**
+   * ============================================================
+   * MACHINE SEARCHABLE DROPDOWN CONTROLLER
+   * Dữ liệu nạp từ bảng IP_MACHINES (STATUS = ACTIVE)
+   * ============================================================
+   */
+  function openPinfMachineDropdown() {
+    var box = document.getElementById('pinfMachineBox');
+    if (box) box.classList.add('open');
+    closePinfModelDropdown();
+    var inp = document.getElementById('pinfMachineInput');
+    filterPinfMachineDropdown(inp ? inp.value : '');
+  }
+
+  function closePinfMachineDropdown() {
+    var d = document.getElementById('pinfMachineDropdownList');
+    if (d) d.style.display = 'none';
+    var box = document.getElementById('pinfMachineBox');
+    if (box) box.classList.remove('open');
+  }
+
+  function togglePinfMachineDropdown(e) {
+    if (e) e.stopPropagation();
+    var d = document.getElementById('pinfMachineDropdownList');
+    if (d && d.style.display === 'block') {
+      closePinfMachineDropdown();
+    } else {
+      var inp = document.getElementById('pinfMachineInput');
+      if (inp) inp.focus();
+      openPinfMachineDropdown();
+    }
+  }
+
+  function filterPinfMachineDropdown(val) {
+    var d = document.getElementById('pinfMachineDropdownList');
+    if (!d) return;
+    var q = (val || '').trim().toLowerCase();
+    var curMach = pinfState.filters.machine;
+    var list = pinfState.machinesList || [];
+    var filtered = list.filter(function(m) {
+      return !q || m.toLowerCase().indexOf(q) !== -1;
+    });
+
+    var html = '';
+    // Option: Tất cả máy
+    var isAllSelected = !curMach;
+    html += '<div class="pinf-searchable-item all-option' + (isAllSelected ? ' active-item' : '') + '" onclick="selectPinfMachine(\'\')">';
+    html += '<span data-i18n="lbl_all_machines">-- ' + pinfTr('lbl_all_machines', 'Tất cả máy') + ' --</span>';
+    if (isAllSelected) html += '<i class="fa-solid fa-check" style="font-size:11px;"></i>';
+    html += '</div>';
+
+    if (filtered.length === 0) {
+      html += '<div class="pinf-searchable-empty">' + pinfTr('msg_no_machines_found', 'Không tìm thấy máy phù hợp') + '</div>';
+    } else {
+      filtered.forEach(function(m) {
+        var isSelected = (curMach === m);
+        html += '<div class="pinf-searchable-item' + (isSelected ? ' active-item' : '') + '" onclick="selectPinfMachine(\'' + escapeHtml(m) + '\')">';
+        html += '<span>' + escapeHtml(m) + '</span>';
+        if (isSelected) html += '<i class="fa-solid fa-check" style="font-size:11px;"></i>';
+        html += '</div>';
+      });
+    }
+
+    d.innerHTML = html;
+    d.style.display = 'block';
+  }
+
+  function selectPinfMachine(val) {
+    val = (val || '').trim();
+    pinfState.filters.machine = val;
+    var inp = document.getElementById('pinfMachineInput');
+    var hid = document.getElementById('pinfSelectMachine');
+    var clearBtn = document.getElementById('pinfMachineClearBtn');
+
+    if (inp) inp.value = val;
+    if (hid) hid.value = val;
+    if (clearBtn) clearBtn.style.display = val ? 'inline-block' : 'none';
+
+    closePinfMachineDropdown();
+
+    if (pinfState.hasSearched) {
+      handlePinfFilterChange();
+    }
+  }
+
+  function clearPinfMachineSelection(e) {
+    if (e) e.stopPropagation();
+    selectPinfMachine('');
+    var inp = document.getElementById('pinfMachineInput');
+    if (inp) inp.focus();
+  }
+
+  /**
+   * ============================================================
+   * MODEL SEARCHABLE DROPDOWN CONTROLLER
+   * Dữ liệu nạp từ bảng MAPPING (Cột B - Model Code)
+   * ============================================================
+   */
+  function openPinfModelDropdown() {
+    var box = document.getElementById('pinfModelBox');
+    if (box) box.classList.add('open');
+    closePinfMachineDropdown();
+    var inp = document.getElementById('pinfModelInput');
+    filterPinfModelDropdown(inp ? inp.value : '');
+  }
+
+  function closePinfModelDropdown() {
+    var d = document.getElementById('pinfModelDropdownList');
+    if (d) d.style.display = 'none';
+    var box = document.getElementById('pinfModelBox');
+    if (box) box.classList.remove('open');
+  }
+
+  function togglePinfModelDropdown(e) {
+    if (e) e.stopPropagation();
+    var d = document.getElementById('pinfModelDropdownList');
+    if (d && d.style.display === 'block') {
+      closePinfModelDropdown();
+    } else {
+      var inp = document.getElementById('pinfModelInput');
+      if (inp) inp.focus();
+      openPinfModelDropdown();
+    }
+  }
+
+  function filterPinfModelDropdown(val) {
+    var d = document.getElementById('pinfModelDropdownList');
+    if (!d) return;
+    var q = (val || '').trim().toLowerCase();
+    var curMod = pinfState.filters.model;
+    var list = pinfState.modelsList || [];
+    var filtered = list.filter(function(m) {
+      return !q || m.toLowerCase().indexOf(q) !== -1;
+    });
+
+    var html = '';
+    // Option: Tất cả Model
+    var isAllSelected = !curMod;
+    html += '<div class="pinf-searchable-item all-option' + (isAllSelected ? ' active-item' : '') + '" onclick="selectPinfModel(\'\')">';
+    html += '<span data-i18n="lbl_all_models">-- ' + pinfTr('lbl_all_models', 'Tất cả Model') + ' --</span>';
+    if (isAllSelected) html += '<i class="fa-solid fa-check" style="font-size:11px;"></i>';
+    html += '</div>';
+
+    if (filtered.length === 0) {
+      html += '<div class="pinf-searchable-empty">' + pinfTr('msg_no_models_found', 'Không tìm thấy Model phù hợp') + '</div>';
+    } else {
+      filtered.forEach(function(m) {
+        var isSelected = (curMod === m);
+        html += '<div class="pinf-searchable-item' + (isSelected ? ' active-item' : '') + '" onclick="selectPinfModel(\'' + escapeHtml(m) + '\')">';
+        html += '<span>' + escapeHtml(m) + '</span>';
+        if (isSelected) html += '<i class="fa-solid fa-check" style="font-size:11px;"></i>';
+        html += '</div>';
+      });
+    }
+
+    d.innerHTML = html;
+    d.style.display = 'block';
+  }
+
+  function selectPinfModel(val) {
+    val = (val || '').trim();
+    pinfState.filters.model = val;
+    var inp = document.getElementById('pinfModelInput');
+    var hid = document.getElementById('pinfSelectModel');
+    var clearBtn = document.getElementById('pinfModelClearBtn');
+
+    if (inp) inp.value = val;
+    if (hid) hid.value = val;
+    if (clearBtn) clearBtn.style.display = val ? 'inline-block' : 'none';
+
+    closePinfModelDropdown();
+
+    if (pinfState.hasSearched) {
+      handlePinfFilterChange();
+    }
+  }
+
+  function clearPinfModelSelection(e) {
+    if (e) e.stopPropagation();
+    selectPinfModel('');
+    var inp = document.getElementById('pinfModelInput');
+    if (inp) inp.focus();
+  }
+
+  // Đăng ký sự kiện click outside để tự động đóng dropdowns
+  if (!window._pinfDropdownClickAttached) {
+    window._pinfDropdownClickAttached = true;
+    document.addEventListener('click', function(e) {
+      var mBox = document.getElementById('pinfMachineBox');
+      if (mBox && !mBox.contains(e.target)) {
+        closePinfMachineDropdown();
+      }
+      var modBox = document.getElementById('pinfModelBox');
+      if (modBox && !modBox.contains(e.target)) {
+        closePinfModelDropdown();
+      }
+    });
+  }
+
+  /**
+   * Render Size Headers for 29 sizes
+   */
+  function renderPinfSizeHeaders() {
+    var sizes = pinfState.standardSizes;
+    var headHtml = '';
+
+    sizes.forEach(function(s) {
+      var mm = pinfGetSizeMm(s);
+      headHtml += '<th class="pinf-th-size">';
+      headHtml += '<div style="font-weight: 800; font-size: 11px; line-height: 1;">' + s + '</div>';
+      headHtml += '<div style="font-size: 9px; color: #94a3b8; font-weight: 600; margin-top: 1px;">' + mm + '</div>';
+      headHtml += '</th>';
+    });
+
+    var hD = document.getElementById('pinfDetailSizeHeaders');
+    var hG = document.getElementById('pinfGroupedSizeHeaders');
+    if (hD) hD.innerHTML = headHtml;
+    if (hG) hG.innerHTML = headHtml;
+  }
+
+  /**
+   * Called when user changes date in calendar picker
+   */
+  function onPinfDateChange() {
+    pinfState.hasSearched = false;
+    var dateInp = document.getElementById('pinfFilterDate');
+    pinfState.filters.date = dateInp ? dateInp.value : '';
+    updatePinfKpis();
+    updatePinfTabBadges();
+    if (pinfState.currentTab === 'detail') {
+      renderPinfDetailTable();
+    } else {
+      renderPinfGroupedTable();
+    }
+  }
+
+  /**
+   * Execute Search on click [Tìm Kiếm] or Enter
+   */
+  function executePinfSearch() {
+    var dateInp = document.getElementById('pinfFilterDate');
+    var dateVal = dateInp ? dateInp.value.trim() : '';
+    if (!dateVal) {
+      showToast(pinfTr('msg_please_select_date', 'Vui lòng chọn ngày trước khi tìm kiếm!'));
+      if (dateInp) dateInp.focus();
+      return;
+    }
+
+    pinfState.filters.date = dateVal;
+    pinfState.hasSearched = true;
+
+    var sInput = document.getElementById('pinfSearchInput');
+    var hidMach = document.getElementById('pinfSelectMachine');
+    var hidMod = document.getElementById('pinfSelectModel');
+
+    pinfState.filters.search = sInput ? sInput.value.trim().toLowerCase() : '';
+    pinfState.filters.machine = hidMach ? hidMach.value.trim() : '';
+    pinfState.filters.model = hidMod ? hidMod.value.trim() : '';
+
+    updatePinfKpis();
+    updatePinfTabBadges();
+
+    if (pinfState.currentTab === 'detail') {
+      renderPinfDetailTable();
+    } else {
+      renderPinfGroupedTable();
+    }
+  }
+
+  /**
+   * Handle filter changes
+   */
+  function handlePinfFilterChange() {
+    if (!pinfState.hasSearched) return;
+
+    var sInput = document.getElementById('pinfSearchInput');
+    var hidMach = document.getElementById('pinfSelectMachine');
+    var hidMod = document.getElementById('pinfSelectModel');
+    var dateInp = document.getElementById('pinfFilterDate');
+
+    pinfState.filters.search = sInput ? sInput.value.trim().toLowerCase() : '';
+    pinfState.filters.date = dateInp ? dateInp.value.trim() : '';
+    pinfState.filters.machine = hidMach ? hidMach.value.trim() : '';
+    pinfState.filters.model = hidMod ? hidMod.value.trim() : '';
+
+    updatePinfKpis();
+    updatePinfTabBadges();
+
+    if (pinfState.currentTab === 'detail') {
+      renderPinfDetailTable();
+    } else {
+      renderPinfGroupedTable();
+    }
+  }
+
+  function resetPinfFilters() {
+    var sInput = document.getElementById('pinfSearchInput');
+    var dateInp = document.getElementById('pinfFilterDate');
+    var hidMach = document.getElementById('pinfSelectMachine');
+    var inpMach = document.getElementById('pinfMachineInput');
+    var hidMod = document.getElementById('pinfSelectModel');
+    var inpMod = document.getElementById('pinfModelInput');
+
+    if (sInput) sInput.value = '';
+    if (dateInp) dateInp.value = '';
+    if (hidMach) hidMach.value = '';
+    if (inpMach) inpMach.value = '';
+    if (hidMod) hidMod.value = '';
+    if (inpMod) inpMod.value = '';
+
+    var clearBtnM = document.getElementById('pinfMachineClearBtn');
+    if (clearBtnM) clearBtnM.style.display = 'none';
+    var clearBtnMod = document.getElementById('pinfModelClearBtn');
+    if (clearBtnMod) clearBtnMod.style.display = 'none';
+
+    pinfState.filters.search = '';
+    pinfState.filters.date = '';
+    pinfState.filters.machine = '';
+    pinfState.filters.model = '';
+    pinfState.hasSearched = false;
+
+    updatePinfKpis();
+    updatePinfTabBadges();
+
+    if (pinfState.currentTab === 'detail') {
+      renderPinfDetailTable();
+    } else {
+      renderPinfGroupedTable();
+    }
+  }
+
+  /**
+   * Get Filtered Detailed List
+   */
+  function getFilteredDetailList() {
+    if (!pinfState.hasSearched) return [];
+    var q = pinfState.filters.search;
+    var fDate = pinfState.filters.date;
+    var fMach = pinfState.filters.machine;
+    var fMod = pinfState.filters.model;
+
+    var normFDate = fDate ? pinfNormalizeDateYmd(fDate) : '';
+
+    return pinfState.detailedList.filter(function(item) {
+      if (normFDate) {
+        var normPlanDate = pinfNormalizeDateYmd(item.planDate);
+        if (normPlanDate && normPlanDate !== normFDate) return false;
+      }
+      if (fMach && item.machine !== fMach) return false;
+      if (fMod && item.modelCode !== fMod) return false;
+      if (q) {
+        var str = (item.machine + ' ' + item.modelCode + ' ' + item.pantoneCode + ' ' + (item.planId || '') + ' ' + (item.note || '') + ' ' + (item.planDate || '')).toLowerCase();
+        if (str.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  /**
+   * Dynamically aggregate Tab 1 based on Machine (Số Máy)
+   * Nối Model Code kiểu: ON101-ON139 nếu máy chạy nhiều model
+   */
+  function getMachineAggregatedList() {
+    var detailList = getFilteredDetailList();
+    var machMap = new Map();
+    var sizes = pinfState.standardSizes;
+
+    detailList.forEach(function(row) {
+      var mName = String(row.machine || '-').trim();
+      if (!machMap.has(mName)) {
+        var initMolds = {};
+        sizes.forEach(function(s) {
+          initMolds[s] = (row.moldsBySize && row.moldsBySize[s]) ? Number(row.moldsBySize[s]) || 0 : 0;
+        });
+        machMap.set(mName, {
+          machine: mName,
+          modelsSet: new Set(),
+          pantonesSet: new Set(),
+          planIdsSet: new Set(),
+          planDatesSet: new Set(),
+          notesSet: new Set(),
+          moldsBySize: initMolds,
+          totalMolds: Number(row.totalMolds) || 0,
+          planCount: 1
+        });
+      } else {
+        var mObj = machMap.get(mName);
+        mObj.planCount++;
+        sizes.forEach(function(s) {
+          var m = (row.moldsBySize && row.moldsBySize[s]) ? Number(row.moldsBySize[s]) || 0 : 0;
+          mObj.moldsBySize[s] = (mObj.moldsBySize[s] || 0) + m;
+        });
+        mObj.totalMolds += (Number(row.totalMolds) || 0);
+      }
+
+      var cur = machMap.get(mName);
+      if (row.modelCode && row.modelCode !== '-') cur.modelsSet.add(String(row.modelCode).trim());
+      if (row.pantoneCode && row.pantoneCode !== '-') cur.pantonesSet.add(String(row.pantoneCode).trim());
+      if (row.planId && row.planId !== '-') cur.planIdsSet.add(String(row.planId).trim());
+      if (row.planDate && row.planDate !== '-') cur.planDatesSet.add(String(row.planDate).trim());
+      if (row.note && row.note.trim()) cur.notesSet.add(String(row.note).trim());
+    });
+
+    var result = [];
+    machMap.forEach(function(mObj, mName) {
+      var sortedModels = Array.from(mObj.modelsSet).sort(function(a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      // Model Code nếu trùng tên máy thì ghi kiểu ON101-ON139....
+      var modelCodeDisplay = sortedModels.length > 0 ? sortedModels.join('-') : '-';
+
+      var sortedPantones = Array.from(mObj.pantonesSet).sort();
+      var sortedPlanIds = Array.from(mObj.planIdsSet).sort();
+      var sortedPlanDates = Array.from(mObj.planDatesSet).sort();
+      var sortedNotes = Array.from(mObj.notesSet);
+
+      result.push({
+        machine: mName,
+        modelCode: modelCodeDisplay,
+        modelsList: sortedModels,
+        pantoneCode: sortedPantones.join(', ') || '-',
+        pantonesList: sortedPantones,
+        planId: sortedPlanIds.join(', ') || '-',
+        planIdsList: sortedPlanIds,
+        planDate: sortedPlanDates.join(', ') || '-',
+        note: sortedNotes.join('; ') || '',
+        planCount: mObj.planCount,
+        moldsBySize: mObj.moldsBySize,
+        totalMolds: mObj.totalMolds
+      });
+    });
+
+    result.sort(function(a, b) {
+      return a.machine.localeCompare(b.machine, undefined, { numeric: true, sensitivity: 'base' });
+    });
+
+    return result;
+  }
+
+  /**
+   * Dynamically aggregate Tab 2 based on Model Code
+   * Gộp theo Model Code
+   */
+  function getModelAggregatedList() {
+    var detailList = getFilteredDetailList();
+    var modelMap = new Map();
+    var sizes = pinfState.standardSizes;
+
+    detailList.forEach(function(row) {
+      var mCode = String(row.modelCode || '-').trim();
+      if (!modelMap.has(mCode)) {
+        var initMolds = {};
+        sizes.forEach(function(s) {
+          initMolds[s] = (row.moldsBySize && row.moldsBySize[s]) ? Number(row.moldsBySize[s]) || 0 : 0;
+        });
+        modelMap.set(mCode, {
+          modelCode: mCode,
+          machinesSet: new Set(),
+          pantonesSet: new Set(),
+          planIdsSet: new Set(),
+          moldsBySize: initMolds,
+          totalMolds: Number(row.totalMolds) || 0,
+          planCount: 1
+        });
+      } else {
+        var mObj = modelMap.get(mCode);
+        mObj.planCount++;
+        sizes.forEach(function(s) {
+          var m = (row.moldsBySize && row.moldsBySize[s]) ? Number(row.moldsBySize[s]) || 0 : 0;
+          mObj.moldsBySize[s] = (mObj.moldsBySize[s] || 0) + m;
+        });
+        mObj.totalMolds += (Number(row.totalMolds) || 0);
+      }
+
+      var cur = modelMap.get(mCode);
+      if (row.machine && row.machine !== '-') cur.machinesSet.add(String(row.machine).trim());
+      if (row.pantoneCode && row.pantoneCode !== '-') cur.pantonesSet.add(String(row.pantoneCode).trim());
+      if (row.planId && row.planId !== '-') cur.planIdsSet.add(String(row.planId).trim());
+    });
+
+    var result = [];
+    modelMap.forEach(function(mObj, mCode) {
+      var sortedMachines = Array.from(mObj.machinesSet).sort(function(a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      var sortedPantones = Array.from(mObj.pantonesSet).sort();
+      var sortedPlanIds = Array.from(mObj.planIdsSet).sort();
+      var machineNumbersStr = formatPinfMachineNumbers(sortedMachines);
+
+      result.push({
+        modelCode: mCode,
+        machine: machineNumbersStr,
+        machineNumbers: machineNumbersStr,
+        machinesList: sortedMachines,
+        pantoneCode: sortedPantones.join(', ') || '-',
+        pantonesList: sortedPantones,
+        planIds: sortedPlanIds,
+        planCount: mObj.planCount,
+        moldsBySize: mObj.moldsBySize,
+        totalMolds: mObj.totalMolds
+      });
+    });
+
+    result.sort(function(a, b) {
+      return a.modelCode.localeCompare(b.modelCode, undefined, { numeric: true, sensitivity: 'base' });
+    });
+
+    return result;
+  }
+
+  function getFilteredGroupedList() {
+    return getModelAggregatedList();
+  }
+
+  function updatePinfTabBadges() {
+    var bD = document.getElementById('pinfBadgeDetail');
+    var bG = document.getElementById('pinfBadgeGrouped');
+    if (!pinfState.hasSearched) {
+      if (bD) bD.textContent = '0';
+      if (bG) bG.textContent = '0';
+      return;
+    }
+    if (bD) bD.textContent = getMachineAggregatedList().length;
+    if (bG) bG.textContent = getModelAggregatedList().length;
+  }
+
+  /**
+   * Render Tab 1: Detailed Table (Grouped by Machine)
+   */
+  function renderPinfDetailTable() {
+    var tbody = document.getElementById('pinfDetailTableBody');
+    var tfoot = document.getElementById('pinfDetailTableFoot');
+    var badge = document.getElementById('pinfBadgeDetail');
+    if (!tbody) return;
+
+    if (!pinfState.hasSearched) {
+      if (badge) badge.textContent = '0';
+      var pleaseSearchMsg = pinfTr('msg_please_search_date', 'Vui lòng chọn ngày và bấm nút [Tìm Kiếm] để tra cứu dữ liệu.');
+      var pleaseSearchSub = pinfTr('msg_prod_info_please_select_date_sub', 'Hệ thống sẽ lọc và hiển thị thông tin bố trí khuôn mẫu theo từng máy cho ngày đã chọn.');
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="35">
+            <div class="pinf-empty-state" style="padding: 50px 20px;">
+              <div style="width:60px; height:60px; margin:0 auto 14px auto; background:#e0f2fe; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#0284c7; font-size:26px;">
+                <i class="fa-solid fa-calendar-check" style="margin-bottom:0;"></i>
+              </div>
+              <div style="font-weight:700; font-size:15px; color:#1e293b; margin-bottom:6px;">${pleaseSearchMsg}</div>
+              <div style="font-size:13px; color:#64748b; max-width:600px; margin:0 auto;">${pleaseSearchSub}</div>
+            </div>
+          </td>
+        </tr>
+      `;
+      if (tfoot) tfoot.innerHTML = '';
+      return;
+    }
+
+    var list = getMachineAggregatedList();
+    if (badge) badge.textContent = list.length;
+
+    if (list.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="35">
+            <div class="pinf-empty-state">
+              <i class="fa-solid fa-folder-open"></i>
+              <p>${pinfTr('msg_no_mold_data_found', 'Không tìm thấy dữ liệu khuôn sản xuất phù hợp với bộ lọc.')}</p>
+            </div>
+          </td>
+        </tr>
+      `;
+      if (tfoot) tfoot.innerHTML = '';
+      return;
+    }
+
+    var sizes = pinfState.standardSizes;
+    var colSums = {};
+    sizes.forEach(function(s) { colSums[s] = 0; });
+    var grandTotalMolds = 0;
+    var html = '';
+
+    list.forEach(function(row, idx) {
+      var rowTotMolds = Number(row.totalMolds) || 0;
+      grandTotalMolds += rowTotMolds;
+
+      html += '<tr>';
+      html += '<td style="text-align: center; color: #64748b; font-weight: 600;">' + (idx + 1) + '</td>';
+      html += '<td><span class="pinf-badge pinf-badge-machine"><i class="fa-solid fa-microchip" style="margin-right:4px;"></i>' + escapeHtml(row.machine) + '</span></td>';
+      html += '<td style="font-weight: 800; color: #0f172a; font-size: 13px;">' + escapeHtml(row.modelCode) + '</td>';
+
+      var pantonesHtml = (row.pantonesList || []).map(function(p) {
+        return '<span class="pinf-badge pinf-badge-pantone" style="margin: 1px 2px;">' + escapeHtml(p) + '</span>';
+      }).join('');
+      html += '<td>' + (pantonesHtml || escapeHtml(row.pantoneCode)) + '</td>';
+
+      // 29 size cells
+      sizes.forEach(function(s) {
+        var m = (row.moldsBySize && row.moldsBySize[s]) ? Number(row.moldsBySize[s]) || 0 : 0;
+        colSums[s] = (colSums[s] || 0) + m;
+
+        if (m > 0) {
+          html += '<td class="pinf-td-size has-mold">' + m + '</td>';
+        } else {
+          html += '<td class="pinf-td-size empty-size">-</td>';
+        }
+      });
+
+      html += '<td style="text-align: center; font-weight: 800; color: #1e40af; background: #eff6ff; font-size: 13px;">' + pinfFormatNum(rowTotMolds) + '</td>';
+      html += '<td style="font-size: 11px; color: #64748b;">' + escapeHtml(row.note || '') + '</td>';
+      html += '</tr>';
+    });
+
+    tbody.innerHTML = html;
+
+    // Grand Total Row in Footer
+    if (tfoot) {
+      var footHtml = '<tr class="pinf-tr-grand-total">';
+      footHtml += '<td colspan="4" style="text-align: center; padding: 10px 8px; font-weight: 800; font-size: 13px;">' + pinfTr('lbl_grand_total', 'TỔNG CỘNG') + ' (' + list.length + ' ' + pinfTr('lbl_unit_machines', 'MÁY') + ')</td>';
+
+      sizes.forEach(function(s) {
+        var cs = colSums[s] || 0;
+        if (cs > 0) {
+          footHtml += '<td class="pinf-td-size has-mold" style="font-weight: 800; font-size: 12px; background: #0f172a !important; color: #38bdf8 !important;">' + cs + '</td>';
+        } else {
+          footHtml += '<td class="pinf-td-size" style="color: #64748b; background: #0f172a !important;">-</td>';
+        }
+      });
+
+      footHtml += '<td style="text-align: center; font-weight: 900; font-size: 14px; background: #1e3a8a !important; color: #ffffff !important;">' + pinfFormatNum(grandTotalMolds) + '</td>';
+      footHtml += '<td style="background: #0f172a !important;"></td>';
+      footHtml += '</tr>';
+      tfoot.innerHTML = footHtml;
+    }
+  }
+
+  /**
+   * Render Tab 2: Grouped Table (by Model Code)
+   */
+  function renderPinfGroupedTable() {
+    var tbody = document.getElementById('pinfGroupedTableBody');
+    var tfoot = document.getElementById('pinfGroupedTableFoot');
+    var badge = document.getElementById('pinfBadgeGrouped');
+    if (!tbody) return;
+
+    if (!pinfState.hasSearched) {
+      if (badge) badge.textContent = '0';
+      var pleaseSearchMsg = pinfTr('msg_please_search_date', 'Vui lòng chọn ngày và bấm nút [Tìm Kiếm] để tra cứu dữ liệu.');
+      var pleaseSearchSub = pinfTr('msg_prod_info_please_select_date_sub', 'Hệ thống sẽ lọc và hiển thị thông tin bố trí khuôn mẫu theo từng máy cho ngày đã chọn.');
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="35">
+            <div class="pinf-empty-state" style="padding: 50px 20px;">
+              <div style="width:60px; height:60px; margin:0 auto 14px auto; background:#e0f2fe; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#0284c7; font-size:26px;">
+                <i class="fa-solid fa-calendar-check" style="margin-bottom:0;"></i>
+              </div>
+              <div style="font-weight:700; font-size:15px; color:#1e293b; margin-bottom:6px;">${pleaseSearchMsg}</div>
+              <div style="font-size:13px; color:#64748b; max-width:600px; margin:0 auto;">${pleaseSearchSub}</div>
+            </div>
+          </td>
+        </tr>
+      `;
+      if (tfoot) tfoot.innerHTML = '';
+      return;
+    }
+
+    var list = getModelAggregatedList();
+    if (badge) badge.textContent = list.length;
+
+    if (list.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="35">
+            <div class="pinf-empty-state">
+              <i class="fa-solid fa-layer-group"></i>
+              <p>${pinfTr('msg_no_mold_data_found', 'Không tìm thấy dữ liệu khuôn sản xuất phù hợp với bộ lọc.')}</p>
+            </div>
+          </td>
+        </tr>
+      `;
+      if (tfoot) tfoot.innerHTML = '';
+      return;
+    }
+
+    var sizes = pinfState.standardSizes;
+    var colSums = {};
+    sizes.forEach(function(s) { colSums[s] = 0; });
+    var grandTotalMolds = 0;
+    var html = '';
+
+    list.forEach(function(row, idx) {
+      var rowTot = Number(row.totalMolds) || 0;
+      grandTotalMolds += rowTot;
+
+      html += '<tr>';
+      html += '<td style="text-align: center; color: #64748b; font-weight: 600;">' + (idx + 1) + '</td>';
+      html += '<td style="font-weight: 800; color: #0f172a; font-size: 13px;"><i class="fa-solid fa-cubes" style="color: #3b82f6; margin-right: 6px;"></i>' + escapeHtml(row.modelCode) + '</td>';
+
+      // Machine badges (compact number format: 01-18-19)
+      var machineNums = row.machineNumbers || formatPinfMachineNumbers(row.machinesList || [row.machine]);
+      html += '<td style="text-align: center;"><span class="pinf-badge pinf-badge-machine" style="font-weight: 800; font-size: 11px; letter-spacing: 0.5px;"><i class="fa-solid fa-microchip" style="margin-right: 4px; color: #2563eb;"></i>' + escapeHtml(machineNums) + '</span></td>';
+
+      // Pantones badges
+      var pantonesHtml = (row.pantonesList || []).map(function(p) {
+        return '<span class="pinf-badge pinf-badge-pantone" style="margin: 1px 2px;">' + escapeHtml(p) + '</span>';
+      }).join('');
+      html += '<td>' + (pantonesHtml || '<span style="color:#94a3b8;">-</span>') + '</td>';
+
+      html += '<td style="text-align: center;"><span class="pinf-badge" style="background:#f1f5f9; color:#334155; font-weight: 700;">' + (row.planCount || 1) + '</span></td>';
+
+      // 29 size cells
+      sizes.forEach(function(s) {
+        var m = (row.moldsBySize && row.moldsBySize[s]) ? Number(row.moldsBySize[s]) || 0 : 0;
+        colSums[s] = (colSums[s] || 0) + m;
+
+        if (m > 0) {
+          html += '<td class="pinf-td-size has-mold">' + m + '</td>';
+        } else {
+          html += '<td class="pinf-td-size empty-size">-</td>';
+        }
+      });
+
+      html += '<td style="text-align: center; font-weight: 800; color: #1e40af; background: #eff6ff; font-size: 13px;">' + pinfFormatNum(rowTot) + '</td>';
+      html += '</tr>';
+    });
+
+    tbody.innerHTML = html;
+
+    // Grand Total Row in Footer
+    if (tfoot) {
+      var footHtml = '<tr class="pinf-tr-grand-total">';
+      footHtml += '<td colspan="5" style="text-align: center; padding: 10px 8px; font-weight: 800; font-size: 13px;">' + pinfTr('lbl_grand_total', 'TỔNG CỘNG') + ' (' + list.length + ' ' + pinfTr('lbl_unit_models', 'MODEL') + ')</td>';
+
+      sizes.forEach(function(s) {
+        var cs = colSums[s] || 0;
+        if (cs > 0) {
+          footHtml += '<td class="pinf-td-size has-mold" style="font-weight: 800; font-size: 12px; background: #0f172a !important; color: #38bdf8 !important;">' + cs + '</td>';
+        } else {
+          footHtml += '<td class="pinf-td-size" style="color: #64748b; background: #0f172a !important;">-</td>';
+        }
+      });
+
+      footHtml += '<td style="text-align: center; font-weight: 900; font-size: 14px; background: #1e3a8a !important; color: #ffffff !important;">' + pinfFormatNum(grandTotalMolds) + '</td>';
+      footHtml += '</tr>';
+      tfoot.innerHTML = footHtml;
+    }
+  }
+
+  /**
+   * In báo cáo A4 trực tiếp qua hidden iframe (không hiển thị form modal)
+   */
+  function openProductionInfoPrint() {
+    if (!pinfState.hasSearched) {
+      var dInp = document.getElementById('pinfFilterDate');
+      if (dInp && dInp.value) {
+        executePinfSearch();
+      } else {
+        showToast(pinfTr('msg_please_select_date', 'Vui lòng chọn ngày trước khi in báo cáo!'));
+        if (dInp) dInp.focus();
+        return;
+      }
+    }
+
+    var isDetail = pinfState.currentTab === 'detail';
+    var list = isDetail ? getMachineAggregatedList() : getModelAggregatedList();
+    if (!list || list.length === 0) {
+      showToast(pinfTr('msg_no_data_to_print', 'Không có dữ liệu khuôn để in cho bộ lọc hiện tại.'));
+      return;
+    }
+
+    var titleText = isDetail ? pinfTr('lbl_print_title_detail', 'BẢNG BỐ TRÍ KHUÔN GỘP THEO SỐ MÁY') : pinfTr('lbl_print_title_grouped', 'BẢNG TỔNG HỢP KHUÔN GỘP THEO MODEL CODE');
+    var todayStr = new Date().toLocaleDateString('vi-VN');
+    var nowTimeStr = new Date().toLocaleTimeString('vi-VN');
+    var userFullName = (typeof getCurrentUserFullName === 'function') ? getCurrentUserFullName() : (((typeof currentUser !== 'undefined' && currentUser && currentUser.fullName) || 'Planning Production'));
+
+    var dateFilterText = pinfState.filters.date ? pinfFormatDisplayDate(pinfState.filters.date) : pinfTr('lbl_all_dates', 'Tất cả các ngày');
+
+    var sizes = pinfState.standardSizes;
+
+    // Header sizes
+    var sizeHeadersHtml = '';
+    sizes.forEach(function(s) {
+      var mm = pinfGetSizeMm(s);
+      sizeHeadersHtml += '<th style="border: 1px solid #0f172a; padding: 2px 0px; width: 23px; min-width: 22px; max-width: 24px; vertical-align: middle; text-align: center;">';
+      sizeHeadersHtml += '<div style="font-weight: 800; font-size: 8.5px; color: #0f172a; line-height: 1;">' + s + '</div>';
+      sizeHeadersHtml += '<div style="font-size: 7px; color: #64748b; font-weight: 600; line-height: 1; margin-top: 1px;">' + mm + '</div>';
+      sizeHeadersHtml += '</th>';
+    });
+
+    var rowsHtml = '';
+    var colSums = {};
+    sizes.forEach(function(s) { colSums[s] = 0; });
+    var grandTotalMolds = 0;
+
+    if (isDetail) {
+      list.forEach(function(row, idx) {
+        var rowTot = Number(row.totalMolds) || 0;
+        grandTotalMolds += rowTot;
+
+        rowsHtml += '<tr>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 1px; font-size: 8px; text-align: center;">' + (idx + 1) + '</td>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 2px; font-weight: 700; font-size: 8.5px; color: #1e40af; text-align: center;">' + escapeHtml(row.machine) + '</td>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 2px; font-weight: 800; font-size: 9px; text-align: center; color: #0f172a;">' + escapeHtml(row.modelCode) + '</td>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 2px; font-weight: 600; color: #4338ca; font-size: 8px; text-align: center;">' + escapeHtml(row.pantoneCode) + '</td>';
+
+        sizes.forEach(function(s) {
+          var m = (row.moldsBySize && row.moldsBySize[s]) ? Number(row.moldsBySize[s]) || 0 : 0;
+          colSums[s] = (colSums[s] || 0) + m;
+          rowsHtml += '<td style="border: 1px solid #0f172a; padding: 2px 0px; font-size: 8.5px; font-weight: ' + (m > 0 ? '800' : 'normal') + '; color: ' + (m > 0 ? '#0369a1' : '#94a3b8') + '; background: ' + (m > 0 ? '#f0f9ff' : 'transparent') + '; text-align: center;">' + (m > 0 ? m : '-') + '</td>';
+        });
+
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 1px; font-weight: 800; background: #e0f2fe; color: #1e40af; font-size: 8.5px; text-align: center;">' + pinfFormatNum(rowTot) + '</td>';
+        rowsHtml += '</tr>';
+      });
+    } else {
+      list.forEach(function(row, idx) {
+        var rowTot = Number(row.totalMolds) || 0;
+        grandTotalMolds += rowTot;
+        var pantonesStr = (row.pantonesList || []).join(', ') || row.pantoneCode;
+        var machinesStr = row.machineNumbers || formatPinfMachineNumbers(row.machinesList || [row.machine]);
+
+        rowsHtml += '<tr>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 1px; font-size: 8px; text-align: center;">' + (idx + 1) + '</td>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 2px; font-weight: 800; font-size: 9px; text-align: center; color: #0f172a;">' + escapeHtml(row.modelCode) + '</td>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 2px; font-weight: 700; font-size: 8.5px; color: #1e40af; text-align: center;">' + escapeHtml(machinesStr) + '</td>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 2px; font-size: 8px; text-align: left;">' + escapeHtml(pantonesStr || '-') + '</td>';
+
+        sizes.forEach(function(s) {
+          var m = (row.moldsBySize && row.moldsBySize[s]) ? Number(row.moldsBySize[s]) || 0 : 0;
+          colSums[s] = (colSums[s] || 0) + m;
+          rowsHtml += '<td style="border: 1px solid #0f172a; padding: 2px 0px; font-size: 8.5px; font-weight: ' + (m > 0 ? '800' : 'normal') + '; color: ' + (m > 0 ? '#0369a1' : '#94a3b8') + '; background: ' + (m > 0 ? '#f0f9ff' : 'transparent') + '; text-align: center;">' + (m > 0 ? m : '-') + '</td>';
+        });
+
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 1px; font-weight: 800; background: #e0f2fe; color: #1e40af; font-size: 8.5px; text-align: center;">' + pinfFormatNum(rowTot) + '</td>';
+        rowsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 1px; font-size: 8px; text-align: center;">' + (row.planCount || 1) + '</td>';
+        rowsHtml += '</tr>';
+      });
+    }
+
+    // Grand total columns
+    var colSumsHtml = '';
+    sizes.forEach(function(s) {
+      var cs = colSums[s] || 0;
+      colSumsHtml += '<td style="border: 1px solid #0f172a; padding: 3px 0px; font-size: 8.5px; font-weight: 800; color: ' + (cs > 0 ? '#0284c7' : '#94a3b8') + '; text-align: center; background: #f8fafc;">' + (cs > 0 ? cs : '-') + '</td>';
+    });
+
+    var countText = isDetail ? (list.length + ' ' + pinfTr('lbl_unit_machines', 'MÁY')) : (list.length + ' ' + pinfTr('lbl_unit_models', 'MODEL'));
+
+    var tableHeadersRow1 = isDetail ? `
+      <tr>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 1px; width: 28px; text-align: center;">${pinfTr('lbl_no', 'STT')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 2px; width: 60px; text-align: center;">${pinfTr('lbl_machine', 'Số Máy')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 2px; width: 100px; text-align: center;">${pinfTr('lbl_model_code', 'Model Code')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 2px; width: 90px; text-align: center;">${pinfTr('lbl_pantone_code', 'Pantone')}</th>
+        <th colspan="29" style="border: 1px solid #0f172a; padding: 3px; text-align: center; background: #f1f5f9; font-weight: 800;">${pinfTr('lbl_mold_size_range', 'SỐ LƯỢNG KHUÔN THEO TỪNG SIZE (1 - 15)')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 1px; width: 50px; text-align: center; background: #e0f2fe; color: #1e40af;">${pinfTr('lbl_total_molds_col', 'Tổng Khuôn')}</th>
+      </tr>
+    ` : `
+      <tr>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 1px; width: 28px; text-align: center;">${pinfTr('lbl_no', 'STT')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 2px; width: 85px; text-align: center;">${pinfTr('lbl_model_code', 'Model Code')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 2px; width: 65px; text-align: center;">${pinfTr('lbl_machine', 'Số Máy')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 2px; width: 100px; text-align: center;">${pinfTr('lbl_pantone_list', 'Danh Sách Pantone')}</th>
+        <th colspan="29" style="border: 1px solid #0f172a; padding: 3px; text-align: center; background: #f1f5f9; font-weight: 800;">${pinfTr('lbl_mold_summary_size_range', 'TỔNG HỢP SỐ LƯỢNG KHUÔN THEO TỪNG SIZE (1 - 15)')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 1px; width: 45px; text-align: center; background: #e0f2fe; color: #1e40af;">${pinfTr('lbl_total_molds_col', 'Tổng Khuôn')}</th>
+        <th rowspan="2" style="border: 1px solid #0f172a; padding: 4px 1px; width: 40px; text-align: center;">${pinfTr('lbl_plan_count', 'Số Kế Hoạch')}</th>
+      </tr>
+    `;
+
+    var extraColLast = isDetail ? '' : '<td style="border: 1px solid #0f172a; background: #f8fafc;"></td>';
+
+    var printDocHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(titleText)}</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 4mm 4mm 4mm 4mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      padding: 2mm 3mm;
+    }
+    .pinf-print-company {
+      font-size: 13px !important;
+      font-weight: 900 !important;
+      color: #0f172a !important;
+      letter-spacing: 0.2px;
+    }
+    .pinf-print-title {
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      color: #1e3a8a !important;
+      margin: 3px 0 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      table-layout: fixed !important;
+    }
+    th, td {
+      border: 1px solid #0f172a !important;
+      font-size: 8px !important;
+      line-height: 1.15 !important;
+      text-align: center !important;
+      word-wrap: break-word !important;
+      padding: 2.5px 1px !important;
+    }
+    .pinf-print-tbl thead th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      font-weight: 700 !important;
+    }
+    .pinf-print-tbl tbody tr {
+      page-break-inside: avoid !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="pinf-print-sheet" id="pinfPrintableArea">
+    <!-- Header -->
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
+      <tr>
+        <td style="vertical-align: top; width: 55%; text-align: left; border: none !important;">
+          <div class="pinf-print-company">YUSUNG A-TECH VINA COMPANY LIMITED</div>
+          <div style="font-size: 9px; color: #475569; margin-top: 1px;">Sản Xuất & Gia Công Khuôn Đúc, Gia Công Đế IP</div>
+          <div style="font-size: 8.5px; color: #64748b;">16B Vsip II-A, Road No. 26, Vietnam - Singapore Industrial Park II-A, Vinh Tan Ward, Ho Chi Minh City, Vietnam</div>
+        </td>
+        <td style="vertical-align: top; width: 45%; text-align: right; border: none !important;">
+          <div style="font-size: 9px; color: #475569;">${pinfTr('lbl_print_date', 'Ngày In:')} <strong style="color: #0f172a;">${todayStr} ${nowTimeStr}</strong></div>
+          <div style="font-size: 9px; color: #475569; margin-top: 2px;">${pinfTr('lbl_prod_date', 'Ngày SX:')} <strong style="color: #0f172a;">${dateFilterText}</strong></div>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align: center; padding-top: 6px; border: none !important;">
+          <div class="pinf-print-title">${titleText}</div>
+          <div style="font-size: 8.5px; color: #64748b; font-style: italic;">(${pinfTr('lbl_print_subtitle', 'BẢNG THEO DÕI KHUÔN SẢN XUẤT')})</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Table -->
+    <table class="pinf-print-tbl" style="margin-bottom: 12px;">
+      <thead>
+        ${tableHeadersRow1}
+        <tr>
+          ${sizeHeadersHtml}
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+      <tfoot>
+        <tr style="font-weight: 800; background: #f8fafc;">
+          <td colspan="4" style="border: 1px solid #0f172a; padding: 4px; text-align: center; font-size: 9px; font-weight: 800; color: #0f172a;">${pinfTr('lbl_grand_total', 'TỔNG CỘNG')} (${countText})</td>
+          ${colSumsHtml}
+          <td style="border: 1px solid #0f172a; padding: 4px 1px; font-size: 9px; font-weight: 900; color: #1e40af; background: #e0f2fe; text-align: center;">${pinfFormatNum(grandTotalMolds)}</td>
+          ${extraColLast}
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- Signatures -->
+    <table style="width: 100%; border-collapse: collapse; margin-top: 14px; text-align: center;">
+      <tr>
+        <td style="width: 33%; vertical-align: top; border: none !important;">
+          <div style="font-weight: 700; font-size: 9px; color: #0f172a; text-transform: uppercase;">${pinfTr('lbl_signer_creator', 'NGƯỜI LẬP BÁO CÁO')}</div>
+          <div style="font-size: 8px; color: #64748b; font-style: italic; margin-top: 1px;">${pinfTr('lbl_sign_and_name', '(Ký & ghi rõ họ tên)')}</div>
+          <div style="height: 48px;"></div>
+          <div style="font-weight: 700; font-size: 9px; color: #0f172a;">${escapeHtml(userFullName)}</div>
+        </td>            
+      </tr>
+    </table>
+  </div>
+</body>
+</html>`;
+
+    var iframe = document.getElementById('pinfHiddenPrintIframe');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'pinfHiddenPrintIframe';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+    }
+
+    try {
+      var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+      doc.open();
+      doc.write(printDocHtml);
+      doc.close();
+
+      setTimeout(function() {
+        try {
+          if (iframe.contentWindow) {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          }
+        } catch (printErr) {
+          console.warn('Lỗi khi kích hoạt in:', printErr);
+          showToast(pinfTr('msg_print_opened', 'Trình duyệt đã mở bản in, nếu chưa thấy vui lòng kiểm tra popup.'));
+        }
+      }, 350);
+    } catch (e) {
+      console.error('Lỗi khi ghi nội dung in vào iframe:', e);
+      showToast((pinfTr('msg_server_error', 'Lỗi') || 'Error') + ': ' + (e.message || e));
+    }
+  }
+
+  function closePinfPrintModal() {
+    var modal = document.getElementById('pinfPrintModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function triggerPinfPrintWindow() {
+    openProductionInfoPrint();
+  }
+
+  /**
+   * Listen for Language Changes to dynamically update UI
+   */
+  window.addEventListener('erpLanguageChanged', function(e) {
+    var curNav = document.querySelector('.nav a[data-page="production-info"]');
+    if (curNav && curNav.classList.contains('active')) {
+      var pageTitleEl = document.getElementById('pageTitle');
+      if (pageTitleEl) pageTitleEl.textContent = pinfTr('nav_production_info', 'Thông Tin Sản Xuất');
+      populatePinfFilterSelects();
+      if (pinfState.currentTab === 'detail') {
+        renderPinfDetailTable();
+      } else {
+        renderPinfGroupedTable();
+      }
+    }
+  });
+</script>

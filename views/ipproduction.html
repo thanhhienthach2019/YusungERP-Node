@@ -1,0 +1,3868 @@
+<!--
+  ============================================================
+  IP SẢN XUẤT (IP PRODUCTION PLANNING & EXECUTION)
+  HỖ TRỢ NHẬP CA A & CA B HÀNG NGÀY CHO MỖI PLANNING CODE
+  ============================================================
+-->
+<style>
+  .ip-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: #1e293b;
+  }
+
+  /* --- HEADER BAR --- */
+  .ip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .ip-title-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ip-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+  }
+
+  .ip-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .ip-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .ip-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .ip-btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  }
+
+  .ip-btn-primary:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-1px);
+  }
+
+  .ip-btn-success {
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+  }
+
+  .ip-btn-success:hover {
+    background: linear-gradient(135deg, #047857, #065f46);
+    transform: translateY(-1px);
+  }
+
+  .ip-btn-outline {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #475569;
+  }
+
+  .ip-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+
+  /* --- KPI STATS CARDS --- */
+  .ip-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+  }
+
+  .ip-kpi-card {
+    background: #ffffff;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ip-kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #94a3b8;
+  }
+
+  .ip-kpi-card.kpi-blue::before { background: #2563eb; }
+  .ip-kpi-card.kpi-green::before { background: #059669; }
+  .ip-kpi-card.kpi-amber::before { background: #d97706; }
+  .ip-kpi-card.kpi-purple::before { background: #7c3aed; }
+  .ip-kpi-card.kpi-slate::before { background: #64748b; }
+
+  .ip-kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .ip-kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .ip-kpi-sub {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  /* --- MODEL CODE TABS BAR --- */
+  .ip-model-tabs-box {
+    background: #ffffff;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  }
+
+  .ip-tabs-scroll {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .ip-tabs-scroll::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  .ip-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+  }
+
+  .ip-model-tab {
+    padding: 7px 14px;
+    border-radius: 9999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.15s ease;
+  }
+
+  .ip-model-tab:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .ip-model-tab.active {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: #ffffff;
+    border-color: #0f172a;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+  }
+
+  .ip-tab-count {
+    background: rgba(0, 0, 0, 0.08);
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+
+  .ip-model-tab.active .ip-tab-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+
+  /* Pantone Sub-tabs per Model Code - 2 balanced rows */
+  .ip-pantone-subtabs {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 4px 4px 4px;
+    margin-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    min-height: 72px;
+  }
+
+  .ip-pantone-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    align-items: center;
+  }
+
+  .ip-pantone-tab {
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ip-pantone-tab:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: #94a3b8;
+  }
+
+  .ip-pantone-tab.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+    box-shadow: 0 1px 3px rgba(2, 132, 199, 0.35);
+  }
+
+  .ip-pantone-tab-count {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .ip-pantone-tab.active .ip-pantone-tab-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+
+  /* --- FILTER TOOLBAR --- */
+  .ip-toolbar {
+    background: #ffffff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ip-toolbar-left,
+  .ip-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ip-stage-pills {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 9px;
+    gap: 3px;
+  }
+
+  .ip-stage-pill {
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    transition: all 0.15s ease;
+  }
+
+  .ip-stage-pill:hover {
+    color: #0f172a;
+  }
+
+  .ip-stage-pill.active {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .ip-stage-pill.active.pill-prd {
+    background: #059669;
+    color: #ffffff;
+  }
+
+  .ip-stage-pill.active.pill-comp {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .ip-stage-pill.active.pill-cls {
+    background: #475569;
+    color: #ffffff;
+  }
+
+  .ip-pill-badge {
+    background: rgba(0, 0, 0, 0.08);
+    padding: 1px 6px;
+    border-radius: 9px;
+    font-size: 10px;
+    margin-left: 4px;
+    font-weight: 700;
+    display: inline-block;
+  }
+
+  .ip-stage-pill.active .ip-pill-badge {
+    background: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+
+  .ip-stage-pill.active:not(.pill-prd):not(.pill-comp):not(.pill-cls) .ip-pill-badge {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .ip-search-box {
+    position: relative;
+    min-width: 240px;
+  }
+
+  .ip-search-box i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 12px;
+  }
+
+  .ip-search-input {
+    width: 100%;
+    padding: 7px 12px 7px 32px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 12px;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  .ip-search-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  /* --- PLANNING GROUPS & MATRIX TABLES --- */
+  .ip-groups-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .ip-group-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    overflow: hidden;
+  }
+
+  .ip-group-header {
+    background: #f8fafc;
+    padding: 12px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .ip-group-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .ip-plan-code-badge {
+    font-size: 14px;
+    font-weight: 800;
+    color: #1e40af;
+    background: #dbeafe;
+    padding: 4px 10px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ip-meta-tag {
+    font-size: 12px;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ip-meta-tag strong {
+    color: #0f172a;
+  }
+
+  .ip-group-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Stage Badge / Switch */
+  .ip-stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+  }
+
+  .ip-stage-badge.stage-prd {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #bbf7d0;
+  }
+
+  .ip-stage-badge.stage-prd:hover {
+    background: #bbf7d0;
+    box-shadow: 0 2px 6px rgba(21, 128, 61, 0.15);
+  }
+
+  .ip-stage-badge.stage-comp {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+  }
+
+  .ip-stage-badge.stage-comp:hover {
+    background: #bfdbfe;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.15);
+  }
+
+  .ip-stage-badge.stage-cls {
+    background: #f1f5f9;
+    color: #64748b;
+    border-color: #cbd5e1;
+  }
+
+  .ip-stage-badge.stage-cls:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  /* Stage select dropdown inside group card header */
+  .ip-stage-selector-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ip-stage-select {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    outline: none;
+    transition: all 0.2s ease;
+    background-position: right 6px center;
+  }
+
+  .ip-stage-select.stage-prd {
+    background-color: #dcfce7;
+    color: #15803d;
+    border-color: #86efac;
+  }
+  .ip-stage-select.stage-prd:hover,
+  .ip-stage-select.stage-prd:focus {
+    background-color: #bbf7d0;
+    border-color: #4ade80;
+  }
+
+  .ip-stage-select.stage-comp {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    border-color: #93c5fd;
+  }
+  .ip-stage-select.stage-comp:hover,
+  .ip-stage-select.stage-comp:focus {
+    background-color: #bfdbfe;
+    border-color: #60a5fa;
+  }
+
+  .ip-stage-select.stage-cls {
+    background-color: #f1f5f9;
+    color: #475569;
+    border-color: #cbd5e1;
+  }
+  .ip-stage-select.stage-cls:hover,
+  .ip-stage-select.stage-cls:focus {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+  }
+
+  /* --- MATRIX TABLE --- */
+  .ip-table-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .ip-matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .ip-matrix-table th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-bottom: 2px solid #cbd5e1;
+    border-right: 1px solid #e2e8f0;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .ip-matrix-table th.ip-th-left {
+    text-align: left;
+  }
+
+  .ip-matrix-table th.ip-th-size {
+    min-width: 44px;
+    padding: 6px 4px;
+  }
+
+  .ip-matrix-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #f1f5f9;
+  }
+
+  .ip-td-center { text-align: center; }
+  .ip-td-right { text-align: right; }
+
+  /* 3 TIER ROWS */
+  /* Row 1: ORDER */
+  .ip-row-order {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .ip-row-order .ip-badge-tier {
+    background: #e0e7ff;
+    color: #3730a3;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  /* Row 1.5: LOSS (HAO HỤT) */
+  .ip-row-loss {
+    background: #fffdf5;
+    font-weight: 600;
+    color: #b45309;
+  }
+
+  .ip-row-loss:hover {
+    background: #fefce8;
+  }
+
+  .ip-row-loss .ip-badge-tier.ip-badge-loss {
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    border: 1px solid #fde68a;
+  }
+
+  .ip-meta-loss {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fffbeb;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid #fde68a;
+  }
+
+  .ip-loss-select {
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #b45309;
+    background: #ffffff;
+    border: 1px solid #fcd34d;
+    border-radius: 5px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .ip-loss-select:hover, .ip-loss-select:focus {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+  }
+
+  /* Row 2..N: SẢN XUẤT (PRODUCED) */
+  .ip-row-prod {
+    background: #ffffff;
+    color: #1e293b;
+  }
+
+  .ip-row-prod:hover {
+    background: #f0fdf4;
+  }
+
+  .ip-row-prod .ip-badge-tier {
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  /* Shift Badges */
+  .ip-shift-badge {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ip-shift-badge.shift-a {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+  }
+
+  .ip-shift-badge.shift-b {
+    background: #f3e8ff;
+    color: #6b21a8;
+    border: 1px solid #e9d5ff;
+  }
+
+  /* Row Last: REMAIN */
+  .ip-row-remain {
+    background: #fffdf5;
+    font-weight: 800;
+    border-top: 2px solid #fde68a;
+  }
+
+  .ip-row-remain .ip-badge-tier {
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  .ip-val-remain-ok {
+    color: #059669;
+  }
+
+  .ip-val-remain-pending {
+    color: #d97706;
+  }
+
+  .ip-val-remain-over {
+    color: #dc2626;
+  }
+
+  .ip-action-icon {
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+  }
+
+  .ip-action-icon:hover {
+    color: #ef4444;
+    background: #fee2e2;
+  }
+
+  /* --- MODALS --- */
+  .ip-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(3px);
+    display: none;
+    place-items: center;
+    z-index: 99999;
+    padding: 16px;
+  }
+
+  .ip-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 1100px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    animation: ipModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes ipModalPop {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .ip-modal-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ip-modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ip-modal-close {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    color: #94a3b8;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ip-modal-close:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  .ip-modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ip-modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+  }
+
+  .ip-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+
+  .ip-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ip-form-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .ip-form-control {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 12px;
+    background: #ffffff;
+    color: #0f172a;
+  }
+
+  .ip-form-control:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .ip-form-control:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  /* Dual Shift Matrix in Modal */
+  .ip-dual-matrix-box {
+    overflow-x: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+
+  .ip-modal-matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .ip-modal-matrix-table th {
+    background: #f1f5f9;
+    padding: 7px 6px;
+    border: 1px solid #e2e8f0;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .ip-modal-matrix-table td {
+    padding: 6px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .ip-modal-inp-size {
+    width: 46px;
+    padding: 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    text-align: right;
+    font-weight: 700;
+    font-size: 11px;
+    background: #ffffff;
+  }
+
+  .ip-modal-inp-size:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  }
+
+  .ip-inp-ca-a:focus { border-color: #2563eb; background: #eff6ff; }
+  .ip-inp-ca-b:focus { border-color: #7c3aed; background: #faf5ff; }
+
+  /* Empty state */
+  .ip-empty-state {
+    text-align: center;
+    padding: 48px 16px;
+    color: #94a3b8;
+  }
+
+  .ip-empty-state i {
+    font-size: 42px;
+    margin-bottom: 12px;
+    color: #cbd5e1;
+  }
+
+  /* ============================================================
+     THEME DARK CHO IP PRODUCTION
+  ============================================================ */
+  body.theme-dark .ip-page {
+    color: #f1f5f9;
+  }
+  body.theme-dark .ip-header,
+  body.theme-dark .ip-kpi-card,
+  body.theme-dark .ip-model-tabs-box,
+  body.theme-dark .ip-toolbar,
+  body.theme-dark .ip-group-card,
+  body.theme-dark .ip-modal {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .ip-title,
+  body.theme-dark .ip-kpi-val,
+  body.theme-dark .ip-modal-title {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .ip-subtitle,
+  body.theme-dark .ip-kpi-label,
+  body.theme-dark .ip-kpi-sub,
+  body.theme-dark .ip-form-label {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .ip-btn-outline {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .ip-btn-outline:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+  }
+
+  /* Model Tabs */
+  body.theme-dark .ip-model-tab {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .ip-model-tab:hover {
+    background: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .ip-model-tab.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+  body.theme-dark .ip-tab-count {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #cbd5e1 !important;
+  }
+
+  /* Pantone Sub-tabs in Dark Mode */
+  body.theme-dark .ip-pantone-subtabs {
+    border-top-color: #334155 !important;
+  }
+  body.theme-dark .ip-pantone-tab {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .ip-pantone-tab:hover {
+    background: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .ip-pantone-tab.active {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0284c7 !important;
+  }
+  body.theme-dark .ip-pantone-tab-count {
+    background: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .ip-pantone-tab.active .ip-pantone-tab-count {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+  }
+
+  /* Stage Pills */
+  body.theme-dark .ip-stage-pills {
+    background: #0f172a !important;
+    border: 1px solid #334155 !important;
+  }
+  body.theme-dark .ip-stage-pill {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .ip-stage-pill.active {
+    background: #1e293b !important;
+    color: #38bdf8 !important;
+  }
+  body.theme-dark .ip-stage-pill.active.pill-prd {
+    background: #059669 !important;
+    color: #ffffff !important;
+  }
+  body.theme-dark .ip-stage-pill.active.pill-comp {
+    background: #2563eb !important;
+    color: #ffffff !important;
+  }
+  body.theme-dark .ip-stage-pill.active.pill-cls {
+    background: #334155 !important;
+    color: #94a3b8 !important;
+  }
+
+  /* Search Input */
+  body.theme-dark .ip-search-input,
+  body.theme-dark .ip-form-control,
+  body.theme-dark .ip-loss-select {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"],
+  body.theme-dark .ip-search-input[type="date"] {
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator,
+  body.theme-dark .ip-search-input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.9;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  body.theme-dark .ip-search-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+  body.theme-dark .ip-search-input::placeholder {
+    color: #64748b !important;
+  }
+
+  /* Group Header & Meta */
+  body.theme-dark .ip-group-header {
+    background: #0f172a !important;
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark .ip-meta-tag {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .ip-meta-tag strong {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .ip-plan-code-badge {
+    background: rgba(37, 99, 235, 0.22) !important;
+    color: #60a5fa !important;
+    border: 1px solid rgba(59, 130, 246, 0.4) !important;
+  }
+
+  /* Matrix Table in IP Production */
+  body.theme-dark .ip-matrix-table {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .ip-matrix-table th {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .ip-matrix-table td {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+
+  /* Row Tiers in Matrix */
+  body.theme-dark .ip-row-order {
+    background: rgba(30, 58, 138, 0.25) !important;
+    color: #93c5fd !important;
+  }
+  body.theme-dark .ip-row-order td {
+    background: rgba(30, 58, 138, 0.2) !important;
+    color: #93c5fd !important;
+  }
+  body.theme-dark .ip-row-order .ip-badge-tier {
+    background: rgba(59, 130, 246, 0.3) !important;
+    color: #60a5fa !important;
+    border: 1px solid rgba(59, 130, 246, 0.45) !important;
+  }
+
+  body.theme-dark .ip-row-loss {
+    background: rgba(245, 158, 11, 0.12) !important;
+    color: #fbbf24 !important;
+  }
+  body.theme-dark .ip-row-loss td {
+    background: rgba(245, 158, 11, 0.1) !important;
+    color: #fbbf24 !important;
+  }
+  body.theme-dark .ip-row-loss .ip-badge-tier.ip-badge-loss,
+  body.theme-dark .ip-meta-loss {
+    background: rgba(245, 158, 11, 0.22) !important;
+    color: #fcd34d !important;
+    border-color: rgba(245, 158, 11, 0.4) !important;
+  }
+
+  body.theme-dark .ip-row-prod td {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+  }
+  body.theme-dark .ip-row-prod:hover td {
+    background: #273549 !important;
+  }
+  body.theme-dark .ip-row-prod .ip-badge-tier {
+    background: rgba(34, 197, 94, 0.22) !important;
+    color: #86efac !important;
+    border: 1px solid rgba(34, 197, 94, 0.4) !important;
+  }
+
+  body.theme-dark .ip-shift-badge.shift-a {
+    background: rgba(14, 165, 233, 0.22) !important;
+    color: #38bdf8 !important;
+    border-color: rgba(14, 165, 233, 0.4) !important;
+  }
+  body.theme-dark .ip-shift-badge.shift-b {
+    background: rgba(168, 85, 247, 0.22) !important;
+    color: #c084fc !important;
+    border-color: rgba(168, 85, 247, 0.4) !important;
+  }
+
+  body.theme-dark .ip-row-remain {
+    background: #0f172a !important;
+    border-top: 2px solid #334155 !important;
+  }
+  body.theme-dark .ip-row-remain td {
+    background: #0f172a !important;
+    border-top: 2px solid #334155 !important;
+  }
+  body.theme-dark .ip-row-remain .ip-badge-tier {
+    background: rgba(245, 158, 11, 0.25) !important;
+    color: #fbbf24 !important;
+    border: 1px solid rgba(245, 158, 11, 0.45) !important;
+  }
+  body.theme-dark .ip-val-remain-ok { color: #4ade80 !important; font-weight: 800; }
+  body.theme-dark .ip-val-remain-pending { color: #fbbf24 !important; font-weight: 800; }
+  body.theme-dark .ip-val-remain-over { color: #f87171 !important; font-weight: 800; }
+
+  /* Modals in IP Production */
+  body.theme-dark .ip-modal-header {
+    background: #1e293b !important;
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark .ip-modal-body {
+    background: #0f172a !important;
+  }
+  body.theme-dark .ip-modal-footer {
+    background: #1e293b !important;
+    border-top-color: #334155 !important;
+  }
+  body.theme-dark .ip-modal-matrix-table th {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .ip-modal-matrix-table td {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .ip-modal-inp-size {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #38bdf8 !important;
+  }
+  body.theme-dark .ip-dual-matrix-box {
+    border-color: #334155 !important;
+  }
+</style>
+
+<!-- ============================================================
+     JAVASCRIPT: LOGIC & CLIENT RENDERING
+     ============================================================ -->
+<script>
+  function escapeIpHtml(val) {
+    return String(val || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  if (typeof escapeHtml !== 'function') {
+    var escapeHtml = escapeIpHtml;
+  }
+
+  var ipProductionState = {
+    data: null,
+    modelFilter: '',
+    pantoneFilter: 'ALL',
+    stageFilter: 'ALL',
+    search: '',
+    periodFrom: '',
+    periodTo: '',
+    dateFrom: '',
+    dateTo: '',
+    standardSizes: []
+  };
+
+  /* Helper to calculate default Period: From = current month (yyyy-mm), To = current month + 1 month */
+  function getDefaultPeriods() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = now.getMonth() + 1;
+    var fromP = y + '-' + (m < 10 ? '0' + m : m);
+    var nextM = new Date(y, m, 1);
+    var ny = nextM.getFullYear();
+    var nm = nextM.getMonth() + 1;
+    var toP = ny + '-' + (nm < 10 ? '0' + nm : nm);
+    return { from: fromP, to: toP };
+  }
+
+  /* Helper to calculate mm for size number (e.g. 1 -> 160, 1.5 -> 165, ..., 15 -> 300) */
+  function getIpSizeMm(sizeStr) {
+    var num = parseFloat(sizeStr);
+    if (isNaN(num)) return '';
+    var idx = Math.round((num - 1) / 0.5);
+    return String(160 + idx * 5);
+  }
+
+  /* Chuẩn hóa và gộp các ghi chú, loại bỏ trùng lặp (khi quét tem nhiều lần) */
+  function formatProductionNote(note) {
+    if (!note) return '-';
+    var str = String(note).trim();
+    if (!str) return '-';
+    var parts = str.split(/[;,]/).map(function(s) { return s.trim(); }).filter(Boolean);
+    if (parts.length <= 1) return str;
+    var uniqueList = [];
+    var seen = new Set();
+    parts.forEach(function(item) {
+      var key = item.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueList.push(item);
+      }
+    });
+    return uniqueList.join('; ') || '-';
+  }
+
+  /* Open module view from sidebar */
+  function openIpProduction(event) {
+    if (event && event.preventDefault) event.preventDefault();
+
+    document.body.classList.remove('sidebar-open');
+
+    // Open manufacturing nav-group if any
+    var mfgGroup = document.getElementById('mfgNavGroup');
+    if (mfgGroup) mfgGroup.classList.add('open');
+
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+
+    var targetNav = document.querySelector('.nav a[data-page="ip-production"]');
+    if (targetNav) targetNav.classList.add('active');
+
+    setText('pageTitle', typeof t === 'function' ? t('nav_ip_production', 'IP Sản Xuất') : 'IP Sản Xuất');
+
+    renderIpProductionPage();
+    loadIpProductionData();
+  }
+
+  /* Render Page Skeleton inside #mainContent */
+  function renderIpProductionPage() {
+    var container = document.getElementById('mainContent');
+    if (!container) return;
+
+    container.innerHTML = `
+      <div class="ip-page">
+
+        <!-- 1. Header Bar -->
+        <div class="ip-header">
+          <div class="ip-title-box">
+            <div class="ip-icon-badge">
+              <i class="fa-solid fa-industry"></i>
+            </div>
+            <div>
+              <div class="ip-title" data-i18n="ip_title">IP Sản Xuất - Kế Hoạch & Nhật Ký Sản Xuất</div>
+              <div class="ip-subtitle" data-i18n="ip_subtitle">Theo dõi số lượng đặt hàng, nhập ca sản xuất thực tế (Ca A & Ca B) và kiểm soát số lượng còn lại theo từng Planning Code</div>
+            </div>
+          </div>
+          <div class="ip-header-actions">
+            <button type="button" class="ip-btn ip-btn-success" onclick="openAddProductionModal()">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_production">Nhập Sản Xuất (Ca A, B)</span>
+            </button>
+            <button type="button" class="ip-btn ip-btn-outline" onclick="loadIpProductionData()">
+              <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm mới</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. KPI Summary Cards -->
+        <div class="ip-kpi-grid">
+          <div class="ip-kpi-card kpi-blue">
+            <div class="ip-kpi-label" data-i18n="lbl_total_models">Tổng Model</div>
+            <div class="ip-kpi-val" id="ipKpiModels">0</div>
+            <div class="ip-kpi-sub" data-i18n="lbl_models_in_system">Model đang có kế hoạch</div>
+          </div>
+          <div class="ip-kpi-card kpi-purple">
+            <div class="ip-kpi-label" data-i18n="lbl_total_plannings">Tổng Planning Code</div>
+            <div class="ip-kpi-val" id="ipKpiPlannings">0</div>
+            <div class="ip-kpi-sub"><span id="ipKpiPrd">0</span> PRD • <span id="ipKpiComp">0</span> COMP • <span id="ipKpiCls">0</span> CLS</div>
+          </div>
+          <div class="ip-kpi-card kpi-slate">
+            <div class="ip-kpi-label" data-i18n="lbl_total_order_qty">Tổng Số Lượng Order</div>
+            <div class="ip-kpi-val" id="ipKpiOrdered">0</div>
+            <div class="ip-kpi-sub" data-i18n="lbl_order_source">Gom từ Order List</div>
+          </div>
+          <div class="ip-kpi-card kpi-green">
+            <div class="ip-kpi-label" data-i18n="lbl_total_produced_qty">Tổng Đã Sản Xuất</div>
+            <div class="ip-kpi-val" id="ipKpiProduced" style="color: #059669;">0</div>
+            <div class="ip-kpi-sub"><span data-i18n="lbl_progress_rate">Tỷ lệ:</span> <strong id="ipKpiRate">0%</strong></div>
+          </div>
+          <div class="ip-kpi-card kpi-amber">
+            <div class="ip-kpi-label" data-i18n="lbl_total_remain_qty">Tổng Số Lượng Còn Lại</div>
+            <div class="ip-kpi-val" id="ipKpiRemain" style="color: #d97706;">0</div>
+            <div class="ip-kpi-sub" data-i18n="lbl_remain_formula">Remain = (Order + Loss) - Sản Xuất</div>
+          </div>
+        </div>
+
+        <!-- 3. Model Code Tabs Bar & Pantone Sub-tabs per Model -->
+        <div class="ip-model-tabs-box">
+          <div class="ip-tabs-scroll" id="ipModelTabs">
+            <!-- Generated via JS -->
+          </div>
+          <!-- Pantone Sub-tabs per Model (2 balanced rows) -->
+          <div class="ip-pantone-subtabs" id="ipPantoneSubTabs" style="display:none;">
+            <!-- Generated via JS -->
+          </div>
+        </div>
+
+        <!-- 4. Toolbar Filters -->
+        <div class="ip-toolbar">
+          <div class="ip-toolbar-left">
+            <!-- Stage Quick Filter -->
+            <div class="ip-stage-pills">
+              <button type="button" class="ip-stage-pill active" id="ipStagePillAll" onclick="filterIpStage('ALL')">
+                <span data-i18n="filter_all">Tất Cả</span> <span class="ip-pill-badge" id="ipPillCountAll">0</span>
+              </button>
+              <button type="button" class="ip-stage-pill pill-prd" id="ipStagePillPrd" onclick="filterIpStage('PRD')">
+                <i class="fa-solid fa-gears"></i> <span data-i18n="stage_prd">Đang SX (PRD)</span> <span class="ip-pill-badge" id="ipPillCountPrd">0</span>
+              </button>
+              <button type="button" class="ip-stage-pill pill-comp" id="ipStagePillComp" onclick="filterIpStage('COMP')">
+                <i class="fa-solid fa-flag-checkered"></i> <span data-i18n="stage_comp">Hoàn Thành (COMP)</span> <span class="ip-pill-badge" id="ipPillCountComp">0</span>
+              </button>
+              <button type="button" class="ip-stage-pill pill-cls" id="ipStagePillCls" onclick="filterIpStage('CLS')">
+                <i class="fa-solid fa-circle-check"></i> <span data-i18n="stage_cls">Đã Đóng (CLS)</span> <span class="ip-pill-badge" id="ipPillCountCls">0</span>
+              </button>
+            </div>
+
+            <!-- Search box -->
+            <div class="ip-search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" class="ip-search-input" id="ipSearchInput" placeholder="Tìm Planning, Model, Khách..." data-i18n-placeholder="ip_search_placeholder">
+            </div>
+          </div>
+
+          <div class="ip-toolbar-right" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <!-- Period filter (yyyy-mm) -->
+            <div style="display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #475569; background: #f8fafc; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 6px;">
+              <i class="fa-regular fa-calendar-days" style="color: #2563eb;"></i>
+              <span data-i18n="lbl_period">Kỳ (Period):</span>
+              <input type="month" id="ipPeriodFrom" class="ip-form-control" style="padding: 2px 6px; font-size: 11px; font-weight: 600; border: 1px solid #cbd5e1;" onchange="loadIpProductionData()">
+              <span>~</span>
+              <input type="month" id="ipPeriodTo" class="ip-form-control" style="padding: 2px 6px; font-size: 11px; font-weight: 600; border: 1px solid #cbd5e1;" onchange="loadIpProductionData()">
+            </div>
+
+            <!-- Date filter -->
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #475569;">
+              <span data-i18n="lbl_date">Ngày SX:</span>
+              <input type="date" id="ipDateFrom" class="ip-form-control" style="padding: 5px 8px; font-size: 11px;" onchange="loadIpProductionData()">
+              <span>-</span>
+              <input type="date" id="ipDateTo" class="ip-form-control" style="padding: 5px 8px; font-size: 11px;" onchange="loadIpProductionData()">
+            </div>
+
+            <!-- Export Excel & Print Report buttons (Theo Model & Pantone đang chọn) -->
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button type="button" class="ip-btn ip-btn-success" onclick="exportIpProductionExcel()" title="Xuất File Excel (.xlsx) theo Model và Pantone đang chọn" style="height: 32px; padding: 4px 12px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">Export Excel</span>
+              </button>
+              <button type="button" class="ip-btn ip-btn-primary" onclick="openIpProductionReportPrint()" title="In Báo Cáo theo Model và Pantone đang chọn" style="height: 32px; padding: 4px 12px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-print"></i> <span data-i18n="lbl_print_report">Print Report</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Groups Container (Planning Code Tables) -->
+        <div id="ipLoadingState" style="text-align: center; padding: 40px; color: #64748b; font-weight: 600;">
+          <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; color: #2563eb; margin-bottom: 8px;"></i>
+          <div data-i18n="lbl_loading_data">Đang tải dữ liệu kế hoạch và sản xuất...</div>
+        </div>
+
+        <div class="ip-groups-container" id="ipGroupsContainer" style="display: none;"></div>
+
+      </div>
+
+      <!-- MODAL: NHẬP SẢN XUẤT MỖI NGÀY (CA A & CA B) -->
+      <div class="ip-modal-backdrop" id="ipProdModalBackdrop">
+        <div class="ip-modal">
+          <div class="ip-modal-header">
+            <div class="ip-modal-title">
+              <i class="fa-solid fa-industry" style="color: #2563eb;"></i>
+              <span id="ipModalTitle" data-i18n="ip_modal_title">Nhập Số Lượng Sản Xuất Mỗi Ngày (Ca A & Ca B)</span>
+            </div>
+            <button type="button" class="ip-modal-close" onclick="closeIpProductionModal()">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="ip-modal-body">
+            <input type="hidden" id="ipEntryRecordId">
+
+            <div class="ip-form-grid">
+              <div class="ip-form-group">
+                <label class="ip-form-label" data-i18n="col_planning_code">Planning Code *</label>
+                <select id="ipModalPlanSelect" class="ip-form-control" onchange="onModalPlanningChanged(this.value)">
+                  <option value="" data-i18n="opt_select_planning">-- Chọn Planning Code --</option>
+                </select>
+              </div>
+
+              <div class="ip-form-group">
+                <label class="ip-form-label" data-i18n="lbl_customer_name">Khách Hàng (Customer Name)</label>
+                <input type="text" id="ipModalCustomer" class="ip-form-control" disabled>
+              </div>
+
+              <div class="ip-form-group">
+                <label class="ip-form-label" data-i18n="lbl_model_code">Model Code (Hình thể)</label>
+                <input type="text" id="ipModalModel" class="ip-form-control" disabled>
+              </div>
+
+              <div class="ip-form-group">
+                <label class="ip-form-label" data-i18n="lbl_pantone_code">Pantone Code (Màu sắc)</label>
+                <input type="text" id="ipModalPantone" class="ip-form-control" disabled>
+              </div>
+
+              <div class="ip-form-group">
+                <label class="ip-form-label" data-i18n="col_product_date">Ngày Sản Xuất *</label>
+                <input type="date" id="ipModalDate" class="ip-form-control">
+              </div>
+
+              <div class="ip-form-group">
+                <label class="ip-form-label" data-i18n="lbl_total_day_sum">Tổng Sản Xuất Hôm Nay</label>
+                <input type="text" id="ipModalTotalDaySum" class="ip-form-control" style="font-weight: 800; color: #059669; font-size: 14px; background:#f0fdf4;" readonly value="0">
+              </div>
+
+              <div class="ip-form-group" style="grid-column: span 2;">
+                <label class="ip-form-label" data-i18n="lbl_note">Ghi Chú Cho Ngày SX Này</label>
+                <input type="text" id="ipModalNote" class="ip-form-control" placeholder="Ghi chú máy móc, khuôn, sự cố nếu có..." data-i18n-placeholder="lbl_note_shift_placeholder">
+              </div>
+            </div>
+
+            <!-- Dual Shift Size Entry Matrix -->
+            <div>
+              <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                <span><i class="fa-solid fa-table-cells"></i> <span data-i18n="lbl_entry_shift_qty">Nhập số lượng sản xuất theo từng Ca:</span></span>
+                <span style="font-size: 11px; color: #64748b; font-weight: normal;" data-i18n="lbl_tab_tip">(Bấm phím Tab để nhảy ô liên tục giữa Ca A và Ca B)</span>
+              </div>
+
+              <div class="ip-dual-matrix-box">
+                <table class="ip-modal-matrix-table">
+                  <thead>
+                    <tr id="ipModalDualHead"></tr>
+                  </thead>
+                  <tbody>
+                    <tr id="ipModalRowOrder" style="background: #f8fafc; color: #334155; font-weight: 700;"></tr>
+                    <tr id="ipModalRowLoss" style="background: #fffdf5; color: #b45309; font-weight: 700;"></tr>
+                    <tr id="ipModalRowPrev" style="background: #f1f5f9; color: #64748b; font-weight: 600;"></tr>
+                    <tr id="ipModalRowCaA" style="background: #eff6ff;"></tr>
+                    <tr id="ipModalRowCaB" style="background: #faf5ff;"></tr>
+                    <tr id="ipModalRowDayTotal" style="background: #f0fdf4; font-weight: 800; color: #166534;"></tr>
+                    <tr id="ipModalRowRemainEst" style="background: #fffdf5; font-weight: 800;"></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="ip-modal-footer">
+            <div style="font-size: 11px; color: #64748b;">
+              <span id="ipModalSummaryNote" data-i18n="lbl_shift_save_note">Hệ thống sẽ lưu riêng các dòng cho Ca A và Ca B vào bảng tính.</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="ip-btn ip-btn-outline" onclick="closeIpProductionModal()" data-i18n="btn_cancel">Hủy</button>
+              <button type="button" class="ip-btn ip-btn-primary" id="ipBtnSaveModal" onclick="submitIpProductionForm()">
+                <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_production">Lưu Sản Xuất (Ca A & B)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Khởi tạo giá trị mặc định cho Period filter nếu chưa có
+    var defPeriods = getDefaultPeriods();
+    if (!ipProductionState.periodFrom) ipProductionState.periodFrom = defPeriods.from;
+    if (!ipProductionState.periodTo) ipProductionState.periodTo = defPeriods.to;
+    var elPFrom = document.getElementById('ipPeriodFrom');
+    var elPTo = document.getElementById('ipPeriodTo');
+    if (elPFrom) elPFrom.value = ipProductionState.periodFrom;
+    if (elPTo) elPTo.value = ipProductionState.periodTo;
+
+    bindIpSearch();
+    if (typeof applyTranslations === 'function') applyTranslations(container);
+  }
+
+  function bindIpSearch() {
+    var searchInput = document.getElementById('ipSearchInput');
+    if (searchInput) {
+      var searchTimer;
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function() {
+          ipProductionState.search = searchInput.value.trim();
+          applyIpClientFilter();
+        }, 150);
+      });
+    }
+  }
+
+  /* Load data from Google Apps Script */
+    function syncIpSoleMoldingToSupabaseUi() {
+    var token = getValidSessionToken();
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      alert("Môi trường Google Script không khả dụng.");
+      return;
+    }
+    if (!confirm("Bạn có chắc chắn muốn đồng bộ toàn bộ 8 bảng dữ liệu IP Sole Molding từ Google Sheets sang Supabase Cloud không?")) {
+      return;
+    }
+    showLoading(true, "Đang đồng bộ dữ liệu IP Sole Molding sang Supabase Cloud...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showLoading(false);
+        if (res && res.status) {
+          alert("Đồng bộ thành công!\n\n" + (res.message || "Đã đẩy dữ liệu sang Supabase Cloud."));
+          loadIpProductionData();
+        } else {
+          alert("Lỗi đồng bộ: " + ((res && res.message) || "Không xác định"));
+        }
+      })
+      .withFailureHandler(function(err) {
+        showLoading(false);
+        alert("Lỗi kết nối khi đồng bộ: " + (err.message || err));
+      })
+      .syncIpSoleMoldingToSupabaseApi(token);
+  }
+
+  function loadIpProductionData() {
+    var token = requireSession();
+    if (!token) return;
+
+    var loadingEl = document.getElementById('ipLoadingState');
+    var containerEl = document.getElementById('ipGroupsContainer');
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (containerEl) containerEl.style.display = 'none';
+
+    var dateFromEl = document.getElementById('ipDateFrom');
+    var dateToEl = document.getElementById('ipDateTo');
+    var periodFromEl = document.getElementById('ipPeriodFrom');
+    var periodToEl = document.getElementById('ipPeriodTo');
+
+    ipProductionState.dateFrom = dateFromEl ? dateFromEl.value : '';
+    ipProductionState.dateTo = dateToEl ? dateToEl.value : '';
+    ipProductionState.periodFrom = periodFromEl ? periodFromEl.value : '';
+    ipProductionState.periodTo = periodToEl ? periodToEl.value : '';
+
+    var options = {
+      modelFilter: 'ALL', // Lấy toàn bộ model để client filter siêu nhanh
+      stageFilter: 'ALL', // Lấy toàn bộ stage để client filter siêu nhanh
+      search: '',
+      periodFrom: ipProductionState.periodFrom,
+      periodTo: ipProductionState.periodTo,
+      dateFrom: ipProductionState.dateFrom,
+      dateTo: ipProductionState.dateTo
+    };
+
+    google.script.run
+      .withSuccessHandler(handleIpProductionSuccess)
+      .withFailureHandler(handleIpProductionError)
+      .getIpProductionData(token, options);
+  }
+
+  function handleIpProductionSuccess(result) {
+    var loadingEl = document.getElementById('ipLoadingState');
+    var containerEl = document.getElementById('ipGroupsContainer');
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (containerEl) containerEl.style.display = 'flex';
+
+    if (!result || result.status === false) {
+      if (result && result.code === 'UNAUTHORIZED') {
+        redirectToLogin();
+        return;
+      }
+      showToast(result ? result.message : 'Không thể tải dữ liệu IP Sản Xuất.');
+      return;
+    }
+
+    var data = result.data;
+    ipProductionState.data = data;
+    ipProductionState.standardSizes = data.standardSizes || [];
+
+    // Khởi tạo và tính toán tỷ lệ Loss (Mặc định 10%, có ghi nhớ tùy chỉnh của từng Planning Code)
+    initializeIpLossRates();
+
+    updateIpKpiSummary(data.summary);
+
+    // Người dùng yêu cầu: Mỗi tab là một Model code riêng biệt, không hiển thị tab 'All Models'
+    var actualTabs = (data.modelTabs || []).filter(function(tItem) {
+      return tItem.modelCode !== 'ALL';
+    });
+    if (!ipProductionState.modelFilter || ipProductionState.modelFilter === 'ALL' || !actualTabs.some(function(tItem) { return tItem.modelCode === ipProductionState.modelFilter; })) {
+      ipProductionState.modelFilter = actualTabs.length > 0 ? actualTabs[0].modelCode : '';
+      ipProductionState.pantoneFilter = 'ALL';
+    }
+
+    renderIpModelTabs(data.modelTabs || []);
+    applyIpClientFilter();
+  }
+
+  function handleIpProductionError(err) {
+    var loadingEl = document.getElementById('ipLoadingState');
+    if (loadingEl) loadingEl.style.display = 'none';
+    showToast('Lỗi kết nối máy chủ: ' + (err ? err.message : ''));
+  }
+
+  /* Tính toán lại dòng LOSS, REMAIN và COMPLETION RATE theo tỷ lệ Loss */
+  function recomputePlanLossAndRemain(grp, lossRate, sizes) {
+    sizes = sizes || (ipProductionState && ipProductionState.standardSizes) || [];
+    if (lossRate === undefined || lossRate === null || isNaN(lossRate)) {
+      lossRate = 10;
+    }
+    lossRate = Number(lossRate);
+    grp.lossRate = lossRate;
+
+    var lossBySize = {};
+    var totalLoss = 0;
+    var ordTotal = grp.orderTotal || 0;
+
+    sizes.forEach(function(s) {
+      var ord = (grp.orderedBySize && grp.orderedBySize[s]) || 0;
+      var l = (ord > 0 && lossRate > 0) ? Math.round(ord * (lossRate / 100)) : 0;
+      lossBySize[s] = l;
+      totalLoss += l;
+    });
+
+    grp.lossBySize = lossBySize;
+    grp.lossTotal = totalLoss;
+    grp.targetTotal = ordTotal + totalLoss;
+
+    var isAllProduced = Boolean(grp.isAllProduced || (grp.completedOrderRows && grp.completedOrderRows === grp.totalOrderRows && grp.totalOrderRows > 0));
+    var hasSomeProduced = Boolean(grp.hasSomeProduced || (grp.completedOrderRows && grp.completedOrderRows > 0));
+
+    var remainBySize = {};
+    var remainTotal = 0;
+    var effectiveProdBySize = {};
+    var effectiveProdTotal = 0;
+    var ipProdTotal = grp.ipProdTotal !== undefined ? grp.ipProdTotal : 0;
+    var ipProdBySize = grp.ipProdBySize || {};
+
+    // Completed orders target
+    var completedLossTotal = 0;
+    var completedTargetBySize = {};
+    sizes.forEach(function(s) {
+      var cOrd = (grp.completedOrderedBySize && grp.completedOrderedBySize[s]) || 0;
+      var cLoss = cOrd > 0 ? Math.round(cOrd * (lossRate / 100)) : 0;
+      completedTargetBySize[s] = cOrd + cLoss;
+      completedLossTotal += cLoss;
+    });
+    var completedTargetTotal = (grp.completedOrderTotal || 0) + completedLossTotal;
+    grp.completedTargetTotal = completedTargetTotal;
+    grp.completedTargetBySize = completedTargetBySize;
+
+    if (isAllProduced) {
+      remainTotal = 0;
+      sizes.forEach(function(s) {
+        remainBySize[s] = 0;
+        effectiveProdBySize[s] = Math.max(((grp.orderedBySize && grp.orderedBySize[s]) || 0) + (lossBySize[s] || 0), (ipProdBySize[s] || 0));
+      });
+      effectiveProdTotal = Math.max(grp.targetTotal, ipProdTotal);
+      grp.completionRate = 100;
+    } else if (hasSomeProduced) {
+      sizes.forEach(function(s) {
+        var eff = (completedTargetBySize[s] || 0) + (ipProdBySize[s] || 0);
+        effectiveProdBySize[s] = eff;
+        var tS = ((grp.orderedBySize && grp.orderedBySize[s]) || 0) + (lossBySize[s] || 0);
+        var rem = Math.max(0, tS - eff);
+        remainBySize[s] = rem;
+        remainTotal += rem;
+      });
+      effectiveProdTotal = completedTargetTotal + ipProdTotal;
+      grp.completionRate = grp.targetTotal > 0
+        ? Math.min(100, Math.round((effectiveProdTotal / grp.targetTotal) * 1000) / 10)
+        : 0;
+    } else {
+      sizes.forEach(function(s) {
+        effectiveProdBySize[s] = ipProdBySize[s] || 0;
+        var tS = ((grp.orderedBySize && grp.orderedBySize[s]) || 0) + (lossBySize[s] || 0);
+        remainBySize[s] = Math.max(0, tS - (ipProdBySize[s] || 0));
+      });
+      effectiveProdTotal = ipProdTotal;
+      remainTotal = Math.max(0, grp.targetTotal - effectiveProdTotal);
+      grp.completionRate = grp.targetTotal > 0
+        ? Math.round((effectiveProdTotal / grp.targetTotal) * 1000) / 10
+        : 0;
+    }
+
+    grp.remainBySize = remainBySize;
+    grp.remainTotal = remainTotal;
+    grp.productionTotal = effectiveProdTotal;
+    grp.productionBySize = effectiveProdBySize;
+  }
+
+  function initializeIpLossRates() {
+    if (!ipProductionState.data) return;
+    var all = ipProductionState.data.allGroups || ipProductionState.data.groups || [];
+    var savedRates = {};
+    try {
+      savedRates = JSON.parse(localStorage.getItem('ip_loss_rates') || '{}');
+    } catch (e) {}
+
+    var sumRemain = 0;
+    var sumProd = 0;
+    all.forEach(function(grp) {
+      var planKey = String(grp.planningCode || '').trim().toUpperCase();
+      var rate = (savedRates[planKey] !== undefined) ? Number(savedRates[planKey]) : (grp.lossRate !== undefined ? Number(grp.lossRate) : 10);
+      recomputePlanLossAndRemain(grp, rate, ipProductionState.standardSizes);
+      sumRemain += (grp.remainTotal || 0);
+      sumProd += (grp.productionTotal || 0);
+    });
+
+    if (ipProductionState.data.summary) {
+      ipProductionState.data.summary.totalRemain = sumRemain;
+      ipProductionState.data.summary.totalProduced = sumProd;
+      var totalTarget = (ipProductionState.data.summary.totalOrdered || 0) + all.reduce(function(acc, g) { return acc + (g.lossTotal || 0); }, 0);
+      ipProductionState.data.summary.overallRate = totalTarget > 0 ? Math.min(100, Math.round((sumProd / totalTarget) * 1000) / 10) : 0;
+    }
+  }
+
+  /* Khi người dùng chọn lại tỷ lệ Loss trên thẻ Planning Code */
+  function onIpLossRateChange(planCode, newRate) {
+    var rateNum = Number(newRate) || 0;
+    var planKey = String(planCode || '').trim().toUpperCase();
+
+    try {
+      var stored = JSON.parse(localStorage.getItem('ip_loss_rates') || '{}');
+      stored[planKey] = rateNum;
+      localStorage.setItem('ip_loss_rates', JSON.stringify(stored));
+    } catch (e) {}
+
+    var all = (ipProductionState.data && (ipProductionState.data.allGroups || ipProductionState.data.groups)) || [];
+    all.forEach(function(g) {
+      if (String(g.planningCode || '').trim().toUpperCase() === planKey) {
+        recomputePlanLossAndRemain(g, rateNum, ipProductionState.standardSizes);
+      }
+    });
+
+    if (ipProductionState.data && ipProductionState.data.summary) {
+      var sumRemain = 0;
+      var sumProd = 0;
+      all.forEach(function(g) {
+        sumRemain += (g.remainTotal || 0);
+        sumProd += (g.productionTotal || 0);
+      });
+      ipProductionState.data.summary.totalRemain = sumRemain;
+      ipProductionState.data.summary.totalProduced = sumProd;
+      var elRem = document.getElementById('ipKpiRemain');
+      if (elRem) elRem.textContent = formatNumber(sumRemain);
+      var elPr = document.getElementById('ipKpiProduced');
+      if (elPr) elPr.textContent = formatNumber(sumProd);
+      var totalTarget = (ipProductionState.data.summary.totalOrdered || 0) + all.reduce(function(acc, g) { return acc + (g.lossTotal || 0); }, 0);
+      var elRt = document.getElementById('ipKpiRate');
+      if (elRt) elRt.textContent = (totalTarget > 0 ? Math.min(100, Math.round((sumProd / totalTarget) * 1000) / 10) : 0) + '%';
+    }
+
+    applyIpClientFilter();
+
+    if (typeof showToast === 'function') {
+      showToast('Đã áp dụng Loss ' + rateNum + '% cho ' + planCode, 'info');
+    }
+
+    // Ghi nhận tỷ lệ Loss vĩnh viễn vào Google Sheets (IP_PLANNING_LOSS)
+    var token = typeof requireSession === 'function' ? requireSession() : (typeof getSessionToken === 'function' ? getSessionToken() : '');
+    if (token) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status) {
+            console.log("Đã lưu tỷ lệ loss lên Google Sheets:", res);
+          }
+        })
+        .withFailureHandler(function(err) {
+          console.warn("Lỗi lưu tỷ lệ loss lên Google Sheets:", err);
+        })
+        .savePlanningLossRate(token, planCode, rateNum);
+    }
+  }
+
+  /* Render KPI Summary & Update Pill Badges */
+  function updateIpKpiSummary(s) {
+    if (!s) return;
+    var elM = document.getElementById('ipKpiModels');
+    var elP = document.getElementById('ipKpiPlannings');
+    var elPrd = document.getElementById('ipKpiPrd');
+    var elComp = document.getElementById('ipKpiComp');
+    var elCls = document.getElementById('ipKpiCls');
+    var elOrd = document.getElementById('ipKpiOrdered');
+    var elPr = document.getElementById('ipKpiProduced');
+    var elRt = document.getElementById('ipKpiRate');
+    var elRem = document.getElementById('ipKpiRemain');
+
+    if (elM) elM.textContent = formatNumber(s.totalModels || 0);
+    if (elP) elP.textContent = formatNumber(s.totalPlannings || 0);
+    if (elPrd) elPrd.textContent = (s.prdCount || 0) + ' PRD';
+    if (elComp) elComp.textContent = (s.compCount || 0) + ' COMP';
+    if (elCls) elCls.textContent = (s.clsCount || 0) + ' CLS';
+    if (elOrd) elOrd.textContent = formatNumber(s.totalOrdered || 0);
+    if (elPr) elPr.textContent = formatNumber(s.totalProduced || 0);
+    if (elRt) elRt.textContent = (s.overallRate || 0) + '%';
+    if (elRem) elRem.textContent = formatNumber(s.totalRemain || 0);
+
+    // Update Quick Filter Pill Badges
+    var pillAll = document.getElementById('ipPillCountAll');
+    var pillPrd = document.getElementById('ipPillCountPrd');
+    var pillComp = document.getElementById('ipPillCountComp');
+    var pillCls = document.getElementById('ipPillCountCls');
+    if (pillAll) pillAll.textContent = formatNumber(s.totalPlannings || 0);
+    if (pillPrd) pillPrd.textContent = formatNumber(s.prdCount || 0);
+    if (pillComp) pillComp.textContent = formatNumber(s.compCount || 0);
+    if (pillCls) pillCls.textContent = formatNumber(s.clsCount || 0);
+  }
+
+  /* Render Model Code Tabs - Bỏ tab All Models, chỉ hiển thị từng Model Code */
+  function renderIpModelTabs(tabs) {
+    var container = document.getElementById('ipModelTabs');
+    if (!container) return;
+
+    var actualTabs = (tabs || []).filter(function(tItem) {
+      return tItem.modelCode !== 'ALL';
+    });
+
+    var html = '';
+    actualTabs.forEach(function(tItem) {
+      var isActive = (tItem.modelCode === ipProductionState.modelFilter);
+      var label = tItem.label || tItem.modelCode;
+      html += '<div class="ip-model-tab ' + (isActive ? 'active' : '') + '" onclick="switchIpModelTab(\'' + escapeHtml(tItem.modelCode) + '\')">';
+      html += '<span>' + escapeHtml(label) + '</span>';
+      html += '<span class="ip-tab-count">' + tItem.count + '</span>';
+      html += '</div>';
+    });
+    container.innerHTML = html;
+
+    // Render danh sách sub-tabs Pantone của Model đang chọn
+    updateAndRenderIpPantoneSubTabs();
+  }
+
+  function switchIpModelTab(modelCode) {
+    ipProductionState.modelFilter = modelCode;
+    ipProductionState.pantoneFilter = 'ALL'; // Reset lọc Pantone khi chuyển Model
+    renderIpModelTabs(ipProductionState.data ? (ipProductionState.data.modelTabs || []) : []);
+    applyIpClientFilter();
+  }
+
+  /* Cập nhật và render sub-tabs Pantone bên dưới Model Code - IP Production
+     Yêu cầu:
+     1. Lọc theo Model Code đang chọn
+     2. Đếm số lượng planning card của từng Pantone Code trong Model này
+     3. Có tab 'Tất Cả Pantone' (kèm số lượng tổng)
+     4. Giữ nguyên tab Pantone đang active khi chuyển đổi ngôn ngữ
+     5. Chiều cao (height) tối ưu hiển thị 2 dòng danh sách Pantone Code cân đối (row1Items, row2Items)
+  */
+  function updateAndRenderIpPantoneSubTabs() {
+    var container = document.getElementById('ipPantoneSubTabs');
+    if (!container) return;
+
+    if (!ipProductionState.modelFilter || ipProductionState.modelFilter === 'ALL') {
+      container.style.display = 'none';
+      return;
+    }
+
+    var all = (ipProductionState.data && (ipProductionState.data.allGroups || ipProductionState.data.groups)) || [];
+    var currentModel = String(ipProductionState.modelFilter).trim().toUpperCase();
+    var modelGroups = all.filter(function(grp) {
+      return String(grp.modelCode || '').trim().toUpperCase() === currentModel;
+    });
+
+    if (modelGroups.length === 0) {
+      container.style.display = 'none';
+      return;
+    }
+
+    // Gom danh sách Pantone Code của Model này và đếm số lượng planning card
+    var pantoneMap = new Map();
+    var totalCount = modelGroups.length;
+    modelGroups.forEach(function(grp) {
+      var pCode = String(grp.pantoneCode || '').trim();
+      if (!pCode) pCode = '(Trống Pantone)';
+      pantoneMap.set(pCode, (pantoneMap.get(pCode) || 0) + 1);
+    });
+
+    var pantoneList = [];
+    pantoneMap.forEach(function(cnt, pCode) {
+      pantoneList.push({ pantoneCode: pCode, count: cnt });
+    });
+
+    // Sắp xếp Pantone theo Alphabet
+    pantoneList.sort(function(a, b) {
+      return a.pantoneCode.localeCompare(b.pantoneCode);
+    });
+
+    // Giữ nguyên tab Pantone đang active khi đổi ngôn ngữ (so khớp case-insensitive)
+    var curPf = String(ipProductionState.pantoneFilter || 'ALL').trim().toUpperCase();
+    var matchedPantoneCode = null;
+    pantoneMap.forEach(function(cnt, pCode) {
+      if (String(pCode).trim().toUpperCase() === curPf) {
+        matchedPantoneCode = pCode;
+      }
+    });
+
+    if (curPf !== 'ALL') {
+      if (matchedPantoneCode) {
+        ipProductionState.pantoneFilter = matchedPantoneCode;
+      } else {
+        ipProductionState.pantoneFilter = 'ALL';
+      }
+    }
+
+    // Xây dựng danh sách toàn bộ các items (item đầu tiên là 'Tất Cả Pantone')
+    var allTabLabel = (typeof t === 'function' ? t('lbl_all_pantone', 'Tất Cả Pantone') : 'Tất Cả Pantone');
+    var isAllActive = (!ipProductionState.pantoneFilter || String(ipProductionState.pantoneFilter).trim().toUpperCase() === 'ALL');
+    var tabItems = [];
+    tabItems.push({
+      code: 'ALL',
+      label: allTabLabel,
+      count: totalCount,
+      isActive: isAllActive,
+      isAll: true
+    });
+
+    pantoneList.forEach(function(item) {
+      var isActive = (String(ipProductionState.pantoneFilter).trim().toUpperCase() === String(item.pantoneCode).trim().toUpperCase());
+      tabItems.push({
+        code: item.pantoneCode,
+        label: item.pantoneCode,
+        count: item.count,
+        isActive: isActive,
+        isAll: false
+      });
+    });
+
+    // Chia thành 2 dòng cân đối nếu tổng số tab > 5 để không bị dàn hàng ngang quá dài
+    var row1Items = [];
+    var row2Items = [];
+    if (tabItems.length > 5) {
+      var mid = Math.ceil(tabItems.length / 2);
+      row1Items = tabItems.slice(0, mid);
+      row2Items = tabItems.slice(mid);
+    } else {
+      row1Items = tabItems;
+    }
+
+    function renderTabItem(tItem) {
+      var h = '<div class="ip-pantone-tab ' + (tItem.isActive ? 'active' : '') + '" onclick="switchIpPantoneTab(\'' + escapeHtml(tItem.code) + '\')">';
+      if (tItem.isAll) {
+        h += '<i class="fa-solid fa-layer-group" style="font-size:10px;"></i>';
+      }
+      h += '<span>' + escapeHtml(tItem.label) + '</span>';
+      h += '<span class="ip-pantone-tab-count">' + tItem.count + '</span>';
+      h += '</div>';
+      return h;
+    }
+
+    var html = '<div class="ip-pantone-row">';
+    row1Items.forEach(function(it) { html += renderTabItem(it); });
+    html += '</div>';
+
+    if (row2Items.length > 0) {
+      html += '<div class="ip-pantone-row">';
+      row2Items.forEach(function(it) { html += renderTabItem(it); });
+      html += '</div>';
+    }
+
+    container.innerHTML = html;
+    container.style.display = 'flex';
+  }
+
+  function switchIpPantoneTab(pantoneCode) {
+    ipProductionState.pantoneFilter = pantoneCode;
+    updateAndRenderIpPantoneSubTabs();
+    applyIpClientFilter();
+  }
+
+  function filterIpStage(stage) {
+    ipProductionState.stageFilter = stage;
+    var pAll = document.getElementById('ipStagePillAll');
+    var pPrd = document.getElementById('ipStagePillPrd');
+    var pComp = document.getElementById('ipStagePillComp');
+    var pCls = document.getElementById('ipStagePillCls');
+    if (pAll) pAll.classList.toggle('active', stage === 'ALL');
+    if (pPrd) pPrd.classList.toggle('active', stage === 'PRD');
+    if (pComp) pComp.classList.toggle('active', stage === 'COMP');
+    if (pCls) pCls.classList.toggle('active', stage === 'CLS');
+    applyIpClientFilter();
+  }
+
+  /* Bộ lọc tức thì tại Client: Lọc đồng thời theo Model Code, Stage và Search */
+  function applyIpClientFilter() {
+    if (!ipProductionState.data) return;
+
+    var all = ipProductionState.data.allGroups || ipProductionState.data.groups || [];
+    var mf = String(ipProductionState.modelFilter || 'ALL').trim().toUpperCase();
+    var pf = String(ipProductionState.pantoneFilter || 'ALL').trim().toUpperCase();
+    var sf = String(ipProductionState.stageFilter || 'ALL').trim().toUpperCase();
+    var kw = String(ipProductionState.search || '').trim().toLowerCase();
+
+    var filtered = all.filter(function(grp) {
+      if (mf !== 'ALL' && String(grp.modelCode || '').trim().toUpperCase() !== mf) {
+        return false;
+      }
+      if (pf !== 'ALL') {
+        var grpPantone = String(grp.pantoneCode || '').trim().toUpperCase();
+        if (grpPantone !== pf && grpPantone.indexOf(pf) === -1) {
+          return false;
+        }
+      }
+      var grpStage = String(grp.stage || 'PRD').trim().toUpperCase();
+      if (sf !== 'ALL' && grpStage !== sf) {
+        return false;
+      }
+      if (kw) {
+        var str = [
+          grp.planningCode,
+          grp.customerName,
+          grp.modelCode,
+          grp.pantoneCode,
+          grp.separator,
+          grp.orderType,
+          grp.fixedETD
+        ].join(' ').toLowerCase();
+        if (str.indexOf(kw) === -1) return false;
+      }
+      return true;
+    });
+
+    // Sắp xếp tăng dần theo Model Code -> Pantone Code -> Fixed ETD -> Planning Code
+    filtered.sort(function(a, b) {
+      var cModel = String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
+      if (cModel !== 0) return cModel;
+      var cPantone = String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''));
+      if (cPantone !== 0) return cPantone;
+      var cEtd = String(a.fixedETD || '').localeCompare(String(b.fixedETD || ''));
+      if (cEtd !== 0) return cEtd;
+      return String(a.planningCode || '').localeCompare(String(b.planningCode || ''));
+    });
+
+    renderIpGroupsMatrix(filtered, ipProductionState.standardSizes || []);
+  }
+
+  /* Render Matrix Groups */
+  function renderIpGroupsMatrix(groups, sizes) {
+    var container = document.getElementById('ipGroupsContainer');
+    if (!container) return;
+
+    if (!groups || groups.length === 0) {
+      var noPlanTitle = typeof t === 'function' ? t('msg_no_matching_plannings', 'Không tìm thấy Planning Code nào phù hợp') : 'Không tìm thấy Planning Code nào phù hợp';
+      var noPlanSub = typeof t === 'function' ? t('msg_no_matching_plannings_sub', 'Hãy thử điều chỉnh bộ lọc Model Code, Stage hoặc từ khóa tìm kiếm.') : 'Hãy thử điều chỉnh bộ lọc Model Code, Stage hoặc từ khóa tìm kiếm.';
+      container.innerHTML = `
+        <div class="ip-empty-state">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <div style="font-weight:700; font-size:14px; color:#334155;">` + escapeHtml(noPlanTitle) + `</div>
+          <div style="font-size:12px; color:#64748b; margin-top:4px;">` + escapeHtml(noPlanSub) + `</div>
+        </div>
+      `;
+      return;
+    }
+
+    var html = '';
+
+    groups.forEach(function(grp) {
+      var curStage = grp.stage || 'PRD';
+      var stageClass = (curStage === 'COMP') ? 'stage-comp' : (curStage === 'CLS' ? 'stage-cls' : 'stage-prd');
+      var prdText = typeof t === 'function' ? t('stage_prd', 'Đang SX (PRD)') : 'Đang SX (PRD)';
+      var compText = typeof t === 'function' ? t('stage_comp', 'Hoàn Thành (COMP)') : 'Hoàn Thành (COMP)';
+      var clsText = typeof t === 'function' ? t('stage_cls', 'Đã Đóng (CLS)') : 'Đã Đóng (CLS)';
+
+      html += '<div class="ip-group-card" id="groupCard_' + escapeHtml(grp.planningCode) + '">';
+
+      // Header of Planning Group
+      html += '<div class="ip-group-header">';
+      html += '<div class="ip-group-info">';
+      html += '<span class="ip-plan-code-badge"><i class="fa-solid fa-barcode"></i> ' + escapeHtml(grp.planningCode) + '</span>';
+      html += '<span class="ip-meta-tag"><i class="fa-regular fa-building"></i> ' + (typeof t === 'function' ? t('col_customer_name', 'Khách:') : 'Khách:') + ' <strong>' + escapeHtml(grp.customerName) + '</strong></span>';
+      html += '<span class="ip-meta-tag"><i class="fa-solid fa-shoe-prints"></i> ' + (typeof t === 'function' ? t('col_model_code', 'Model:') : 'Model:') + ' <strong>' + escapeHtml(grp.modelCode) + '</strong></span>';
+      html += '<span class="ip-meta-tag"><i class="fa-solid fa-palette"></i> ' + (typeof t === 'function' ? t('col_pantone_code', 'Pantone:') : 'Pantone:') + ' <strong>' + escapeHtml(grp.pantoneCode) + '</strong></span>';
+      if (grp.separator) html += '<span class="ip-meta-tag">Sep: <strong>' + escapeHtml(grp.separator) + '</strong></span>';
+      html += '<span class="ip-meta-tag"><i class="fa-regular fa-calendar-check"></i> ' + (typeof t === 'function' ? t('col_fixed_etd', 'Fixed ETD:') : 'Fixed ETD:') + ' <strong>' + escapeHtml(grp.fixedETD) + '</strong></span>';
+
+      // Dropdown chọn Loss kế bên Fixed ETD (mặc định 10%)
+      var curLoss = (grp.lossRate !== undefined) ? Number(grp.lossRate) : 10;
+      var lossOpts = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+      var lossSelectHtml = '<select class="ip-loss-select" onchange="onIpLossRateChange(\'' + escapeHtml(grp.planningCode) + '\', this.value)" title="Chọn tỷ lệ hao hụt (Loss)">';
+      lossOpts.forEach(function(rate) {
+        lossSelectHtml += '<option value="' + rate + '" ' + (curLoss === rate ? 'selected' : '') + '>' + rate + '%</option>';
+      });
+      lossSelectHtml += '</select>';
+
+      html += '<span class="ip-meta-tag ip-meta-loss"><i class="fa-solid fa-chart-pie" style="color:#d97706;"></i> Loss: ' + lossSelectHtml + '</span>';
+      html += '</div>';
+
+      html += '<div class="ip-group-controls">';
+      // Stage Select Dropdown (PRD <-> COMP <-> CLS)
+      html += '<div class="ip-stage-selector-wrap">';
+      html += '<select class="ip-stage-select ' + stageClass + '" onchange="confirmChangePlanningStage(\'' + escapeHtml(grp.planningCode) + '\', \'' + curStage + '\', this.value, this)" title="' + (typeof t === 'function' ? t('lbl_change_stage_tip', 'Bấm để chuyển trạng thái') : 'Bấm để chuyển trạng thái') + '">';
+      html += '<option value="PRD" ' + (curStage === 'PRD' ? 'selected' : '') + '>⚙ ' + escapeHtml(prdText) + '</option>';
+      html += '<option value="COMP" ' + (curStage === 'COMP' ? 'selected' : '') + '>🏁 ' + escapeHtml(compText) + '</option>';
+      html += '<option value="CLS" ' + (curStage === 'CLS' ? 'selected' : '') + '>✔ ' + escapeHtml(clsText) + '</option>';
+      html += '</select>';
+      html += '</div>';
+
+      // Add Shift Button
+      html += '<button type="button" class="ip-btn ip-btn-success" style="padding:5px 12px; font-size:11px;" onclick="openAddProductionForPlan(\'' + escapeHtml(grp.planningCode) + '\')">';
+      html += '<i class="fa-solid fa-plus"></i> <span>' + (typeof t === 'function' ? t('btn_add_shift_ab', '+ Thêm SX (Ca A, B)') : '+ Thêm SX (Ca A, B)') + '</span>';
+      html += '</button>';
+      html += '</div>';
+      html += '</div>'; // end ip-group-header
+
+      // Table Matrix
+      html += '<div class="ip-table-scroll">';
+      html += '<table class="ip-matrix-table">';
+      html += '<thead><tr>';
+      html += '<th class="ip-th-left" style="min-width: 105px;" data-i18n="col_type">' + (typeof t === 'function' ? t('col_type', 'Phân Loại') : 'Phân Loại') + '</th>';
+      html += '<th style="min-width: 85px;" data-i18n="col_product_date">' + (typeof t === 'function' ? t('col_product_date', 'Ngày SX') : 'Ngày SX') + '</th>';
+      html += '<th style="min-width: 80px;" data-i18n="col_shift">' + (typeof t === 'function' ? t('col_shift', 'Ca / Shift') : 'Ca / Shift') + '</th>';
+      html += '<th class="ip-th-left" style="min-width: 130px;" data-i18n="lbl_note">' + (typeof t === 'function' ? t('lbl_note', 'Ghi Chú') : 'Ghi Chú') + '</th>';
+      html += '<th style="min-width: 70px; background:#e2e8f0; font-weight:800;" data-i18n="col_total">' + (typeof t === 'function' ? t('col_total', 'Tổng') : 'Tổng') + '</th>';
+
+      sizes.forEach(function(s) {
+        var mm = getIpSizeMm(s);
+        html += '<th class="ip-th-size" style="text-align:center; min-width:44px; padding:4px 2px;">';
+        html += '<div style="font-size:12px; font-weight:700; color:#1e293b; line-height:1.1;">' + s + '</div>';
+        html += '<div style="font-size:10px; color:#64748b; font-weight:500; margin-top:2px;">' + mm + '</div>';
+        html += '</th>';
+      });
+
+      html += '<th style="width: 50px;"></th>'; // Actions
+      html += '</tr></thead><tbody>';
+
+      // ROW 1: ORDER
+      html += '<tr class="ip-row-order">';
+      html += '<td><span class="ip-badge-tier">' + (typeof t === 'function' ? t('tier_order', 'ĐẶT HÀNG') : 'ĐẶT HÀNG') + '</span></td>';
+      html += '<td class="ip-td-center">-</td>';
+      html += '<td class="ip-td-center">-</td>';
+      html += '<td style="color:#64748b; font-size:10px;">Order List</td>';
+      html += '<td class="ip-td-right" style="font-weight:800; background:#f1f5f9;">' + formatNumber(grp.orderTotal) + '</td>';
+
+      sizes.forEach(function(s) {
+        var ord = (grp.orderedBySize && grp.orderedBySize[s]) || 0;
+        html += '<td class="ip-td-right" style="' + (ord > 0 ? 'color:#1e293b;' : 'color:#cbd5e1;') + '">' + (ord > 0 ? ord : '-') + '</td>';
+      });
+      html += '<td></td>';
+      html += '</tr>';
+
+      // ROW 1.5: LOSS (HAO HỤT THEO TỶ LỆ)
+      var lossRate = grp.lossRate !== undefined ? Number(grp.lossRate) : 10;
+      var lossTotal = grp.lossTotal || 0;
+      html += '<tr class="ip-row-loss">';
+      html += '<td><span class="ip-badge-tier ip-badge-loss">' + (typeof t === 'function' ? t('tier_loss', 'HAO HỤT (LOSS)') : 'HAO HỤT (LOSS)') + '</span></td>';
+      html += '<td class="ip-td-center">-</td>';
+      html += '<td class="ip-td-center">-</td>';
+      html += '<td style="color:#d97706; font-size:10px; font-weight:700;">Tỷ lệ: ' + lossRate + '%</td>';
+      html += '<td class="ip-td-right" style="font-weight:800; color:#b45309; background:#fffbeb;">' + formatNumber(lossTotal) + '</td>';
+
+      sizes.forEach(function(s) {
+        var lVal = (grp.lossBySize && grp.lossBySize[s]) || 0;
+        html += '<td class="ip-td-right" style="' + (lVal > 0 ? 'font-weight:700; color:#d97706;' : 'color:#cbd5e1;') + '">' + (lVal > 0 ? lVal : '-') + '</td>';
+      });
+      html += '<td></td>';
+      html += '</tr>';
+
+      // ROWS 2..N: PRODUCTION SHIFTS (CA A & CA B)
+      var entries = grp.entries || [];
+      if (entries.length > 0) {
+        entries.forEach(function(ent) {
+          var isCaA = (String(ent.shift || '').toUpperCase().indexOf('A') !== -1);
+          var shiftBadgeClass = isCaA ? 'shift-a' : 'shift-b';
+          var shiftText = ent.shift || (isCaA ? (typeof t === 'function' ? t('lbl_shift_a', 'Ca A') : 'Ca A') : (typeof t === 'function' ? t('lbl_shift_b', 'Ca B') : 'Ca B'));
+
+          html += '<tr class="ip-row-prod">';
+          html += '<td><span class="ip-badge-tier">' + (typeof t === 'function' ? t('tier_prod', 'SẢN XUẤT') : 'SẢN XUẤT') + '</span></td>';
+          html += '<td class="ip-td-center" style="font-weight:600; color:#0f172a;">' + escapeHtml(ent.productDate || '-') + '</td>';
+          html += '<td class="ip-td-center"><span class="ip-shift-badge ' + shiftBadgeClass + '">' + escapeHtml(shiftText) + '</span></td>';
+          html += '<td style="color:#475569; font-size:10px;">' + escapeHtml(formatProductionNote(ent.note)) + '</td>';
+          html += '<td class="ip-td-right" style="font-weight:800; color:#059669; background:#f0fdf4;">' + formatNumber(ent.total) + '</td>';
+
+          sizes.forEach(function(s) {
+            var q = (ent.sizes && ent.sizes[s]) || 0;
+            html += '<td class="ip-td-right" style="' + (q > 0 ? 'font-weight:700; color:#15803d;' : 'color:#cbd5e1;') + '">' + (q > 0 ? q : '-') + '</td>';
+          });
+
+          // Action: Delete button
+          html += '<td class="ip-td-center">';
+          html += '<i class="fa-solid fa-trash ip-action-icon" title="Xóa ca này" onclick="deleteIpShiftRecord(\'' + escapeHtml(ent.recordId) + '\')"></i>';
+          html += '</td>';
+
+          html += '</tr>';
+        });
+      } else {
+        var emptyShiftMsg = typeof t === 'function' ? t('msg_no_shifts_for_plan', 'Chưa có ca sản xuất nào được nhập cho Planning Code này. Bấm + Thêm SX (Ca A, B) ở trên để nhập.') : 'Chưa có ca sản xuất nào được nhập cho Planning Code này. Bấm + Thêm SX (Ca A, B) ở trên để nhập.';
+        html += '<tr style="background:#ffffff; color:#94a3b8; font-style:italic;">';
+        html += '<td colspan="' + (5 + sizes.length + 1) + '" style="padding:8px 14px;">' + escapeHtml(emptyShiftMsg) + '</td>';
+        html += '</tr>';
+      }
+
+      // ROW LAST: REMAIN (Order - Shipped/Produced)
+      var remTotal = grp.remainTotal || 0;
+      var remClass = remTotal > 0 ? 'ip-val-remain-pending' : (remTotal < 0 ? 'ip-val-remain-over' : 'ip-val-remain-ok');
+      html += '<tr class="ip-row-remain">';
+      html += '<td><span class="ip-badge-tier">' + (typeof t === 'function' ? t('tier_remain', 'CÒN LẠI') : 'CÒN LẠI') + '</span></td>';
+      html += '<td class="ip-td-center">-</td>';
+      html += '<td class="ip-td-center">-</td>';
+      html += '<td style="font-size:10px; font-weight:700; color:#64748b;">' + (typeof t === 'function' ? t('lbl_completed_rate', 'Tỷ lệ đạt:') : 'Tỷ lệ đạt:') + ' ' + (grp.completionRate || 0) + '%</td>';
+      html += '<td class="ip-td-right ' + remClass + '" style="font-size:12px; background:#fef3c7;">' + formatNumber(remTotal) + '</td>';
+
+      sizes.forEach(function(s) {
+        var rem = (grp.remainBySize && grp.remainBySize[s]) || 0;
+        var sClass = rem > 0 ? 'ip-val-remain-pending' : (rem < 0 ? 'ip-val-remain-over' : 'ip-val-remain-ok');
+        html += '<td class="ip-td-right ' + sClass + '">' + (rem !== 0 ? rem : '-') + '</td>';
+      });
+      html += '<td></td>';
+      html += '</tr>';
+
+      html += '</tbody></table>';
+      html += '</div>'; // end ip-table-scroll
+
+      html += '</div>'; // end ip-group-card
+    });
+
+    container.innerHTML = html;
+    if (typeof applyTranslations === 'function') {
+      applyTranslations(container);
+    }
+  }
+
+  /* ============================================================
+     MODAL FUNCTIONS (ADD DAILY PRODUCTION: CA A & CA B)
+     ============================================================ */
+  function openAddProductionModal() {
+    openAddProductionForPlan('');
+  }
+
+  function openAddProductionForPlan(planCode) {
+    var modal = document.getElementById('ipProdModalBackdrop');
+    if (!modal) return;
+
+    // Reset fields
+    document.getElementById('ipEntryRecordId').value = '';
+    document.getElementById('ipModalNote').value = '';
+
+    // Default today date
+    var todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById('ipModalDate').value = todayStr;
+
+    // Populate Planning Code select options
+    var planSelect = document.getElementById('ipModalPlanSelect');
+    var optPlaceholder = typeof t === 'function' ? t('opt_select_planning', '-- Chọn Planning Code --') : '-- Chọn Planning Code --';
+    planSelect.innerHTML = '<option value="">' + escapeHtml(optPlaceholder) + '</option>';
+
+    var groups = (ipProductionState.data && ipProductionState.data.groups) || [];
+    var matchedPlan = '';
+    var targetKey = String(planCode || '').trim().toUpperCase();
+
+    groups.forEach(function(g) {
+      var opt = document.createElement('option');
+      opt.value = g.planningCode;
+      opt.textContent = g.planningCode + ' (' + g.modelCode + ' - ' + g.customerName + ')';
+      if (targetKey && String(g.planningCode || '').trim().toUpperCase() === targetKey) {
+        opt.selected = true;
+        matchedPlan = g.planningCode;
+      }
+      planSelect.appendChild(opt);
+    });
+
+    if (matchedPlan) {
+      planSelect.value = matchedPlan;
+    } else if (planCode) {
+      planSelect.value = planCode;
+    } else if (groups.length > 0) {
+      planSelect.value = groups[0].planningCode;
+    }
+
+    onModalPlanningChanged(planSelect.value);
+    modal.style.display = 'grid';
+    if (typeof applyTranslations === 'function') {
+      applyTranslations(modal);
+    }
+  }
+
+  function closeIpProductionModal() {
+    var modal = document.getElementById('ipProdModalBackdrop');
+    if (!modal) return;
+    modal.style.display = 'none';
+  }
+
+  function onModalPlanningChanged(planCode) {
+    var grp = null;
+    var groups = (ipProductionState.data && ipProductionState.data.groups) || [];
+    var searchKey = String(planCode || '').trim().toUpperCase();
+    for (var i = 0; i < groups.length; i++) {
+      if (String(groups[i].planningCode || '').trim().toUpperCase() === searchKey) {
+        grp = groups[i];
+        break;
+      }
+    }
+
+    document.getElementById('ipModalCustomer').value = grp ? grp.customerName : '';
+    document.getElementById('ipModalModel').value = grp ? grp.modelCode : '';
+    document.getElementById('ipModalPantone').value = grp ? grp.pantoneCode : '';
+
+    renderDualShiftMatrix(grp);
+  }
+
+  /* Render Dual Shift Matrix (Ca A & Ca B) */
+  function renderDualShiftMatrix(grp) {
+    var headRow = document.getElementById('ipModalDualHead');
+    var orderRow = document.getElementById('ipModalRowOrder');
+    var lossRow = document.getElementById('ipModalRowLoss');
+    var prevRow = document.getElementById('ipModalRowPrev');
+    var caARow = document.getElementById('ipModalRowCaA');
+    var caBRow = document.getElementById('ipModalRowCaB');
+    var dayTotalRow = document.getElementById('ipModalRowDayTotal');
+    var remainRow = document.getElementById('ipModalRowRemainEst');
+
+    var sizes = ipProductionState.standardSizes || [];
+
+    var curLossRate = grp && grp.lossRate !== undefined ? Number(grp.lossRate) : 10;
+    var lossLabel = typeof t === 'function' ? t('tier_loss', 'HAO HỤT (LOSS)') : 'HAO HỤT (LOSS)';
+
+    var headHtml = '<th style="text-align:left; min-width:110px;">' + (typeof t === 'function' ? t('col_shift_type', 'Ca / Phân Loại') : 'Ca / Phân Loại') + '</th>';
+    var orderHtml = '<td style="text-align:left;"><span style="color:#1e40af; font-weight:800;">' + (typeof t === 'function' ? t('tier_order', 'ĐÃ ĐẶT (ORDER)') : 'ĐÃ ĐẶT (ORDER)') + '</span></td>';
+    var lossHtml = '<td style="text-align:left;"><span style="color:#b45309; font-weight:800;">' + lossLabel + '</span>' + (grp ? ' <span style="font-size:10px; color:#d97706; font-weight:600;">(' + curLossRate + '%)</span>' : '') + '</td>';
+    var prevHtml = '<td style="text-align:left;"><span style="color:#64748b;">' + (typeof t === 'function' ? t('lbl_produced_before', 'ĐÃ LÀM TRƯỚC ĐÓ') : 'ĐÃ LÀM TRƯỚC ĐÓ') + '</span></td>';
+    var caAHtml = '<td style="text-align:left;"><span class="ip-shift-badge shift-a" style="font-size:11px;">' + (typeof t === 'function' ? t('lbl_shift_a', 'CA A') : 'CA A') + '</span></td>';
+    var caBHtml = '<td style="text-align:left;"><span class="ip-shift-badge shift-b" style="font-size:11px;">' + (typeof t === 'function' ? t('lbl_shift_b', 'CA B') : 'CA B') + '</span></td>';
+    var dayTotalHtml = '<td style="text-align:left; color:#15803d; font-weight:800;">' + (typeof t === 'function' ? t('lbl_day_total', 'TỔNG NGÀY (A+B)') : 'TỔNG NGÀY (A+B)') + '</td>';
+    var remainHtml = '<td style="text-align:left; color:#b45309; font-weight:800;">' + (typeof t === 'function' ? t('lbl_remain_est', 'DỰ KIẾN CÒN LẠI') : 'DỰ KIẾN CÒN LẠI') + '</td>';
+
+    var orderSum = grp ? (grp.orderTotal || 0) : 0;
+    var lossSum = grp ? (grp.lossTotal || 0) : 0;
+    var prevSum = grp ? (grp.productionTotal || 0) : 0;
+
+    sizes.forEach(function(s, idx) {
+      var mm = getIpSizeMm(s);
+      headHtml += '<th style="text-align:center; min-width:44px; padding:5px 2px;">';
+      headHtml += '<div style="font-size:12px; font-weight:700; color:#1e293b; line-height:1.1;">' + s + '</div>';
+      headHtml += '<div style="font-size:10px; color:#64748b; font-weight:500; margin-top:2px;">' + mm + '</div>';
+      headHtml += '</th>';
+
+      var ord = grp ? ((grp.orderedBySize && grp.orderedBySize[s]) || 0) : 0;
+      var loss = grp ? ((grp.lossBySize && grp.lossBySize[s]) || 0) : 0;
+      var prev = grp ? ((grp.productionBySize && grp.productionBySize[s]) || 0) : 0;
+
+      orderHtml += '<td style="' + (ord > 0 ? 'font-weight:700;' : 'color:#cbd5e1;') + '">' + (ord > 0 ? ord : '-') + '</td>';
+      lossHtml += '<td style="' + (loss > 0 ? 'font-weight:700; color:#b45309;' : 'color:#cbd5e1;') + '">' + (loss > 0 ? loss : '-') + '</td>';
+      prevHtml += '<td style="' + (prev > 0 ? 'font-weight:700; color:#475569;' : 'color:#cbd5e1;') + '">' + (prev > 0 ? prev : '-') + '</td>';
+
+      caAHtml += '<td><input type="number" min="0" class="ip-modal-inp-size ip-inp-ca-a" data-size="' + s + '" tabindex="' + (idx + 1) + '" oninput="calculateDualTotals()" placeholder="0"></td>';
+      caBHtml += '<td><input type="number" min="0" class="ip-modal-inp-size ip-inp-ca-b" data-size="' + s + '" tabindex="' + (sizes.length + idx + 1) + '" oninput="calculateDualTotals()" placeholder="0"></td>';
+
+      dayTotalHtml += '<td id="sumDaySize_' + s + '" style="color:#15803d; font-weight:700;">0</td>';
+      remainHtml += '<td id="remainEstSize_' + s + '" style="color:#b45309; font-weight:700;">' + ((ord + loss) - prev) + '</td>';
+    });
+
+    // Add total column
+    headHtml += '<th style="background:#e2e8f0; min-width:65px;">' + (typeof t === 'function' ? t('col_total', 'Tổng') : 'Tổng') + '</th>';
+    orderHtml += '<td style="font-weight:800; background:#f1f5f9;">' + formatNumber(orderSum) + '</td>';
+    lossHtml += '<td style="font-weight:800; background:#fffbeb; color:#b45309;">' + formatNumber(lossSum) + '</td>';
+    prevHtml += '<td style="font-weight:700; background:#f1f5f9; color:#475569;">' + formatNumber(prevSum) + '</td>';
+    caAHtml += '<td id="totCaA" style="font-weight:800; color:#1e40af; background:#eff6ff;">0</td>';
+    caBHtml += '<td id="totCaB" style="font-weight:800; color:#6b21a8; background:#faf5ff;">0</td>';
+    dayTotalHtml += '<td id="totDayAll" style="font-weight:800; color:#15803d; background:#dcfce7;">0</td>';
+    remainHtml += '<td id="totRemainEst" style="font-weight:800; color:#b45309; background:#fef3c7;">' + formatNumber((orderSum + lossSum) - prevSum) + '</td>';
+
+    headRow.innerHTML = headHtml;
+    orderRow.innerHTML = orderHtml;
+    if (lossRow) lossRow.innerHTML = lossHtml;
+    prevRow.innerHTML = prevHtml;
+    caARow.innerHTML = caAHtml;
+    caBRow.innerHTML = caBHtml;
+    dayTotalRow.innerHTML = dayTotalHtml;
+    remainRow.innerHTML = remainHtml;
+
+    calculateDualTotals();
+  }
+
+  /* Calculate Live Totals for Ca A, Ca B, Day Total, and Estimated Remain */
+  function calculateDualTotals() {
+    var grp = null;
+    var planCode = document.getElementById('ipModalPlanSelect').value;
+    var searchKey = String(planCode || '').trim().toUpperCase();
+    var groups = (ipProductionState.data && ipProductionState.data.groups) || [];
+    for (var i = 0; i < groups.length; i++) {
+      if (String(groups[i].planningCode || '').trim().toUpperCase() === searchKey) {
+        grp = groups[i];
+        break;
+      }
+    }
+
+    var sizes = ipProductionState.standardSizes || [];
+    var mapA = {};
+    document.querySelectorAll('.ip-inp-ca-a').forEach(function(i) {
+      mapA[i.getAttribute('data-size')] = i;
+    });
+    var mapB = {};
+    document.querySelectorAll('.ip-inp-ca-b').forEach(function(i) {
+      mapB[i.getAttribute('data-size')] = i;
+    });
+
+    var sumA = 0;
+    var sumB = 0;
+
+    sizes.forEach(function(s) {
+      var inpA = mapA[s];
+      var inpB = mapB[s];
+      var valA = inpA ? (Number(inpA.value) || 0) : 0;
+      var valB = inpB ? (Number(inpB.value) || 0) : 0;
+
+      sumA += valA;
+      sumB += valB;
+
+      var daySizeSum = valA + valB;
+      var cellDay = document.getElementById('sumDaySize_' + s);
+      if (cellDay) cellDay.textContent = daySizeSum > 0 ? daySizeSum : '0';
+
+      var ord = grp ? ((grp.orderedBySize && grp.orderedBySize[s]) || 0) : 0;
+      var loss = grp ? ((grp.lossBySize && grp.lossBySize[s]) || 0) : 0;
+      var prev = grp ? ((grp.productionBySize && grp.productionBySize[s]) || 0) : 0;
+      var rem = (ord + loss) - prev - daySizeSum;
+
+      var cellRem = document.getElementById('remainEstSize_' + s);
+      if (cellRem) {
+        cellRem.textContent = rem !== 0 ? rem : '0';
+        cellRem.style.color = rem > 0 ? '#b45309' : (rem < 0 ? '#dc2626' : '#059669');
+      }
+    });
+
+    var totDay = sumA + sumB;
+    var elA = document.getElementById('totCaA');
+    var elB = document.getElementById('totCaB');
+    var elDay = document.getElementById('totDayAll');
+    var elDaySumInp = document.getElementById('ipModalTotalDaySum');
+    var elRemTot = document.getElementById('totRemainEst');
+
+    if (elA) elA.textContent = formatNumber(sumA);
+    if (elB) elB.textContent = formatNumber(sumB);
+    if (elDay) elDay.textContent = formatNumber(totDay);
+    if (elDaySumInp) elDaySumInp.value = formatNumber(totDay);
+
+    var orderTot = grp ? (grp.orderTotal || 0) : 0;
+    var lossTot = grp ? (grp.lossTotal || 0) : 0;
+    var prevTot = grp ? (grp.productionTotal || 0) : 0;
+    var remTot = (orderTot + lossTot) - prevTot - totDay;
+
+    if (elRemTot) {
+      elRemTot.textContent = formatNumber(remTot);
+      elRemTot.style.color = remTot > 0 ? '#b45309' : (remTot < 0 ? '#dc2626' : '#059669');
+    }
+  }
+
+  /* Submit Form with Ca A and Ca B */
+  function submitIpProductionForm() {
+    var token = requireSession();
+    if (!token) return;
+
+    var planCode = document.getElementById('ipModalPlanSelect').value;
+    if (!planCode) {
+      showToast('Vui lòng chọn Planning Code.');
+      return;
+    }
+
+    var prodDate = document.getElementById('ipModalDate').value;
+    if (!prodDate) {
+      showToast('Vui lòng chọn Ngày sản xuất.');
+      return;
+    }
+
+    var note = document.getElementById('ipModalNote').value;
+
+    // Collect Ca A sizes
+    var sizesA = {};
+    var hasA = false;
+    document.querySelectorAll('.ip-inp-ca-a').forEach(function(inp) {
+      var s = inp.getAttribute('data-size');
+      var q = Number(inp.value) || 0;
+      if (q > 0) {
+        sizesA[s] = q;
+        hasA = true;
+      }
+    });
+
+    // Collect Ca B sizes
+    var sizesB = {};
+    var hasB = false;
+    document.querySelectorAll('.ip-inp-ca-b').forEach(function(inp) {
+      var s = inp.getAttribute('data-size');
+      var q = Number(inp.value) || 0;
+      if (q > 0) {
+        sizesB[s] = q;
+        hasB = true;
+      }
+    });
+
+    if (!hasA && !hasB) {
+      showToast(typeof t === 'function' ? t('toast_enter_at_least_one_qty', 'Vui lòng nhập số lượng sản xuất cho ít nhất 1 size trong Ca A hoặc Ca B.') : 'Vui lòng nhập số lượng sản xuất cho ít nhất 1 size trong Ca A hoặc Ca B.');
+      return;
+    }
+
+    var grp = null;
+    var groups = (ipProductionState.data && ipProductionState.data.groups) || [];
+    var searchKey = String(planCode || '').trim().toUpperCase();
+    for (var i = 0; i < groups.length; i++) {
+      if (String(groups[i].planningCode || '').trim().toUpperCase() === searchKey) {
+        grp = groups[i];
+        break;
+      }
+    }
+
+    var shifts = [];
+    if (hasA) {
+      shifts.push({
+        shift: 'Ca A',
+        sizes: sizesA,
+        note: note ? (note + ' (Ca A)') : 'Ca A'
+      });
+    }
+    if (hasB) {
+      shifts.push({
+        shift: 'Ca B',
+        sizes: sizesB,
+        note: note ? (note + ' (Ca B)') : 'Ca B'
+      });
+    }
+
+    var payload = {
+      planningCode: planCode,
+      productDate: prodDate,
+      note: note,
+      shifts: shifts,
+      customerName: grp ? grp.customerName : '',
+      modelCode: grp ? grp.modelCode : '',
+      pantoneCode: grp ? grp.pantoneCode : '',
+      separator: grp ? grp.separator : '',
+      orderType: grp ? grp.orderType : 'NRM',
+      division: grp ? grp.division : 'IP',
+      stage: grp ? grp.stage : 'PRD',
+      fixedETD: grp ? grp.fixedETD : ''
+    };
+
+    var btnSave = document.getElementById('ipBtnSaveModal');
+    btnSave.disabled = true;
+    btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + (typeof t === 'function' ? t('lbl_saving_production', 'Đang lưu...') : 'Đang lưu...');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btnSave.disabled = false;
+        btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> ' + (typeof t === 'function' ? t('btn_save_production', 'Lưu Sản Xuất (Ca A & B)') : 'Lưu Sản Xuất (Ca A & B)');
+        if (res && res.status) {
+          showToast(res.message || (typeof t === 'function' ? t('toast_save_success', 'Lưu thành công!') : 'Lưu thành công!'));
+          closeIpProductionModal();
+          loadIpProductionData();
+        } else {
+          showToast(res ? res.message : 'Có lỗi khi lưu dữ liệu.');
+        }
+      })
+      .withFailureHandler(function(err) {
+        btnSave.disabled = false;
+        btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> ' + (typeof t === 'function' ? t('btn_save_production', 'Lưu Sản Xuất (Ca A & B)') : 'Lưu Sản Xuất (Ca A & B)');
+        showToast('Lỗi lưu ca sản xuất: ' + (err ? err.message : ''));
+      })
+      .saveIpDailyProduction(token, payload);
+  }
+
+  /* Delete shift */
+  function deleteIpShiftRecord(recordId) {
+    var confirmMsg = typeof t === 'function' ? t('confirm_delete_shift', 'Bạn có chắc chắn muốn xóa lượt sản xuất này không?') : 'Bạn có chắc chắn muốn xóa lượt sản xuất này không?';
+    if (!confirm(confirmMsg)) return;
+    var token = requireSession();
+    if (!token) return;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.status) {
+          showToast(res.message || (typeof t === 'function' ? t('toast_delete_success', 'Đã xóa thành công!') : 'Đã xóa thành công!'));
+          loadIpProductionData();
+        } else {
+          showToast(res ? res.message : 'Không thể xóa bản ghi.');
+        }
+      })
+      .withFailureHandler(function(err) {
+        showToast('Lỗi: ' + (err ? err.message : ''));
+      })
+      .deleteIpProductionEntry(token, recordId);
+  }
+
+  /* Change Stage with multi-state support (PRD, COMP, CLS) */
+  function confirmChangePlanningStage(planningCode, oldStage, newStage, selectEl) {
+    if (oldStage === newStage) return;
+
+    var getStageName = function(s) {
+      if (s === 'COMP') return typeof t === 'function' ? t('stage_comp', 'Hoàn Thành (COMP)') : 'Hoàn Thành (COMP)';
+      if (s === 'CLS') return typeof t === 'function' ? t('stage_cls', 'Đã Đóng (CLS)') : 'Đã Đóng (CLS)';
+      return typeof t === 'function' ? t('stage_prd', 'Đang SX (PRD)') : 'Đang SX (PRD)';
+    };
+
+    var confirmTemplate = typeof t === 'function'
+      ? t('msg_confirm_change_stage', 'Bạn có muốn chuyển trạng thái của Planning Code [{planningCode}] sang "{stageName}" không?')
+      : 'Bạn có muốn chuyển trạng thái của Planning Code [{planningCode}] sang "{stageName}" không?';
+    var msg = confirmTemplate.replace('{planningCode}', planningCode).replace('{stageName}', getStageName(newStage));
+
+    if (!confirm(msg)) {
+      if (selectEl) selectEl.value = oldStage;
+      return;
+    }
+
+    var token = requireSession();
+    if (!token) {
+      if (selectEl) selectEl.value = oldStage;
+      return;
+    }
+
+    // Cập nhật giao diện tức thì (Optimistic UI Update)
+    if (selectEl) {
+      selectEl.className = 'ip-stage-select stage-' + newStage.toLowerCase();
+      selectEl.value = newStage;
+    }
+
+    var updateGrpStage = function(grp) {
+      if (grp && String(grp.planningCode || '').trim().toUpperCase() === planningCode.toUpperCase()) {
+        grp.stage = newStage;
+      }
+    };
+
+    if (ipProductionState.data) {
+      (ipProductionState.data.allGroups || []).forEach(updateGrpStage);
+      (ipProductionState.data.groups || []).forEach(updateGrpStage);
+
+      var sum = ipProductionState.data.summary;
+      if (sum) {
+        if (oldStage === 'CLS') sum.clsCount = Math.max(0, (sum.clsCount || 0) - 1);
+        else if (oldStage === 'COMP') sum.compCount = Math.max(0, (sum.compCount || 0) - 1);
+        else sum.prdCount = Math.max(0, (sum.prdCount || 0) - 1);
+
+        if (newStage === 'CLS') sum.clsCount = (sum.clsCount || 0) + 1;
+        else if (newStage === 'COMP') sum.compCount = (sum.compCount || 0) + 1;
+        else sum.prdCount = (sum.prdCount || 0) + 1;
+
+        updateIpKpiSummary(sum);
+      }
+      applyIpClientFilter();
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.status) {
+          showToast(res.message || (typeof t === 'function' ? t('toast_stage_updated', 'Cập nhật trạng thái thành công!') : 'Cập nhật trạng thái thành công!'));
+        } else {
+          showToast(res ? res.message : (typeof t === 'function' ? t('toast_stage_update_fail', 'Không thể cập nhật trạng thái.') : 'Không thể cập nhật trạng thái.'));
+          rollbackStage();
+        }
+      })
+      .withFailureHandler(function(err) {
+        showToast((typeof t === 'function' ? t('toast_stage_update_error', 'Lỗi chuyển trạng thái:') : 'Lỗi chuyển trạng thái:') + ' ' + (err ? err.message : ''));
+        rollbackStage();
+      })
+      .togglePlanningStage(token, planningCode, newStage, '');
+
+    function rollbackStage() {
+      var revertGrpStage = function(grp) {
+        if (grp && String(grp.planningCode || '').trim().toUpperCase() === planningCode.toUpperCase()) {
+          grp.stage = oldStage;
+        }
+      };
+      if (ipProductionState.data) {
+        (ipProductionState.data.allGroups || []).forEach(revertGrpStage);
+        (ipProductionState.data.groups || []).forEach(revertGrpStage);
+        var sum = ipProductionState.data.summary;
+        if (sum) {
+          if (newStage === 'CLS') sum.clsCount = Math.max(0, (sum.clsCount || 0) - 1);
+          else if (newStage === 'COMP') sum.compCount = Math.max(0, (sum.compCount || 0) - 1);
+          else sum.prdCount = Math.max(0, (sum.prdCount || 0) - 1);
+
+          if (oldStage === 'CLS') sum.clsCount = (sum.clsCount || 0) + 1;
+          else if (oldStage === 'COMP') sum.compCount = (sum.compCount || 0) + 1;
+          else sum.prdCount = (sum.prdCount || 0) + 1;
+
+          updateIpKpiSummary(sum);
+        }
+        applyIpClientFilter();
+      }
+      if (selectEl) {
+        selectEl.className = 'ip-stage-select stage-' + oldStage.toLowerCase();
+        selectEl.value = oldStage;
+      }
+    }
+  }
+
+  function confirmTogglePlanningStage(planningCode, newStage) {
+    confirmChangePlanningStage(planningCode, '', newStage, null);
+  }
+
+  /* ============================================================
+     BÁO CÁO & XUẤT EXCEL - IP SẢN XUẤT (THEO MODEL & PANTONE ĐANG CHỌN)
+     ============================================================ */
+
+  /* Chuẩn bị dữ liệu báo cáo cho In và Xuất Excel trong IP Sản Xuất */
+  function prepareIpProductionReportData() {
+    var all = (ipProductionState.data && (ipProductionState.data.allGroups || ipProductionState.data.groups)) || [];
+    if (!all || all.length === 0) return null;
+
+    var activeModel = ipProductionState.modelFilter || 'ALL';
+    var activePantone = ipProductionState.pantoneFilter || 'ALL';
+    var stageFilter = ipProductionState.stageFilter || 'ALL';
+    var kw = String(ipProductionState.search || '').trim().toLowerCase();
+
+    var targetGroups = all.filter(function(grp) {
+      if (activeModel && activeModel !== 'ALL' && String(grp.modelCode || '').trim().toUpperCase() !== String(activeModel).trim().toUpperCase()) {
+        return false;
+      }
+      if (activePantone && activePantone !== 'ALL') {
+        var pfUpper = String(activePantone).trim().toUpperCase();
+        var grpPantone = String(grp.pantoneCode || '').trim().toUpperCase();
+        if (grpPantone !== pfUpper && grpPantone.indexOf(pfUpper) === -1) {
+          return false;
+        }
+      }
+      if (stageFilter && stageFilter !== 'ALL') {
+        var grpStage = String(grp.stage || 'PRD').trim().toUpperCase();
+        if (grpStage !== stageFilter) return false;
+      }
+      if (kw) {
+        var str = [
+          grp.planningCode,
+          grp.customerName,
+          grp.modelCode,
+          grp.pantoneCode,
+          grp.separator,
+          grp.orderType,
+          grp.fixedETD
+        ].join(' ').toLowerCase();
+        if (str.indexOf(kw) === -1) return false;
+      }
+      return true;
+    });
+
+    if (targetGroups.length === 0) return null;
+
+    // Sắp xếp theo Model Code -> Pantone Code -> Fixed ETD -> Planning Code
+    targetGroups.sort(function(a, b) {
+      var cModel = String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
+      if (cModel !== 0) return cModel;
+      var cPantone = String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''));
+      if (cPantone !== 0) return cPantone;
+      var cEtd = String(a.fixedETD || '').localeCompare(String(b.fixedETD || ''));
+      if (cEtd !== 0) return cEtd;
+      return String(a.planningCode || '').localeCompare(String(b.planningCode || ''));
+    });
+
+    var fallbackSizes = ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10', '10.5', '11', '11.5', '12', '12.5', '13', '13.5', '14', '14.5', '15'];
+    var sizes = (ipProductionState.standardSizes && ipProductionState.standardSizes.length > 0) ? ipProductionState.standardSizes : fallbackSizes;
+
+    // Đảm bảo tính toán lại Loss và Remain cho từng group
+    targetGroups.forEach(function(grp) {
+      if (typeof recomputePlanLossAndRemain === 'function') {
+        var r = grp.lossRate !== undefined ? Number(grp.lossRate) : 10;
+        recomputePlanLossAndRemain(grp, r, sizes);
+      }
+    });
+
+    var blocks = [];
+    var grandTotals = {
+      order: 0,
+      loss: 0,
+      produced: 0,
+      remain: 0,
+      orderBySize: {},
+      lossBySize: {},
+      producedBySize: {},
+      remainBySize: {}
+    };
+
+    sizes.forEach(function(s) {
+      grandTotals.orderBySize[s] = 0;
+      grandTotals.lossBySize[s] = 0;
+      grandTotals.producedBySize[s] = 0;
+      grandTotals.remainBySize[s] = 0;
+    });
+
+    var blockStt = 1;
+
+    targetGroups.forEach(function(grp) {
+      var ordTotal = Number(grp.orderTotal || 0);
+      var lossTotal = Number(grp.lossTotal || 0);
+      var prodTotal = Number(grp.productionTotal || 0);
+      var remTotal = Number(grp.remainTotal || 0);
+
+      grandTotals.order += ordTotal;
+      grandTotals.loss += lossTotal;
+      grandTotals.produced += prodTotal;
+      grandTotals.remain += remTotal;
+
+      var ordSizes = {};
+      var lossSizes = {};
+      var prodSizes = {};
+      var remSizes = {};
+
+      sizes.forEach(function(s) {
+        var oq = (grp.orderedBySize && grp.orderedBySize[s]) ? Number(grp.orderedBySize[s]) : 0;
+        var lq = (grp.lossBySize && grp.lossBySize[s]) ? Number(grp.lossBySize[s]) : 0;
+        var pq = (grp.productionBySize && grp.productionBySize[s]) ? Number(grp.productionBySize[s]) : 0;
+        var rq = (grp.remainBySize && grp.remainBySize[s]) ? Number(grp.remainBySize[s]) : 0;
+
+        ordSizes[s] = oq;
+        lossSizes[s] = lq;
+        prodSizes[s] = pq;
+        remSizes[s] = rq;
+
+        grandTotals.orderBySize[s] += oq;
+        grandTotals.lossBySize[s] += lq;
+        grandTotals.producedBySize[s] += pq;
+        grandTotals.remainBySize[s] += rq;
+      });
+
+      // Lấy danh sách ca sản xuất (shift entries)
+      var shiftEntries = (grp.entries || []).map(function(ent) {
+        var isCaA = (String(ent.shift || '').toUpperCase().indexOf('A') !== -1);
+        var shiftName = ent.shift || (isCaA ? 'Ca A' : 'Ca B');
+        var eSizes = {};
+        sizes.forEach(function(s) {
+          eSizes[s] = (ent.sizes && ent.sizes[s]) ? Number(ent.sizes[s]) : 0;
+        });
+        return {
+          productDate: ent.productDate || '-',
+          shift: shiftName,
+          note: (typeof formatProductionNote === 'function' ? formatProductionNote(ent.note) : (ent.note || '-')),
+          total: Number(ent.total || 0),
+          sizes: eSizes
+        };
+      });
+
+      blocks.push({
+        stt: blockStt++,
+        planningCode: grp.planningCode || '-',
+        customerName: grp.customerName || '-',
+        modelCode: grp.modelCode || '-',
+        pantoneCode: grp.pantoneCode || '-',
+        fixedETD: grp.fixedETD || '-',
+        lossRate: grp.lossRate !== undefined ? Number(grp.lossRate) : 10,
+        stage: grp.stage || 'PRD',
+        completionRate: grp.completionRate !== undefined ? grp.completionRate : 0,
+        orderTotal: ordTotal,
+        orderedBySize: ordSizes,
+        lossTotal: lossTotal,
+        lossBySize: lossSizes,
+        productionTotal: prodTotal,
+        productionBySize: prodSizes,
+        remainTotal: remTotal,
+        remainBySize: remSizes,
+        entries: shiftEntries
+      });
+    });
+
+    return {
+      activeModel: activeModel,
+      activePantone: activePantone,
+      periodFrom: ipProductionState.periodFrom,
+      periodTo: ipProductionState.periodTo,
+      sizes: sizes,
+      blocks: blocks,
+      grandTotals: grandTotals
+    };
+  }
+
+  /* In báo cáo A4 trực tiếp qua hidden iframe (Hiển thị từng block chi tiết giống UI) */
+  function openIpProductionReportPrint() {
+    var report = prepareIpProductionReportData();
+    if (!report || report.blocks.length === 0) {
+      var scopeMsg = (ipProductionState.modelFilter || 'ALL') + (ipProductionState.pantoneFilter && ipProductionState.pantoneFilter !== 'ALL' ? (' - ' + ipProductionState.pantoneFilter) : '');
+      showToast('Không có dữ liệu để in cho: ' + scopeMsg);
+      return;
+    }
+
+    var activeModel = (ipProductionState.modelFilter && ipProductionState.modelFilter !== 'ALL') ? ipProductionState.modelFilter : '';
+    var modelTitle = activeModel ? ('Model ' + activeModel) : 'Tất Cả Model';
+    if (ipProductionState.pantoneFilter && ipProductionState.pantoneFilter !== 'ALL') {
+      modelTitle += ' | Pantone: ' + ipProductionState.pantoneFilter;
+    }
+
+    var reportContentHtml = renderIpProductionReportHtml(report);
+
+    var printDocHtml = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+      '<title>' + escapeHtml('Báo Cáo IP Sản Xuất - ' + modelTitle) + '</title>' +
+      '<style>' +
+      'body { margin: 3mm 4mm; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; background: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+      '@page { size: A4 landscape; margin: 3mm 3mm; }' +
+      '@media print { body { margin: 0 !important; padding: 0 !important; } .ip-report-block { break-inside: avoid; page-break-inside: avoid; } }' +
+      'table.ip-block-table { width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }' +
+      'th, td { box-sizing: border-box !important; }' +
+      '</style></head><body>' +
+      reportContentHtml +
+      '</body></html>';
+
+    var iframe = document.getElementById('ipHiddenPrintIframe');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'ipHiddenPrintIframe';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+    }
+
+    try {
+      var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+      doc.open();
+      doc.write(printDocHtml);
+      doc.close();
+
+      setTimeout(function() {
+        try {
+          if (iframe.contentWindow) {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          }
+        } catch (printErr) {
+          console.warn('Lỗi khi kích hoạt in:', printErr);
+          showToast('Trình duyệt đã mở bản in, nếu chưa thấy hộp thoại vui lòng kiểm tra popup.');
+        }
+      }, 350);
+    } catch (e) {
+      console.error('Lỗi khi ghi nội dung in vào iframe:', e);
+      showToast('Không thể tạo trang in: ' + (e.message || e));
+    }
+  }
+
+  /* Render HTML Báo Cáo In A4 Landscape - Từng block chi tiết TYPE/CATEGORY, PRODUCT DATE, SHIFT, NOTE, TOTAL, SIZES */
+  function renderIpProductionReportHtml(report) {
+    var tr = function(k, d) { return typeof t === 'function' ? t(k, d) : d; };
+
+    var activeModel = report.activeModel || 'ALL';
+    var modelTitle = activeModel === 'ALL'
+      ? (typeof t === 'function' ? t('tab_all_models', 'Tất Cả Model') : 'Tất Cả Model')
+      : ('Model: ' + activeModel);
+    if (report.activePantone && report.activePantone !== 'ALL') {
+      modelTitle += ' | Pantone: ' + report.activePantone;
+    } else {
+      modelTitle += ' | ' + (typeof t === 'function' ? t('tab_all_pantone', 'Tất Cả Pantone') : 'Tất Cả Pantone');
+    }
+
+    var periodStr = (report.periodFrom ? report.periodFrom : '') + (report.periodTo ? (' ~ ' + report.periodTo) : '');
+    var todayStr = new Date().toISOString().slice(0, 10);
+    var loggedInFullName = (typeof getCurrentUserFullName === 'function')
+      ? getCurrentUserFullName()
+      : (((typeof currentUser !== 'undefined' && currentUser && currentUser.fullName) || 'IP Production'));
+
+    var sizes = report.sizes;
+    var blocks = report.blocks;
+    var grand = report.grandTotals;
+
+    var html = `
+      <div style="width:100%; max-width:100%; margin:0 auto; padding:0; box-sizing:border-box;">
+        <!-- Company & Report Master Header -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; border-bottom:2px solid #1e3a8a; padding-bottom:4px;">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:#1e3a8a; letter-spacing:0.5px;">
+              YUSUNG ADVANCED TECH CO., LTD
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#0f172a; margin-top:2px;">
+              ${tr('lbl_ip_report_main_title', 'BÁO CÁO TIẾN ĐỘ & KẾT QUẢ SẢN XUẤT IP (DAILY PRODUCTION REPORT)')}
+            </div>
+            <div style="font-size:8.5px; color:#b45309; font-weight:700; margin-top:2px;">
+              ${tr('lbl_ip_report_note_blocks', '* CHI TIẾT TỪNG ĐƠN HÀNG (BLOCK): ĐẶT HÀNG (ORDER), HAO HỤT (LOSS), ĐÃ SẢN XUẤT THEO CA (CA A, CA B) VÀ CÒN LẠI (REMAIN)')}
+            </div>
+          </div>
+          <div style="text-align:right; font-size:9.5px; line-height:1.4; color:#334155;">
+            <div><strong>${escapeHtml(modelTitle)}</strong></div>
+            <div>${tr('lbl_period', 'Kỳ:')} <strong>${escapeHtml(periodStr || tr('lbl_all', 'Tất cả'))}</strong></div>
+            <div>${tr('lbl_print_date', 'Ngày In:')} <strong>${escapeHtml(todayStr)}</strong></div>
+            <div>${tr('lbl_creator', 'Người Lập:')} <strong>${escapeHtml(loggedInFullName)}</strong></div>
+          </div>
+        </div>
+    `;
+
+    // Lặp qua từng block đơn hàng
+    blocks.forEach(function(b) {
+      html += `
+        <div class="ip-report-block" style="margin-bottom:10px; page-break-inside:avoid; border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; background:#ffffff;">
+          <!-- Block Header Bar -->
+          <div style="background:#0f172a; color:#ffffff; padding:4px 8px; display:flex; justify-content:space-between; align-items:center; font-size:8.5px; border-bottom:1px solid #334155;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <span style="background:#1e3a8a; color:#ffffff; padding:2px 7px; border-radius:4px; font-weight:800; font-size:9px; letter-spacing:0.3px;">
+                #${b.stt} | ${escapeHtml(b.planningCode)}
+              </span>
+              <span>Khách Hàng: <strong style="color:#ffffff;">${escapeHtml(b.customerName)}</strong></span>
+              <span>Model Code: <strong style="color:#ffffff;">${escapeHtml(b.modelCode)}</strong></span>
+              <span>Pantone Code: <strong style="color:#38bdf8;">${escapeHtml(b.pantoneCode)}</strong></span>
+              <span>Fixed ETD: <strong style="color:#fde047;">${escapeHtml(b.fixedETD)}</strong></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="background:#b45309; color:#fef3c7; padding:1px 6px; border-radius:3px; font-size:8px; font-weight:700;">
+                Loss: ${b.lossRate}%
+              </span>
+              <span style="background:#059669; color:#ffffff; padding:1px 6px; border-radius:3px; font-size:8px; font-weight:700;">
+                ${escapeHtml(b.stage || 'PRD')}
+              </span>
+            </div>
+          </div>
+
+          <!-- Block Table -->
+          <table class="ip-block-table" style="width:100%; border-collapse:collapse; table-layout:auto; font-size:8px; border:1px solid #cbd5e1;">
+            <thead>
+              <tr style="background:#f1f5f9; color:#0f172a;">
+                <th style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; white-space:nowrap; font-size:8px; width:75px;">TYPE / CATEGORY</th>
+                <th style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; white-space:nowrap; font-size:8px; width:65px;">PRODUCT DATE</th>
+                <th style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; white-space:nowrap; font-size:8px; width:40px;">SHIFT</th>
+                <th style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; white-space:nowrap; font-size:8px; width:120px;">NOTE</th>
+                <th style="border:1px solid #cbd5e1; padding:2px 3px; background:#fef3c7; color:#92400e; font-weight:800; text-align:right; white-space:nowrap; font-size:8.5px; width:45px;">TOTAL</th>
+                ${sizes.map(function(s) {
+                  var mm = getIpSizeMm(s);
+                  return '<th style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; white-space:nowrap; min-width:24px;">' +
+                    '<div style="font-weight:800; font-size:8px; line-height:1.1;">' + s + '</div>' +
+                    '<div style="font-size:6.5px; color:#64748b; line-height:1;">' + mm + '</div>' +
+                  '</th>';
+                }).join('')}
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      // 1. DÒNG ORDER
+      html += '<tr style="background:#ffffff; color:#0f172a;">';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:700; color:#1e3a8a; background:#f8fafc;">ORDER</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; color:#94a3b8;">-</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; color:#94a3b8;">-</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#64748b; font-size:8px;">Order List</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#1e3a8a; background:#f1f5f9; font-variant-numeric:tabular-nums;">' + formatNumber(b.orderTotal) + '</td>';
+      sizes.forEach(function(s) {
+        var q = (b.orderedBySize && b.orderedBySize[s]) || 0;
+        var displayVal = q > 0 ? (q >= 1000 ? formatNumber(q) : q) : '-';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; white-space:nowrap; min-width:24px; font-variant-numeric:tabular-nums; ' + (q > 0 ? 'font-weight:700; color:#1e293b;' : 'color:#cbd5e1;') + '">' + displayVal + '</td>';
+      });
+      html += '</tr>';
+
+      // 2. DÒNG LOSS
+      html += '<tr style="background:#fffbeb; color:#92400e;">';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:700; color:#b45309; background:#fffbeb;">LOSS</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; color:#94a3b8;">-</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; color:#94a3b8;">-</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#b45309; font-size:8px; font-weight:700;">Tỷ lệ: ' + b.lossRate + '%</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#b45309; background:#fffbeb; font-variant-numeric:tabular-nums;">' + formatNumber(b.lossTotal) + '</td>';
+      sizes.forEach(function(s) {
+        var q = (b.lossBySize && b.lossBySize[s]) || 0;
+        var displayVal = q > 0 ? (q >= 1000 ? formatNumber(q) : q) : '-';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; white-space:nowrap; min-width:24px; font-variant-numeric:tabular-nums; ' + (q > 0 ? 'font-weight:700; color:#b45309;' : 'color:#cbd5e1;') + '">' + displayVal + '</td>';
+      });
+      html += '</tr>';
+
+      // 3. CÁC DÒNG PRODUCED (THEO TỪNG CA SX HOẶC THEO ĐƠN PRODUCED)
+      var hasProdRows = false;
+      if (b.isAllProduced || b.hasSomeProduced) {
+        hasProdRows = true;
+        var noteLabel = b.isAllProduced ? 'Đã hoàn tất toàn bộ theo đơn hàng (stage_pro = PRODUCED)' : 'Đã hoàn tất một phần theo đơn hàng (stage_pro = PRODUCED)';
+        html += '<tr style="background:#f0fdf4; color:#166534;">';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:700; color:#15803d; background:#dcfce7;">PRODUCED</td>';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; font-weight:600; color:#0f172a;">Đã hoàn tất</td>';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; font-weight:700; color:#15803d;">Theo đơn</td>';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#334155; font-size:8px;">' + noteLabel + '</td>';
+        var compDisp = b.isAllProduced ? (b.productionTotal || b.targetTotal) : (b.completedTargetTotal || 0);
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#15803d; background:#dcfce7; font-variant-numeric:tabular-nums;">' + formatNumber(compDisp) + '</td>';
+        sizes.forEach(function(s) {
+          var q = b.isAllProduced ? ((b.productionBySize && b.productionBySize[s]) || ((b.orderedBySize && b.orderedBySize[s] || 0) + ((b.lossBySize && b.lossBySize[s]) || 0))) : ((b.completedTargetBySize && b.completedTargetBySize[s]) || 0);
+          var displayVal = q > 0 ? (q >= 1000 ? formatNumber(q) : q) : '-';
+          html += '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; white-space:nowrap; min-width:24px; font-variant-numeric:tabular-nums; ' + (q > 0 ? 'font-weight:700; color:#15803d;' : 'color:#cbd5e1;') + '">' + displayVal + '</td>';
+        });
+        html += '</tr>';
+      }
+
+      if (b.entries && b.entries.length > 0) {
+        hasProdRows = true;
+        b.entries.forEach(function(ent) {
+          html += '<tr style="background:#f0fdf4; color:#166534;">';
+          html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:700; color:#15803d; background:#dcfce7;">PRODUCED</td>';
+          html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; font-weight:600; color:#0f172a;">' + escapeHtml(ent.productDate || '-') + '</td>';
+          html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; font-weight:700; color:#15803d;">' + escapeHtml(ent.shift || '-') + '</td>';
+          html += '<td style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#334155; font-size:8px;">' + escapeHtml(ent.note || '-') + '</td>';
+          html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#15803d; background:#dcfce7; font-variant-numeric:tabular-nums;">' + formatNumber(ent.total) + '</td>';
+          sizes.forEach(function(s) {
+            var q = (ent.sizes && ent.sizes[s]) || 0;
+            var displayVal = q > 0 ? (q >= 1000 ? formatNumber(q) : q) : '-';
+            html += '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; white-space:nowrap; min-width:24px; font-variant-numeric:tabular-nums; ' + (q > 0 ? 'font-weight:700; color:#15803d;' : 'color:#cbd5e1;') + '">' + displayVal + '</td>';
+          });
+          html += '</tr>';
+        });
+      }
+
+      if (!hasProdRows) {
+        html += '<tr style="background:#ffffff; color:#94a3b8; font-style:italic;">';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:600; color:#64748b; background:#f8fafc;">PRODUCED</td>';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center;">-</td>';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center;">-</td>';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#94a3b8; font-size:8px;">(Chưa có ca sản xuất)</td>';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:600; color:#94a3b8;">0</td>';
+        sizes.forEach(function() {
+          html += '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; color:#cbd5e1;">-</td>';
+        });
+        html += '</tr>';
+      }
+
+      // 4. DÒNG REMAIN
+      html += '<tr style="background:#fef3c7; color:#92400e; border-top:1.5px solid #d97706;">';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:800; color:#92400e; background:#fef3c7;">REMAIN</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; color:#94a3b8;">-</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 2px; text-align:center; color:#94a3b8;">-</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#64748b; font-size:8px; font-weight:700;">Completion rate: ' + b.completionRate + '%</td>';
+      html += '<td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#92400e; background:#fef3c7; font-variant-numeric:tabular-nums;">' + formatNumber(b.remainTotal) + '</td>';
+      sizes.forEach(function(s) {
+        var q = (b.remainBySize && b.remainBySize[s]) || 0;
+        var displayVal = q !== 0 ? (Math.abs(q) >= 1000 ? formatNumber(q) : q) : '-';
+        html += '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; white-space:nowrap; min-width:24px; font-variant-numeric:tabular-nums; ' + (q !== 0 ? 'font-weight:800; color:#92400e; background:#fffbeb;' : 'color:#cbd5e1;') + '">' + displayVal + '</td>';
+      });
+      html += '</tr>';
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    // Master Grand Total Table at the bottom
+    html += `
+      <div style="margin-top:12px; page-break-inside:avoid; border:2px solid #1e3a8a; border-radius:6px; overflow:hidden;">
+        <div style="background:#1e3a8a; color:#ffffff; padding:4px 8px; font-weight:800; font-size:9.5px; letter-spacing:0.5px;">
+          TỔNG CỘNG TẤT CẢ ${blocks.length} ĐƠN HÀNG / MASTER GRAND TOTAL
+        </div>
+        <table class="ip-block-table" style="width:100%; border-collapse:collapse; table-layout:auto; font-size:8px;">
+          <thead>
+            <tr style="background:#f8fafc; color:#0f172a;">
+              <th style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; width:75px;">PHÂN LOẠI (TYPE)</th>
+              <th colspan="3" style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left;">MÔ TẢ TỔNG HỢP</th>
+              <th style="border:1px solid #cbd5e1; padding:2px 3px; background:#fef3c7; color:#92400e; font-weight:800; text-align:right; width:45px;">TOTAL</th>
+              ${sizes.map(function(s) {
+                return '<th style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; min-width:24px; font-weight:700;">' + s + '</th>';
+              }).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#eff6ff;">
+              <td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:700; color:#1e3a8a;">ORDER</td>
+              <td colspan="3" style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#1e3a8a; font-weight:600;">Tổng đặt hàng tất cả các đơn</td>
+              <td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#1e3a8a; font-variant-numeric:tabular-nums;">${formatNumber(grand.order)}</td>
+              ${sizes.map(function(s) {
+                var q = grand.orderBySize[s] || 0;
+                return '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; color:#1e3a8a; font-weight:700;">' + (q > 0 ? (q >= 1000 ? formatNumber(q) : q) : '-') + '</td>';
+              }).join('')}
+            </tr>
+            <tr style="background:#fffbeb;">
+              <td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:700; color:#b45309;">LOSS</td>
+              <td colspan="3" style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#b45309; font-weight:600;">Tổng bù hao hụt</td>
+              <td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#b45309; font-variant-numeric:tabular-nums;">${formatNumber(grand.loss)}</td>
+              ${sizes.map(function(s) {
+                var q = grand.lossBySize[s] || 0;
+                return '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; color:#b45309; font-weight:700;">' + (q > 0 ? (q >= 1000 ? formatNumber(q) : q) : '-') + '</td>';
+              }).join('')}
+            </tr>
+            <tr style="background:#f0fdf4;">
+              <td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:700; color:#15803d;">PRODUCED</td>
+              <td colspan="3" style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#15803d; font-weight:600;">Tổng đã sản xuất các ca</td>
+              <td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#15803d; font-variant-numeric:tabular-nums;">${formatNumber(grand.produced)}</td>
+              ${sizes.map(function(s) {
+                var q = grand.producedBySize[s] || 0;
+                return '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; color:#15803d; font-weight:700;">' + (q > 0 ? (q >= 1000 ? formatNumber(q) : q) : '-') + '</td>';
+              }).join('')}
+            </tr>
+            <tr style="background:#fef3c7;">
+              <td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:center; font-weight:800; color:#92400e;">REMAIN</td>
+              <td colspan="3" style="border:1px solid #cbd5e1; padding:2px 4px; text-align:left; color:#92400e; font-weight:700;">Tổng nhu cầu còn lại cần sản xuất</td>
+              <td style="border:1px solid #cbd5e1; padding:2px 3px; text-align:right; font-weight:800; color:#92400e; font-variant-numeric:tabular-nums;">${formatNumber(grand.remain)}</td>
+              ${sizes.map(function(s) {
+                var q = grand.remainBySize[s] || 0;
+                return '<td style="border:1px solid #cbd5e1; padding:2px 1px; text-align:center; color:#92400e; font-weight:800;">' + (q !== 0 ? (Math.abs(q) >= 1000 ? formatNumber(q) : q) : '-') + '</td>';
+              }).join('')}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Signatures Footer -->
+      <div style="display:flex; justify-content:space-between; margin-top:16px; font-size:9.5px; padding:0 30px; text-align:center; page-break-inside:avoid;">
+        <div style="width:200px;">
+          <div style="font-weight:700; color:#0f172a;">${tr('lbl_report_creator', 'NGƯỜI LẬP BÁO CÁO')}</div>
+          <div style="font-size:8.5px; color:#64748b; font-style:italic;">${tr('lbl_sign_fullname', '(Ký & Ghi rõ họ tên)')}</div>
+          <div style="margin-top:42px; font-weight:700; color:#0f172a;">${escapeHtml(loggedInFullName)}</div>
+        </div>
+        <div style="width:200px;">
+          <div style="font-weight:700; color:#0f172a;">${tr('lbl_production_manager', 'QUẢN LÝ SẢN XUẤT')}</div>
+          <div style="font-size:8.5px; color:#64748b; font-style:italic;">${tr('lbl_sign_fullname', '(Ký & Ghi rõ họ tên)')}</div>
+        </div>
+        <div style="width:200px;">
+          <div style="font-weight:700; color:#0f172a;">${tr('lbl_workshop_director', 'GIÁM ĐỐC PHÂN XƯỞNG')}</div>
+          <div style="font-size:8.5px; color:#64748b; font-style:italic;">${tr('lbl_sign_approve', '(Ký & Duyệt)')}</div>
+        </div>
+      </div>
+    </div>
+    `;
+
+    return html;
+  }
+
+  /* ============================================================
+     EXCEL EXPORT (EXCELJS WORKBOOK - TRÌNH BÀY THEO TỪNG BLOCK CARD GIỐNG UI)
+     ============================================================ */
+  function exportIpProductionExcel() {
+    if (typeof ExcelJS === 'undefined') {
+      showToast('Thư viện ExcelJS đang được tải, vui lòng thử lại sau giây lát.');
+      return;
+    }
+
+    var report = prepareIpProductionReportData();
+    if (!report || report.blocks.length === 0) {
+      var scopeMsg = (ipProductionState.modelFilter || 'ALL') + (ipProductionState.pantoneFilter && ipProductionState.pantoneFilter !== 'ALL' ? (' - ' + ipProductionState.pantoneFilter) : '');
+      showToast('Không có dữ liệu kế hoạch để xuất Excel cho: ' + scopeMsg);
+      return;
+    }
+
+    var inIframe = false;
+    try { inIframe = (window.self !== window.top); } catch (e) { inIframe = true; }
+
+    var dlWin = null;
+    if (inIframe) {
+      try {
+        dlWin = window.open('', '_blank', 'width=460,height=260');
+        if (dlWin) {
+          var doc = dlWin.document;
+          doc.open();
+          doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Xuất File Excel - Yusung ERP</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:26px 20px;background:#f8fafc;color:#0f172a;margin:0;}.spinner{width:36px;height:36px;border:3px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 14px;}@keyframes spin{to{transform:rotate(360deg);}}h3{margin:0 0 6px;font-size:15px;color:#1e3a8a;}p{margin:0 0 16px;font-size:12px;color:#64748b;}.btn{display:inline-block;padding:10px 22px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(37,99,235,0.3);}.btn:hover{background:#1d4ed8;}</style></head><body><div class="spinner" id="sp"></div><h3 id="t">Đang khởi tạo file Excel...</h3><p id="sub">Vui lòng chờ trong giây lát</p><div id="bArea" style="display:none;"><a id="bDl" class="btn" href="#">Tải Xuống File Excel (.xlsx)</a></div></body></html>');
+          doc.close();
+        }
+      } catch (e) {
+        console.warn('Cannot open helper popup synchronously:', e);
+      }
+    }
+
+    showToast('Đang khởi tạo file Excel báo cáo...');
+
+    var activeModel = report.activeModel || 'ALL';
+    var todayStr = new Date().toISOString().slice(0, 10);
+    var safeModelName = activeModel === 'ALL' ? 'TAT_CA' : activeModel.replace(/[^a-zA-Z0-9_-]/g, '_');
+    var safePantoneName = (report.activePantone && report.activePantone !== 'ALL') ? ('_' + report.activePantone.replace(/[^a-zA-Z0-9_-]/g, '_')) : '';
+    var filename = 'Bao_Cao_IP_San_Xuat_' + safeModelName + safePantoneName + '_' + todayStr.replace(/-/g, '') + '.xlsx';
+
+    var sizes = report.sizes;
+    var blocks = report.blocks;
+    var grand = report.grandTotals;
+    var loggedInFullName = (typeof getCurrentUserFullName === 'function')
+      ? getCurrentUserFullName()
+      : (((typeof currentUser !== 'undefined' && currentUser && currentUser.fullName) || 'IP Production'));
+
+    var modelTitle = activeModel === 'ALL'
+      ? (typeof t === 'function' ? t('tab_all_models', 'Tất Cả Model') : 'Tất Cả Model')
+      : ('Model: ' + activeModel);
+    if (report.activePantone && report.activePantone !== 'ALL') {
+      modelTitle += ' | Pantone: ' + report.activePantone;
+    } else {
+      modelTitle += ' | ' + (typeof t === 'function' ? t('tab_all_pantone', 'Tất Cả Pantone') : 'Tất Cả Pantone');
+    }
+    var periodStr = (report.periodFrom ? report.periodFrom : '') + (report.periodTo ? (' ~ ' + report.periodTo) : '');
+
+    var wb = new ExcelJS.Workbook();
+    wb.creator = 'YUSUNG ADVANCED TECH CO., LTD';
+    wb.created = new Date();
+
+    // 5 metadata cols (TYPE/CATEGORY, PRODUCT DATE, SHIFT, NOTE, TOTAL) + size cols
+    var totalCols = 5 + sizes.length;
+    var ws = wb.addWorksheet('IP_SanXuat_ChiTiet', { views: [{ state: 'frozen', ySplit: 5 }] });
+
+    var tr = function(k, d) { return typeof t === 'function' ? t(k, d) : d; };
+
+    // Master Row 1: Company Title
+    ws.mergeCells(1, 1, 1, totalCols);
+    var c1 = ws.getCell(1, 1);
+    c1.value = 'YUSUNG ADVANCED TECH CO., LTD - ' + tr('lbl_system_sub_title', 'HỆ THỐNG QUẢN LÝ SẢN XUẤT (MM & IP PRODUCTION)');
+    c1.font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+    c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+    c1.alignment = { vertical: 'middle', horizontal: 'center' };
+    ws.getRow(1).height = 28;
+
+    // Master Row 2: Report Title
+    ws.mergeCells(2, 1, 2, totalCols);
+    var c2 = ws.getCell(2, 1);
+    c2.value = tr('lbl_ip_report_main_title', 'BÁO CÁO TIẾN ĐỘ & KẾT QUẢ SẢN XUẤT IP (DAILY PRODUCTION REPORT)');
+    c2.font = { name: 'Arial', size: 14, bold: true, color: { argb: 'FF0F172A' } };
+    c2.alignment = { vertical: 'middle', horizontal: 'center' };
+    ws.getRow(2).height = 26;
+
+    // Master Row 3: Subtitle / Note
+    ws.mergeCells(3, 1, 3, totalCols);
+    var c3 = ws.getCell(3, 1);
+    c3.value = tr('lbl_ip_report_note_blocks', '* CHI TIẾT TỪNG ĐƠN HÀNG: ĐẶT HÀNG (ORDER), HAO HỤT (LOSS), ĐÃ SẢN XUẤT THEO CA (CA A, CA B) VÀ CÒN LẠI (REMAIN)');
+    c3.font = { name: 'Arial', size: 9.5, italic: true, bold: true, color: { argb: 'FFB45309' } };
+    c3.alignment = { vertical: 'middle', horizontal: 'center' };
+    ws.getRow(3).height = 18;
+
+    // Master Row 4: Meta info
+    var metaText = modelTitle + '   |   ' + tr('lbl_period', 'Kỳ:') + ' ' + (periodStr || tr('lbl_all', 'Tất cả')) + '   |   ' + tr('lbl_print_date', 'Ngày In:') + ' ' + todayStr + '   |   ' + tr('lbl_creator', 'Người Lập:') + ' ' + loggedInFullName;
+    ws.mergeCells(4, 1, 4, totalCols);
+    var c4 = ws.getCell(4, 1);
+    c4.value = metaText;
+    c4.font = { name: 'Arial', size: 9.5, italic: true, color: { argb: 'FF475569' } };
+    c4.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+    c4.alignment = { vertical: 'middle', horizontal: 'center' };
+    ws.getRow(4).height = 20;
+
+    // Master Row 5: Blank separator
+    ws.addRow([]);
+
+    var borderThin = {
+      top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+    };
+
+    // Render từng Block đơn hàng trong Excel
+    blocks.forEach(function(b, bIdx) {
+      // 1. Block Title Bar (Merge cả dòng)
+      var blockHeaderRow = ws.addRow([]);
+      blockHeaderRow.height = 24;
+      var bhIdx = blockHeaderRow.number;
+      ws.mergeCells(bhIdx, 1, bhIdx, totalCols);
+      var bhCell = ws.getCell(bhIdx, 1);
+      bhCell.value = 'MÃ PLANNING: ' + b.planningCode +
+        '   |   KHÁCH HÀNG: ' + b.customerName +
+        '   |   MODEL: ' + b.modelCode +
+        '   |   PANTONE: ' + b.pantoneCode +
+        '   |   FIXED ETD: ' + b.fixedETD +
+        '   |   LOSS: ' + b.lossRate + '%' +
+        '   |   TRẠNG THÁI: ' + b.stage;
+      bhCell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+      bhCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+      bhCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+      // 2. Table Column Headers
+      var thVals = ['TYPE / CATEGORY', 'PRODUCT DATE', 'SHIFT', 'NOTE', 'TOTAL'];
+      sizes.forEach(function(s) {
+        var mm = getIpSizeMm(s);
+        thVals.push(s + (mm ? '\n(' + mm + ')' : ''));
+      });
+      var thRow = ws.addRow(thVals);
+      thRow.height = 26;
+      thRow.eachCell(function(cell, cIdx) {
+        cell.border = borderThin;
+        if (cIdx === 5) {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF59E0B' } };
+          cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.alignment = { horizontal: 'right', vertical: 'middle', wrapText: true };
+        } else {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
+          cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.alignment = { horizontal: (cIdx === 4 ? 'left' : 'center'), vertical: 'middle', wrapText: true };
+        }
+      });
+
+      // Helper tô màu và border từng dòng trong block
+      var applyRowStyle = function(rowObj, fontColor, bgColor, isBold, isRemain) {
+        rowObj.height = 20;
+        var bBottom = isRemain ? { style: 'medium', color: { argb: 'FF1E3A8A' } } : { style: 'thin', color: { argb: 'FFE2E8F0' } };
+        rowObj.eachCell({ includeEmpty: true }, function(cell, cIdx) {
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+            bottom: bBottom,
+            left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+            right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+          };
+          cell.font = { name: 'Arial', size: 9, bold: isBold, color: { argb: fontColor } };
+          if (bgColor) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } };
+
+          if (cIdx === 1) {
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          } else if (cIdx === 2 || cIdx === 3) {
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          } else if (cIdx === 4) {
+            cell.alignment = { horizontal: 'left', vertical: 'middle' };
+          } else if (cIdx === 5) {
+            cell.alignment = { horizontal: 'right', vertical: 'middle' };
+            cell.numFmt = '#,##0';
+          } else {
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            if (typeof cell.value === 'number') {
+              cell.numFmt = '#,##0';
+            } else {
+              cell.font = { name: 'Arial', size: 9, color: { argb: 'FFCBD5E1' } };
+            }
+          }
+        });
+      };
+
+      // 3. Row ORDER
+      var ordVals = ['ORDER', '-', '-', 'Order List', b.orderTotal];
+      sizes.forEach(function(s) {
+        var q = (b.orderedBySize && b.orderedBySize[s]) || 0;
+        ordVals.push(q > 0 ? q : '-');
+      });
+      applyRowStyle(ws.addRow(ordVals), 'FF1E3A8A', 'FFF8FAFC', false, false);
+
+      // 4. Row LOSS
+      var lossVals = ['LOSS', '-', '-', 'Tỷ lệ: ' + b.lossRate + '%', b.lossTotal];
+      sizes.forEach(function(s) {
+        var q = (b.lossBySize && b.lossBySize[s]) || 0;
+        lossVals.push(q > 0 ? q : '-');
+      });
+      applyRowStyle(ws.addRow(lossVals), 'FFB45309', 'FFFFFFEB', false, false);
+
+      // 5. Rows PRODUCED (Ca SX)
+      if (b.entries && b.entries.length > 0) {
+        b.entries.forEach(function(ent) {
+          var pVals = ['PRODUCED', ent.productDate, ent.shift, ent.note, ent.total];
+          sizes.forEach(function(s) {
+            var q = (ent.sizes && ent.sizes[s]) || 0;
+            pVals.push(q > 0 ? q : '-');
+          });
+          applyRowStyle(ws.addRow(pVals), 'FF15803D', 'FFF0FDF4', false, false);
+        });
+      } else {
+        var pValsEmpty = ['PRODUCED', '-', '-', '(Chưa có ca sản xuất)', 0];
+        sizes.forEach(function() { pValsEmpty.push('-'); });
+        applyRowStyle(ws.addRow(pValsEmpty), 'FF64748B', 'FFFFFFFF', false, false);
+      }
+
+      // 6. Row REMAIN
+      var remVals = ['REMAIN', '-', '-', 'Tỷ lệ đạt: ' + b.completionRate + '%', b.remainTotal];
+      sizes.forEach(function(s) {
+        var q = (b.remainBySize && b.remainBySize[s]) || 0;
+        remVals.push(q !== 0 ? q : '-');
+      });
+      applyRowStyle(ws.addRow(remVals), 'FF92400E', 'FFFEF3C7', true, true);
+
+      // Dòng trống ngăn cách các block
+      ws.addRow([]);
+    });
+
+    // 7. Master Grand Total Table
+    var grandHeadRow = ws.addRow([]);
+    grandHeadRow.height = 24;
+    var ghIdx = grandHeadRow.number;
+    ws.mergeCells(ghIdx, 1, ghIdx, totalCols);
+    var ghCell = ws.getCell(ghIdx, 1);
+    ghCell.value = 'TỔNG CỘNG TẤT CẢ ' + blocks.length + ' ĐƠN HÀNG / MASTER GRAND TOTAL';
+    ghCell.font = { name: 'Arial', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+    ghCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+    ghCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+    var grandConfigs = [
+      { key: 'ORDER', desc: 'Tổng đặt hàng tất cả các đơn', total: grand.order, bySize: grand.orderBySize, fg: 'FFEFF6FF', fontColor: 'FF1E3A8A' },
+      { key: 'LOSS', desc: 'Tổng bù hao hụt', total: grand.loss, bySize: grand.lossBySize, fg: 'FFFFFBEB', fontColor: 'FFB45309' },
+      { key: 'PRODUCED', desc: 'Tổng đã sản xuất các ca', total: grand.produced, bySize: grand.producedBySize, fg: 'FFF0FDF4', fontColor: 'FF15803D' },
+      { key: 'REMAIN', desc: 'Tổng nhu cầu còn lại cần sản xuất', total: grand.remain, bySize: grand.remainBySize, fg: 'FFFEF3C7', fontColor: 'FF92400E' }
+    ];
+
+    grandConfigs.forEach(function(gc, gIdx) {
+      var gRowVals = [gc.key, '', '', gc.desc, gc.total];
+      sizes.forEach(function(s) {
+        var gq = gc.bySize[s] || 0;
+        gRowVals.push(gq !== 0 ? gq : '-');
+      });
+
+      var gRowObj = ws.addRow(gRowVals);
+      gRowObj.height = 22;
+      var grIdx = gRowObj.number;
+      ws.mergeCells(grIdx, 2, grIdx, 4);
+
+      var isLast = (gIdx === 3);
+      var bBorder = isLast ? { style: 'double', color: { argb: 'FF1E3A8A' } } : { style: 'thin', color: { argb: 'FF94A3B8' } };
+
+      gRowObj.eachCell({ includeEmpty: true }, function(cell, cIdx) {
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+          bottom: bBorder,
+          left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+          right: { style: 'thin', color: { argb: 'FF94A3B8' } }
+        };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: gc.fg } };
+
+        if (cIdx === 1) {
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: gc.fontColor } };
+        } else if (cIdx >= 2 && cIdx <= 4) {
+          cell.alignment = { horizontal: 'left', vertical: 'middle' };
+          cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: gc.fontColor } };
+        } else if (cIdx === 5) {
+          cell.alignment = { horizontal: 'right', vertical: 'middle' };
+          cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: gc.fontColor } };
+          cell.numFmt = '#,##0';
+        } else {
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          if (typeof cell.value === 'number') {
+            cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: gc.fontColor } };
+            cell.numFmt = '#,##0';
+          } else {
+            cell.font = { name: 'Arial', size: 9.5, color: { argb: 'FF94A3B8' } };
+          }
+        }
+      });
+    });
+
+    // Signatures Section
+    ws.addRow([]);
+    var sigTitleRow = ws.addRow([]);
+    sigTitleRow.height = 20;
+
+    var sigSubRow = ws.addRow([]);
+    sigSubRow.height = 18;
+
+    ws.addRow([]).height = 16;
+    ws.addRow([]).height = 16;
+    ws.addRow([]).height = 16;
+
+    var sigNameRow = ws.addRow([]);
+    sigNameRow.height = 20;
+
+    ws.mergeCells(sigTitleRow.number, 1, sigTitleRow.number, 2);
+    var sigT1 = ws.getCell(sigTitleRow.number, 1);
+    sigT1.value = tr('lbl_report_creator', 'NGƯỜI LẬP BÁO CÁO');
+    sigT1.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+    sigT1.alignment = { horizontal: 'center', vertical: 'middle' };
+
+    ws.mergeCells(sigSubRow.number, 1, sigSubRow.number, 2);
+    var sigS1 = ws.getCell(sigSubRow.number, 1);
+    sigS1.value = tr('lbl_sign_fullname', '(Ký & Ghi rõ họ tên)');
+    sigS1.font = { name: 'Arial', size: 9, italic: true, color: { argb: 'FF64748B' } };
+    sigS1.alignment = { horizontal: 'center', vertical: 'middle' };
+
+    ws.mergeCells(sigNameRow.number, 1, sigNameRow.number, 2);
+    var sigN1 = ws.getCell(sigNameRow.number, 1);
+    sigN1.value = loggedInFullName;
+    sigN1.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+    sigN1.alignment = { horizontal: 'center', vertical: 'middle' };
+
+    ws.mergeCells(sigTitleRow.number, 3, sigTitleRow.number, 4);
+    var sigT2 = ws.getCell(sigTitleRow.number, 3);
+    sigT2.value = tr('lbl_production_manager', 'QUẢN LÝ SẢN XUẤT');
+    sigT2.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+    sigT2.alignment = { horizontal: 'center', vertical: 'middle' };
+
+    ws.mergeCells(sigSubRow.number, 3, sigSubRow.number, 4);
+    var sigS2 = ws.getCell(sigSubRow.number, 3);
+    sigS2.value = tr('lbl_sign_fullname', '(Ký & Ghi rõ họ tên)');
+    sigS2.font = { name: 'Arial', size: 9, italic: true, color: { argb: 'FF64748B' } };
+    sigS2.alignment = { horizontal: 'center', vertical: 'middle' };
+
+    ws.mergeCells(sigTitleRow.number, 5, sigTitleRow.number, 6);
+    var sigT3 = ws.getCell(sigTitleRow.number, 5);
+    sigT3.value = tr('lbl_workshop_director', 'GIÁM ĐỐC PHÂN XƯỞNG');
+    sigT3.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+    sigT3.alignment = { horizontal: 'center', vertical: 'middle' };
+
+    ws.mergeCells(sigSubRow.number, 5, sigSubRow.number, 6);
+    var sigS3 = ws.getCell(sigSubRow.number, 5);
+    sigS3.value = tr('lbl_sign_approve', '(Ký & Duyệt)');
+    sigS3.font = { name: 'Arial', size: 9, italic: true, color: { argb: 'FF64748B' } };
+    sigS3.alignment = { horizontal: 'center', vertical: 'middle' };
+
+    // Column widths
+    ws.getColumn(1).width = 16; // TYPE / CATEGORY
+    ws.getColumn(2).width = 14; // PRODUCT DATE
+    ws.getColumn(3).width = 10; // SHIFT
+    ws.getColumn(4).width = 30; // NOTE
+    ws.getColumn(5).width = 13; // TOTAL
+    for (var ci = 6; ci <= totalCols; ci++) {
+      ws.getColumn(ci).width = 8; // Sizes
+    }
+
+    wb.xlsx.writeBuffer().then(function(buffer) {
+      downloadIpProductionExcelSafely(buffer, filename, dlWin);
+      showToast('Xuất Excel thành công: ' + filename);
+    }).catch(function(err) {
+      if (dlWin && !dlWin.closed) { try { dlWin.close(); } catch(e){} }
+      console.error('Lỗi xuất Excel:', err);
+      showToast('Lỗi khi xuất Excel: ' + (err.message || err));
+    });
+  }
+
+  function downloadIpProductionExcelSafely(buffer, fileName, dlWin) {
+    var bytes = new Uint8Array(buffer);
+    var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var objectUrl = window.URL.createObjectURL(blob);
+
+    // Chuẩn bị Base64
+    var binary = '';
+    var len = bytes.byteLength;
+    var chunkSize = 8192;
+    for (var i = 0; i < len; i += chunkSize) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + chunkSize, len)));
+    }
+    var b64Data = window.btoa(binary);
+
+    // 1. Kích hoạt tải trực tiếp bằng anchor trong trang
+    try {
+      var a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = objectUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() {
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+      }, 1000);
+    } catch (err) {
+      console.warn('Direct anchor download failed:', err);
+    }
+
+    // Giữ Object URL sống 2 phút
+    setTimeout(function() {
+      try { window.URL.revokeObjectURL(objectUrl); } catch (e) {}
+    }, 120000);
+
+    // 2. Kích hoạt tải trong cửa sổ helper dlWin (nếu có và chưa đóng)
+    if (dlWin && !dlWin.closed) {
+      try {
+        var wDoc = dlWin.document;
+        var winBlob = new (dlWin.Blob || Blob)([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        var winUrl = (dlWin.URL || window.URL).createObjectURL(winBlob);
+
+        var sp = wDoc.getElementById('sp');
+        if (sp) sp.style.display = 'none';
+        var t = wDoc.getElementById('t');
+        if (t) t.innerText = 'Đã tạo file Excel thành công!';
+        var sub = wDoc.getElementById('sub');
+        if (sub) sub.innerText = fileName;
+        var bArea = wDoc.getElementById('bArea');
+        if (bArea) bArea.style.display = 'block';
+        var bDl = wDoc.getElementById('bDl');
+        if (bDl) {
+          bDl.href = winUrl;
+          bDl.download = fileName;
+        }
+
+        // Tự động kích hoạt anchor tải trong cửa sổ riêng (không bị sandbox iframe chặn)
+        var wa = wDoc.createElement('a');
+        wa.href = winUrl;
+        wa.download = fileName;
+        wDoc.body.appendChild(wa);
+        wa.click();
+
+        setTimeout(function() {
+          try { wa.remove(); } catch (e) {}
+          try { dlWin.close(); } catch (e) {}
+        }, 2800);
+      } catch (winErr) {
+        console.warn('Helper window download error:', winErr);
+      }
+    }
+
+    // 3. Hiển thị modal trực quan ngay trong trang để đảm bảo 100% người dùng luôn có nút tải và link Drive
+    showIpProductionDownloadModal(fileName, objectUrl, b64Data, dlWin);
+  }
+
+  function showIpProductionDownloadModal(fileName, objectUrl, b64Data, dlWin) {
+    var existingModal = document.getElementById('ipDownloadModal');
+    if (existingModal) existingModal.remove();
+
+    var safeFileName = escapeIpHtml(fileName);
+    var modalHtml = [
+      '<div id="ipDownloadModal" style="display:flex; position:fixed; z-index:99999; left:0; top:0; width:100%; height:100%; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); align-items:center; justify-content:center;">',
+      '  <div style="background:#ffffff; border-radius:16px; width:90%; max-width:480px; padding:26px 28px; box-shadow:0 20px 45px rgba(0,0,0,0.3); text-align:center; border:1px solid #e2e8f0;">',
+      '    <div style="width:54px; height:54px; border-radius:50%; background:#dcfce7; color:#16a34a; font-size:26px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px;">',
+      '      <i class="fa-solid fa-file-excel"></i>',
+      '    </div>',
+      '    <h3 style="margin:0 0 6px; font-size:17px; font-weight:800; color:#0f172a;">Đã Tạo File Excel Thành Công!</h3>',
+      '    <p style="margin:0 0 14px; font-size:12.5px; color:#475569; word-break:break-all;">',
+      '      File: <b style="color:#2563eb;">' + safeFileName + '</b>',
+      '    </p>',
+      '    <div id="ipDlStatus" style="margin-bottom:14px; font-size:12px; color:#64748b; min-height:22px; display:flex; align-items:center; justify-content:center; gap:6px;">',
+      '      <i class="fa-solid fa-circle-notch fa-spin" style="color:#2563eb;"></i> <span>Đang chuẩn bị liên kết tải xuống an toàn từ Google Drive...</span>',
+      '    </div>',
+      '    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">',
+      '      <a id="ipDirectDlBtn" href="' + objectUrl + '" download="' + safeFileName + '" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 20px; font-size:13.5px; font-weight:700; border-radius:10px; text-decoration:none; background:#10b981; color:#ffffff; box-shadow:0 4px 12px rgba(16,185,129,0.3); cursor:pointer;">',
+      '        <i class="fa-solid fa-download"></i> Tải File Excel Về Máy (.xlsx)',
+      '      </a>',
+      '      <div id="ipDriveDlArea" style="display:none;">',
+      '        <a id="ipDriveDlBtn" href="#" target="_blank" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 16px; font-size:13px; font-weight:700; border-radius:8px; text-decoration:none; width:100%; border:1px solid #16a34a; color:#16a34a; background:#f0fdf4; box-sizing:border-box;">',
+      '          <i class="fa-brands fa-google-drive" style="color:#16a34a; font-size:15px;"></i> Tải Trực Tiếp Từ Google Drive',
+      '        </a>',
+      '      </div>',
+      '    </div>',
+      '    <p style="margin:0 0 14px; font-size:11.5px; color:#94a3b8; line-height:1.4;">',
+      '      * Nhấn nút màu xanh để tải file ngay. Khi tải qua Google Drive, đường link sẽ hoạt động trực tiếp 100% không bị trình duyệt chặn.',
+      '    </p>',
+      '    <button style="padding:6px 20px; font-size:12.5px; font-weight:700; border-radius:8px; margin:0 auto; cursor:pointer; background:#ffffff; color:#475569; border:1px solid #cbd5e1;" onclick="closeIpDownloadModal()">',
+      '      Đóng',
+      '    </button>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    // Kích hoạt click thử trên nút modal
+    setTimeout(function() {
+      var dBtn = document.getElementById('ipDirectDlBtn');
+      if (dBtn) { try { dBtn.click(); } catch (e) {} }
+    }, 150);
+
+    try {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        var token = (typeof getSessionToken === 'function') ? getSessionToken() : (sessionStorage.getItem('erp_session_token') || localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || '');
+        if (token) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.status && res.downloadUrl) {
+                var driveUrl = res.downloadUrl;
+                var driveArea = document.getElementById('ipDriveDlArea');
+                var driveBtn = document.getElementById('ipDriveDlBtn');
+                if (driveArea && driveBtn) {
+                  driveBtn.href = driveUrl;
+                  driveArea.style.display = 'block';
+                }
+
+                var directBtn = document.getElementById('ipDirectDlBtn');
+                if (directBtn) {
+                  directBtn.href = driveUrl;
+                  directBtn.setAttribute('target', '_blank');
+                  directBtn.removeAttribute('download');
+                }
+
+                var statusEl = document.getElementById('ipDlStatus');
+                if (statusEl) {
+                  statusEl.innerHTML = '<span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-circle-check"></i> File đã sẵn sàng tải xuống từ Google Drive!</span>';
+                }
+
+                if (dlWin && !dlWin.closed) {
+                  try {
+                    var wDoc = dlWin.document;
+                    var sp = wDoc.getElementById('sp');
+                    if (sp) sp.style.display = 'none';
+                    var t = wDoc.getElementById('t');
+                    if (t) t.innerText = 'Đã sẵn sàng tải xuống!';
+                    var bArea = wDoc.getElementById('bArea');
+                    var bDl = wDoc.getElementById('bDl');
+                    if (bArea && bDl) {
+                      bDl.href = driveUrl;
+                      bArea.style.display = 'block';
+                    }
+                    dlWin.location.href = driveUrl;
+                    setTimeout(function() {
+                      try { dlWin.close(); } catch (e) {}
+                    }, 3500);
+                  } catch (winErr) {
+                    console.warn('Redirect dlWin to driveUrl error:', winErr);
+                  }
+                }
+              }
+            })
+            .withFailureHandler(function(err) {
+              console.warn('Backup save to Drive failed:', err);
+              var statusEl = document.getElementById('ipDlStatus');
+              if (statusEl) {
+                statusEl.innerHTML = '<span style="color:#d97706;"><i class="fa-solid fa-circle-info"></i> Bạn có thể bấm nút màu xanh phía trên để tải tệp.</span>';
+              }
+            })
+            .saveCompoundReportExcelToDrive(token, fileName, b64Data);
+        }
+      }
+    } catch (e) {
+      console.warn('Call saveCompoundReportExcelToDrive error:', e);
+    }
+  }
+
+  function closeIpDownloadModal() {
+    var m = document.getElementById('ipDownloadModal');
+    if (m) m.remove();
+  }
+
+
+  // Listen to Language Change Event
+  window.addEventListener('erpLanguageChanged', function() {
+    var titleEl = document.querySelector('.ip-title');
+    if (titleEl) {
+      var container = document.getElementById('mainContent');
+      if (container && typeof applyTranslations === 'function') applyTranslations(container);
+      if (ipProductionState.data) {
+        renderIpModelTabs(ipProductionState.data.modelTabs || []);
+        applyIpClientFilter();
+      }
+    }
+  });
+
+  // Explicit window bindings
+  window._openIpProductionDirect = openIpProduction;
+  window.openIpProduction = openIpProduction;
+  window.renderIpProductionPage = renderIpProductionPage;
+  window.loadIpProductionData = loadIpProductionData;
+  window.switchIpModelTab = switchIpModelTab;
+  window.switchIpPantoneTab = switchIpPantoneTab;
+  window.prepareIpProductionReportData = prepareIpProductionReportData;
+  window.openIpProductionReportPrint = openIpProductionReportPrint;
+  window.renderIpProductionReportHtml = renderIpProductionReportHtml;
+  window.exportIpProductionExcel = exportIpProductionExcel;
+  window.closeIpDownloadModal = closeIpDownloadModal;
+</script>

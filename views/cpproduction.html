@@ -1,0 +1,1582 @@
+<!-- ============================================================
+     PHÂN HỆ: CP PRODUCTION - SẢN XUẤT COMPOUND (CP_MM)
+     (Tách riêng độc lập, không còn chung form)
+     ============================================================ -->
+
+<style>
+  .cp-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: #1e293b;
+    font-family: inherit;
+    padding-bottom: 40px;
+  }
+  .cp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .cp-title-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cp-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  }
+  .cp-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .cp-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 3px;
+  }
+  .cp-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cp-btn-primary { background: #2563eb; color: #fff; }
+  .cp-btn-primary:hover { background: #1d4ed8; }
+  .cp-btn-success { background: #059669; color: #fff; }
+  .cp-btn-success:hover { background: #047857; }
+  .cp-btn-outline { background: #fff; border-color: #cbd5e1; color: #334155; }
+  .cp-btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+
+  /* KPI Cards */
+  .cp-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+  }
+  .cp-kpi-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cp-kpi-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .cp-kpi-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 6px;
+  }
+  .cp-kpi-sub {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  /* Model Tabs */
+  .cp-model-tabs-box {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 10px 14px;
+  }
+  .cp-tabs-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 88px;
+    overflow-y: auto;
+    padding: 2px 2px 4px 2px;
+  }
+  .cp-tabs-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .cp-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+  .cp-tabs-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+  body.theme-dark .cp-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #475569;
+  }
+  body.theme-dark .cp-tabs-scroll::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
+  .cp-model-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .cp-model-tab:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .cp-model-tab.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+  }
+
+  /* Pantone Sub-Tabs inside Model Tab */
+  .cp-pantone-tabs-wrap {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .cp-pantone-tabs-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding-top: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cp-pantone-tabs-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 82px;
+    overflow-y: auto;
+    padding: 2px 2px 4px 2px;
+    flex: 1;
+  }
+  .cp-pantone-tabs-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .cp-pantone-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+  .cp-pantone-tabs-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+  .cp-pantone-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .cp-pantone-tab:hover {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .cp-pantone-tab.active {
+    background: #d97706;
+    border-color: #d97706;
+    color: #ffffff;
+  }
+  .cp-pantone-tab .cp-pt-icon {
+    color: #d97706;
+    font-size: 11px;
+  }
+  .cp-pantone-tab.active .cp-pt-icon {
+    color: #ffffff;
+  }
+  .cp-pantone-tab .cp-pt-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: rgba(100, 116, 139, 0.14);
+    color: inherit;
+  }
+  .cp-pantone-tab.active .cp-pt-badge {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+
+  /* Table */
+  .cp-table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+  .cp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .cp-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .cp-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+  }
+  .cp-table tr:hover td {
+    background: #f8fafc;
+  }
+
+  /* Modal */
+  .cp-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 16px;
+  }
+  .cp-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  .cp-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+  }
+  .cp-modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cp-form-group {
+    margin-bottom: 12px;
+  }
+  .cp-form-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .cp-input, .cp-select {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    color: #0f172a;
+    background: #ffffff;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .cp-input:focus, .cp-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  /* ============================================================
+     DARK MODE: CP PRODUCTION (COMPOUND MANUFACTURING)
+     ============================================================ */
+  body.theme-dark .cp-page {
+    color: #f1f5f9;
+  }
+  body.theme-dark .cp-header,
+  body.theme-dark .cp-kpi-card,
+  body.theme-dark .cp-model-tabs-box,
+  body.theme-dark .cp-modal {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .cp-page div[style*="background:#ffffff"],
+  body.theme-dark .cp-page div[style*="background: #ffffff"],
+  body.theme-dark .cp-page div[style*="background:white"],
+  body.theme-dark .cp-page div[style*="background: white"] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-title,
+  body.theme-dark .cp-kpi-val,
+  body.theme-dark .cp-modal-title {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-subtitle,
+  body.theme-dark .cp-kpi-label,
+  body.theme-dark .cp-kpi-sub,
+  body.theme-dark .cp-form-label {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-btn-outline {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .cp-btn-outline:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+  }
+
+  /* Model Tabs */
+  body.theme-dark .cp-model-tab {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .cp-model-tab:hover {
+    background: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-model-tab.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+  body.theme-dark .cp-model-tab span[style*="background:#e0f2fe"] {
+    background: rgba(14, 165, 233, 0.25) !important;
+    color: #38bdf8 !important;
+  }
+
+  /* Pantone Sub-Tabs Dark Mode */
+  body.theme-dark .cp-pantone-tabs-wrap {
+    border-top-color: #334155 !important;
+  }
+  body.theme-dark .cp-pantone-tabs-label {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-pantone-tabs-scroll::-webkit-scrollbar-thumb {
+    background: #475569;
+  }
+  body.theme-dark .cp-pantone-tabs-scroll::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
+  body.theme-dark .cp-pantone-tab {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+  }
+  body.theme-dark .cp-pantone-tab:hover {
+    background: #334155 !important;
+    border-color: #64748b !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-pantone-tab.active {
+    background: #d97706 !important;
+    color: #ffffff !important;
+    border-color: #d97706 !important;
+  }
+  body.theme-dark .cp-pantone-tab .cp-pt-icon {
+    color: #f59e0b !important;
+  }
+  body.theme-dark .cp-pantone-tab.active .cp-pt-icon {
+    color: #ffffff !important;
+  }
+  body.theme-dark .cp-pantone-tab .cp-pt-badge {
+    background: rgba(148, 163, 184, 0.2) !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .cp-pantone-tab.active .cp-pt-badge {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+  }
+
+  /* Form Controls */
+  body.theme-dark .cp-input,
+  body.theme-dark .cp-select {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"],
+  body.theme-dark .cp-input[type="date"] {
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator,
+  body.theme-dark .cp-input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.9;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  body.theme-dark .cp-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+  body.theme-dark .cp-input::placeholder {
+    color: #64748b !important;
+  }
+
+  /* Tables */
+  body.theme-dark .cp-table-wrap {
+    border-color: #334155 !important;
+  }
+  body.theme-dark .cp-table {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-table th {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-table td {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  body.theme-dark .cp-table tr:hover td {
+    background: #273549 !important;
+  }
+
+  /* Pantone Group Headers & Sub-elements */
+  body.theme-dark .cp-page span[style*="background:#f8fafc"] {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  body.theme-dark .cp-page span[style*="background:#f1f5f9"] {
+    background: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark #cpDetailedTableCount {
+    background: #0f172a !important;
+    color: #cbd5e1 !important;
+    border: 1px solid #334155 !important;
+  }
+
+  /* KPI Specific Colors */
+  body.theme-dark #cpKpiProdLKg { color: #38bdf8 !important; }
+  body.theme-dark #cpKpiProdSKg { color: #c084fc !important; }
+  body.theme-dark #cpKpiProdTotalKg { color: #4ade80 !important; }
+  body.theme-dark #cpKpiRemainKg { color: #f87171 !important; }
+
+  /* Modal Specific Elements */
+  body.theme-dark .cp-modal-header {
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark #cpModalPantoneInfoBanner {
+    background: rgba(14, 165, 233, 0.18) !important;
+    border-color: #0284c7 !important;
+    color: #38bdf8 !important;
+  }
+  body.theme-dark #cpModalTotalWeight {
+    background: #0f172a !important;
+    border-color: #059669 !important;
+    color: #4ade80 !important;
+  }
+  body.theme-dark #cpProdProcessingOverlay > div {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark #cpProdProcessingText {
+    color: #f8fafc !important;
+  }
+</style>
+
+<div id="cpProductionRoot"></div>
+
+<!-- Modal: Nhập Ca Sản Xuất -->
+<div class="cp-modal-backdrop" id="cpAddProdModal">
+  <div class="cp-modal">
+    <div class="cp-modal-header">
+      <div class="cp-modal-title">
+        <i class="fa-solid fa-plus-circle" style="color:#059669;"></i>
+        <span data-i18n="cp_prod_modal_title">Ghi Nhận Ca Sản Xuất (Ca A / Ca B)</span>
+      </div>
+      <button type="button" class="cp-btn cp-btn-outline" style="padding:4px 8px;" onclick="closeCpAddProductionModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div class="cp-form-group">
+          <label class="cp-form-label" data-i18n="col_model">Model Code:</label>
+          <input type="text" id="cpModalModel" list="cpModalModelDatalist" class="cp-input" style="font-weight:800;" placeholder="Chọn hoặc nhập Model..." data-i18n-placeholder="placeholder_choose_or_type_model" onchange="onCpModalModelChange(this.value)" autocomplete="off">
+          <datalist id="cpModalModelDatalist"></datalist>
+        </div>
+        <div class="cp-form-group">
+          <label class="cp-form-label" data-i18n="col_pantone">Pantone Code / Màu:</label>
+          <input type="text" id="cpModalPantone" list="cpModalPantoneDatalist" class="cp-input" style="font-weight:800;" placeholder="Chọn hoặc nhập Pantone..." data-i18n-placeholder="placeholder_choose_or_type_pantone" onchange="onCpModalPantoneChange(this.value)" autocomplete="off">
+          <datalist id="cpModalPantoneDatalist"></datalist>
+        </div>
+        <div class="cp-form-group">
+          <label class="cp-form-label" data-i18n="col_separator">Màu Ngăn / Separator:</label>
+          <input type="text" id="cpModalSeparator" list="cpModalSeparatorDatalist" class="cp-input" style="font-weight:800;" placeholder="Màu ngăn (nếu có)..." data-i18n-placeholder="placeholder_separator" onchange="onCpModalSeparatorChange(this.value)" autocomplete="off">
+          <datalist id="cpModalSeparatorDatalist"></datalist>
+        </div>
+      </div>
+
+      <!-- Banner Thông Tin Nhóm Pantone & Khối Lượng Còn Lại -->
+      <div id="cpModalPantoneInfoBanner" style="padding:10px 14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; font-size:12px; color:#1e40af; margin-bottom:12px; display:none;"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div class="cp-form-group">
+          <label class="cp-form-label" data-i18n="lbl_prod_date">Ngày Sản Xuất:</label>
+          <input type="date" id="cpModalProdDate" class="cp-input">
+        </div>
+        <div class="cp-form-group">
+          <label class="cp-form-label" data-i18n="lbl_work_shift">Ca Làm Việc:</label>
+          <select id="cpModalShift" class="cp-select">
+            <option value="Ca A" data-i18n="opt_shift_a">Shift A</option>
+            <option value="Ca B" data-i18n="opt_shift_b">Shift B</option>
+          </select>
+        </div>
+        <div class="cp-form-group">
+          <label class="cp-form-label" style="color:#2563eb; font-weight:800;" data-i18n="lbl_storage_position">Vị Trí Nhập Kho:</label>
+          <select id="cpModalPosition" class="cp-select" style="font-weight:700;">
+            <option value="Kho Thành Phẩm CP (D-WH)" selected data-i18n="pos_cp_wh">Kho Thành Phẩm CP (D-WH) (Mặc định)</option>
+            <option value="Xưởng CP (D)" data-i18n="pos_cp_d">Xưởng CP (D)</option>
+            <option value="Khu Vực Chờ / Đệm (Buffer)" data-i18n="pos_buffer">Khu Vực Chờ / Đệm (Buffer)</option>
+            <option value="Xưởng IP (C)" data-i18n="pos_ip_c">Xưởng IP (C)</option>
+            <option value="Kho Nguyên Liệu (A)" data-i18n="pos_raw_a">Kho Nguyên Liệu (A)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div class="cp-form-group">
+          <label class="cp-form-label" style="color:#1d4ed8; font-weight:800;" data-i18n="lbl_qty_size_l_kg">Số Lượng Size L (Kg):</label>
+          <input type="number" step="0.1" id="cpModalWeightL" class="cp-input" min="0" value="0" style="font-weight:700; font-size:14px; color:#1d4ed8;" oninput="onCpModalKgChange()">
+        </div>
+        <div class="cp-form-group">
+          <label class="cp-form-label" style="color:#7e22ce; font-weight:800;" data-i18n="lbl_qty_size_s_kg">Số Lượng Size S (Kg):</label>
+          <input type="number" step="0.1" id="cpModalWeightS" class="cp-input" min="0" value="0" style="font-weight:700; font-size:14px; color:#7e22ce;" oninput="onCpModalKgChange()">
+        </div>
+      </div>
+
+      <div class="cp-form-group" style="margin-bottom:12px;">
+        <label class="cp-form-label" style="color:#059669; font-weight:800;" data-i18n="lbl_total_prod_weight_kg">Tổng Khối Lượng Sản Xuất (Kg):</label>
+        <input type="number" step="0.1" id="cpModalTotalWeight" class="cp-input" readonly style="background:#ecfdf5; font-weight:800; color:#047857; font-size:15px;" value="0">
+      </div>
+
+      <div class="cp-form-group">
+        <label class="cp-form-label" data-i18n="lbl_note">Ghi Chú:</label>
+        <input type="text" id="cpModalNote" class="cp-input" placeholder="Ghi chú thêm về ca sản xuất..." data-i18n-placeholder="placeholder_prod_note">
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
+      <button type="button" class="cp-btn cp-btn-outline" onclick="closeCpAddProductionModal()" data-i18n="btn_cancel">Hủy Bỏ</button>
+      <button type="button" class="cp-btn cp-btn-success" onclick="submitCpDailyProduction()">
+        <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_prod">Lưu Sản Xuất</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Processing Overlay -->
+<div id="cpProdProcessingOverlay" style="position:fixed; inset:0; background:rgba(15,23,42,0.5); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; z-index:9999;">
+  <div style="background:#ffffff; border-radius:14px; padding:24px 32px; display:flex; flex-direction:column; align-items:center; gap:12px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+    <i class="fa-solid fa-spinner fa-spin" style="font-size:32px; color:#2563eb;"></i>
+    <div id="cpProdProcessingText" style="font-size:14px; font-weight:700; color:#0f172a;" data-i18n="msg_processing_data">Đang xử lý dữ liệu...</div>
+  </div>
+</div>
+
+<script>
+  /* CP Production State */
+  var cpProdState = {
+    activeModelTab: '',
+    activePantoneTab: 'ALL',
+    allGroups: [],
+    allSummary: null,
+    allModelTabs: [],
+    allPantoneGroups: [],
+    cachedRawData: null
+  };
+
+  function escapeHtml(val) {
+    if (val === null || val === undefined) return '';
+    return String(val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function showCpProdProcessing(text) {
+    var el = document.getElementById('cpProdProcessingOverlay');
+    var txt = document.getElementById('cpProdProcessingText');
+    if (txt) txt.textContent = text || (typeof t === 'function' ? t('msg_processing_data', 'Đang xử lý dữ liệu...') : 'Đang xử lý dữ liệu...');
+    if (el) el.style.display = 'flex';
+  }
+
+  function hideCpProdProcessing() {
+    var el = document.getElementById('cpProdProcessingOverlay');
+    if (el) el.style.display = 'none';
+  }
+
+  /* Open & Render Module */
+  function openCpProduction(event) {
+    openCpProductionPage(event);
+  }
+
+  function openCpProductionPage(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    document.body.classList.remove('sidebar-open');
+
+    var mfgGroup = document.getElementById('cpMfgNavGroup');
+    if (mfgGroup) mfgGroup.classList.add('open');
+
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var targetNav = document.querySelector('.nav a[data-page="cp-production"]');
+    if (targetNav) targetNav.classList.add('active');
+
+    if (typeof setText === 'function') {
+      setText('pageTitle', typeof t === 'function' ? t('nav_cp_production', 'CP Production') : 'CP Production');
+    }
+
+    renderCpProductionPage();
+    loadCpProductionData();
+  }
+
+  function renderCpProductionPage() {
+    var main = document.getElementById('mainContent');
+    if (!main) return;
+
+    main.innerHTML = `
+      <div class="cp-page">
+        <!-- Header Bar -->
+        <div class="cp-header">
+          <div class="cp-title-box">
+            <div class="cp-icon-badge">
+              <i class="fa-solid fa-industry"></i>
+            </div>
+            <div>
+              <div class="cp-title" data-i18n="cp_prod_title">CP Production (Sản Xuất Compound)</div>
+              <div class="cp-subtitle" data-i18n="cp_prod_subtitle">Ghi nhận sản lượng theo Model Code, Ca A & Ca B, kích cỡ Size L & Size S</div>
+            </div>
+          </div>
+          <div class="cp-header-actions" style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="cp-btn cp-btn-success" onclick="openCpAddProductionModal()">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_shift_production">Nhập Ca Sản Xuất (Ca A, B)</span>
+            </button>
+            <button type="button" class="cp-btn cp-btn-outline" onclick="loadCpProductionData(true)">
+              <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm mới</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="cp-kpi-grid" id="cpSummaryCardsGrid">
+          <div class="cp-kpi-card">
+            <span class="cp-kpi-label" data-i18n="kpi_total_ordered">Tổng Đặt Hàng</span>
+            <div class="cp-kpi-val" id="cpKpiOrderKg">0 kg</div>
+            <div class="cp-kpi-sub" id="cpKpiOrdersCount">0 đơn hàng</div>
+          </div>
+          <div class="cp-kpi-card" style="border-left:4px solid #0284c7;">
+            <span class="cp-kpi-label" data-i18n="kpi_prod_size_l">Sản Lượng Size L</span>
+            <div class="cp-kpi-val" style="color:#0284c7;" id="cpKpiProdLKg">0 kg</div>
+            <div class="cp-kpi-sub" id="cpKpiProdLBatches">0 mẻ</div>
+          </div>
+          <div class="cp-kpi-card" style="border-left:4px solid #7c3aed;">
+            <span class="cp-kpi-label" data-i18n="kpi_prod_size_s">Sản Lượng Size S</span>
+            <div class="cp-kpi-val" style="color:#7c3aed;" id="cpKpiProdSKg">0 kg</div>
+            <div class="cp-kpi-sub" id="cpKpiProdSBatches">0 mẻ</div>
+          </div>
+          <div class="cp-kpi-card" style="border-left:4px solid #059669;">
+            <span class="cp-kpi-label" data-i18n="kpi_total_produced">Tổng Đã Sản Xuất</span>
+            <div class="cp-kpi-val" style="color:#059669;" id="cpKpiProdTotalKg">0 kg</div>
+            <div class="cp-kpi-sub" id="cpKpiProdTotalBatches">0 mẻ</div>
+          </div>
+          <div class="cp-kpi-card" style="border-left:4px solid #dc2626;">
+            <span class="cp-kpi-label" data-i18n="kpi_remain_weight">Khối Lượng Còn Lại</span>
+            <div class="cp-kpi-val" style="color:#dc2626;" id="cpKpiRemainKg">0 kg</div>
+            <div class="cp-kpi-sub" id="cpKpiCompletionRate">Hoàn thành: 0%</div>
+          </div>
+        </div>
+
+        <!-- Model Tabs (Chỉ hiển thị từng Model Code, không có Tất Cả Model) & Pantone Sub-Tabs -->
+        <div class="cp-model-tabs-box">
+          <div class="cp-tabs-scroll" id="cpModelTabsBar"></div>
+          <div class="cp-pantone-tabs-wrap" id="cpPantoneTabsWrap" style="display:none;">
+            <div class="cp-pantone-tabs-label">
+              <i class="fa-solid fa-palette" style="color:#d97706;"></i>
+              <span data-i18n="col_pantone_code">Pantone Code</span>:
+            </div>
+            <div class="cp-pantone-tabs-scroll" id="cpPantoneTabsBar"></div>
+          </div>
+        </div>
+
+        <!-- Bảng Tiến Độ Sản Xuất Chi Tiết -->
+        <div style="background:#ffffff; border-radius:14px; border:1px solid #e2e8f0; padding:16px;">
+          <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-list-check" style="color:#2563eb;"></i>
+              <span data-i18n="cp_prod_detail_section">Tiến Độ Sản Xuất Chi Tiết Theo Model & Pantone Code</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="position:relative;">
+                <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:12px;"></i>
+                <input type="text" id="cpProdQuickSearch" class="cp-input" placeholder="Tìm Model, Pantone..." data-i18n-placeholder="placeholder_quick_search_model" style="width:210px; height:32px; font-size:12px; padding-left:30px;" oninput="filterAndRenderCpProduction()">
+              </div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; background:#f1f5f9; padding:4px 10px; border-radius:8px;" id="cpDetailedTableCount">0 nhóm màu</div>
+            </div>
+          </div>
+          <div id="cpDetailedGroupsContainer">
+            <div style="padding:20px; text-align:center; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="msg_loading_prod_data">Đang tải dữ liệu sản xuất...</span></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (typeof applyTranslations === 'function') applyTranslations();
+  }
+
+  /* Load Data from Backend (Lazy load theo từng Model Code) */
+  function loadCpProductionData(forceRefresh, targetModel) {
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+    var modelToLoad = targetModel || cpProdState.activeModelTab || '';
+
+    var container = document.getElementById('cpDetailedGroupsContainer');
+    var loadingProdText = typeof t === 'function' ? t('msg_loading_prod_data', 'Đang tải dữ liệu sản xuất...') : 'Đang tải dữ liệu sản xuất...';
+    if (container) {
+      container.innerHTML = '<div style="padding:24px; text-align:center; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> ' + loadingProdText + (modelToLoad ? (' [' + escapeHtml(modelToLoad) + ']') : '') + '</div>';
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.status) {
+          if (container) container.innerHTML = `<div style="padding:20px; text-align:center; color:#ef4444;">${(res && res.message) || 'Lỗi tải dữ liệu sản xuất'}</div>`;
+          return;
+        }
+        cpProdState.cachedRawData = res;
+        cpProdState.allGroups = res.data ? (res.data.groups || []) : [];
+        cpProdState.allPantoneGroups = res.data ? (res.data.allPantoneGroups || []) : [];
+        cpProdState.allSummary = res.data ? res.data.summary : null;
+        if (res.data && res.data.modelTabs && res.data.modelTabs.length > 0) {
+          cpProdState.allModelTabs = res.data.modelTabs;
+        }
+        if (res.data && res.data.activeModel) {
+          cpProdState.activeModelTab = res.data.activeModel;
+        }
+
+        // Nếu backend chưa có allPantoneGroups thì trích xuất từ allGroups
+        if (cpProdState.allPantoneGroups.length === 0) {
+          cpProdState.allGroups.forEach(function(g) {
+            if (g.pantoneGroups && g.pantoneGroups.length > 0) {
+              g.pantoneGroups.forEach(function(pg) {
+                cpProdState.allPantoneGroups.push(pg);
+              });
+            } else if (g.modelCode) {
+              cpProdState.allPantoneGroups.push(g);
+            }
+          });
+        }
+
+        var badge = document.getElementById('cpProdDbBadge');
+        if (badge) {
+          badge.innerHTML = '<i class="fa-solid fa-database"></i> <span>Nguồn: Supabase Cloud</span>';
+          badge.style.background = 'rgba(59,130,246,0.15)';
+          badge.style.color = '#3b82f6';
+          badge.style.border = '1px solid rgba(59,130,246,0.3)';
+        }
+
+        renderCpSummaryCards(cpProdState.allSummary);
+        renderCpModelTabs(cpProdState.allModelTabs);
+        renderCpPantoneTabs();
+        filterAndRenderCpProduction();
+      })
+      .withFailureHandler(function(err) {
+        if (container) container.innerHTML = `<div style="padding:20px; text-align:center; color:#ef4444;">Lỗi: ${err.message}</div>`;
+      })
+      .getCpProductionData(token, { modelFilter: modelToLoad });
+  }
+
+  function triggerSyncCpToSupabase(btn) {
+    if (!confirm('Bạn có muốn đồng bộ toàn bộ dữ liệu Raw Material Production (5 bảng CP) từ Google Sheets sang Supabase Cloud không?')) {
+      return;
+    }
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+    var origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang đồng bộ...</span>';
+    }
+    if (typeof showToast === 'function') {
+      showToast('Đang đồng bộ 5 bảng CP Production sang Supabase Cloud...', 'info');
+    }
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+        if (res && res.status) {
+          if (typeof showToast === 'function') showToast(res.message || 'Đồng bộ Supabase thành công!', 'success');
+          loadCpProductionData(true);
+        } else {
+          if (typeof showToast === 'function') showToast((res && res.message) || 'Đồng bộ thất bại', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+        if (typeof showToast === 'function') showToast('Lỗi: ' + (err.message || err), 'error');
+      })
+      .syncCpProductionToSupabaseApi(token);
+  }
+
+  function getCpAllPantoneGroupsList() {
+    var rawList = cpProdState.allPantoneGroups || [];
+    if (!rawList || rawList.length === 0) {
+      rawList = [];
+      (cpProdState.allGroups || []).forEach(function(g) {
+        if (g.pantoneGroups && g.pantoneGroups.length > 0) {
+          g.pantoneGroups.forEach(function(pg) { rawList.push(pg); });
+        } else if (g.modelCode) {
+          rawList.push(g);
+        }
+      });
+    }
+    return rawList;
+  }
+
+  function filterAndRenderCpProduction() {
+    var rawList = getCpAllPantoneGroupsList();
+
+    var searchInput = document.getElementById('cpProdQuickSearch');
+    var searchVal = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    var activePantone = cpProdState.activePantoneTab || 'ALL';
+
+    var filtered = rawList.filter(function(pg) {
+      var matchModel = cpProdState.activeModelTab ? (pg.modelCode === cpProdState.activeModelTab) : true;
+      if (!matchModel) return false;
+      if (activePantone && activePantone !== 'ALL') {
+        var pgPantone = String(pg.pantoneCode || '-').trim();
+        if (pgPantone !== activePantone) return false;
+      }
+      if (searchVal) {
+        var text = ((pg.modelCode || '') + ' ' + (pg.pantoneCode || '') + ' ' + (pg.separator || '')).toLowerCase();
+        return text.indexOf(searchVal) !== -1;
+      }
+      return true;
+    });
+
+    renderCpDetailedProgressTable(filtered);
+  }
+
+  function renderCpSummaryCards(summary) {
+    if (!summary) return;
+    var setTextEl = function(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
+    var ordUnit = typeof t === 'function' ? t('lbl_orders_unit', 'đơn hàng') : 'đơn hàng';
+    var batUnit = typeof t === 'function' ? t('lbl_batches_unit', 'mẻ') : 'mẻ';
+    var compTxt = typeof t === 'function' ? t('kpi_completion', 'Hoàn thành:') : 'Hoàn thành:';
+
+    setTextEl('cpKpiOrderKg', (summary.orderTotalKg || 0).toLocaleString() + ' kg');
+    setTextEl('cpKpiOrdersCount', (summary.totalOrders || 0) + ' ' + ordUnit);
+    setTextEl('cpKpiProdLKg', (summary.prodLKg || 0).toLocaleString() + ' kg');
+    setTextEl('cpKpiProdLBatches', (summary.prodBatchesL || 0) + ' ' + batUnit);
+    setTextEl('cpKpiProdSKg', (summary.prodSKg || 0).toLocaleString() + ' kg');
+    setTextEl('cpKpiProdSBatches', (summary.prodBatchesS || 0) + ' ' + batUnit);
+    setTextEl('cpKpiProdTotalKg', (summary.prodTotalKg || 0).toLocaleString() + ' kg');
+    setTextEl('cpKpiProdTotalBatches', (summary.prodTotalBatches || 0) + ' ' + batUnit);
+    setTextEl('cpKpiRemainKg', (summary.remainTotalKg || 0).toLocaleString() + ' kg');
+    setTextEl('cpKpiCompletionRate', compTxt + ' ' + (summary.completionRate || 0) + '%');
+  }
+
+  function renderCpModelTabs(tabs) {
+    var bar = document.getElementById('cpModelTabsBar');
+    if (!bar) return;
+    bar.innerHTML = '';
+
+    var validTabs = tabs || cpProdState.allModelTabs || [];
+    if (validTabs.length === 0) {
+      cpProdState.activeModelTab = '';
+      cpProdState.activePantoneTab = 'ALL';
+      renderCpPantoneTabs();
+      return;
+    }
+
+    // Tự động chọn Model Code đầu tiên nếu chưa chọn hoặc Model hiện tại không nằm trong danh sách
+    var exists = validTabs.some(function(t) { return t.modelCode === cpProdState.activeModelTab; });
+    if (!exists) {
+      cpProdState.activeModelTab = validTabs[0].modelCode;
+      cpProdState.activePantoneTab = 'ALL';
+    }
+
+    // Không render tab 'Tất Cả Model', chỉ render từng Model Code
+    validTabs.forEach(function(t) {
+      var tabDiv = document.createElement('div');
+      tabDiv.className = 'cp-model-tab ' + (cpProdState.activeModelTab === t.modelCode ? 'active' : '');
+      tabDiv.setAttribute('data-model', t.modelCode);
+      tabDiv.onclick = function() { switchCpModelTab(t.modelCode); };
+      tabDiv.innerHTML = `<span>${escapeHtml(t.modelCode)}</span>`;
+      bar.appendChild(tabDiv);
+    });
+  }
+
+  function renderCpPantoneTabs() {
+    var wrap = document.getElementById('cpPantoneTabsWrap');
+    var bar = document.getElementById('cpPantoneTabsBar');
+    if (!wrap || !bar) return;
+
+    var activeModel = cpProdState.activeModelTab;
+    if (!activeModel) {
+      wrap.style.display = 'none';
+      bar.innerHTML = '';
+      return;
+    }
+
+    var rawList = getCpAllPantoneGroupsList();
+    var modelGroups = rawList.filter(function(pg) {
+      return pg.modelCode === activeModel;
+    });
+
+    if (modelGroups.length === 0) {
+      wrap.style.display = 'none';
+      bar.innerHTML = '';
+      cpProdState.activePantoneTab = 'ALL';
+      return;
+    }
+
+    // Gom danh sách Pantone Code duy nhất thuộc Model Code đang chọn (đếm số nhóm nếu cùng Pantone khác Separator)
+    var pantoneCounts = {};
+    modelGroups.forEach(function(pg) {
+      var pCode = String(pg.pantoneCode || '-').trim();
+      pantoneCounts[pCode] = (pantoneCounts[pCode] || 0) + 1;
+    });
+
+    var pantoneList = Object.keys(pantoneCounts).sort(function(a, b) {
+      return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+    });
+
+    if (cpProdState.activePantoneTab !== 'ALL' && pantoneList.indexOf(cpProdState.activePantoneTab) === -1) {
+      cpProdState.activePantoneTab = 'ALL';
+    }
+
+    bar.innerHTML = '';
+    var allLabel = typeof t === 'function' ? t('filter_all', 'All') : 'All';
+
+    // Tab All (Tất cả Pantone Code của Model đang chọn)
+    var allTab = document.createElement('div');
+    allTab.className = 'cp-pantone-tab ' + (cpProdState.activePantoneTab === 'ALL' ? 'active' : '');
+    allTab.setAttribute('data-pantone', 'ALL');
+    allTab.onclick = function() { switchCpPantoneTab('ALL'); };
+    allTab.innerHTML = `<i class="fa-solid fa-layer-group cp-pt-icon"></i><span>${escapeHtml(allLabel)}</span><span class="cp-pt-badge">${modelGroups.length}</span>`;
+    bar.appendChild(allTab);
+
+    // Từng Tab Pantone Code theo Model Code
+    pantoneList.forEach(function(pCode) {
+      var pTab = document.createElement('div');
+      pTab.className = 'cp-pantone-tab ' + (cpProdState.activePantoneTab === pCode ? 'active' : '');
+      pTab.setAttribute('data-pantone', pCode);
+      pTab.onclick = function() { switchCpPantoneTab(pCode); };
+      var countBadge = pantoneCounts[pCode] > 1 ? `<span class="cp-pt-badge">${pantoneCounts[pCode]}</span>` : '';
+      pTab.innerHTML = `<i class="fa-solid fa-palette cp-pt-icon"></i><span>${escapeHtml(pCode)}</span>${countBadge}`;
+      bar.appendChild(pTab);
+    });
+
+    wrap.style.display = 'flex';
+  }
+
+  function switchCpModelTab(mCode) {
+    if (!mCode) return;
+    cpProdState.activeModelTab = mCode;
+    cpProdState.activePantoneTab = 'ALL';
+    document.querySelectorAll('#cpModelTabsBar .cp-model-tab').forEach(function(el) {
+      el.classList.toggle('active', el.getAttribute('data-model') === mCode);
+    });
+    // Chỉ nạp dữ liệu của tab Model Code đang được nhấn vào
+    loadCpProductionData(true, mCode);
+  }
+
+  function switchCpPantoneTab(pCode) {
+    cpProdState.activePantoneTab = pCode || 'ALL';
+    document.querySelectorAll('#cpPantoneTabsBar .cp-pantone-tab').forEach(function(el) {
+      el.classList.toggle('active', el.getAttribute('data-pantone') === cpProdState.activePantoneTab);
+    });
+    filterAndRenderCpProduction();
+  }
+
+  function renderCpDetailedProgressTable(groups) {
+    var container = document.getElementById('cpDetailedGroupsContainer');
+    var countTxt = document.getElementById('cpDetailedTableCount');
+    if (!container) return;
+    var colGrpTxt = typeof t === 'function' ? t('lbl_color_groups', 'nhóm màu') : 'nhóm màu';
+    if (countTxt) countTxt.textContent = (groups ? groups.length : 0) + ' ' + colGrpTxt;
+
+    if (!groups || groups.length === 0) {
+      var noDataMsg = typeof t === 'function' ? t('msg_no_prod_data_for_model', 'Không có dữ liệu sản xuất cho Model đã chọn.') : 'Không có dữ liệu sản xuất cho Model đã chọn.';
+      container.innerHTML = `<div style="padding:32px; text-align:center; color:#94a3b8;"><i class="fa-solid fa-boxes-stacked" style="font-size:32px; margin-bottom:8px; display:block; color:#cbd5e1;"></i>${noDataMsg}</div>`;
+      return;
+    }
+
+    var html = '';
+    groups.forEach(function(g) {
+      // Production Logs rows
+      var prodLogsRows = '';
+      (g.prods || []).forEach(function(p, pIdx) {
+        prodLogsRows += `
+          <tr>
+            <td style="text-align:center;">${pIdx + 1}</td>
+            <td style="text-align:center;">${escapeHtml(p.prodDate || '-')}</td>
+            <td style="text-align:center;"><strong style="color:${p.shift === 'Ca A' ? '#0284c7' : '#7c3aed'};">${escapeHtml(p.shift)}</strong></td>
+            <td>${escapeHtml(p.slipNo || '-')}</td>
+            <td style="text-align:right;">${p.weightL > 0 ? Number(p.weightL).toLocaleString() : '-'}</td>
+            <td style="text-align:right;">${p.weightS > 0 ? Number(p.weightS).toLocaleString() : '-'}</td>
+            <td style="text-align:right; font-weight:800; color:#059669;">${Number(p.totalWeight || p.totalKg || 0).toLocaleString()}</td>
+            <td style="font-size:12px; color:#64748b;">${escapeHtml(p.note || '-')}</td>
+            <td style="font-size:12px;">${escapeHtml(p.createdBy || '-')}</td>
+            <td style="text-align:center;">
+              <button type="button" class="cp-btn cp-btn-outline" style="padding:2px 6px; font-size:11px; color:#ef4444;" onclick="deleteCpProductionRecord('${escapeHtml(p.recordId)}')">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      // Orders rows
+      var orderRows = '';
+      (g.orders || []).forEach(function(o, oIdx) {
+        var ordKg = Number((o.order && o.order.totalKg) || o.netTotalKg || 0);
+        var prdKg = Number((o.prodTotal && o.prodTotal.totalKg) || 0);
+        var remKg = Number((o.remain && o.remain.totalKg) || Math.max(0, ordKg - prdKg));
+        var stageTxt = o.stage === 'CLS' ? (typeof t === 'function' ? t('lbl_status_sufficient', 'Đã Xong') : 'Đã Xong') : (typeof t === 'function' ? t('lbl_in_production', 'Đang SX') : 'Đang SX');
+        orderRows += `
+          <tr>
+            <td style="text-align:center;">${oIdx + 1}</td>
+            <td><strong>${escapeHtml(o.slipNo || '-')}</strong></td>
+            <td style="text-align:center;">${escapeHtml(o.regDate || '-')}</td>
+            <td><span style="font-size:11px; font-weight:700; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${escapeHtml(o.orderType || 'Normal')}</span></td>
+            <td style="text-align:center;">${escapeHtml(o.fixedEtd || o.cpEtd || '-')}</td>
+            <td style="text-align:right; font-weight:700;">${ordKg.toLocaleString()} kg</td>
+            <td style="text-align:right; font-weight:700; color:#059669;">${prdKg.toLocaleString()} kg</td>
+            <td style="text-align:right; font-weight:700; color:#dc2626;">${remKg.toLocaleString()} kg</td>
+            <td style="text-align:center;">
+              <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:10px; background:${o.stage === 'CLS' ? '#f1f5f9' : '#dcfce7'}; color:${o.stage === 'CLS' ? '#64748b' : '#15803d'};">
+                ${stageTxt}
+              </span>
+            </td>
+          </tr>
+        `;
+      });
+
+      var ordTotKg = Number(g.orderTotalKg !== undefined ? g.orderTotalKg : ((g.orderTotal && g.orderTotal.totalKg) || 0));
+      var prodLKg = Number(g.prodTotalL !== undefined ? g.prodTotalL : ((g.prodTotal && g.prodTotal.weightL) || 0));
+      var prodSKg = Number(g.prodTotalS !== undefined ? g.prodTotalS : ((g.prodTotal && g.prodTotal.weightS) || 0));
+      var prodTotKg = Number(g.prodTotalKg !== undefined ? g.prodTotalKg : ((g.prodTotal && g.prodTotal.totalKg) || 0));
+      var remTotKg = Number(g.remainTotalKg !== undefined ? g.remainTotalKg : ((g.remainTotal && g.remainTotal.totalKg) || Math.max(0, ordTotKg - prodTotKg)));
+      var caAKg = Number(g.prodCaA || 0);
+      var caBKg = Number(g.prodCaB || 0);
+      var compRate = Number(g.completionRate !== undefined ? g.completionRate : (ordTotKg > 0 ? Math.min(100, Math.round((prodTotKg / ordTotKg) * 100)) : (prodTotKg > 0 ? 100 : 0)));
+
+      var thOrderKg = typeof t === 'function' ? t('col_order_kg', 'ĐƠN HÀNG (KG)') : 'ĐƠN HÀNG (KG)';
+      var thSizeL = typeof t === 'function' ? t('col_size_l_kg', 'SIZE L (KG)') : 'SIZE L (KG)';
+      var thSizeS = typeof t === 'function' ? t('col_size_s_kg', 'SIZE S (KG)') : 'SIZE S (KG)';
+      var thCaA = typeof t === 'function' ? t('col_shift_a_kg', 'CA A (KG)') : 'CA A (KG)';
+      var thCaB = typeof t === 'function' ? t('col_shift_b_kg', 'CA B (KG)') : 'CA B (KG)';
+      var thTotProd = typeof t === 'function' ? t('col_total_prod_kg', 'TỔNG ĐÃ SX (KG)') : 'TỔNG ĐÃ SX (KG)';
+      var thRemain = typeof t === 'function' ? t('col_remain_kg', 'CÒN LẠI (KG)') : 'CÒN LẠI (KG)';
+      var thComp = typeof t === 'function' ? t('col_completion', 'HOÀN THÀNH') : 'HOÀN THÀNH';
+
+      var btnAddShiftTxt = typeof t === 'function' ? t('btn_add_shift_production', 'Nhập Ca Sản Xuất') : 'Nhập Ca Sản Xuất';
+      var viewLogsTxt = typeof t === 'function' ? t('lbl_view_prod_logs', 'Xem Nhật Ký Sản Xuất Ca') : 'Xem Nhật Ký Sản Xuất Ca';
+      var viewOrdersTxt = typeof t === 'function' ? t('lbl_view_orders_list', 'Xem Danh Sách Đơn Hàng') : 'Xem Danh Sách Đơn Hàng';
+      var clickToggleTxt = typeof t === 'function' ? t('lbl_click_to_toggle', 'Nhấn để xem / ẩn') : 'Nhấn để xem / ẩn';
+      var emptyLogsTxt = typeof t === 'function' ? t('msg_no_prod_logs_for_group', 'Chưa có nhật ký nào cho nhóm màu này.') : 'Chưa có nhật ký nào cho nhóm màu này.';
+      var emptyOrdersTxt = typeof t === 'function' ? t('msg_no_orders_for_group', 'Chưa có đơn hàng nào cho nhóm này.') : 'Chưa có đơn hàng nào cho nhóm này.';
+
+      html += `
+        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:15px; font-weight:800; color:#0f172a;"><i class="fa-solid fa-shoe-prints" style="color:#2563eb; margin-right:4px;"></i>${escapeHtml(g.modelCode)}</span>
+              <span style="font-size:13px; font-weight:700; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; padding:2px 8px; border-radius:6px;"><i class="fa-solid fa-palette" style="color:#d97706; margin-right:4px;"></i>${escapeHtml(g.pantoneCode || '-')}</span>
+              ${g.separator ? `<span style="font-size:11px; background:#f1f5f9; color:#475569; padding:2px 8px; border-radius:8px; font-weight:700;">${escapeHtml(g.separator)}</span>` : ''}
+            </div>
+            <button type="button" class="cp-btn cp-btn-primary" style="padding:6px 12px; font-size:12px;" onclick="openCpAddProductionModal('${escapeHtml(g.modelCode)}', '${escapeHtml(g.pantoneCode)}', '${escapeHtml(g.separator || '')}')">
+              <i class="fa-solid fa-plus"></i> <span>${btnAddShiftTxt}</span>
+            </button>
+          </div>
+
+          <!-- Bảng tóm tắt số liệu nhóm -->
+          <div class="cp-table-wrap" style="margin-bottom:10px;">
+            <table class="cp-table">
+              <thead>
+                <tr>
+                  <th>${thOrderKg}</th>
+                  <th style="color:#0284c7;">${thSizeL}</th>
+                  <th style="color:#7c3aed;">${thSizeS}</th>
+                  <th style="color:#d97706;">${thCaA}</th>
+                  <th style="color:#4f46e5;">${thCaB}</th>
+                  <th style="color:#059669;">${thTotProd}</th>
+                  <th style="color:#dc2626;">${thRemain}</th>
+                  <th>${thComp}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>${ordTotKg.toLocaleString()} kg</strong></td>
+                  <td style="color:#0284c7; font-weight:700;">${prodLKg.toLocaleString()} kg</td>
+                  <td style="color:#7c3aed; font-weight:700;">${prodSKg.toLocaleString()} kg</td>
+                  <td style="color:#d97706; font-weight:700;">${caAKg.toLocaleString()} kg</td>
+                  <td style="color:#4f46e5; font-weight:700;">${caBKg.toLocaleString()} kg</td>
+                  <td style="color:#059669; font-weight:800;">${prodTotKg.toLocaleString()} kg</td>
+                  <td style="color:#dc2626; font-weight:800;">${remTotKg.toLocaleString()} kg</td>
+                  <td>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <div style="flex:1; height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
+                        <div style="width:${Math.min(100, compRate)}%; height:100%; background:${(compRate >= 100) ? '#059669' : '#2563eb'};"></div>
+                      </div>
+                      <span style="font-size:12px; font-weight:700; color:${(compRate >= 100) ? '#059669' : '#2563eb'};">${compRate}%</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Accordion 1: Nhật Ký Sản Xuất Ca -->
+          <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; margin-bottom:8px;">
+            <summary style="font-size:12px; font-weight:800; color:#334155; cursor:pointer; display:flex; align-items:center; justify-content:space-between; user-select:none;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <i class="fa-solid fa-clock-rotate-left" style="color:#2563eb;"></i>
+                <span>${viewLogsTxt} (${(g.prods || []).length})</span>
+              </div>
+              <span style="font-size:11px; background:#e0f2fe; color:#0284c7; padding:2px 8px; border-radius:8px; font-weight:700;">${clickToggleTxt}</span>
+            </summary>
+            <div class="cp-table-wrap" style="margin-top:10px; background:#fff;">
+              <table class="cp-table">
+                <thead>
+                  <tr>
+                    <th style="width:40px;">STT</th>
+                    <th>${typeof t === 'function' ? t('lbl_prod_date', 'Ngày SX') : 'Ngày SX'}</th>
+                    <th>${typeof t === 'function' ? t('col_shift', 'Ca') : 'Ca'}</th>
+                    <th>${typeof t === 'function' ? t('col_slip_or_code', 'Đơn / Mã') : 'Đơn / Mã'}</th>
+                    <th>${thSizeL}</th>
+                    <th>${thSizeS}</th>
+                    <th>${thTotProd}</th>
+                    <th>${typeof t === 'function' ? t('lbl_note', 'Ghi Chú') : 'Ghi Chú'}</th>
+                    <th>${typeof t === 'function' ? t('col_created_by', 'Người Nhập') : 'Người Nhập'}</th>
+                    <th>${typeof t === 'function' ? t('col_actions', 'Xóa') : 'Xóa'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${prodLogsRows || `<tr><td colspan="10" style="padding:16px; color:#94a3b8; text-align:center;">${emptyLogsTxt}</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <!-- Accordion 2: Danh Sách Đơn Hàng Cần Sản Xuất -->
+          <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px;">
+            <summary style="font-size:12px; font-weight:800; color:#334155; cursor:pointer; display:flex; align-items:center; justify-content:space-between; user-select:none;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <i class="fa-solid fa-file-invoice" style="color:#059669;"></i>
+                <span>${viewOrdersTxt} (${(g.orders || []).length})</span>
+              </div>
+              <span style="font-size:11px; background:#f0fdf4; color:#16a34a; padding:2px 8px; border-radius:8px; font-weight:700;">${clickToggleTxt}</span>
+            </summary>
+            <div class="cp-table-wrap" style="margin-top:10px; background:#fff;">
+              <table class="cp-table">
+                <thead>
+                  <tr>
+                    <th style="width:40px;">STT</th>
+                    <th>${typeof t === 'function' ? t('col_slip_no', 'Số Phiếu (Slip No)') : 'Số Phiếu (Slip No)'}</th>
+                    <th>${typeof t === 'function' ? t('col_order_date', 'Ngày Tạo') : 'Ngày Tạo'}</th>
+                    <th>${typeof t === 'function' ? t('col_type', 'Phân Loại') : 'Phân Loại'}</th>
+                    <th>${typeof t === 'function' ? t('col_fixed_etd', 'Fixed ETD') : 'Fixed ETD'}</th>
+                    <th style="text-align:right;">${thOrderKg}</th>
+                    <th style="text-align:right;">${thTotProd}</th>
+                    <th style="text-align:right;">${thRemain}</th>
+                    <th style="text-align:center;">${typeof t === 'function' ? t('col_status', 'Trạng Thái') : 'Trạng Thái'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${orderRows || `<tr><td colspan="9" style="padding:16px; color:#94a3b8; text-align:center;">${emptyOrdersTxt}</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+  }
+
+  function populateCpModalDatalists() {
+    var modelDl = document.getElementById('cpModalModelDatalist');
+    if (modelDl) {
+      modelDl.innerHTML = '';
+      var modelsSet = new Set();
+      (cpProdState.allModelTabs || []).forEach(function(t) {
+        if (t.modelCode && t.modelCode !== 'ALL') modelsSet.add(t.modelCode);
+      });
+      (cpProdState.allPantoneGroups || []).forEach(function(g) {
+        if (g.modelCode) modelsSet.add(g.modelCode);
+      });
+      Array.from(modelsSet).sort().forEach(function(m) {
+        var opt = document.createElement('option');
+        opt.value = m;
+        modelDl.appendChild(opt);
+      });
+    }
+
+    var sepDl = document.getElementById('cpModalSeparatorDatalist');
+    if (sepDl) {
+      sepDl.innerHTML = '';
+      var sepSet = new Set();
+      (cpProdState.allPantoneGroups || []).forEach(function(g) {
+        if (g.separator && g.separator !== '-') sepSet.add(g.separator);
+      });
+      ['IN', 'OUT'].forEach(function(s) { sepSet.add(s); });
+      Array.from(sepSet).sort().forEach(function(s) {
+        var opt = document.createElement('option');
+        opt.value = s;
+        sepDl.appendChild(opt);
+      });
+    }
+  }
+
+  function onCpModalModelChange(val) {
+    var pantoneDl = document.getElementById('cpModalPantoneDatalist');
+    var sepDl = document.getElementById('cpModalSeparatorDatalist');
+    var m = String(val || '').trim().toUpperCase();
+    if (pantoneDl) {
+      pantoneDl.innerHTML = '';
+      var pantonesSet = new Set();
+      (cpProdState.allPantoneGroups || []).forEach(function(g) {
+        if (String(g.modelCode || '').toUpperCase() === m && g.pantoneCode) {
+          pantonesSet.add(g.pantoneCode);
+        }
+      });
+      Array.from(pantonesSet).sort().forEach(function(p) {
+        var opt = document.createElement('option');
+        opt.value = p;
+        pantoneDl.appendChild(opt);
+      });
+    }
+    if (sepDl) {
+      sepDl.innerHTML = '';
+      var sepSet = new Set();
+      (cpProdState.allPantoneGroups || []).forEach(function(g) {
+        if (String(g.modelCode || '').toUpperCase() === m && g.separator && g.separator !== '-') {
+          sepSet.add(g.separator);
+        }
+      });
+      ['IN', 'OUT'].forEach(function(s) { sepSet.add(s); });
+      Array.from(sepSet).sort().forEach(function(s) {
+        var opt = document.createElement('option');
+        opt.value = s;
+        sepDl.appendChild(opt);
+      });
+    }
+    updateCpModalBanner();
+  }
+
+  function onCpModalPantoneChange(val) {
+    updateCpModalBanner();
+  }
+
+  function onCpModalSeparatorChange(val) {
+    updateCpModalBanner();
+  }
+
+  function updateCpModalBanner() {
+    var mVal = String(document.getElementById('cpModalModel') ? document.getElementById('cpModalModel').value : '').trim().toUpperCase();
+    var pVal = String(document.getElementById('cpModalPantone') ? document.getElementById('cpModalPantone').value : '').trim().toUpperCase();
+    var sVal = String(document.getElementById('cpModalSeparator') ? document.getElementById('cpModalSeparator').value : '').trim().toUpperCase();
+    var banner = document.getElementById('cpModalPantoneInfoBanner');
+    if (!banner) return;
+    if (!mVal || !pVal) {
+      banner.style.display = 'none';
+      return;
+    }
+    var found = (cpProdState.allPantoneGroups || []).find(function(g) {
+      var matchM = String(g.modelCode || '').toUpperCase() === mVal;
+      var matchP = String(g.pantoneCode || '').toUpperCase() === pVal;
+      var matchS = sVal ? (String(g.separator || '').toUpperCase() === sVal) : true;
+      return matchM && matchP && matchS;
+    });
+    if (!found) {
+      found = (cpProdState.allPantoneGroups || []).find(function(g) {
+        return String(g.modelCode || '').toUpperCase() === mVal && String(g.pantoneCode || '').toUpperCase() === pVal;
+      });
+    }
+    if (found) {
+      var ord = Number(found.orderTotalKg !== undefined ? found.orderTotalKg : ((found.orderTotal && found.orderTotal.totalKg) || 0));
+      var prd = Number(found.prodTotalKg !== undefined ? found.prodTotalKg : ((found.prodTotal && found.prodTotal.totalKg) || 0));
+      var rem = Number(found.remainTotalKg !== undefined ? found.remainTotalKg : ((found.remainTotal && found.remainTotal.totalKg) || Math.max(0, ord - prd)));
+      var sepDisplay = (found.separator && found.separator !== '-') ? ` &bull; Separator: <b>${found.separator}</b>` : (sVal && sVal !== '-' ? ` &bull; Separator: <b>${sVal}</b>` : '');
+      banner.innerHTML = `<strong>${mVal} (${pVal})</strong>${sepDisplay} &bull; Đặt hàng: <b>${ord.toLocaleString()} kg</b> &bull; Đã SX: <b>${prd.toLocaleString()} kg</b> &bull; Còn lại: <b style="color:#dc2626;">${rem.toLocaleString()} kg</b>`;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  function openCpAddProductionModal(modelCode, pantoneCode, separator) {
+    var modal = document.getElementById('cpAddProdModal');
+    if (!modal) return;
+
+    populateCpModalDatalists();
+
+    var mInp = document.getElementById('cpModalModel');
+    var pInp = document.getElementById('cpModalPantone');
+    var sInp = document.getElementById('cpModalSeparator');
+    var dateInp = document.getElementById('cpModalProdDate');
+    var wLInp = document.getElementById('cpModalWeightL');
+    var wSInp = document.getElementById('cpModalWeightS');
+    var totInp = document.getElementById('cpModalTotalWeight');
+    var noteInp = document.getElementById('cpModalNote');
+    var posInp = document.getElementById('cpModalPosition');
+
+    if (mInp) {
+      mInp.value = modelCode || '';
+      mInp.readOnly = !!modelCode;
+      mInp.style.cssText = modelCode ? 'background:rgba(15,23,42,0.6); cursor:not-allowed; opacity:0.85; pointer-events:none;' : '';
+    }
+    if (pInp) {
+      pInp.value = pantoneCode || '';
+      pInp.readOnly = !!pantoneCode;
+      pInp.style.cssText = pantoneCode ? 'background:rgba(15,23,42,0.6); cursor:not-allowed; opacity:0.85; pointer-events:none;' : '';
+    }
+    if (sInp) {
+      sInp.value = separator || '';
+      sInp.readOnly = !!modelCode;
+      sInp.style.cssText = modelCode ? 'background:rgba(15,23,42,0.6); cursor:not-allowed; opacity:0.85; pointer-events:none;' : '';
+    }
+    if (dateInp && !dateInp.value) dateInp.value = new Date().toISOString().slice(0, 10);
+    if (wLInp) wLInp.value = '0';
+    if (wSInp) wSInp.value = '0';
+    if (totInp) totInp.value = '0';
+    if (noteInp) noteInp.value = '';
+    if (posInp) posInp.value = 'Kho Thành Phẩm CP (D-WH)';
+
+    if (modelCode) onCpModalModelChange(modelCode);
+    updateCpModalBanner();
+
+    modal.style.display = 'flex';
+  }
+
+  function closeCpAddProductionModal() {
+    var modal = document.getElementById('cpAddProdModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function onCpModalKgChange() {
+    var wL = Number(document.getElementById('cpModalWeightL') ? document.getElementById('cpModalWeightL').value : 0) || 0;
+    var wS = Number(document.getElementById('cpModalWeightS') ? document.getElementById('cpModalWeightS').value : 0) || 0;
+    var totInp = document.getElementById('cpModalTotalWeight');
+    if (totInp) {
+      totInp.value = Math.round((wL + wS) * 10) / 10;
+    }
+  }
+
+  function submitCpDailyProduction() {
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+    var modelCode = document.getElementById('cpModalModel') ? document.getElementById('cpModalModel').value.trim() : '';
+    var pantoneCode = document.getElementById('cpModalPantone') ? document.getElementById('cpModalPantone').value.trim() : '';
+    var separator = document.getElementById('cpModalSeparator') ? document.getElementById('cpModalSeparator').value.trim() : '';
+    var prodDate = document.getElementById('cpModalProdDate') ? document.getElementById('cpModalProdDate').value : '';
+    var shift = document.getElementById('cpModalShift') ? document.getElementById('cpModalShift').value : 'Ca A';
+    var position = document.getElementById('cpModalPosition') ? document.getElementById('cpModalPosition').value : 'Xưởng CP (D)';
+    var weightL = Number(document.getElementById('cpModalWeightL') ? document.getElementById('cpModalWeightL').value : 0) || 0;
+    var weightS = Number(document.getElementById('cpModalWeightS') ? document.getElementById('cpModalWeightS').value : 0) || 0;
+    var note = document.getElementById('cpModalNote') ? document.getElementById('cpModalNote').value.trim() : '';
+
+    if (!modelCode) {
+      alert(typeof t === 'function' ? t('err_select_model', 'Vui lòng chọn Model Code.') : 'Vui lòng chọn Model Code.');
+      var mEl0 = document.getElementById('cpModalModel'); if (mEl0) mEl0.focus();
+      return;
+    }
+
+    // Validation Model Code
+    var modelsSet = new Set();
+    (cpProdState.allModelTabs || []).forEach(function(t) { if (t.modelCode && t.modelCode !== 'ALL') modelsSet.add(t.modelCode.toUpperCase()); });
+    (cpProdState.allPantoneGroups || []).forEach(function(g) { if (g.modelCode) modelsSet.add(g.modelCode.toUpperCase()); });
+    if (modelsSet.size > 0 && !modelsSet.has(modelCode.toUpperCase())) {
+      alert(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+      var mEl = document.getElementById('cpModalModel'); if (mEl) mEl.focus();
+      return;
+    }
+
+    // Validation Pantone Code
+    if (pantoneCode) {
+      var pSet = new Set();
+      (cpProdState.allPantoneGroups || []).forEach(function(g) {
+        if (String(g.modelCode || '').toUpperCase() === modelCode.toUpperCase() && g.pantoneCode) {
+          pSet.add(g.pantoneCode.toUpperCase());
+        }
+      });
+      if (pSet.size > 0 && !pSet.has(pantoneCode.toUpperCase())) {
+        alert(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+        var pEl = document.getElementById('cpModalPantone'); if (pEl) pEl.focus();
+        return;
+      }
+    }
+
+    // Validation Separator
+    if (separator) {
+      var sSet = new Set(['IN', 'OUT']);
+      (cpProdState.allPantoneGroups || []).forEach(function(g) {
+        if (g.separator && g.separator !== '-') sSet.add(g.separator.toUpperCase());
+      });
+      if (sSet.size > 0 && !sSet.has(separator.toUpperCase())) {
+        alert(typeof t === 'function' ? t('cpo_err_invalid_separator', 'Màu ngăn Separator không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown hoặc để trống.') : 'Màu ngăn Separator không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown hoặc để trống.');
+        var sEl = document.getElementById('cpModalSeparator'); if (sEl) sEl.focus();
+        return;
+      }
+    }
+    if (weightL <= 0 && weightS <= 0) {
+      alert("Vui lòng nhập khối lượng sản xuất Size L hoặc Size S > 0 kg.");
+      return;
+    }
+
+    closeCpAddProductionModal();
+    showCpProdProcessing(typeof t === 'function' ? t('msg_saving', 'Đang lưu...') : "Đang lưu nhật ký sản xuất & nhập kho...");
+
+    var payload = {
+      modelCode: modelCode,
+      pantoneCode: pantoneCode,
+      separator: separator,
+      prodDate: prodDate,
+      shift: shift,
+      position: position,
+      weightL: weightL,
+      weightS: weightS,
+      note: note
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideCpProdProcessing();
+        if (res && res.status) {
+          alert(typeof t === 'function' ? t('msg_save_success', 'Lưu dữ liệu thành công!') : "Lưu sản xuất thành công!");
+          // Load lại dữ liệu và chỉ nạp dữ liệu của tab menu Model code đang active
+          loadCpProductionData(true, cpProdState.activeModelTab || modelCode);
+        } else {
+          alert((typeof t === 'function' ? t('msg_save_error', 'Lỗi lưu: ') : "Lỗi lưu sản xuất: ") + (res ? res.message : 'Không xác định'));
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideCpProdProcessing();
+        alert("Lỗi: " + err.message);
+      })
+      .saveCpDailyProduction(token, payload);
+  }
+
+  function deleteCpProductionRecord(recordId) {
+    var confirmMsg = typeof t === 'function' ? t('msg_confirm_delete_record', 'Bạn có chắc chắn muốn xóa bản ghi sản xuất này?') : "Bạn có chắc chắn muốn xóa bản ghi sản xuất này?";
+    if (!confirm(confirmMsg)) return;
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+
+    showCpProdProcessing(typeof t === 'function' ? t('msg_deleting', 'Đang xóa...') : "Đang xóa bản ghi...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideCpProdProcessing();
+        if (res && res.status) {
+          alert(typeof t === 'function' ? t('msg_delete_success', 'Đã xóa bản ghi thành công.') : "Đã xóa bản ghi thành công.");
+          loadCpProductionData(true, cpProdState.activeModelTab);
+        } else {
+          alert((typeof t === 'function' ? t('msg_delete_error', 'Lỗi xóa: ') : "Lỗi xóa: ") + (res ? res.message : 'Không xác định'));
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideCpProdProcessing();
+        alert("Lỗi: " + err.message);
+      })
+      .deleteCpProductionRecord(token, recordId);
+  }
+
+  // Lắng nghe sự kiện chuyển đổi ngôn ngữ
+  window.addEventListener('erpLanguageChanged', function() {
+    var page = document.getElementById('mainContent');
+    var navActive = document.querySelector('.nav a[data-page="cp-production"].active');
+    if (page && navActive) {
+      if (typeof applyTranslations === 'function') {
+        applyTranslations(document.getElementById('cpAddProdModal'));
+        applyTranslations(page);
+      }
+      renderCpSummaryCards(cpProdState.allSummary);
+      renderCpModelTabs(cpProdState.allModelTabs);
+      renderCpPantoneTabs();
+      filterAndRenderCpProduction();
+    }
+  });
+</script>

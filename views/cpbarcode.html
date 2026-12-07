@@ -1,0 +1,2282 @@
+<!-- ============================================================
+     PHÂN HỆ: PRODUCTION BARCODE - MÃ VẠCH & QUÉT TEM (CP)
+     - Tạo tem mã vạch tự do (Free Barcode / QR)
+     - Tự động tính hai chiều giữa Số Lượng Con Tem & Tổng Khối Lượng (Kg)
+     - Tab History & Reprint Tags hỗ trợ tra cứu và in lại tem theo 7 tiêu chí:
+       1. Production Date (Lịch ngày & Tất cả ngày)
+       2. Model Code (Searchable dropdown từ Mapping)
+       3. Pantone Code (Searchable dropdown từ Mapping)
+       4. Separator / Màu ngăn
+       5. Size (Tất cả, SIZE L, SIZE S)
+       6. Barcode ID (CP...)
+       7. STATUS (Tất cả, Pending, Scanned)
+     - In lại tem hàng loạt (đã chọn) & In tem từng dòng chuẩn A4
+     - Hỗ trợ đầy đủ Light & Dark Mode, 4 ngôn ngữ (VI, EN, KO, ZH)
+     ============================================================ -->
+
+<style>
+  /* ============================================================
+     1. GIAO DIỆN CHÍNH & PHONG CÁCH
+     ============================================================ */
+  .cp-bc-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: #1e293b;
+    font-family: inherit;
+    padding-bottom: 40px;
+  }
+  .cp-bc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .cp-bc-title-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cp-bc-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+  }
+  .cp-bc-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .cp-bc-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 3px;
+  }
+  .cp-bc-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cp-bc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cp-bc-btn-primary { background: #7c3aed; color: #fff; }
+  .cp-bc-btn-primary:hover { background: #6d28d9; }
+  .cp-bc-btn-success { background: #059669; color: #fff; }
+  .cp-bc-btn-success:hover { background: #047857; }
+  .cp-bc-btn-outline { background: #fff; border-color: #cbd5e1; color: #334155; }
+  .cp-bc-btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+  .cp-bc-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed !important;
+    filter: grayscale(0.5);
+  }
+
+  /* Nav Sub Tabs */
+  .cp-bc-nav-tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+    margin-top: 4px;
+  }
+  .cp-bc-tab-btn {
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+  .cp-bc-tab-btn:hover {
+    color: #1e293b;
+    background: rgba(0, 0, 0, 0.04);
+  }
+  .cp-bc-tab-btn.active {
+    background: #7c3aed;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+  }
+
+  /* Form Elements */
+  .cp-bc-input, .cp-bc-select {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    color: #0f172a;
+    background: #ffffff;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .cp-bc-input:focus, .cp-bc-select:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+  }
+
+  /* Tables */
+  .cp-bc-table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+  .cp-bc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .cp-bc-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .cp-bc-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+  }
+  .cp-bc-table tr:hover td {
+    background: #f8fafc;
+  }
+
+  /* Badges */
+  .cp-bc-badge-pending {
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cp-bc-badge-scanned {
+    background: #d1fae5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cp-bc-badge-size-l {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 11px;
+  }
+  .cp-bc-badge-size-s {
+    background: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #e9d5ff;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 11px;
+  }
+
+  /* Searchable Dropdowns */
+  .cp-bc-searchable-box {
+    position: relative;
+    width: 100%;
+  }
+  .cp-bc-searchable-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+    z-index: 1050;
+  }
+  .cp-bc-searchable-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .cp-bc-searchable-item:hover {
+    background: #eff6ff;
+    color: #7c3aed;
+  }
+
+  /* ============================================================
+     2. DARK MODE: PRODUCTION BARCODE (CP)
+     ============================================================ */
+  body.theme-dark .cp-bc-page {
+    color: #f1f5f9;
+  }
+  body.theme-dark .cp-bc-header,
+  body.theme-dark #cpBcScannerModal > div {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .cp-bc-page div[style*="background:#ffffff"],
+  body.theme-dark .cp-bc-page div[style*="background: #ffffff"],
+  body.theme-dark .cp-bc-page div[style*="background:white"],
+  body.theme-dark .cp-bc-page div[style*="background: white"] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-bc-title,
+  body.theme-dark #cpBcScannerModal h3 {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-bc-subtitle,
+  body.theme-dark .cp-bc-page label {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-bc-btn-outline {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .cp-bc-btn-outline:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+  }
+  body.theme-dark .cp-bc-nav-tabs {
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark .cp-bc-tab-btn:not(.active) {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-bc-tab-btn:not(.active):hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-bc-input,
+  body.theme-dark .cp-bc-select {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"],
+  body.theme-dark .cp-bc-input[type="date"] {
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator,
+  body.theme-dark .cp-bc-input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.9;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  body.theme-dark .cp-bc-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+  body.theme-dark .cp-bc-input::placeholder {
+    color: #64748b !important;
+  }
+
+  /* Searchable Dropdowns Dark */
+  body.theme-dark .cp-bc-searchable-dropdown {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6) !important;
+  }
+  body.theme-dark .cp-bc-searchable-item {
+    color: #cbd5e1 !important;
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark .cp-bc-searchable-item:hover {
+    background: #334155 !important;
+    color: #c084fc !important;
+  }
+
+  /* Tables Dark */
+  body.theme-dark .cp-bc-table-wrap {
+    border-color: #334155 !important;
+  }
+  body.theme-dark .cp-bc-table {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .cp-bc-table th {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .cp-bc-table td {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  body.theme-dark .cp-bc-table tr:hover td {
+    background: #273549 !important;
+  }
+
+  /* Dark Badges */
+  body.theme-dark .cp-bc-badge-pending {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fbbf24 !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+  }
+  body.theme-dark .cp-bc-badge-scanned {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: #34d399 !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+  }
+  body.theme-dark .cp-bc-badge-size-l {
+    background: rgba(2, 132, 199, 0.2) !important;
+    color: #38bdf8 !important;
+    border-color: rgba(2, 132, 199, 0.4) !important;
+  }
+  body.theme-dark .cp-bc-badge-size-s {
+    background: rgba(124, 58, 237, 0.2) !important;
+    color: #c084fc !important;
+    border-color: rgba(124, 58, 237, 0.4) !important;
+  }
+
+  /* Bags Calculated Box */
+  #cpBcFreeBagsCalculated.has-result {
+    color: #059669 !important;
+    background: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+  }
+  body.theme-dark #cpBcFreeBagsCalculated {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark #cpBcFreeBagsCalculated.has-result {
+    background: rgba(16, 185, 129, 0.15) !important;
+    border-color: rgba(16, 185, 129, 0.4) !important;
+    color: #34d399 !important;
+  }
+  body.theme-dark .cp-bc-page strong,
+  body.theme-dark .cp-bc-page span[style*="color:#0f172a"],
+  body.theme-dark .cp-bc-page div[style*="color:#0f172a"] {
+    color: #f8fafc !important;
+  }
+</style>
+
+<div id="cpBarcodeRoot"></div>
+
+<!-- Floating Loading Toast (Góc phải dưới màn hình như các form khác) -->
+<div id="cpBcLoadingOverlay" style="display:none; position:fixed; bottom:24px; right:24px; background:#0f172a; color:#ffffff; padding:10px 18px; border-radius:30px; box-shadow:0 10px 25px rgba(0,0,0,0.3); z-index:999999; align-items:center; gap:10px; font-size:12.5px; font-weight:600; pointer-events:none; transition:all 0.3s ease;">
+  <div style="width:16px; height:16px; border:2px solid rgba(255,255,255,0.3); border-top-color:#c084fc; border-radius:50%; animation:cpBcSpin 0.7s linear infinite;"></div>
+  <span id="cpBcLoadingText">Đang tải dữ liệu...</span>
+</div>
+<style>
+  @keyframes cpBcSpin { to { transform: rotate(360deg); } }
+</style>
+
+<!-- Modal Scanner Camera -->
+<div id="cpBcScannerModal" style="position:fixed; inset:0; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:2000; padding:16px;">
+  <div style="background:#fff; border-radius:16px; padding:20px; width:100%; max-width:480px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:16px; font-weight:800; color:#0f172a;"><i class="fa-solid fa-camera"></i> <span data-i18n="lbl_camera_scanner">Quét Mã QR Bằng Camera</span></h3>
+      <button type="button" class="cp-bc-btn cp-bc-btn-outline" style="padding:4px 8px;" onclick="closeCpBcScannerModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="cpBcCameraContainer" style="width:100%; height:300px; background:#000; border-radius:10px; overflow:hidden;"></div>
+    <div style="margin-top:12px; text-align:center; font-size:12px; color:#64748b;">Hướng camera vào mã QR tem mẻ để quét tự động</div>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     I18N DICTIONARY FOR CP BARCODE (VI, EN, KO, ZH)
+     ============================================================ */
+  var CP_BC_I18N = {
+    vi: {
+      cp_bc_title: "Production Barcode (Mã Vạch & Quét Tem Compound)",
+      cp_bc_subtitle: "Tạo tem mã vạch / QR sản xuất tự do và in lại danh sách tem",
+      tab_gen_print: "Tạo & In Tem Mã Vạch (Free)",
+      tab_history_reprint: "History & Reprint Tags",
+      cp_bc_create_title: "Tạo Mã Vạch / QR Sản Xuất (Tự Do)",
+      lbl_model_code_mapping: "Model Code (Mapping):",
+      placeholder_type_model: "🔍 Gõ Model Code...",
+      lbl_pantone_code_mapping: "Pantone Code (Mapping):",
+      placeholder_type_pantone: "🔍 Gõ Pantone Code...",
+      lbl_separator_col: "Màu Ngăn / Separator (Cột E):",
+      placeholder_separator: "IN, OUT, -...",
+      col_batch_size: "Kích Cỡ Mẻ",
+      lbl_batch_size: "Kích Cỡ Mẻ:",
+      lbl_work_shift: "Ca Làm Việc:",
+      col_work_shift: "Ca Làm Việc",
+      opt_shift_a: "Ca A",
+      opt_shift_b: "Ca B",
+      lbl_prod_date: "Ngày Sản Xuất:",
+      col_prod_date: "Ngày Sản Xuất",
+      lbl_code_format: "Định Dạng Mã In:",
+      opt_barcode_1d: "Mã Vạch 1D",
+      opt_qr_2d: "Mã QR 2D",
+      lbl_num_tags: "Số Lượng Con Tem:",
+      placeholder_num_tags: "Nhập số lượng tem...",
+      lbl_kg_per_bag: "Số Lượng Mỗi Bao (Kg/Bao):",
+      placeholder_kg_per_bag: "Nhập kg/bao...",
+      lbl_total_prod_weight_kg: "Tổng Khối Lượng Sản Xuất (Kg):",
+      placeholder_total_kg: "Tự động tính hoặc nhập kg...",
+      lbl_calculated_bags: "Tóm Tắt Số Bao / Tem:",
+      lbl_enter_kg_and_bag: "Nhập số tem & kg/bao",
+      lbl_tag_note: "Ghi Chú Tem:",
+      placeholder_tag_note: "Ghi chú in trên tem...",
+      btn_generate_tags: "Tạo Danh Sách Tem",
+      lbl_generated_tags_title: "Danh sách tem đã tạo",
+      lbl_generated_tags_count: "Danh sách {count} tem đã tạo thành công",
+      btn_print_all_tags: "In Toàn Bộ Tem Này",
+      col_no: "STT",
+      col_barcode_id: "Mã Tem (Barcode ID)",
+      col_model: "Model Code",
+      col_pantone: "Pantone Code",
+      col_separator: "Màu Ngăn",
+      col_weight_kg: "Khối Lượng",
+      col_bag_no: "Bao Số",
+      col_preview_code: "Mã In (Preview)",
+      col_status: "Trạng Thái",
+      col_actions: "Thao Tác",
+      lbl_reprint_title: "Tra Cứu & In Lại Tem Đã Tạo",
+      lbl_reprint_list_title: "Danh Sách Tem Mã Vạch (Reprint)",
+      lbl_search_date: "Ngày Sản Xuất:",
+      btn_clear_date: "Tất cả ngày",
+      opt_all_sizes: "-- Tất Cả Cỡ (All Sizes) --",
+      lbl_status_all: "-- Tất Cả Trạng Thái --",
+      status_pending: "Chờ SX / Chưa Quét (Pending)",
+      status_scanned: "Đã Quét / Hoàn Thành (Scanned)",
+      btn_search_tags: "Tìm Kiếm Tem",
+      btn_reprint_selected: "In Lại Tem Đã Chọn",
+      btn_print_tag: "In Tem",
+      msg_unscanned_hint: "Vui lòng chọn điều kiện lọc và bấm \"Tìm Kiếm Tem\" để xem dữ liệu.",
+      msg_enter_model_code: "Vui lòng nhập Model Code.",
+      msg_enter_total_kg: "Vui lòng nhập tổng khối lượng sản xuất > 0 kg.",
+      msg_enter_kg_per_bag: "Vui lòng nhập số lượng mỗi bao (Kg/bao) > 0 kg.",
+      msg_enter_num_tags: "Vui lòng nhập số lượng con tem > 0.",
+      msg_generating_barcodes: "Đang tạo danh sách tem mã vạch...",
+      msg_searching_tags: "Đang tìm kiếm tem mã vạch...",
+      msg_loading_mapping: "Đang tải dữ liệu Mapping (Model, Pantone, Separator)...",
+      msg_no_tags_found: "Không tìm thấy tem nào phù hợp điều kiện lọc.",
+      msg_no_tags_to_print: "Chưa có tem nào để in.",
+      msg_select_at_least_one_tag: "Vui lòng tích chọn ít nhất 1 tem để in lại."
+    },
+    en: {
+      cp_bc_title: "Production Barcode (Compound Barcodes & Tags)",
+      cp_bc_subtitle: "Generate production barcode / QR tags and reprint generated tags",
+      tab_gen_print: "Create & Print Barcodes (Free)",
+      tab_history_reprint: "History & Reprint Tags",
+      cp_bc_create_title: "Free Barcode / QR Tag Creation",
+      lbl_model_code_mapping: "Model Code (Mapping):",
+      placeholder_type_model: "🔍 Type Model Code...",
+      lbl_pantone_code_mapping: "Pantone Code (Mapping):",
+      placeholder_type_pantone: "🔍 Type Pantone Code...",
+      lbl_separator_col: "Separator / Color (Col E):",
+      placeholder_separator: "IN, OUT, -...",
+      col_batch_size: "Batch Size",
+      lbl_batch_size: "Batch Size:",
+      lbl_work_shift: "Work Shift:",
+      col_work_shift: "Work Shift",
+      opt_shift_a: "Shift A",
+      opt_shift_b: "Shift B",
+      lbl_prod_date: "Production Date:",
+      col_prod_date: "Production Date",
+      lbl_code_format: "Printed Code Format:",
+      opt_barcode_1d: "1D Barcode",
+      opt_qr_2d: "2D QR Code",
+      lbl_num_tags: "Number of Tags:",
+      placeholder_num_tags: "Enter number of tags...",
+      lbl_kg_per_bag: "Qty Per Bag (Kg/Bag):",
+      placeholder_kg_per_bag: "Enter kg/bag...",
+      lbl_total_prod_weight_kg: "Total Prod Weight (Kg):",
+      placeholder_total_kg: "Auto calculated or enter kg...",
+      lbl_calculated_bags: "Calculated Bags / Tags Summary:",
+      lbl_enter_kg_and_bag: "Enter tags & kg/bag",
+      lbl_tag_note: "Tag Note:",
+      placeholder_tag_note: "Optional note on tag...",
+      btn_generate_tags: "Generate Tags List",
+      lbl_generated_tags_title: "Generated Tags List",
+      lbl_generated_tags_count: "Successfully generated {count} barcode tags",
+      btn_print_all_tags: "Print All Generated Tags",
+      col_no: "No.",
+      col_barcode_id: "Barcode ID",
+      col_model: "Model Code",
+      col_pantone: "Pantone Code",
+      col_separator: "Separator",
+      col_weight_kg: "Weight (Kg)",
+      col_bag_no: "Bag No.",
+      col_preview_code: "Code Preview",
+      col_status: "Status",
+      col_actions: "Actions",
+      lbl_reprint_title: "Search & Reprint Barcodes",
+      lbl_reprint_list_title: "Barcode Tags List (Reprint)",
+      lbl_search_date: "Production Date:",
+      btn_clear_date: "All dates",
+      opt_all_sizes: "-- All Sizes --",
+      lbl_status_all: "-- All Statuses --",
+      status_pending: "Pending / Unscanned",
+      status_scanned: "Scanned / Completed",
+      btn_search_tags: "Search Tags",
+      btn_reprint_selected: "Reprint Selected Tags",
+      btn_print_tag: "Print Tag",
+      msg_unscanned_hint: "Please choose filter conditions and click 'Search Tags' to view data.",
+      msg_enter_model_code: "Please enter Model Code.",
+      msg_enter_total_kg: "Please enter total production weight > 0 kg.",
+      msg_enter_kg_per_bag: "Please enter quantity per bag > 0 kg.",
+      msg_enter_num_tags: "Please enter number of tags > 0.",
+      msg_generating_barcodes: "Generating barcode tags...",
+      msg_searching_tags: "Searching barcode tags...",
+      msg_loading_mapping: "Loading Mapping data (Model, Pantone, Separator)...",
+      msg_no_tags_found: "No tags found matching filter criteria.",
+      msg_no_tags_to_print: "No tags to print.",
+      msg_select_at_least_one_tag: "Please select at least 1 tag to reprint."
+    },
+    ko: {
+      cp_bc_title: "Production Barcode (컴파운드 바코드 및 태그)",
+      cp_bc_subtitle: "자유 바코드/QR 생성 및 발행된 태그 재출력",
+      tab_gen_print: "바코드 생성 및 출력 (Free)",
+      tab_history_reprint: "History & Reprint Tags",
+      cp_bc_create_title: "바코드 / QR 생성 (자유)",
+      lbl_model_code_mapping: "Model Code (Mapping):",
+      placeholder_type_model: "🔍 Model Code 검색...",
+      lbl_pantone_code_mapping: "Pantone Code (Mapping):",
+      placeholder_type_pantone: "🔍 Pantone Code 검색...",
+      lbl_separator_col: "구분색 (Separator):",
+      placeholder_separator: "IN, OUT, -...",
+      col_batch_size: "배치 크기",
+      lbl_batch_size: "배치 크기:",
+      lbl_work_shift: "근무조:",
+      col_work_shift: "근무조",
+      opt_shift_a: "A조",
+      opt_shift_b: "B조",
+      lbl_prod_date: "생산 일자:",
+      col_prod_date: "생산 일자",
+      lbl_code_format: "인쇄 코드 형식:",
+      opt_barcode_1d: "1D 바코드",
+      opt_qr_2d: "2D QR 코드",
+      lbl_num_tags: "태그 수량 (매):",
+      placeholder_num_tags: "태그 매수 입력...",
+      lbl_kg_per_bag: "포대당 중량 (Kg/포대):",
+      placeholder_kg_per_bag: "kg/포대 입력...",
+      lbl_total_prod_weight_kg: "총 생산 중량 (Kg):",
+      placeholder_total_kg: "자동 계산 또는 kg 입력...",
+      lbl_calculated_bags: "계산된 포대 수량 요약:",
+      lbl_enter_kg_and_bag: "태그 수량 및 kg/포대 입력",
+      lbl_tag_note: "태그 비고:",
+      placeholder_tag_note: "태그 인쇄 비고...",
+      btn_generate_tags: "태그 목록 생성",
+      lbl_generated_tags_title: "생성된 태그 목록",
+      lbl_generated_tags_count: "{count}개 태그가 성공적으로 생성되었습니다",
+      btn_print_all_tags: "전체 태그 출력",
+      col_no: "순번",
+      col_barcode_id: "태그 ID (바코드)",
+      col_model: "Model Code",
+      col_pantone: "Pantone Code",
+      col_separator: "구분색",
+      col_weight_kg: "중량 (Kg)",
+      col_bag_no: "포대 번호",
+      col_preview_code: "미리보기",
+      col_status: "상태",
+      col_actions: "작업",
+      lbl_reprint_title: "태그 조회 및 재출력",
+      lbl_reprint_list_title: "바코드 태그 목록 (Reprint)",
+      lbl_search_date: "생산 일자:",
+      btn_clear_date: "전체 일자",
+      opt_all_sizes: "-- 전체 크기 (All Sizes) --",
+      lbl_status_all: "-- 전체 상태 --",
+      status_pending: "생산 대기 / 미스캔 (Pending)",
+      status_scanned: "스캔 완료 (Scanned)",
+      btn_search_tags: "태그 검색",
+      btn_reprint_selected: "선택 태그 재출력",
+      btn_print_tag: "출력",
+      msg_unscanned_hint: "검색 조건을 선택하고 '태그 검색'을 클릭하여 데이터를 조회하세요.",
+      msg_enter_model_code: "Model Code를 입력하세요.",
+      msg_enter_total_kg: "총 생산 중량을 0보다 크게 입력하세요.",
+      msg_enter_kg_per_bag: "포대당 중량을 0보다 크게 입력하세요.",
+      msg_enter_num_tags: "태그 수량을 0보다 크게 입력하세요.",
+      msg_generating_barcodes: "바코드 태그 생성 중...",
+      msg_searching_tags: "바코드 태그 검색 중...",
+      msg_loading_mapping: "매핑 데이터(Model, Pantone, Separator) 불러오는 중...",
+      msg_no_tags_found: "검색 조건에 맞는 태그가 없습니다.",
+      msg_no_tags_to_print: "인쇄할 태그가 없습니다.",
+      msg_select_at_least_one_tag: "재출력할 태그를 1개 이상 선택하세요."
+    },
+    zh: {
+      cp_bc_title: "Production Barcode (Compound 条码与标签)",
+      cp_bc_subtitle: "自由生成生产条码/QR并重新打印已生成的标签",
+      tab_gen_print: "生成与打印标签 (Free)",
+      tab_history_reprint: "History & Reprint Tags",
+      cp_bc_create_title: "自由创建条形码 / QR 标签",
+      lbl_model_code_mapping: "Model Code (Mapping):",
+      placeholder_type_model: "🔍 搜索型号代码...",
+      lbl_pantone_code_mapping: "Pantone Code (Mapping):",
+      placeholder_type_pantone: "🔍 搜索潘通色号...",
+      lbl_separator_col: "隔色 / Separator (E列):",
+      placeholder_separator: "IN, OUT, -...",
+      col_batch_size: "批次大小",
+      lbl_batch_size: "批次大小:",
+      lbl_work_shift: "工作班次:",
+      col_work_shift: "工作班次",
+      opt_shift_a: "A班",
+      opt_shift_b: "B班",
+      lbl_prod_date: "生产日期:",
+      col_prod_date: "生产日期",
+      lbl_code_format: "打印代码格式:",
+      opt_barcode_1d: "一维条形码",
+      opt_qr_2d: "二维二维码",
+      lbl_num_tags: "标签张数:",
+      placeholder_num_tags: "请输入标签张数...",
+      lbl_kg_per_bag: "单袋重量 (Kg/袋):",
+      placeholder_kg_per_bag: "输入公斤/袋...",
+      lbl_total_prod_weight_kg: "生产总重量 (Kg):",
+      placeholder_total_kg: "自动计算或输入总公斤...",
+      lbl_calculated_bags: "计算袋数/标签汇总:",
+      lbl_enter_kg_and_bag: "输入标签数与公斤/袋",
+      lbl_tag_note: "标签备注:",
+      placeholder_tag_note: "打印在标签上的备注...",
+      btn_generate_tags: "生成标签列表",
+      lbl_generated_tags_title: "已生成的标签列表",
+      lbl_generated_tags_count: "已成功生成 {count} 张条形码标签",
+      btn_print_all_tags: "打印全部生成标签",
+      col_no: "序号",
+      col_barcode_id: "标签ID (条码)",
+      col_model: "型号代码",
+      col_pantone: "潘通色号",
+      col_separator: "隔色",
+      col_weight_kg: "重量 (Kg)",
+      col_bag_no: "袋号",
+      col_preview_code: "预览",
+      col_status: "状态",
+      col_actions: "操作",
+      lbl_reprint_title: "查询并重新打印标签",
+      lbl_reprint_list_title: "条码标签列表 (Reprint)",
+      lbl_search_date: "生产日期:",
+      btn_clear_date: "所有日期",
+      opt_all_sizes: "-- 所有尺寸 (All Sizes) --",
+      lbl_status_all: "-- 所有状态 --",
+      status_pending: "待生产 / 未扫描 (Pending)",
+      status_scanned: "已扫描 / 完成 (Scanned)",
+      btn_search_tags: "查询标签",
+      btn_reprint_selected: "重新打印选中标签",
+      btn_print_tag: "打印标签",
+      msg_unscanned_hint: "请选择过滤条件并点击“查询标签”查看数据。",
+      msg_enter_model_code: "请输入型号代码。",
+      msg_enter_total_kg: "请输入生产总重量 > 0 kg。",
+      msg_enter_kg_per_bag: "请输入单袋重量 > 0 kg。",
+      msg_enter_num_tags: "请输入标签张数 > 0。",
+      msg_generating_barcodes: "正在生成条形码标签...",
+      msg_searching_tags: "正在查询条形码标签...",
+      msg_loading_mapping: "正在加载 Mapping 数据 (Model, Pantone, Separator)...",
+      msg_no_tags_found: "未找到符合过滤条件的标签。",
+      msg_no_tags_to_print: "暂无需要打印的标签。",
+      msg_select_at_least_one_tag: "请至少选择1张标签进行重新打印。"
+    }
+  };
+
+  function getCpBcCurrentLang() {
+    return (window.ERP_I18N && window.ERP_I18N.currentLang) || localStorage.getItem('ERP_LANGUAGE') || 'vi';
+  }
+
+  function cpBcTr(key, fallback) {
+    var lang = getCpBcCurrentLang();
+    if (CP_BC_I18N[lang] && CP_BC_I18N[lang][key]) return CP_BC_I18N[lang][key];
+    if (typeof t === 'function') {
+      var globalTr = t(key);
+      if (globalTr && globalTr !== key) return globalTr;
+    }
+    if (CP_BC_I18N.vi && CP_BC_I18N.vi[key]) return CP_BC_I18N.vi[key];
+    return (fallback !== undefined) ? fallback : key;
+  }
+
+  /* Barcode State */
+  var cpBcState = {
+    activeTab: 'generate',
+    generatedFreeBarcodes: [],
+    reprintList: [],
+    selectedReprintIds: new Set(),
+    mappingData: {
+      models: [],
+      pantones: [],
+      separators: [],
+      pairs: []
+    },
+    mappingLoaded: false,
+    html5QrScanner: null
+  };
+
+  var _cpBcLoadingTimer = null;
+  function showCpBcLoading(show, message) {
+    try {
+      var overlay = document.getElementById('cpBcLoadingOverlay');
+      var text = document.getElementById('cpBcLoadingText');
+      if (overlay) {
+        overlay.style.display = show ? 'flex' : 'none';
+        if (text && message) text.innerText = message;
+      }
+      if (show) {
+        if (_cpBcLoadingTimer) clearTimeout(_cpBcLoadingTimer);
+        _cpBcLoadingTimer = setTimeout(function() {
+          if (overlay) overlay.style.display = 'none';
+        }, 15000);
+      } else {
+        if (_cpBcLoadingTimer) clearTimeout(_cpBcLoadingTimer);
+      }
+    } catch (e) {
+      console.warn('showCpBcLoading warning:', e);
+    }
+  }
+
+  function showCpBcProcessing(text) {
+    showCpBcLoading(true, text);
+  }
+
+  function hideCpBcProcessing() {
+    showCpBcLoading(false);
+  }
+
+  /* Open & Render Module */
+  function openCpBarcode(event) {
+    try {
+      if (event && event.preventDefault) event.preventDefault();
+      document.body.classList.remove('sidebar-open');
+
+      var mfgGroup = document.getElementById('cpMfgNavGroup');
+      if (mfgGroup) mfgGroup.classList.add('open');
+
+      document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+      var targetNav = document.querySelector('.nav a[data-page="cp-barcode"]');
+      if (targetNav) targetNav.classList.add('active');
+
+      if (typeof setText === 'function') {
+        setText('pageTitle', cpBcTr('cp_bc_title', 'Production Barcode (CP)'));
+      }
+
+      renderCpBarcodePage();
+      loadCpBarcodeData();
+    } catch (err) {
+      console.error('Lỗi khi mở CP Barcode:', err);
+      if (typeof showToast === 'function') {
+        showToast('Lỗi khi mở phân hệ Mã Vạch CP: ' + err.message, 'error');
+      } else {
+        alert('Lỗi khi mở phân hệ Mã Vạch CP: ' + err.message);
+      }
+    }
+  }
+
+  var openCpBarcodePage = openCpBarcode;
+  window.openCpBarcodeDirect = openCpBarcode;
+  window.openCpBarcode = openCpBarcode;
+  window.openCpBarcodePage = openCpBarcode;
+  window.renderCpBarcodePage = renderCpBarcodePage;
+  window.loadCpBarcodeData = loadCpBarcodeData;
+
+  /* ============================================================
+     RENDER GIAO DIỆN CHÍNH (TABS + FORM + REPRINT)
+     ============================================================ */
+  function renderCpBarcodePage() {
+    var main = document.getElementById('mainContent');
+    if (!main) return;
+
+    var todayIso = new Date().toISOString().slice(0, 10);
+
+    main.innerHTML = `
+      <div class="cp-bc-page">
+        <!-- 1. Header Bar -->
+        <div class="cp-bc-header">
+          <div class="cp-bc-title-box">
+            <div class="cp-bc-icon-badge">
+              <i class="fa-solid fa-barcode"></i>
+            </div>
+            <div>
+              <div class="cp-bc-title" data-i18n="cp_bc_title">Production Barcode (Mã Vạch & Quét Tem Compound)</div>
+              <div class="cp-bc-subtitle" data-i18n="cp_bc_subtitle">Tạo tem mã vạch / QR sản xuất tự do và in lại danh sách tem</div>
+            </div>
+          </div>
+          <div class="cp-bc-actions" style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="cp-bc-btn cp-bc-btn-outline" onclick="loadCpBarcodeData()">
+              <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm mới</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Nav Sub Tabs -->
+        <div class="cp-bc-nav-tabs">
+          <button type="button" class="cp-bc-tab-btn active" id="cpBcTabBtnGen" onclick="switchCpBcTab('generate')">
+            <i class="fa-solid fa-print"></i> <span data-i18n="tab_gen_print">Tạo & In Tem Mã Vạch (Free)</span>
+          </button>
+          <button type="button" class="cp-bc-tab-btn" id="cpBcTabBtnReprint" onclick="switchCpBcTab('reprint')">
+            <i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="tab_history_reprint">History & Reprint Tags</span>
+          </button>
+        </div>
+
+        <!-- 3. TAB 1: TẠO MÃ VẠCH / QR TỰ DO (FREE) -->
+        <div id="cpBcTabContentGen">
+          <div style="background:#ffffff; border-radius:14px; border:1px solid #e2e8f0; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-qrcode" style="color:#7c3aed;"></i>
+              <span data-i18n="cp_bc_create_title">Tạo Mã Vạch / QR Sản Xuất (Tự Do)</span>
+            </div>
+
+            <!-- Hàng 1: Model Code, Pantone Code, Separator -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:14px;">
+              <!-- Model Code Searchable -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="lbl_model_code_mapping">Model Code (Mapping):</span> <span style="color:#ef4444;">*</span></label>
+                <div class="cp-bc-searchable-box">
+                  <input type="text" id="cpBcFreeModelInput" class="cp-bc-input" style="width:100%;" placeholder="🔍 Gõ Model Code..." data-i18n-placeholder="placeholder_type_model" autocomplete="off" onfocus="filterCpBcModelDropdown(this.value)" oninput="filterCpBcModelDropdown(this.value)">
+                  <div id="cpBcModelDropdownList" class="cp-bc-searchable-dropdown" style="display:none;"></div>
+                </div>
+              </div>
+
+              <!-- Pantone Code Searchable (Độc lập toàn bộ từ mapping) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="lbl_pantone_code_mapping">Pantone Code (Mapping):</span> <span style="color:#ef4444;">*</span></label>
+                <div class="cp-bc-searchable-box">
+                  <input type="text" id="cpBcFreePantoneInput" class="cp-bc-input" style="width:100%;" placeholder="🔍 Gõ Pantone Code..." data-i18n-placeholder="placeholder_type_pantone" autocomplete="off" onfocus="filterCpBcPantoneDropdown(this.value)" oninput="filterCpBcPantoneDropdown(this.value)">
+                  <div id="cpBcPantoneDropdownList" class="cp-bc-searchable-dropdown" style="display:none;"></div>
+                </div>
+              </div>
+
+              <!-- Separator / Màu ngăn -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_separator_col">Màu Ngăn / Separator (Cột E):</label>
+                <input type="text" id="cpBcFreeSepInput" class="cp-bc-input" style="width:100%;" placeholder="IN, OUT, -..." data-i18n-placeholder="placeholder_separator" list="cpBcFreeSepList">
+                <datalist id="cpBcFreeSepList"></datalist>
+              </div>
+            </div>
+
+            <!-- Hàng 2: Kích cỡ mẻ, Ca, Ngày SX, Định dạng mã in -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:14px;">
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size">Kích Cỡ Mẻ:</label>
+                <div style="display:flex; gap:16px; margin-top:8px;">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="radio" name="cpBcFreeBatchType" value="L" checked onchange="recalcCpBcFreeBags()">
+                    <strong style="color:#0284c7;">SIZE L</strong>
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="radio" name="cpBcFreeBatchType" value="S" onchange="recalcCpBcFreeBags()">
+                    <strong style="color:#7c3aed;">SIZE S</strong>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_work_shift">Ca Làm Việc:</label>
+                <select id="cpBcFreeShiftSelect" class="cp-bc-select" style="width:100%;">
+                  <option value="Ca A" data-i18n="opt_shift_a">Ca A</option>
+                  <option value="Ca B" data-i18n="opt_shift_b">Ca B</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_prod_date">Ngày Sản Xuất:</label>
+                <input type="date" id="cpBcFreeDate" class="cp-bc-input" style="width:100%;" value="${todayIso}">
+              </div>
+
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_code_format">Định Dạng Mã In:</label>
+                <div style="display:flex; gap:16px; margin-top:8px;">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="radio" name="cpBcFreeCodeFormat" value="BARCODE">
+                    <strong data-i18n="opt_barcode_1d">Mã Vạch 1D</strong>
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="radio" name="cpBcFreeCodeFormat" value="QR" checked>
+                    <strong style="color:#7c3aed;" data-i18n="opt_qr_2d">Mã QR 2D</strong>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hàng 3: Số Lượng Con Tem (mới), Số Lượng Mỗi Bao, Tổng Khối Lượng Sản Xuất (tính tự động hai chiều), Tóm tắt, Ghi chú -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; margin-bottom:14px;">
+              <!-- Số Lượng Con Tem (Tag Count) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="lbl_num_tags">Số Lượng Con Tem:</span> <span style="color:#ef4444;">*</span></label>
+                <input type="number" min="1" step="1" id="cpBcFreeNumTags" class="cp-bc-input" style="width:100%; font-weight:700;" placeholder="Nhập số tem..." data-i18n-placeholder="placeholder_num_tags" oninput="onCpBcNumTagsChange()">
+              </div>
+
+              <!-- Số Lượng Mỗi Bao (Kg/Bao) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="lbl_kg_per_bag">Số Lượng Mỗi Bao (Kg/Bao):</span> <span style="color:#ef4444;">*</span></label>
+                <input type="number" step="0.1" id="cpBcFreeKgPerBag" class="cp-bc-input" style="width:100%; font-weight:700;" value="70" placeholder="Nhập kg/bao..." data-i18n-placeholder="placeholder_kg_per_bag" oninput="onCpBcKgPerBagChange()">
+              </div>
+
+              <!-- Tổng Khối Lượng Sản Xuất (Kg) - Tự động tính -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="lbl_total_prod_weight_kg">Tổng Khối Lượng Sản Xuất (Kg):</span> <span style="color:#ef4444;">*</span></label>
+                <input type="number" step="0.1" id="cpBcFreeWeightKg" class="cp-bc-input" style="width:100%; font-weight:700;" placeholder="Tự động tính hoặc nhập kg..." data-i18n-placeholder="placeholder_total_kg" oninput="onCpBcWeightKgChange()">
+              </div>
+
+              <!-- Tóm Tắt Số Bao / Tem Tính Ra -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_calculated_bags">Tóm Tắt Số Bao / Tem:</label>
+                <div id="cpBcFreeBagsCalculated" style="padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; font-weight:800; color:#64748b; text-align:center; min-height:38px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; font-size:12.5px;" data-i18n="lbl_enter_kg_and_bag">Nhập số tem & kg/bao</div>
+              </div>
+
+              <!-- Ghi Chú Tem -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_tag_note">Ghi Chú Tem:</label>
+                <input type="text" id="cpBcFreeNoteInput" class="cp-bc-input" style="width:100%;" placeholder="Ghi chú in trên tem..." data-i18n-placeholder="placeholder_tag_note">
+              </div>
+            </div>
+
+            <!-- Nút Tạo Tem -->
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+              <button type="button" class="cp-bc-btn cp-bc-btn-primary" onclick="generateCpFreeBarcodeBatches()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="btn_generate_tags">Tạo Danh Sách Tem</span>
+              </button>
+            </div>
+
+            <!-- Bảng kết quả danh sách tem vừa tạo -->
+            <div id="cpBcGeneratedResultBox" style="display:none; margin-top:20px; padding-top:16px; border-top:1px solid #e2e8f0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+                <div style="font-weight:800; font-size:14px; color:#0f172a;" id="cpBcGeneratedCountText" data-i18n="lbl_generated_tags_title">Danh sách tem đã tạo</div>
+                <button type="button" class="cp-bc-btn cp-bc-btn-success" onclick="printCpGeneratedFreeBarcodes()">
+                  <i class="fa-solid fa-print"></i> <span data-i18n="btn_print_all_tags">In Toàn Bộ Tem Này</span>
+                </button>
+              </div>
+              <div class="cp-bc-table-wrap">
+                <table class="cp-bc-table">
+                  <thead>
+                    <tr>
+                      <th style="width:40px; text-align:center;" data-i18n="col_no">STT</th>
+                      <th data-i18n="col_barcode_id">Mã Tem (Barcode ID)</th>
+                      <th data-i18n="col_model">Model Code</th>
+                      <th data-i18n="col_pantone">Pantone Code</th>
+                      <th data-i18n="col_separator">Màu Ngăn</th>
+                      <th data-i18n="col_batch_size">Cỡ Mẻ</th>
+                      <th data-i18n="col_weight_kg">Khối Lượng</th>
+                      <th data-i18n="col_bag_no">Bao Số</th>
+                      <th style="text-align:center;" data-i18n="col_preview_code">Mã In (Preview)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cpBcGeneratedTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. TAB 2: HISTORY & REPRINT TAGS (TRA CỨU & IN LẠI TEM) -->
+        <div id="cpBcTabContentReprint" style="display:none;">
+          <!-- Filter Box (7 điều kiện lọc chuẩn xác) -->
+          <div style="background:#ffffff; border-radius:14px; border:1px solid #e2e8f0; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-magnifying-glass" style="color:#7c3aed;"></i>
+              <span data-i18n="lbl_reprint_title">Tra Cứu & In Lại Tem Đã Tạo</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:14px;">
+              <!-- 1. Ngày Sản Xuất (Calendar - Không cần nút All dates) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_search_date">Ngày Sản Xuất:</label>
+                <input type="date" id="cpBcReprintDate" class="cp-bc-input" style="width:100%;">
+              </div>
+
+              <!-- 2. Model Code Searchable (Không tự động search) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_model">Model Code:</label>
+                <div class="cp-bc-searchable-box">
+                  <input type="text" id="cpBcReprintModel" class="cp-bc-input" style="width:100%;" placeholder="🔍 Gõ Model Code..." data-i18n-placeholder="placeholder_type_model" autocomplete="off" onfocus="filterCpBcReprintModelDropdown(this.value)" oninput="filterCpBcReprintModelDropdown(this.value)">
+                  <div id="cpBcReprintModelDropdownList" class="cp-bc-searchable-dropdown" style="display:none;"></div>
+                </div>
+              </div>
+
+              <!-- 3. Pantone Code Searchable (Không tự động search) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_pantone">Pantone Code:</label>
+                <div class="cp-bc-searchable-box">
+                  <input type="text" id="cpBcReprintPantone" class="cp-bc-input" style="width:100%;" placeholder="🔍 Gõ Pantone Code..." data-i18n-placeholder="placeholder_type_pantone" autocomplete="off" onfocus="filterCpBcReprintPantoneDropdown(this.value)" oninput="filterCpBcReprintPantoneDropdown(this.value)">
+                  <div id="cpBcReprintPantoneDropdownList" class="cp-bc-searchable-dropdown" style="display:none;"></div>
+                </div>
+              </div>
+
+              <!-- 4. Separator -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_separator">Màu Ngăn / Separator:</label>
+                <input type="text" id="cpBcReprintSeparator" class="cp-bc-input" style="width:100%;" placeholder="Lọc Separator..." data-i18n-placeholder="placeholder_separator" list="cpBcFreeSepList">
+              </div>
+
+              <!-- 5. Cỡ Mẻ (Size) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size">Kích Cỡ Mẻ (Size):</label>
+                <select id="cpBcReprintSize" class="cp-bc-select" style="width:100%;">
+                  <option value="ALL" data-i18n="opt_all_sizes">-- Tất Cả Cỡ (All Sizes) --</option>
+                  <option value="L">SIZE L</option>
+                  <option value="S">SIZE S</option>
+                </select>
+              </div>
+
+              <!-- 6. Mã Tem (Barcode ID) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_barcode_id">Mã Tem (Barcode ID):</label>
+                <input type="text" id="cpBcReprintBarcodeId" class="cp-bc-input" style="width:100%; font-family:monospace;" placeholder="CP...">
+              </div>
+
+              <!-- 7. Trạng Thái (STATUS) -->
+              <div>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_status">Trạng Thái (STATUS):</label>
+                <select id="cpBcReprintStatus" class="cp-bc-select" style="width:100%; font-weight:700;">
+                  <option value="ALL" data-i18n="lbl_status_all">-- Tất Cả Trạng Thái --</option>
+                  <option value="PENDING" data-i18n="status_pending">Chờ SX / Chưa Quét (Pending)</option>
+                  <option value="SCANNED" data-i18n="status_scanned">Đã Quét / Hoàn Thành (Scanned)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+              <button type="button" class="cp-bc-btn cp-bc-btn-primary" onclick="searchCpBarcodeReprint()">
+                <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search_tags">Tìm Kiếm Tem</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bảng danh sách tem tìm được (History & Reprint Table) -->
+          <div style="background:#ffffff; border-radius:14px; border:1px solid #e2e8f0; padding:20px; margin-top:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+              <div style="font-size:15px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-list" style="color:#7c3aed;"></i>
+                <span data-i18n="lbl_reprint_list_title">Danh Sách Tem Mã Vạch (Reprint)</span>
+                <span id="cpBcReprintCountLabel" style="font-size:12px; font-weight:700; color:#64748b; margin-left:6px;">(0 tem)</span>
+              </div>
+              <button type="button" class="cp-bc-btn cp-bc-btn-success" id="cpBcBtnPrintReprint" onclick="printSelectedCpReprintTags()" disabled>
+                <i class="fa-solid fa-print"></i> <span data-i18n="btn_reprint_selected">In Lại Tem Đã Chọn</span> (<span id="cpBcReprintSelectedCount">0</span>)
+              </button>
+            </div>
+
+            <div class="cp-bc-table-wrap" style="max-height:500px; overflow-y:auto;">
+              <table class="cp-bc-table" id="cpBcReprintTable">
+                <thead>
+                  <tr>
+                    <th style="width:40px; text-align:center;">
+                      <input type="checkbox" id="cpBcReprintSelectAll" onchange="toggleSelectAllCpReprint(this.checked)">
+                    </th>
+                    <th style="width:40px; text-align:center;" data-i18n="col_no">STT</th>
+                    <th data-i18n="col_barcode_id">Mã Tem (Barcode ID)</th>
+                    <th data-i18n="col_prod_date">Ngày SX</th>
+                    <th data-i18n="col_work_shift">Ca</th>
+                    <th data-i18n="col_model">Model Code</th>
+                    <th data-i18n="col_pantone">Pantone Code</th>
+                    <th data-i18n="col_separator">Màu Ngăn</th>
+                    <th data-i18n="col_batch_size">Cỡ Mẻ</th>
+                    <th data-i18n="col_weight_kg">Khối Lượng</th>
+                    <th style="text-align:center;" data-i18n="col_status">Trạng Thái</th>
+                    <th style="text-align:center;" data-i18n="col_actions">Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody id="cpBcReprintTableBody">
+                  <tr>
+                    <td colspan="12" style="padding:28px; color:#94a3b8; text-align:center;">
+                      <i class="fa-solid fa-magnifying-glass me-2" style="color:#7c3aed;"></i>
+                      <span data-i18n="msg_unscanned_hint">Vui lòng chọn điều kiện lọc và bấm "Tìm Kiếm Tem" để xem dữ liệu.</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    applyCpBcTranslations(main);
+  }
+
+  /* ============================================================
+     TAB SWITCHING
+     ============================================================ */
+  function switchCpBcTab(tab) {
+    cpBcState.activeTab = tab;
+    var btnGen = document.getElementById('cpBcTabBtnGen');
+    var btnReprint = document.getElementById('cpBcTabBtnReprint');
+    var contentGen = document.getElementById('cpBcTabContentGen');
+    var contentReprint = document.getElementById('cpBcTabContentReprint');
+
+    if (tab === 'generate') {
+      if (btnGen) btnGen.classList.add('active');
+      if (btnReprint) btnReprint.classList.remove('active');
+      if (contentGen) contentGen.style.display = 'block';
+      if (contentReprint) contentReprint.style.display = 'none';
+    } else {
+      if (btnGen) btnGen.classList.remove('active');
+      if (btnReprint) btnReprint.classList.add('active');
+      if (contentGen) contentGen.style.display = 'none';
+      if (contentReprint) contentReprint.style.display = 'block';
+      if (!cpBcState.reprintList || cpBcState.reprintList.length === 0) {
+        searchCpBarcodeReprint();
+      }
+    }
+  }
+
+  /* ============================================================
+     LOAD MAPPING & INIT
+     ============================================================ */
+  function loadCpBarcodeData() {
+    loadCpBcMappingData();
+    recalcCpBcFreeBags();
+  }
+
+  function loadCpBcMappingData() {
+    if (cpBcState.mappingLoaded) return;
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || localStorage.getItem('sessionToken') || '');
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      console.warn('google.script.run không khả dụng');
+      return;
+    }
+    showCpBcLoading(true, cpBcTr('msg_loading_mapping', 'Đang tải dữ liệu Mapping (Model, Pantone, Separator)...'));
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showCpBcLoading(false);
+        if (res && res.status) {
+          var d = res.data || res;
+          cpBcState.mappingData = {
+            models: d.models || d.modelCode || res.models || [],
+            pantones: d.pantones || d.pantoneCode || res.pantones || [],
+            separators: d.separators || d.separator || res.separators || [],
+            pairs: d.pairs || res.pairs || []
+          };
+          cpBcState.mappingLoaded = true;
+
+          var dl = document.getElementById('cpBcFreeSepList');
+          if (dl) {
+            dl.innerHTML = '';
+            (cpBcState.mappingData.separators || []).forEach(function(s) {
+              var opt = document.createElement('option');
+              opt.value = s;
+              dl.appendChild(opt);
+            });
+          }
+        }
+      })
+      .withFailureHandler(function(err) {
+        showCpBcLoading(false);
+        console.warn('Lỗi API getCpMappingOptions:', err);
+      })
+      .getCpMappingOptions(token);
+  }
+
+  /* ============================================================
+     TÍNH TOÁN HAI CHIỀU: SỐ LƯỢNG CON TEM & TỔNG KHỐI LƯỢNG (KG)
+     ============================================================ */
+  function onCpBcNumTagsChange() {
+    var nInp = document.getElementById('cpBcFreeNumTags');
+    var bInp = document.getElementById('cpBcFreeKgPerBag');
+    var wInp = document.getElementById('cpBcFreeWeightKg');
+    var num = Number(nInp ? nInp.value : 0) || 0;
+    var kgPerBag = Number(bInp ? bInp.value : 0) || 0;
+
+    if (num > 0 && kgPerBag > 0) {
+      var totalKg = Math.round(num * kgPerBag * 100) / 100;
+      if (wInp) wInp.value = totalKg;
+    }
+    recalcCpBcFreeBags();
+  }
+
+  function onCpBcKgPerBagChange() {
+    var nInp = document.getElementById('cpBcFreeNumTags');
+    var bInp = document.getElementById('cpBcFreeKgPerBag');
+    var wInp = document.getElementById('cpBcFreeWeightKg');
+    var num = Number(nInp ? nInp.value : 0) || 0;
+    var kgPerBag = Number(bInp ? bInp.value : 0) || 0;
+
+    if (num > 0 && kgPerBag > 0) {
+      var totalKg = Math.round(num * kgPerBag * 100) / 100;
+      if (wInp) wInp.value = totalKg;
+    } else if (wInp && Number(wInp.value) > 0 && kgPerBag > 0) {
+      var curKg = Number(wInp.value);
+      var calcTags = Math.ceil(curKg / kgPerBag);
+      if (nInp) nInp.value = calcTags;
+    }
+    recalcCpBcFreeBags();
+  }
+
+  function onCpBcWeightKgChange() {
+    var nInp = document.getElementById('cpBcFreeNumTags');
+    var bInp = document.getElementById('cpBcFreeKgPerBag');
+    var wInp = document.getElementById('cpBcFreeWeightKg');
+    var totalKg = Number(wInp ? wInp.value : 0) || 0;
+    var kgPerBag = Number(bInp ? bInp.value : 0) || 0;
+
+    if (totalKg > 0 && kgPerBag > 0) {
+      var calcTags = Math.ceil(totalKg / kgPerBag);
+      if (nInp) nInp.value = calcTags;
+    }
+    recalcCpBcFreeBags();
+  }
+
+  function recalcCpBcFreeBags() {
+    var wInp = document.getElementById('cpBcFreeWeightKg');
+    var bInp = document.getElementById('cpBcFreeKgPerBag');
+    var nInp = document.getElementById('cpBcFreeNumTags');
+    var totalKg = Number(wInp ? wInp.value : 0) || 0;
+    var kgPerBag = Number(bInp ? bInp.value : 0) || 0;
+    var calcEl = document.getElementById('cpBcFreeBagsCalculated');
+    if (!calcEl) return;
+
+    if (totalKg <= 0 || kgPerBag <= 0) {
+      calcEl.classList.remove('has-result');
+      calcEl.textContent = cpBcTr('lbl_enter_kg_and_bag', 'Nhập số tem & kg/bao');
+      return;
+    }
+
+    var fullBags = Math.floor(totalKg / kgPerBag);
+    var oddKg = Math.round((totalKg - fullBags * kgPerBag) * 10) / 10;
+    var totalBags = fullBags + (oddKg > 0 ? 1 : 0);
+
+    // Đồng bộ ngược lại số lượng con tem nếu chưa có
+    if (nInp && (!nInp.value || Number(nInp.value) <= 0)) {
+      nInp.value = totalBags;
+    }
+
+    calcEl.classList.add('has-result');
+    var bagTxt = cpBcTr('col_bag_no', 'bao');
+    if (oddKg > 0) {
+      calcEl.textContent = `${totalBags} ${bagTxt} (${fullBags} x ${kgPerBag}kg + 1 x ${oddKg}kg = ${totalKg}kg)`;
+    } else {
+      calcEl.textContent = `${totalBags} ${bagTxt} (${totalBags} x ${kgPerBag}kg = ${totalKg}kg)`;
+    }
+  }
+
+  /* ============================================================
+     SEARCHABLE DROPDOWNS: GENERATE TAB
+     ============================================================ */
+  function filterCpBcModelDropdown(val) {
+    var d = document.getElementById('cpBcModelDropdownList');
+    if (!d) return;
+    var q = (val || '').trim().toLowerCase();
+    var models = (cpBcState.mappingData.models || []);
+    var filtered = models.filter(function(m) { return !q || m.toLowerCase().indexOf(q) !== -1; });
+
+    if (filtered.length === 0) {
+      d.innerHTML = '<div style="padding:8px 12px; color:#94a3b8; font-size:12px;">Không tìm thấy model nào. Bạn có thể tự gõ.</div>';
+      d.style.display = 'block';
+      return;
+    }
+
+    var html = '';
+    filtered.slice(0, 50).forEach(function(m) {
+      html += `<div class="cp-bc-searchable-item" onclick="selectCpBcModel('${m}')">${m}</div>`;
+    });
+    d.innerHTML = html;
+    d.style.display = 'block';
+  }
+
+  function selectCpBcModel(model) {
+    var inp = document.getElementById('cpBcFreeModelInput');
+    if (inp) inp.value = model;
+    var d = document.getElementById('cpBcModelDropdownList');
+    if (d) d.style.display = 'none';
+  }
+
+  function filterCpBcPantoneDropdown(val) {
+    var d = document.getElementById('cpBcPantoneDropdownList');
+    if (!d) return;
+    var q = (val || '').trim().toLowerCase();
+    var pantones = (cpBcState.mappingData.pantones || []);
+    var filtered = pantones.filter(function(p) { return !q || p.toLowerCase().indexOf(q) !== -1; });
+
+    if (filtered.length === 0) {
+      d.innerHTML = '<div style="padding:8px 12px; color:#94a3b8; font-size:12px;">Không tìm thấy màu pantone nào. Bạn có thể tự gõ.</div>';
+      d.style.display = 'block';
+      return;
+    }
+
+    var html = '';
+    filtered.slice(0, 80).forEach(function(p) {
+      html += `<div class="cp-bc-searchable-item" onclick="selectCpBcPantone('${p}')">${p}</div>`;
+    });
+    d.innerHTML = html;
+    d.style.display = 'block';
+  }
+
+  function selectCpBcPantone(pantone) {
+    var inp = document.getElementById('cpBcFreePantoneInput');
+    if (inp) inp.value = pantone;
+    var d = document.getElementById('cpBcPantoneDropdownList');
+    if (d) d.style.display = 'none';
+  }
+
+  /* ============================================================
+     SEARCHABLE DROPDOWNS: REPRINT TAB
+     ============================================================ */
+  function filterCpBcReprintModelDropdown(val) {
+    var d = document.getElementById('cpBcReprintModelDropdownList');
+    if (!d) return;
+    var q = (val || '').trim().toLowerCase();
+    var models = (cpBcState.mappingData.models || []);
+    var filtered = models.filter(function(m) { return !q || m.toLowerCase().indexOf(q) !== -1; });
+
+    if (filtered.length === 0) {
+      d.innerHTML = '<div style="padding:8px 12px; color:#94a3b8; font-size:12px;">Không tìm thấy model nào. Bạn có thể tự gõ.</div>';
+      d.style.display = 'block';
+      return;
+    }
+
+    var html = '<div class="cp-bc-searchable-item" style="font-weight:700; color:#7c3aed;" onclick="selectCpBcReprintModel(\'\')">-- Tất Cả Model --</div>';
+    filtered.slice(0, 50).forEach(function(m) {
+      html += `<div class="cp-bc-searchable-item" onclick="selectCpBcReprintModel('${m}')">${m}</div>`;
+    });
+    d.innerHTML = html;
+    d.style.display = 'block';
+  }
+
+  function selectCpBcReprintModel(model) {
+    var inp = document.getElementById('cpBcReprintModel');
+    if (inp) inp.value = model;
+    var d = document.getElementById('cpBcReprintModelDropdownList');
+    if (d) d.style.display = 'none';
+  }
+
+  function filterCpBcReprintPantoneDropdown(val) {
+    var d = document.getElementById('cpBcReprintPantoneDropdownList');
+    if (!d) return;
+    var q = (val || '').trim().toLowerCase();
+    var pantones = (cpBcState.mappingData.pantones || []);
+    var filtered = pantones.filter(function(p) { return !q || p.toLowerCase().indexOf(q) !== -1; });
+
+    if (filtered.length === 0) {
+      d.innerHTML = '<div style="padding:8px 12px; color:#94a3b8; font-size:12px;">Không tìm thấy màu pantone nào. Bạn có thể tự gõ.</div>';
+      d.style.display = 'block';
+      return;
+    }
+
+    var html = '<div class="cp-bc-searchable-item" style="font-weight:700; color:#7c3aed;" onclick="selectCpBcReprintPantone(\'\')">-- Tất Cả Pantone --</div>';
+    filtered.slice(0, 80).forEach(function(p) {
+      html += `<div class="cp-bc-searchable-item" onclick="selectCpBcReprintPantone('${p}')">${p}</div>`;
+    });
+    d.innerHTML = html;
+    d.style.display = 'block';
+  }
+
+  function selectCpBcReprintPantone(pantone) {
+    var inp = document.getElementById('cpBcReprintPantone');
+    if (inp) inp.value = pantone;
+    var d = document.getElementById('cpBcReprintPantoneDropdownList');
+    if (d) d.style.display = 'none';
+  }
+
+  // Đóng dropdown khi click ngoài
+  document.addEventListener('click', function(e) {
+    var d1 = document.getElementById('cpBcModelDropdownList');
+    var mInp = document.getElementById('cpBcFreeModelInput');
+    if (d1 && !e.target.closest('#cpBcModelDropdownList') && e.target !== mInp) {
+      d1.style.display = 'none';
+    }
+
+    var d2 = document.getElementById('cpBcPantoneDropdownList');
+    var pInp = document.getElementById('cpBcFreePantoneInput');
+    if (d2 && !e.target.closest('#cpBcPantoneDropdownList') && e.target !== pInp) {
+      d2.style.display = 'none';
+    }
+
+    var d3 = document.getElementById('cpBcReprintModelDropdownList');
+    var rmInp = document.getElementById('cpBcReprintModel');
+    if (d3 && !e.target.closest('#cpBcReprintModelDropdownList') && e.target !== rmInp) {
+      d3.style.display = 'none';
+    }
+
+    var d4 = document.getElementById('cpBcReprintPantoneDropdownList');
+    var rpInp = document.getElementById('cpBcReprintPantone');
+    if (d4 && !e.target.closest('#cpBcReprintPantoneDropdownList') && e.target !== rpInp) {
+      d4.style.display = 'none';
+    }
+  });
+
+  /* ============================================================
+     RENDER BARCODE & QR CODE PREVIEW HELPERS
+     ============================================================ */
+  function generateBarcodeSvgMarkup(barcodeText, options) {
+    if (!barcodeText) return '';
+    options = options || {};
+    var w = options.width || 1.9;
+    var h = options.height || 55;
+    var fSize = options.fontSize || 12;
+    var margin = (options.margin !== undefined) ? options.margin : 4;
+    try {
+      if (window.JsBarcode) {
+        var svg = document.createElementNS("http\x2F\x2Fwww.w3.org\x2F2000\x2Fsvg", "svg");
+        JsBarcode(svg, String(barcodeText), {
+          format: 'CODE128',
+          width: w,
+          height: h,
+          displayValue: true,
+          fontSize: fSize,
+          font: 'monospace',
+          fontOptions: 'bold',
+          textMargin: 3,
+          margin: margin
+        });
+        return svg.outerHTML;
+      }
+    } catch(e) {
+      console.error("Lỗi JsBarcode: ", e);
+    }
+    return '<div style="font-family:monospace; font-weight:800; font-size:12px; padding:4px;">' + barcodeText + '</div>';
+  }
+
+  function generateQrCodeDataUrl(qrText, size) {
+    if (!qrText) return '';
+    size = size || 180;
+    try {
+      if (window.QRCode) {
+        var temp = document.createElement('div');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        temp.style.top = '-9999px';
+        temp.style.width = (size + 20) + 'px';
+        temp.style.height = (size + 20) + 'px';
+        temp.style.visibility = 'hidden';
+        document.body.appendChild(temp);
+
+        new QRCode(temp, {
+          text: String(qrText),
+          width: size,
+          height: size,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+
+        var canvas = temp.querySelector('canvas');
+        var img = temp.querySelector('img');
+        var dataUrl = '';
+        if (canvas && typeof canvas.toDataURL === 'function') {
+          dataUrl = canvas.toDataURL('image/png');
+        } else if (img && img.src && img.src.indexOf('data:image') === 0) {
+          dataUrl = img.src;
+        }
+
+        if (temp.parentNode) document.body.removeChild(temp);
+        if (dataUrl) return dataUrl;
+      }
+    } catch(e) {
+      console.error("Lỗi tạo QRCode data URL: ", e);
+    }
+    return '';
+  }
+
+  /* ============================================================
+     GENERATE BARCODES (FREE MODE)
+     ============================================================ */
+  function generateCpFreeBarcodeBatches() {
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || localStorage.getItem('sessionToken') || '');
+    var model = (document.getElementById('cpBcFreeModelInput') ? document.getElementById('cpBcFreeModelInput').value : '').trim();
+    var pantone = (document.getElementById('cpBcFreePantoneInput') ? document.getElementById('cpBcFreePantoneInput').value : '').trim();
+    var separator = (document.getElementById('cpBcFreeSepInput') ? document.getElementById('cpBcFreeSepInput').value : '').trim();
+    var date = (document.getElementById('cpBcFreeDate') ? document.getElementById('cpBcFreeDate').value : '');
+    var shift = (document.getElementById('cpBcFreeShiftSelect') ? document.getElementById('cpBcFreeShiftSelect').value : 'Ca A');
+    var batchType = document.querySelector('input[name="cpBcFreeBatchType"]:checked') ? document.querySelector('input[name="cpBcFreeBatchType"]:checked').value : 'L';
+    var codeFormat = document.querySelector('input[name="cpBcFreeCodeFormat"]:checked') ? document.querySelector('input[name="cpBcFreeCodeFormat"]:checked').value : 'BARCODE';
+    var numTags = Number(document.getElementById('cpBcFreeNumTags') ? document.getElementById('cpBcFreeNumTags').value : 0) || 0;
+    var kgPerBag = Number(document.getElementById('cpBcFreeKgPerBag') ? document.getElementById('cpBcFreeKgPerBag').value : 0) || 0;
+    var totalKg = Number(document.getElementById('cpBcFreeWeightKg') ? document.getElementById('cpBcFreeWeightKg').value : 0) || 0;
+    var note = (document.getElementById('cpBcFreeNoteInput') ? document.getElementById('cpBcFreeNoteInput').value : '').trim();
+
+    if (!model) {
+      alert(cpBcTr('msg_enter_model_code', 'Vui lòng nhập Model Code.'));
+      return;
+    }
+
+    // Validation Model Code trong Free Barcode
+    var validBcModels = (cpBcState.mappingData && cpBcState.mappingData.models) || [];
+    if (validBcModels.length > 0) {
+      var matchedBcM = validBcModels.find(function(m) { return m.toUpperCase() === model.toUpperCase(); });
+      if (!matchedBcM) {
+        alert(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+        var mEl = document.getElementById('cpBcFreeModelInput'); if (mEl) mEl.focus();
+        return;
+      }
+      model = matchedBcM;
+    }
+
+    // Validation Pantone Code trong Free Barcode
+    if (pantone) {
+      var validBcPantones = (cpBcState.mappingData && cpBcState.mappingData.pantones) || [];
+      if (validBcPantones.length > 0) {
+        var matchedBcP = validBcPantones.find(function(p) { return p.toUpperCase() === pantone.toUpperCase(); });
+        if (!matchedBcP) {
+          alert(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+          var pEl = document.getElementById('cpBcFreePantoneInput'); if (pEl) pEl.focus();
+          return;
+        }
+        pantone = matchedBcP;
+      }
+    }
+    if (kgPerBag <= 0) {
+      alert(cpBcTr('msg_enter_kg_per_bag', 'Vui lòng nhập số lượng mỗi bao (Kg/bao) > 0 kg.'));
+      return;
+    }
+    if (totalKg <= 0 && numTags > 0) {
+      totalKg = Math.round(numTags * kgPerBag * 100) / 100;
+      if (document.getElementById('cpBcFreeWeightKg')) document.getElementById('cpBcFreeWeightKg').value = totalKg;
+    }
+    if (totalKg <= 0) {
+      alert(cpBcTr('msg_enter_total_kg', 'Vui lòng nhập tổng khối lượng sản xuất > 0 kg.'));
+      return;
+    }
+
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      alert('Không thể kết nối máy chủ Google Script.');
+      return;
+    }
+
+    showCpBcProcessing(cpBcTr('msg_generating_barcodes', 'Đang tạo danh sách tem mã vạch...'));
+
+    var payload = {
+      modelCode: model,
+      pantoneCode: pantone,
+      separator: separator,
+      prodDate: date,
+      shift: shift,
+      batchType: batchType,
+      codeFormat: codeFormat,
+      codeType: codeFormat,
+      totalWeightKg: totalKg,
+      totalKg: totalKg,
+      kgPerBag: kgPerBag,
+      labelQty: numTags > 0 ? numTags : Math.ceil(totalKg / kgPerBag),
+      note: note
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hideCpBcProcessing();
+        if (res && res.status) {
+          cpBcState.generatedFreeBarcodes = res.barcodes || [];
+          renderCpGeneratedFreeBarcodesTable();
+          // Cập nhật lại số tem và tổng kg nếu có
+          if (res.calcInfo && res.calcInfo.totalBags) {
+            var nInp = document.getElementById('cpBcFreeNumTags');
+            if (nInp) nInp.value = res.calcInfo.totalBags;
+          }
+        } else {
+          alert(cpBcTr('msg_create_tag_error', 'Lỗi tạo tem: ') + (res ? res.message : 'Không xác định'));
+        }
+      })
+      .withFailureHandler(function(err) {
+        hideCpBcProcessing();
+        alert("Lỗi: " + err.message);
+      })
+      .generateCpFreeBarcodeBatches(token, payload);
+  }
+
+  function renderCpGeneratedFreeBarcodesTable() {
+    var box = document.getElementById('cpBcGeneratedResultBox');
+    var tbody = document.getElementById('cpBcGeneratedTableBody');
+    var countTxt = document.getElementById('cpBcGeneratedCountText');
+    if (!box || !tbody) return;
+
+    var list = cpBcState.generatedFreeBarcodes || [];
+    if (list.length === 0) {
+      box.style.display = 'none';
+      return;
+    }
+
+    var countTpl = cpBcTr('lbl_generated_tags_count', 'Danh sách {count} tem đã tạo thành công');
+    if (countTxt) countTxt.textContent = countTpl.replace('{count}', list.length);
+    tbody.innerHTML = '';
+
+    var bagWord = cpBcTr('col_bag_no', 'Bao');
+    list.forEach(function(b, idx) {
+      var tr = document.createElement('tr');
+      var codeHtml = '';
+      var isQr = (b.codeFormat === 'QR' || b.codeType === 'QR');
+      var codeVal = b.barcodeId || b.barcode || '';
+      if (isQr) {
+        var qrUrl = generateQrCodeDataUrl(b.qrData || codeVal, 80);
+        codeHtml = qrUrl ? `<img src="${qrUrl}" style="width:42px; height:42px; image-rendering:pixelated;">` : '<span>QR</span>';
+      } else {
+        codeHtml = generateBarcodeSvgMarkup(codeVal, { width: 1.2, height: 32, fontSize: 9 });
+      }
+
+      var bType = b.batchType || 'L';
+      var badgeClass = (bType === 'L') ? 'cp-bc-badge-size-l' : 'cp-bc-badge-size-s';
+
+      tr.innerHTML = `
+        <td style="text-align:center;">${idx + 1}</td>
+        <td><strong style="font-family:monospace; color:#7c3aed;">${codeVal}</strong></td>
+        <td><strong>${b.modelCode}</strong></td>
+        <td>${b.pantoneCode || '-'}</td>
+        <td>${b.separator || '-'}</td>
+        <td><span class="${badgeClass}">SIZE ${bType}</span></td>
+        <td style="font-weight:700; color:#059669;">${(b.bagWeightKg !== undefined && b.bagWeightKg !== null) ? b.bagWeightKg : (b.weightKg || '-')} kg</td>
+        <td>${bagWord} ${b.bagIndex || b.bagNo || (idx + 1)} / ${b.totalBags || list.length}</td>
+        <td style="text-align:center;">${codeHtml}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    box.style.display = 'block';
+  }
+
+  function printCpGeneratedFreeBarcodes() {
+    var list = cpBcState.generatedFreeBarcodes || [];
+    if (list.length === 0) {
+      alert(cpBcTr('msg_no_tags_to_print', 'Chưa có tem nào để in.'));
+      return;
+    }
+    printCpBarcodesListDirectly(list);
+  }
+
+  /* ============================================================
+     HISTORY & REPRINT TAGS LOGIC
+     ============================================================ */
+  function searchCpBarcodeReprint() {
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || localStorage.getItem('sessionToken') || '');
+    var filterDate = document.getElementById('cpBcReprintDate') ? document.getElementById('cpBcReprintDate').value : '';
+    var filterModel = document.getElementById('cpBcReprintModel') ? document.getElementById('cpBcReprintModel').value.trim() : '';
+    var filterPantone = document.getElementById('cpBcReprintPantone') ? document.getElementById('cpBcReprintPantone').value.trim() : '';
+    var filterSep = document.getElementById('cpBcReprintSeparator') ? document.getElementById('cpBcReprintSeparator').value.trim() : '';
+    var filterSize = document.getElementById('cpBcReprintSize') ? document.getElementById('cpBcReprintSize').value : 'ALL';
+    var filterBarcodeId = document.getElementById('cpBcReprintBarcodeId') ? document.getElementById('cpBcReprintBarcodeId').value.trim() : '';
+    var filterStatus = document.getElementById('cpBcReprintStatus') ? document.getElementById('cpBcReprintStatus').value : 'ALL';
+
+    // Validation trước khi search: nếu nhập Model/Pantone thì phải hợp lệ
+    if (filterModel) {
+      var bcModels = (cpBcState.mappingData && cpBcState.mappingData.models) || [];
+      if (bcModels.length > 0) {
+        var matchedM = bcModels.find(function(m) { return m.toUpperCase() === filterModel.toUpperCase(); });
+        if (!matchedM) {
+          alert(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+          var mInp = document.getElementById('cpBcReprintModel'); if (mInp) mInp.focus();
+          return;
+        }
+        filterModel = matchedM;
+      }
+    }
+    if (filterPantone) {
+      var bcPantones = (cpBcState.mappingData && cpBcState.mappingData.pantones) || [];
+      if (bcPantones.length > 0) {
+        var matchedP = bcPantones.find(function(p) { return p.toUpperCase() === filterPantone.toUpperCase(); });
+        if (!matchedP) {
+          alert(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+          var pInp = document.getElementById('cpBcReprintPantone'); if (pInp) pInp.focus();
+          return;
+        }
+        filterPantone = matchedP;
+      }
+    }
+
+    var tbody = document.getElementById('cpBcReprintTableBody');
+    var loadingMsg = cpBcTr('msg_searching_tags', 'Đang tìm kiếm tem mã vạch...');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="12" style="padding:28px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin me-2" style="color:#7c3aed;"></i> ${loadingMsg}</td></tr>`;
+
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      if (tbody) tbody.innerHTML = `<tr><td colspan="12" style="padding:24px; color:#ef4444; text-align:center;">Môi trường thử nghiệm - không có kết nối google.script.run</td></tr>`;
+      return;
+    }
+
+    showCpBcLoading(true, loadingMsg);
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showCpBcLoading(false);
+        var badge = document.getElementById('cpBcDbBadge');
+        if (badge) {
+          badge.innerHTML = '<i class="fa-solid fa-database"></i> <span>Nguồn: Supabase Cloud</span>';
+          badge.style.background = 'rgba(59,130,246,0.15)';
+          badge.style.color = '#3b82f6';
+          badge.style.border = '1px solid rgba(59,130,246,0.3)';
+        }
+        if (res && res.status) {
+          var list = res.list || (res.data && (res.data.barcodes || res.data.list)) || res.barcodes || [];
+          cpBcState.reprintList = list;
+          renderCpReprintTable(list);
+        } else {
+          if (tbody) tbody.innerHTML = `<tr><td colspan="12" style="padding:24px; color:#ef4444; text-align:center;">${(res && res.message) || 'Lỗi tải danh sách'}</td></tr>`;
+        }
+      })
+      .withFailureHandler(function(err) {
+        showCpBcLoading(false);
+        if (tbody) tbody.innerHTML = `<tr><td colspan="12" style="padding:24px; color:#ef4444; text-align:center;">Lỗi: ${err.message}</td></tr>`;
+      })
+      .searchCpBarcodeLogs(token, {
+        filterDate: filterDate,
+        modelCode: filterModel,
+        pantoneCode: filterPantone,
+        separator: filterSep,
+        size: filterSize,
+        barcodeId: filterBarcodeId,
+        status: filterStatus
+      });
+  }
+
+  function triggerSyncCpToSupabase(btn) {
+    if (!confirm('Bạn có muốn đồng bộ toàn bộ dữ liệu Raw Material Production (5 bảng CP) từ Google Sheets sang Supabase Cloud không?')) {
+      return;
+    }
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || localStorage.getItem('sessionToken') || '');
+    var origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang đồng bộ...</span>';
+    }
+    if (typeof showToast === 'function') {
+      showToast('Đang đồng bộ 5 bảng CP Production sang Supabase Cloud...', 'info');
+    }
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+        if (res && res.status) {
+          if (typeof showToast === 'function') showToast(res.message || 'Đồng bộ Supabase thành công!', 'success');
+          loadCpBarcodeData();
+          if (typeof searchCpBarcodeReprint === 'function') searchCpBarcodeReprint();
+        } else {
+          if (typeof showToast === 'function') showToast((res && res.message) || 'Đồng bộ thất bại', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+        if (typeof showToast === 'function') showToast('Lỗi: ' + (err.message || err), 'error');
+      })
+      .syncCpProductionToSupabaseApi(token);
+  }
+
+  function renderCpReprintTable(list) {
+    var tbody = document.getElementById('cpBcReprintTableBody');
+    var countLabel = document.getElementById('cpBcReprintCountLabel');
+    var chkAll = document.getElementById('cpBcReprintSelectAll');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    cpBcState.selectedReprintIds.clear();
+    if (chkAll) chkAll.checked = false;
+
+    if (countLabel) countLabel.textContent = `(${list ? list.length : 0} tem)`;
+
+    if (!list || list.length === 0) {
+      var noTagMsg = cpBcTr('msg_no_tags_found', 'Không tìm thấy tem nào phù hợp điều kiện lọc.');
+      tbody.innerHTML = `<tr><td colspan="12" style="padding:28px; color:#94a3b8; text-align:center;">${noTagMsg}</td></tr>`;
+      updateCpReprintSelectedCount();
+      return;
+    }
+
+    var printBtnLabel = cpBcTr('btn_print_tag', 'In Tem');
+    list.forEach(function(b, idx) {
+      var tr = document.createElement('tr');
+      var bId = b.barcodeId || b.barcode || '';
+      var bType = b.batchType || 'L';
+      var badgeClass = (bType === 'L') ? 'cp-bc-badge-size-l' : 'cp-bc-badge-size-s';
+
+      var isScanned = (b.scanStatus === 'SCANNED' || b.scanStatus === 'COMPLETED');
+      var statusBadge = isScanned
+        ? `<span class="cp-bc-badge-scanned"><i class="fa-solid fa-circle-check"></i> Scanned</span>`
+        : `<span class="cp-bc-badge-pending"><i class="fa-solid fa-clock"></i> Pending</span>`;
+
+      tr.innerHTML = `
+        <td style="text-align:center;">
+          <input type="checkbox" class="cp-bc-chk-reprint" data-id="${bId}" onchange="toggleSingleCpReprint('${bId}', this.checked)">
+        </td>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td><strong style="font-family:monospace; color:#7c3aed;">${bId}</strong></td>
+        <td>${b.prodDate || '-'}</td>
+        <td>${b.shift || 'Ca A'}</td>
+        <td><strong>${b.modelCode || '-'}</strong></td>
+        <td>${b.pantoneCode || '-'}</td>
+        <td>${b.separator || '-'}</td>
+        <td><span class="${badgeClass}">SIZE ${bType}</span></td>
+        <td style="color:#059669; font-weight:700;">${b.bagWeightKg || b.weightKg || 70} kg</td>
+        <td style="text-align:center;">${statusBadge}</td>
+        <td style="text-align:center;">
+          <button type="button" class="cp-bc-btn cp-bc-btn-outline" style="padding:3px 8px; font-size:11px;" onclick="printSingleCpReprintTag('${bId}')">
+            <i class="fa-solid fa-print"></i> ${printBtnLabel}
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    updateCpReprintSelectedCount();
+  }
+
+  function toggleSingleCpReprint(barcodeId, checked) {
+    if (checked) {
+      cpBcState.selectedReprintIds.add(barcodeId);
+    } else {
+      cpBcState.selectedReprintIds.delete(barcodeId);
+    }
+    updateCpReprintSelectedCount();
+  }
+
+  function toggleSelectAllCpReprint(checked) {
+    var checkboxes = document.querySelectorAll('.cp-bc-chk-reprint');
+    checkboxes.forEach(function(cb) {
+      cb.checked = checked;
+      var id = cb.getAttribute('data-id');
+      if (id) {
+        if (checked) cpBcState.selectedReprintIds.add(id);
+        else cpBcState.selectedReprintIds.delete(id);
+      }
+    });
+    updateCpReprintSelectedCount();
+  }
+
+  function updateCpReprintSelectedCount() {
+    var count = cpBcState.selectedReprintIds.size;
+    var countSpan = document.getElementById('cpBcReprintSelectedCount');
+    var btn = document.getElementById('cpBcBtnPrintReprint');
+    if (countSpan) countSpan.textContent = count;
+    if (btn) btn.disabled = (count === 0);
+
+    // Kiểm tra checkbox Select All
+    var totalChk = document.querySelectorAll('.cp-bc-chk-reprint').length;
+    var chkAll = document.getElementById('cpBcReprintSelectAll');
+    if (chkAll) {
+      chkAll.checked = (totalChk > 0 && count === totalChk);
+    }
+  }
+
+  function printSelectedCpReprintTags() {
+    if (cpBcState.selectedReprintIds.size === 0) {
+      alert(cpBcTr('msg_select_at_least_one_tag', 'Vui lòng tích chọn ít nhất 1 tem để in lại.'));
+      return;
+    }
+
+    var selectedList = (cpBcState.reprintList || []).filter(function(b) {
+      var id = b.barcodeId || b.barcode;
+      return cpBcState.selectedReprintIds.has(id);
+    });
+
+    if (selectedList.length === 0) {
+      alert(cpBcTr('msg_no_tags_to_print', 'Chưa có tem nào để in.'));
+      return;
+    }
+
+    printCpBarcodesListDirectly(selectedList);
+  }
+
+  function printSingleCpReprintTag(barcodeId) {
+    var b = (cpBcState.reprintList || []).find(function(item) {
+      return (item.barcodeId === barcodeId || item.barcode === barcodeId);
+    });
+    if (!b) return;
+    printCpBarcodesListDirectly([b]);
+  }
+
+  /* ============================================================
+     CORPORATE A4 PRINT ENGINE FOR COMPOUND TAGS
+     ============================================================ */
+  function printCpBarcodesListDirectly(list) {
+    var iframe = document.getElementById('cpBcHiddenIframe');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'cpBcHiddenIframe';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = 'none';
+      iframe.style.visibility = 'hidden';
+      document.body.appendChild(iframe);
+    }
+
+    var tagsHtml = '';
+    list.forEach(function(b) {
+      var isQr = (b.codeFormat === 'QR' || b.codeType === 'QR');
+      var codeVal = b.barcodeId || b.barcode || '';
+      var codePreview = '';
+
+      if (isQr) {
+        var qrDataUrl = generateQrCodeDataUrl(b.qrData || codeVal, 200);
+        codePreview = qrDataUrl
+          ? `<img src="${qrDataUrl}" class="tag-qr-img" alt="QR Code">`
+          : `<div style="font-weight:bold; font-size:12px;">${codeVal}</div>`;
+      } else {
+        codePreview = generateBarcodeSvgMarkup(codeVal, { width: 1.9, height: 55, fontSize: 12 });
+      }
+
+      var bType = b.batchType || 'L';
+      var weightVal = (b.bagWeightKg !== undefined && b.bagWeightKg !== null && b.bagWeightKg !== '') ? b.bagWeightKg : (b.weightKg || '');
+      var bagIdx = b.bagIndex || b.bagNo || 1;
+      var totBags = b.totalBags || 1;
+
+      tagsHtml += `
+        <div class="tag-card">
+          <div class="tag-header">
+            <span class="tag-header-title">YUSUNG COMPOUND MANUFACTURING</span>
+            <span class="tag-header-type">SIZE ${bType}</span>
+          </div>
+          
+          <div class="tag-model-title">${b.modelCode || '-'}</div>
+
+          <div class="tag-detail-row">
+            <div class="tag-detail-item">
+              <span class="tag-detail-label">Pantone:</span>
+              <strong class="tag-detail-val">${b.pantoneCode || '-'}</strong>
+            </div>
+            <div class="tag-detail-item">
+              <span class="tag-detail-label">Màu Ngăn:</span>
+              <strong class="tag-detail-val">${b.separator || '-'}</strong>
+            </div>
+          </div>
+
+          <div class="tag-meta-row">
+            <div>Ngày: <strong>${b.prodDate || '-'}</strong></div>
+            <div>Ca: <strong>${b.shift || 'Ca A'}</strong></div>
+            <div class="tag-bag-badge">Bao: <strong>${bagIdx}/${totBags}</strong></div>
+          </div>
+
+          <div class="tag-weight-box">
+            <span class="tag-weight-label">KHỐI LƯỢNG TỊNH</span>
+            <span class="tag-weight-val">${weightVal} KG</span>
+          </div>
+
+          <div class="tag-code-container ${isQr ? 'is-qr' : 'is-barcode'}">
+            ${codePreview}
+          </div>
+          <div class="tag-code-text">${codeVal}</div>
+        </div>
+      `;
+    });
+
+    var html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>In Tem Mã Vạch Compound (To & Rõ)</title>
+        <style>
+          @page {
+            size: A4 portrait;
+            margin: 8mm;
+          }
+          * {
+            box-sizing: border-box;
+          }
+          body {
+            font-family: Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          .tag-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6mm;
+          }
+          .tag-card {
+            border: 2px solid #000;
+            border-radius: 6px;
+            padding: 8px 12px;
+            text-align: center;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 250px;
+          }
+          .tag-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+          }
+          .tag-header-title {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #000;
+          }
+          .tag-header-type {
+            font-size: 11px;
+            font-weight: 900;
+            background: #000;
+            color: #fff;
+            padding: 1px 7px;
+            border-radius: 3px;
+          }
+          .tag-model-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #000;
+            letter-spacing: 0.5px;
+            margin: 2px 0 4px 0;
+            line-height: 1.2;
+          }
+          .tag-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dashed #777;
+            border-bottom: 1px dashed #777;
+            padding: 4px 0;
+            margin-bottom: 4px;
+            font-size: 13px;
+          }
+          .tag-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+          }
+          .tag-detail-label {
+            color: #444;
+            font-size: 11px;
+          }
+          .tag-detail-val {
+            color: #000;
+            font-size: 13px;
+            font-weight: 900;
+          }
+          .tag-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            color: #111;
+            margin-bottom: 4px;
+          }
+          .tag-bag-badge {
+            font-weight: 800;
+            color: #000;
+          }
+          .tag-weight-box {
+            background: #000;
+            color: #fff;
+            border-radius: 4px;
+            padding: 3px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+          }
+          .tag-weight-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+          }
+          .tag-weight-val {
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+          }
+          .tag-code-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4px 0 2px 0;
+          }
+          .tag-code-container.is-barcode {
+            min-height: 60px;
+          }
+          .tag-code-container.is-barcode svg {
+            width: 100% !important;
+            max-height: 65px !important;
+            height: auto !important;
+            display: block;
+            margin: 0 auto;
+          }
+          .tag-code-container.is-qr {
+            min-height: 125px;
+          }
+          .tag-qr-img {
+            width: 125px !important;
+            height: 125px !important;
+            display: block;
+            margin: 0 auto;
+            image-rendering: pixelated;
+          }
+          .tag-code-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12.5px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #000;
+            margin-top: 2px;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="tag-grid">
+          ${tagsHtml}
+        </div>
+      </body>
+      </html>
+    `;
+
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(html);
+    iframe.contentDocument.close();
+
+    setTimeout(function() {
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      } catch(err) {
+        window.print();
+      }
+    }, 300);
+  }
+
+  /* ============================================================
+     SCANNER CAMERA MODAL
+     ============================================================ */
+  function openCpBcScannerModal() {
+    var modal = document.getElementById('cpBcScannerModal');
+    if (modal) modal.style.display = 'flex';
+
+    if (window.Html5Qrcode) {
+      var html5QrCode = new Html5Qrcode("cpBcCameraContainer");
+      cpBcState.html5QrScanner = html5QrCode;
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 250 },
+        function(decodedText) {
+          html5QrCode.stop().then(function() {
+            closeCpBcScannerModal();
+            onBarcodeScannedSuccess(decodedText);
+          });
+        },
+        function() {}
+      ).catch(function(err) {
+        console.warn("Không mở được camera: ", err);
+      });
+    }
+  }
+
+  function closeCpBcScannerModal() {
+    var modal = document.getElementById('cpBcScannerModal');
+    if (modal) modal.style.display = 'none';
+    if (cpBcState.html5QrScanner) {
+      try { cpBcState.html5QrScanner.stop(); } catch(e) {}
+    }
+  }
+
+  function onBarcodeScannedSuccess(barcodeId) {
+    if (!barcodeId) return;
+    alert("Đã quét thành công mã: " + barcodeId);
+  }
+
+  /* ============================================================
+     I18N APPLIER & EVENT LISTENER
+     ============================================================ */
+  function applyCpBcTranslations(root) {
+    root = (root && root.nodeType) ? root : (document.querySelector('.cp-bc-page') || document.getElementById('mainContent') || document);
+    var lang = getCpBcCurrentLang();
+
+    // Đồng bộ dictionary vào window.ERP_I18N nếu có
+    if (window.ERP_I18N && window.ERP_I18N.dictionaries) {
+      ['vi', 'en', 'ko', 'zh'].forEach(function(l) {
+        if (!window.ERP_I18N.dictionaries[l]) window.ERP_I18N.dictionaries[l] = {};
+        if (CP_BC_I18N[l]) {
+          Object.assign(window.ERP_I18N.dictionaries[l], CP_BC_I18N[l]);
+        }
+      });
+    }
+
+    // 1. Text elements & Options
+    root.querySelectorAll('[data-i18n]').forEach(function(el) {
+      var key = el.getAttribute('data-i18n');
+      if (key) {
+        var text = cpBcTr(key);
+        if (text) {
+          if (el.tagName === 'OPTION') {
+            el.text = text;
+          } else {
+            var icon = el.querySelector('i');
+            if (icon) {
+              var cloneIcon = icon.cloneNode(true);
+              el.innerHTML = '';
+              el.appendChild(cloneIcon);
+              el.appendChild(document.createTextNode(' ' + text));
+            } else {
+              el.textContent = text;
+            }
+          }
+        }
+      }
+    });
+
+    // 2. Placeholders
+    root.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+      var key = el.getAttribute('data-i18n-placeholder');
+      if (key) {
+        var text = cpBcTr(key);
+        if (text) el.placeholder = text;
+      }
+    });
+
+    // 3. Topbar Page Title
+    var navActive = document.querySelector('.nav a[data-page="cp-barcode"].active');
+    if (navActive) {
+      var titleText = cpBcTr('cp_bc_title', 'Production Barcode (CP)');
+      if (typeof setText === 'function') {
+        setText('pageTitle', titleText);
+      } else {
+        var pt = document.getElementById('pageTitle');
+        if (pt) pt.innerText = titleText;
+      }
+    }
+  }
+
+  // Lắng nghe sự kiện chuyển đổi ngôn ngữ
+  window.addEventListener('erpLanguageChanged', function() {
+    var navActive = document.querySelector('.nav a[data-page="cp-barcode"].active');
+    var page = document.getElementById('mainContent');
+    if (page && navActive) {
+      applyCpBcTranslations(page);
+      recalcCpBcFreeBags();
+      if (cpBcState.generatedFreeBarcodes && cpBcState.generatedFreeBarcodes.length > 0) {
+        renderCpGeneratedFreeBarcodesTable();
+      }
+      if (cpBcState.reprintList && cpBcState.reprintList.length > 0) {
+        renderCpReprintTable(cpBcState.reprintList);
+      }
+    }
+  });
+</script>
