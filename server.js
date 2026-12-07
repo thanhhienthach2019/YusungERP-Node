@@ -147,4 +147,10 @@ app.post('/api/rpc/:fn', async (req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`YUSUNG ERP Node.js server listening on http://0.0.0.0:${PORT}`);
+  // Pre-warm GAS RPC worker immediately on boot so the first user request is instant
+  try {
+    ensureRpcWorker();
+  } catch (e) {
+    console.error('[RPC Worker Pre-warm Error]', e.message);
+  }
 });
