@@ -2407,8 +2407,10 @@ function getIpPlanningScheduleData(sessionToken, options) {
   const periodTo = String(options.periodTo || "").trim();
 
   // Đảm bảo cấu trúc sheet đầy đủ
-  const ss = getIpProductionSpreadsheet_();
-  ensureIpProductionSheetStructure_(ss);
+  if (!isSupabaseIpEnabled_()) {
+    const ss = getIpProductionSpreadsheet_();
+    ensureIpProductionSheetStructure_(ss);
+  }
 
   // 1. Mở ORDER_LIST từ Supabase Cloud (hoặc fallback Google Sheets)
   const orderRes = getIpOrderListData_();
@@ -2494,7 +2496,7 @@ function getIpPlanningScheduleData(sessionToken, options) {
   // 4. Đọc Kế Hoạch / Tờ Gạch Đã Lập từ Supabase IP_PRODUCTION_PLAN (hoặc fallback Google Sheets)
   const planRes = getIpProductionPlanRows_();
   const planData = planRes.rows;
-  const planSheet = getIpProductionPlanSheet_();
+  const planSheet = isSupabaseIpEnabled_() ? null : getIpProductionPlanSheet_();
   const activePlansMap = new Map(); // planningCode -> [ planObj ]
   const plansList = [];
   let totalPlansCount = 0;
@@ -2954,6 +2956,25 @@ function saveProductionPlanBatch(sessionToken, payload) {
     if (q > 0) totalMolds += q;
   }
 
+  const userDisplayName = (session.user && (session.user.fullName || session.user.name || session.user.username || session.user.email)) || "Planning Production";
+  const userEmail = userDisplayName;
+  const nowStr = Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd HH:mm:ss");
+  const planDate = String(payload.planDate || Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd")).trim();
+  const planId = String(payload.planId || "").trim() || ("PLN-" + Utilities.formatDate(new Date(), "GMT+7", "yyyyMMdd-HHmmss") + "-" + Math.floor(Math.random() * 1000));
+  const machinesStr = Array.isArray(machines) && machines.length > 0 ? machines.join(", ") : String(payload.machine || machines || "Máy 01");
+  const planningQuantities = payload.planningQuantities || {};
+  let totalAllPlanQty = 0;
+  for (const pcKey in planningQuantities) {
+    const qIt = planningQuantities[pcKey];
+    if (!qIt) continue;
+    let pt = Number(qIt.total) || 0;
+    if (pt === 0 && qIt.sizes) {
+      for (const sKey in qIt.sizes) pt += Number(qIt.sizes[sKey]) || 0;
+    }
+    totalAllPlanQty += pt;
+  }
+
+  if (!isSupabaseIpEnabled_()) {
   const planSheet = getIpProductionPlanSheet_();
   const data = planSheet.getDataRange().getValues();
   const headers = (data && data.length > 0) ? data[0] : [];
@@ -3171,6 +3192,7 @@ function saveProductionPlanBatch(sessionToken, payload) {
 
     planSheet.appendRow(newRow);
   }
+  } // end if (!isSupabaseIpEnabled_())
 
   if (isSupabaseIpEnabled_()) {
     try {
@@ -3576,8 +3598,10 @@ function deleteProductionPlan(sessionToken, planId) {
       supabaseFetch_("/rest/v1/ip_production_plan?plan_id=eq." + encodeURIComponent(planId), {
         method: "delete"
       });
+      return { status: true, message: "Đã xóa tờ gạch kế hoạch: " + planId };
     } catch (eSupDelPlan) {
       Logger.log("deleteProductionPlan Supabase error: " + eSupDelPlan.message);
+      return { status: false, message: "Lỗi xóa kế hoạch Supabase: " + eSupDelPlan.message };
     }
   }
 
@@ -4194,7 +4218,7 @@ function getBarcodeScheduleData(sessionToken, filterDate) {
     // 1. Đọc danh sách tờ gạch từ Supabase IP_PRODUCTION_PLAN (hoặc fallback Google Sheets)
     const planRes = getIpProductionPlanRows_();
     const planData = planRes.rows;
-    const planSheet = getIpProductionPlanSheet_();
+    const planSheet = isSupabaseIpEnabled_() ? null : getIpProductionPlanSheet_();
 
     const datesMap = new Map();
     const plansList = [];

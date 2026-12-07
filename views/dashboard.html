@@ -5634,14 +5634,24 @@
       showAuthLoginScreen();
       setTimeout(notifyAppReadyToParent, 200);
     } else {
+      var initPath = String(window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+      var isModuleDeepLink = (initPath !== '/' && initPath !== '/dashboard' && initPath !== '/login');
+      if (isModuleDeepLink) {
+        var mcInit = document.getElementById('mainContent');
+        if (mcInit) {
+          mcInit.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:60vh;color:var(--muted,#94a3b8);font-size:14px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i></div>';
+        }
+      }
       showAppDashboard();
       initializeSidebar();
-      initializeFilters();
-      initializeCharts();
       loadCurrentUser();
-      loadDashboard();
-      if (typeof erpRouteByCurrentPath === 'function') {
-        erpRouteByCurrentPath();
+      if (isModuleDeepLink && typeof erpRouteByCurrentPath === 'function') {
+        erpRouteByCurrentPath(initPath);
+      } else {
+        if (typeof erpSetModuleUrl === 'function') erpSetModuleUrl('/');
+        initializeFilters();
+        initializeCharts();
+        loadDashboard();
       }
       // Đảm bảo DOM và theme dark hoàn toàn vẽ xong trước khi tắt màn hình khởi động
       setTimeout(notifyAppReadyToParent, 350);
@@ -5985,6 +5995,13 @@
 
   function showAuthLoginScreen() {
     document.body.classList.remove('erp-authed');
+    try {
+      var curP = String(window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+      if (curP !== '/' && curP !== '/login' && curP !== '/dashboard') {
+        window._erpPendingPath = curP;
+      }
+      if (typeof erpSetModuleUrl === 'function') erpSetModuleUrl('/login');
+    } catch (_e) {}
     var overlay = document.getElementById('authLoginOverlay');
     var app = document.querySelector('.app');
     if (overlay) {
@@ -6035,6 +6052,12 @@
     window.currentUser = null;
     window.isRootUser = false;
     window.currentUserPermissions = null;
+    try {
+      var cacheHost = document.getElementById('erpModuleDomCache');
+      if (cacheHost) cacheHost.innerHTML = '';
+      window._erpCurrentCacheKey = 'dashboard';
+      window._erpPendingPath = null;
+    } catch (_e) {}
 
     var nameEl = document.getElementById('userName');
     if (nameEl) nameEl.textContent = 'User';
@@ -6121,9 +6144,13 @@
 
             // 7. Tải phân quyền menu và dữ liệu dashboard mới cho user
             fetchUserMenuPermissions();
-            loadDashboard();
-            if (typeof erpRouteByCurrentPath === 'function') {
-              erpRouteByCurrentPath();
+            var pendingP = window._erpPendingPath;
+            window._erpPendingPath = null;
+            if (pendingP && typeof erpRouteByCurrentPath === 'function') {
+              erpRouteByCurrentPath(pendingP);
+            } else {
+              if (typeof erpSetModuleUrl === 'function') erpSetModuleUrl('/');
+              loadDashboard();
             }
 
             if (typeof showDashboardToast === 'function') {
@@ -6420,7 +6447,87 @@
   }
   window.openDashboardPage = openDashboardPage;
 
-  // Global click interceptor for sidebar links
+  // Keep-Alive DOM Cache & Clean URL Router
+  var ERP_PAGE_ROUTES = {
+    'dashboard': '/',
+    'mapping-settings': '/master-data',
+    'users': '/user-management',
+    'user-management': '/user-management',
+    'order-list': '/sales-order',
+    'shipping-list': '/shipping-list',
+    'order-balance': '/order-balance',
+    'order-report': '/order-report',
+    'shipping-report': '/shipping-report',
+    'compound-main': '/compound',
+    'compound-order': '/compound-order',
+    'compound-report': '/compound-report',
+    'cp-planning': '/cp-planning',
+    'cp-production': '/cp-production',
+    'cp-outbound': '/cp-outbound',
+    'cp-inventory': '/cp-inventory',
+    'cp-info': '/cp-info',
+    'cp-barcode': '/cp-barcode',
+    'cp-report': '/cp-report',
+    'production-planning': '/production-planning',
+    'ip-production': '/ip-production',
+    'production-info': '/production-info',
+    'barcode-production': '/barcode-production',
+    'tm-production': '/tm-production',
+    'tm-report': '/tm-report'
+  };
+
+  window._erpCurrentCacheKey = 'dashboard';
+  function getErpCacheHost_() {
+    var host = document.getElementById('erpModuleDomCache');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'erpModuleDomCache';
+      host.style.display = 'none';
+      document.body.appendChild(host);
+    }
+    return host;
+  }
+
+  function erpActivateCachedView(targetKey) {
+    var normKey = (targetKey === 'users') ? 'user-management' : String(targetKey || 'dashboard');
+    var curKey = window._erpCurrentCacheKey || 'dashboard';
+    if (normKey === curKey) return false;
+    var mc = document.getElementById('mainContent');
+    if (!mc) return false;
+
+    var host = getErpCacheHost_();
+    // Save current DOM into cache bucket
+    var curBucket = document.getElementById('erp-cache-' + curKey);
+    if (!curBucket) {
+      curBucket = document.createElement('div');
+      curBucket.id = 'erp-cache-' + curKey;
+      host.appendChild(curBucket);
+    } else {
+      curBucket.innerHTML = '';
+    }
+    var titleEl = document.getElementById('pageTitle');
+    if (titleEl) curBucket.dataset.pageTitle = titleEl.textContent || '';
+    while (mc.firstChild) {
+      curBucket.appendChild(mc.firstChild);
+    }
+
+    window._erpCurrentCacheKey = normKey;
+
+    var targetBucket = document.getElementById('erp-cache-' + normKey);
+    if (targetBucket && targetBucket.childNodes.length > 0) {
+      while (targetBucket.firstChild) {
+        mc.appendChild(targetBucket.firstChild);
+      }
+      if (titleEl && targetBucket.dataset.pageTitle) {
+        titleEl.textContent = targetBucket.dataset.pageTitle;
+      }
+      return true;
+    }
+    return false;
+  }
+  window.erpActivateCachedView = erpActivateCachedView;
+
+  // Global click interceptor for sidebar links (permissions, clean URLs, and Keep-Alive cache)
   document.addEventListener('click', function(e) {
     var link = e.target.closest('.nav a[data-page], .nav-submenu a[data-page]');
     if (!link) return;
@@ -6437,6 +6544,24 @@
       e.preventDefault();
       e.stopPropagation();
       showAccessDeniedModal(permKey, link);
+      return;
+    }
+
+    // Always sync Clean URL even if a module overwrote window.open*
+    var targetRoute = ERP_PAGE_ROUTES[pageKey];
+    if (targetRoute && typeof erpSetModuleUrl === 'function') {
+      erpSetModuleUrl(targetRoute);
+    }
+
+    // Restore cached DOM if this module was already opened (preserves filters & data)
+    if (erpActivateCachedView(pageKey)) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.body.classList.remove('sidebar-open');
+      document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+      link.classList.add('active');
+      var parentGroup = link.closest('.nav-group');
+      if (parentGroup) parentGroup.classList.add('open');
     }
   }, true);
 
