@@ -1,0 +1,66 @@
+<script>
+function logout() {
+  var lang = (window.ERP_CURRENT_LANG || localStorage.getItem("ERP_LANG") || "vi").toLowerCase();
+  var confirmMsg = "Bạn có chắc chắn muốn đăng xuất?";
+  if (lang === "en") confirmMsg = "Are you sure you want to log out?";
+  else if (lang === "ko") confirmMsg = "로그아웃 하시겠습니까?";
+  else if (lang === "zh") confirmMsg = "您确定要退出登录吗？";
+
+  if (!confirm(confirmMsg)) {
+    return;
+  }
+
+  var token = localStorage.getItem("ERP_SESSION");
+  try {
+    sessionStorage.clear();
+    localStorage.removeItem("ERP_SESSION");
+    localStorage.removeItem("ERP_USER");
+    localStorage.removeItem("ERP_USER_PERMS");
+    localStorage.removeItem("ERP_DASHBOARD_CACHE");
+  } catch(e) {}
+
+  if (window.google && google.script && google.script.run && token) {
+    try {
+      google.script.run.logout(token);
+    } catch(e) {}
+  }
+
+  // Reset in-memory states
+  window.currentUser = null;
+  window.isRootUser = false;
+  window.currentUserPermissions = null;
+
+  // Reset header UI
+  var nameEl = document.getElementById('userName');
+  if (nameEl) nameEl.textContent = 'User';
+  var roleEl = document.getElementById('userRole');
+  if (roleEl) roleEl.textContent = 'User';
+  var avatarEl = document.getElementById('userAvatar');
+  if (avatarEl) avatarEl.textContent = 'U';
+  var welcomeEl = document.getElementById('welcomeText');
+  if (welcomeEl) welcomeEl.textContent = 'Welcome back';
+
+  // Restore mainContent to clean Dashboard layout so no old form remains
+  if (typeof resetToDashboardView === 'function') {
+    resetToDashboardView();
+  }
+
+  // Reset sidebar restrictions/locks
+  var navLinks = document.querySelectorAll('.nav a[data-page], .nav-submenu a[data-page]');
+  navLinks.forEach(function(link) {
+    link.classList.remove('menu-restricted');
+    var lock = link.querySelector('.restricted-lock');
+    if (lock) lock.remove();
+  });
+
+  if (typeof redirectToLogin === 'function') {
+    redirectToLogin();
+  } else if (typeof showAuthLoginScreen === 'function') {
+    showAuthLoginScreen();
+  }
+
+  if (typeof showDashboardToast === 'function') {
+    showDashboardToast(lang === "vi" ? "Đã đăng xuất thành công." : "Logged out successfully.", "info");
+  }
+}
+</script>

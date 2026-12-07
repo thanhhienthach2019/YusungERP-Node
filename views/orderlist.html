@@ -1,0 +1,3477 @@
+<!-- ============================================================
+  ORDER LIST - HTML, CSS, JAVASCRIPT
+  ============================================================ -->
+
+<style>
+/* ============================================================
+   ORDER LIST STYLES
+   ============================================================ */
+
+.order-list-page {
+  width: 100%;
+}
+
+.ol-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.ol-toolbar-left,
+.ol-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ol-search {
+  position: relative;
+  min-width: 320px;
+}
+
+.ol-search i {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.ol-search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 36px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  background: #fff;
+  font-size: 12px;
+}
+
+.ol-search input:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 4px rgba(37,99,235,.08);
+}
+
+.ol-select {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0 12px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ol-info-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ol-hint {
+  font-size: 10px;
+}
+
+.ol-table-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.ol-table-wrap {
+  overflow: auto;
+  max-height: calc(100vh - 240px);
+  min-height: 420px;
+}
+
+.ol-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 3600px;
+  width: max-content;
+}
+
+.ol-table th,
+.ol-table td {
+  padding: 0;
+  border-right: 1px solid #edf1f5;
+  border-bottom: 1px solid #edf1f5;
+  white-space: nowrap;
+  background: #fff;
+  font-size: 11px;
+}
+
+.ol-table th {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  height: 42px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.ol-table td {
+  min-width: 130px;
+  height: 34px;
+}
+
+/* =========================================================
+   FIXED LEFT COLUMNS
+   ========================================================= */
+
+.ol-table .ol-select-col,
+.ol-table .ol-select-cell {
+  position: sticky !important;
+  left: 0 !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  text-align: center !important;
+  background: #fff !important;
+  z-index: 20 !important;
+}
+
+.ol-table thead .ol-select-col {
+  top: 0 !important;
+  left: 0 !important;
+  background: #f8fafc !important;
+  z-index: 30 !important;
+}
+
+/* No. */
+.ol-table td.ol-sticky-no,
+.ol-table th.ol-sticky-no {
+  position: sticky !important;
+  left: 42px !important;
+  width: 75px !important;
+  min-width: 75px !important;
+  max-width: 75px !important;
+  background: #fff !important;
+}
+.ol-table tbody td.ol-sticky-no {
+  z-index: 15 !important;
+}
+.ol-table thead th.ol-sticky-no {
+  top: 0 !important;
+  z-index: 29 !important;
+  background: #f8fafc !important;
+}
+
+/* Planning Code */
+.ol-table td.ol-sticky-planning,
+.ol-table th.ol-sticky-planning {
+  position: sticky !important;
+  left: 117px !important;
+  width: 250px !important;
+  min-width: 250px !important;
+  max-width: 250px !important;
+  background: #fff !important;
+  box-shadow: 4px 0 7px rgba(15,23,42,.06);
+}
+.ol-table tbody td.ol-sticky-planning {
+  z-index: 14 !important;
+}
+.ol-table thead th.ol-sticky-planning {
+  top: 0 !important;
+  z-index: 28 !important;
+  background: #f8fafc !important;
+}
+
+/* Dirty row */
+.ol-table tbody tr.ol-dirty td.ol-sticky-no,
+.ol-table tbody tr.ol-dirty td.ol-sticky-planning {
+  background: #fffaf0 !important;
+}
+.ol-table tbody tr.ol-new-row td.ol-sticky-no,
+.ol-table tbody tr.ol-new-row td.ol-sticky-planning {
+  background: #f0fdf4 !important;
+}
+
+/* Extra z-index */
+.ol-table tbody td.ol-select-cell {
+  z-index: 20 !important;
+}
+.ol-table tbody td.ol-sticky-no {
+  z-index: 19 !important;
+}
+.ol-table tbody td.ol-sticky-planning {
+  z-index: 18 !important;
+}
+
+thead .ol-sticky-no,
+thead .ol-sticky-planning {
+  z-index: 12 !important;
+  background: #f8fafc !important;
+}
+
+.ol-cell {
+  min-height: 33px;
+  height: 33px;
+  padding: 8px 10px;
+  outline: none;
+  cursor: text;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ol-cell:focus {
+  background: #eef6ff !important;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+  overflow: visible;
+  white-space: normal;
+}
+
+.ol-readonly {
+  background: #f8fafc !important;
+  color: #64748b;
+  cursor: default;
+  font-weight: 700;
+}
+
+.ol-dirty td {
+  background: #fffaf0 !important;
+}
+.ol-dirty .ol-cell {
+  background: #fffaf0 !important;
+}
+
+.ol-new-row td {
+  background: #f0fdf4 !important;
+}
+.ol-new-row .ol-cell {
+  background: #f0fdf4 !important;
+}
+
+.ol-table input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.ol-remove-draft {
+  border: 0;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+}
+.ol-remove-draft:hover {
+  color: #991b1b;
+}
+
+.ol-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ol-page-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+}
+.ol-page-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.ol-loading,
+.ol-empty {
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+.ol-empty strong {
+  color: #334155;
+  font-size: 14px;
+}
+
+/* Size columns */
+.ol-table th:nth-child(n+23):nth-child(-n+51),
+.ol-table td:nth-child(n+23):nth-child(-n+51) {
+  min-width: 65px !important;
+  width: 65px !important;
+  max-width: 65px !important;
+  text-align: right;
+}
+.ol-table th:nth-child(n+23):nth-child(-n+51) {
+  white-space: normal;
+  line-height: 1.2;
+  padding: 5px 3px;
+  text-align: center;
+}
+
+/* Column widths */
+.ol-table th.ol-col-no,
+.ol-table td:nth-child(2) {
+  width: 75px !important;
+  min-width: 75px !important;
+  max-width: 75px !important;
+}
+.ol-table th.ol-col-planning,
+.ol-table td:nth-child(3) {
+  width: 250px !important;
+  min-width: 250px !important;
+  max-width: 250px !important;
+}
+.ol-table th.ol-col-order-type,
+.ol-table td:nth-child(5) {
+  width: 90px !important;
+  min-width: 90px !important;
+  max-width: 90px !important;
+}
+.ol-table th.ol-col-division,
+.ol-table td:nth-child(6) {
+  width: 75px !important;
+  min-width: 75px !important;
+  max-width: 75px !important;
+}
+.ol-table th.ol-col-stage,
+.ol-table td:nth-child(7) {
+  width: 100px !important;
+  min-width: 100px !important;
+  max-width: 100px !important;
+}
+.ol-table th.ol-col-separator,
+.ol-table td:nth-child(11) {
+  width: 90px !important;
+  min-width: 90px !important;
+  max-width: 90px !important;
+}
+.ol-table th.ol-col-etd,
+.ol-table td:nth-child(12),
+.ol-table td:nth-child(13),
+.ol-table td:nth-child(14),
+.ol-table td:nth-child(15),
+.ol-table td:nth-child(16) {
+  width: 115px !important;
+  min-width: 115px !important;
+  max-width: 115px !important;
+}
+.ol-table th.ol-col-seq,
+.ol-table td:nth-child(17) {
+  width: 80px !important;
+  min-width: 80px !important;
+  max-width: 80px !important;
+}
+.ol-table th.ol-col-order-date,
+.ol-table td:nth-child(20) {
+  width: 115px !important;
+  min-width: 115px !important;
+  max-width: 115px !important;
+}
+.ol-table th.ol-col-divide,
+.ol-table td:nth-child(21) {
+  width: 70px !important;
+  min-width: 70px !important;
+  max-width: 70px !important;
+}
+.ol-table th.ol-col-total,
+.ol-table td.ol-col-total,
+.ol-table td:nth-child(22) {
+  width: 90px !important;
+  min-width: 90px !important;
+  max-width: 90px !important;
+  text-align: right !important;
+}
+.ol-table td.ol-col-total .ol-readonly-cell,
+.ol-table td:nth-child(22) .ol-readonly-cell {
+  text-align: right !important;
+  font-weight: 700;
+  padding-right: 8px !important;
+}
+
+@media (max-width: 720px) {
+  .ol-search {
+    min-width: 100%;
+  }
+  .ol-toolbar-left,
+  .ol-toolbar-right {
+    width: 100%;
+  }
+  .ol-toolbar-right .btn {
+    flex: 1;
+  }
+  .ol-info-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* ComboBox */
+.ol-combo-cell {
+  position: relative;
+  padding: 0 !important;
+}
+.ol-combo {
+  width: 100%;
+  height: 33px;
+  border: 0;
+  outline: none;
+  padding: 7px 28px 7px 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+}
+.ol-combo:focus {
+  background: #eef6ff;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+}
+
+/* Invalid combo */
+.ol-combo-cell.ol-invalid {
+  background: #fff1f2 !important;
+  box-shadow: inset 0 0 0 2px #ef4444 !important;
+  cursor: help;
+}
+.ol-combo-cell.ol-invalid .ol-combo {
+  background: #fff1f2 !important;
+  color: #b91c1c !important;
+}
+.ol-combo-cell.ol-invalid::after {
+  content: "!";
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* Invalid cell (generic) */
+.ol-cell.ol-invalid {
+  position: relative;
+  background: #fff1f2 !important;
+  box-shadow: inset 0 0 0 2px #ef4444 !important;
+  cursor: help;
+  padding-right: 26px;
+}
+.ol-cell.ol-invalid::after {
+  content: "!";
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* Invalid date cell */
+.ol-date-cell {
+  padding: 0 !important;
+  position: relative;
+}
+.ol-date-cell.ol-invalid {
+  background: #fff1f2 !important;
+  box-shadow: inset 0 0 0 2px #ef4444 !important;
+  cursor: help;
+}
+.ol-date-cell.ol-invalid .ol-date {
+  background: #fff1f2 !important;
+  color: #b91c1c !important;
+}
+.ol-date-cell.ol-invalid::after {
+  content: "!";
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* Invalid number cell */
+.ol-number-cell {
+  padding: 0 !important;
+  position: relative;
+}
+.ol-number-cell.ol-invalid {
+  background: #fff1f2 !important;
+  box-shadow: inset 0 0 0 2px #ef4444 !important;
+  cursor: help;
+}
+.ol-number-cell.ol-invalid .ol-number {
+  background: #fff1f2 !important;
+  color: #b91c1c !important;
+}
+.ol-number-cell.ol-invalid::after {
+  content: "!";
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.ol-number {
+  width: 100%;
+  height: 33px;
+  box-sizing: border-box;
+  border: 0;
+  outline: none;
+  padding: 7px 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  text-align: right !important;
+}
+.ol-number:focus {
+  background: #eef6ff;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+}
+
+.ol-date {
+  width: 100%;
+  height: 33px;
+  box-sizing: border-box;
+  border: 0;
+  outline: none;
+  padding: 7px 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+}
+.ol-date:focus {
+  background: #eef6ff;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+}
+
+.ol-readonly-cell {
+  background: #f8fafc !important;
+  color: #475569;
+  cursor: not-allowed;
+  user-select: text;
+}
+.ol-readonly-cell:hover {
+  background: #f1f5f9 !important;
+}
+/* Filter bar */
+.ol-filter-bar {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin-bottom: 15px;
+  display: none;
+}
+.ol-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 10px;
+}
+.ol-filter-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 150px;
+  min-width: 130px;
+}
+.ol-filter-group label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+.ol-filter-select, .ol-filter-input {
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 8px;
+  font-size: 12px;
+  background: #fff;
+}
+.ol-filter-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 5px;
+}
+.ol-filter-input {
+  width: 100%;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 8px;
+  font-size: 12px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.ol-combo-cell.ol-invalid.ol-no-border,
+.ol-date-cell.ol-invalid.ol-no-border,
+.ol-number-cell.ol-invalid.ol-no-border,
+.ol-cell.ol-invalid.ol-no-border {
+  box-shadow: none !important;
+}
+
+/* ============================================================
+   THEME DARK CHO ORDER LIST
+   ============================================================ */
+body.theme-dark .order-list-page {
+  color: #f1f5f9;
+}
+
+/* Toolbar & Controls */
+body.theme-dark .ol-search input {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+body.theme-dark .ol-search input:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}
+body.theme-dark .ol-search input::placeholder {
+  color: #64748b !important;
+}
+body.theme-dark .ol-search i {
+  color: #64748b !important;
+}
+
+body.theme-dark .ol-select {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+body.theme-dark .order-list-page .btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+body.theme-dark .order-list-page .btn:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+body.theme-dark .order-list-page .btn-primary {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+body.theme-dark .order-list-page .btn-primary:hover {
+  background: #1d4ed8 !important;
+}
+
+/* Info Bar */
+body.theme-dark .ol-info-bar {
+  color: #94a3b8 !important;
+}
+body.theme-dark .ol-hint {
+  color: #94a3b8 !important;
+}
+body.theme-dark .ol-hint i {
+  color: #38bdf8 !important;
+}
+
+/* Filter Bar */
+body.theme-dark .ol-filter-bar {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+}
+body.theme-dark .ol-filter-group label {
+  color: #94a3b8 !important;
+}
+body.theme-dark .ol-filter-select,
+body.theme-dark .ol-filter-input {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+  color-scheme: dark !important;
+}
+body.theme-dark input[type="date"],
+body.theme-dark .ol-filter-input[type="date"] {
+  color-scheme: dark !important;
+}
+body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator,
+body.theme-dark .ol-filter-input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.9;
+}
+body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator:hover,
+body.theme-dark .ol-filter-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+body.theme-dark .ol-filter-select:focus,
+body.theme-dark .ol-filter-input:focus {
+  border-color: #3b82f6 !important;
+}
+body.theme-dark .ol-filter-input::placeholder {
+  color: #64748b !important;
+}
+
+/* Table Card & Scroll */
+body.theme-dark .ol-table-card {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Table */
+body.theme-dark .ol-table {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+body.theme-dark .ol-table th,
+body.theme-dark .ol-table td {
+  border-right-color: #334155 !important;
+  border-bottom-color: #334155 !important;
+}
+
+/* Table Headers */
+body.theme-dark .ol-table th {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+  border-right-color: #334155 !important;
+  border-bottom-color: #334155 !important;
+}
+
+/* Table Body Rows */
+body.theme-dark .ol-table tbody tr {
+  background: #1e293b !important;
+}
+body.theme-dark .ol-table tbody td {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+body.theme-dark .ol-table tbody tr:hover td {
+  background: #273549 !important;
+}
+
+/* Sticky Columns */
+body.theme-dark .ol-table .ol-select-col,
+body.theme-dark .ol-table .ol-select-cell {
+  background: #1e293b !important;
+  border-right-color: #334155 !important;
+  border-bottom-color: #334155 !important;
+}
+body.theme-dark .ol-table thead .ol-select-col {
+  background: #0f172a !important;
+  border-right-color: #334155 !important;
+  border-bottom-color: #334155 !important;
+}
+body.theme-dark .ol-table td.ol-sticky-no,
+body.theme-dark .ol-table td.ol-sticky-planning {
+  background: #1e293b !important;
+  border-right-color: #334155 !important;
+  border-bottom-color: #334155 !important;
+  color: #f8fafc !important;
+}
+body.theme-dark .ol-table th.ol-sticky-no,
+body.theme-dark .ol-table th.ol-sticky-planning {
+  background: #0f172a !important;
+  border-right-color: #334155 !important;
+  border-bottom-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+body.theme-dark thead .ol-sticky-no,
+body.theme-dark thead .ol-sticky-planning {
+  background: #0f172a !important;
+}
+body.theme-dark .ol-table td.ol-sticky-planning {
+  box-shadow: 4px 0 8px rgba(0, 0, 0, 0.45) !important;
+}
+body.theme-dark .ol-table th.ol-sticky-planning {
+  box-shadow: 4px 0 8px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Hover on sticky columns */
+body.theme-dark .ol-table tbody tr:hover td.ol-select-cell,
+body.theme-dark .ol-table tbody tr:hover td.ol-sticky-no,
+body.theme-dark .ol-table tbody tr:hover td.ol-sticky-planning {
+  background: #273549 !important;
+}
+
+/* Cell Types */
+body.theme-dark .ol-cell {
+  color: #f1f5f9 !important;
+}
+body.theme-dark .ol-cell:focus {
+  background: #1e3a8a !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 2px #3b82f6 !important;
+}
+
+/* Inputs in cells: combo, date, number */
+body.theme-dark .ol-combo,
+body.theme-dark .ol-date,
+body.theme-dark .ol-number {
+  color: #f8fafc !important;
+  background: transparent !important;
+}
+body.theme-dark .ol-combo:focus,
+body.theme-dark .ol-date:focus,
+body.theme-dark .ol-number:focus {
+  background: #1e3a8a !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 2px #3b82f6 !important;
+}
+
+/* Readonly Cells */
+body.theme-dark .ol-readonly,
+body.theme-dark .ol-readonly-cell {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+}
+body.theme-dark .ol-readonly-cell:hover {
+  background: #162032 !important;
+}
+
+/* Dirty & New Row States */
+body.theme-dark .ol-table tbody tr.ol-dirty td,
+body.theme-dark .ol-dirty td,
+body.theme-dark .ol-dirty .ol-cell {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fbbf24 !important;
+}
+body.theme-dark .ol-table tbody tr.ol-dirty td.ol-select-cell,
+body.theme-dark .ol-table tbody tr.ol-dirty td.ol-sticky-no,
+body.theme-dark .ol-table tbody tr.ol-dirty td.ol-sticky-planning {
+  background: #29241a !important;
+}
+body.theme-dark .ol-table tbody tr.ol-dirty:hover td,
+body.theme-dark .ol-table tbody tr.ol-dirty:hover td.ol-select-cell,
+body.theme-dark .ol-table tbody tr.ol-dirty:hover td.ol-sticky-no,
+body.theme-dark .ol-table tbody tr.ol-dirty:hover td.ol-sticky-planning {
+  background: #342e1f !important;
+}
+
+body.theme-dark .ol-table tbody tr.ol-new-row td,
+body.theme-dark .ol-new-row td,
+body.theme-dark .ol-new-row .ol-cell {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+}
+body.theme-dark .ol-table tbody tr.ol-new-row td.ol-select-cell,
+body.theme-dark .ol-table tbody tr.ol-new-row td.ol-sticky-no,
+body.theme-dark .ol-table tbody tr.ol-new-row td.ol-sticky-planning {
+  background: #122922 !important;
+}
+body.theme-dark .ol-table tbody tr.ol-new-row:hover td,
+body.theme-dark .ol-table tbody tr.ol-new-row:hover td.ol-select-cell,
+body.theme-dark .ol-table tbody tr.ol-new-row:hover td.ol-sticky-no,
+body.theme-dark .ol-table tbody tr.ol-new-row:hover td.ol-sticky-planning {
+  background: #18372d !important;
+}
+
+/* Invalid Cells */
+body.theme-dark .ol-cell.ol-invalid,
+body.theme-dark .ol-combo-cell.ol-invalid,
+body.theme-dark .ol-date-cell.ol-invalid,
+body.theme-dark .ol-number-cell.ol-invalid {
+  background: rgba(239, 68, 68, 0.22) !important;
+  box-shadow: inset 0 0 0 2px #ef4444 !important;
+}
+body.theme-dark .ol-combo-cell.ol-invalid .ol-combo,
+body.theme-dark .ol-date-cell.ol-invalid .ol-date,
+body.theme-dark .ol-number-cell.ol-invalid .ol-number {
+  background: transparent !important;
+  color: #fca5a5 !important;
+}
+
+/* Checkbox & draft button */
+body.theme-dark .ol-table input[type="checkbox"] {
+  accent-color: #2563eb;
+}
+body.theme-dark .ol-remove-draft {
+  color: #f87171 !important;
+}
+body.theme-dark .ol-remove-draft:hover {
+  color: #fca5a5 !important;
+}
+
+/* Pagination */
+body.theme-dark .ol-pagination {
+  color: #94a3b8 !important;
+}
+body.theme-dark .ol-page-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+body.theme-dark .ol-page-btn:hover:not(:disabled) {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+
+/* Loading & Empty */
+body.theme-dark .ol-loading,
+body.theme-dark .ol-empty {
+  color: #94a3b8 !important;
+}
+body.theme-dark .ol-empty strong {
+  color: #f8fafc !important;
+}
+.ol-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 8px 10px;
+  border-top: 2px solid #10b981;
+  white-space: nowrap;
+}
+body.theme-dark .ol-table tfoot td {
+  background: #0f2922 !important;
+  color: #34d399 !important;
+  border-top: 2px solid #10b981 !important;
+}
+</style>
+
+<script>
+/* ============================================================
+   ORDER LIST STATE
+   ============================================================ */
+let orderListState = {
+  headers: [],
+  rows: [],
+  page: 1,
+  pageSize: 40,
+  totalRows: 0,
+  totalPages: 1,
+  search: '',
+  dirtyRows: new Map(),
+  selectedRows: new Set(),
+  newRows: [],
+  mapping: {
+    pantoneCode: [],
+    modelCode: [],
+    customerName: [],
+    separator: [],
+    orderType: [],
+    division: [],
+    stage: [],
+    divide: [],
+    sequence: []
+  }
+};
+
+/**
+ * Format số lượng hiển thị chuyên nghiệp:
+ * - Nếu là 0, '0', rỗng hoặc '-' thì hiển thị dấu gạch ngang '-'
+ * - Nếu là số dương thì định dạng có dấu phẩy phân cách hàng nghìn (vd: 1,500)
+ */
+function formatOrderQuantityDisplay(val) {
+  if (val === null || val === undefined) return '-';
+  var s = String(val).trim();
+  if (s === '' || s === '-' || s === '0') return '-';
+  var clean = s.replace(/,/g, '');
+  var num = Number(clean);
+  if (!isNaN(num) && num > 0) {
+    return num.toLocaleString('en-US');
+  }
+  return s;
+}
+
+/**
+ * Format Total hiển thị chuyên nghiệp:
+ * - Nếu là 0 thì hiển thị '-'
+ * - Nếu > 0 thì định dạng có dấu phẩy (vd: 1,500)
+ */
+function formatOrderTotalDisplay(total) {
+  if (total === null || total === undefined) return '-';
+  var clean = String(total).replace(/,/g, '').trim();
+  if (clean === '' || clean === '-' || clean === '0') return '-';
+  var num = Number(clean);
+  if (isNaN(num) || num <= 0) return '-';
+  return num.toLocaleString('en-US');
+}
+
+/* ============================================================
+   TOGGLE SALES MENU
+   ============================================================ */
+function toggleSalesMenu(event) {
+  event.preventDefault();
+  const group = event.currentTarget.closest('.nav-group');
+  if (group) {
+    group.classList.toggle('open');
+  }
+}
+
+/* ============================================================
+   OPEN ORDER LIST
+   ============================================================ */
+function openOrderList(event) {
+  if (event && event.preventDefault) event.preventDefault();
+
+  document.body.classList.remove('sidebar-open');
+
+  const salesGroup = document.getElementById('salesNavGroup') || (document.querySelector('.nav-parent[data-page="sales"]') && document.querySelector('.nav-parent[data-page="sales"]').closest('.nav-group'));
+  if (salesGroup) {
+    salesGroup.classList.add('open');
+  }
+
+  document.querySelectorAll('.nav a').forEach(function(link) {
+    link.classList.remove('active');
+  });
+
+  const orderLink = document.querySelector('.nav-submenu a[data-page="order-list"]');
+  if (orderLink) {
+    orderLink.classList.add('active');
+  }
+
+  setText('pageTitle', typeof t === 'function' ? t('nav_order_list', 'Order List') : 'Order List');
+
+  renderOrderListPage();
+  loadOrderList();
+  loadOrderListMapping();
+}
+window.openOrderListDirect = openOrderList;
+window._openOrderListDirect = openOrderList;
+
+/* ============================================================
+   RENDER PAGE
+   ============================================================ */
+function renderOrderListPage() {
+  var container = document.getElementById('mainContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="order-list-page">
+      <!-- Toolbar -->
+      <div class="ol-toolbar">
+        <div class="ol-toolbar-left">
+          <div class="ol-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="orderSearch" data-i18n-placeholder="ol_search_placeholder" placeholder="Search Order List..." autocomplete="off">
+          </div>
+          <select id="orderPageSize" class="ol-select">
+            <option value="20">20 rows</option>
+            <option value="40" selected>40 rows</option>
+            <option value="80">80 rows</option>
+            <option value="120">120 rows</option>
+          </select>
+        </div>
+        <div class="ol-toolbar-right">
+          <button type="button" class="btn" onclick="toggleFilterBar()">
+            <i class="fa-solid fa-filter"></i> <span data-i18n="btn_filters">Filters</span>
+          </button>
+          <button type="button" class="btn" onclick="refreshOrderList()">
+            <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Refresh</span>
+          </button>
+          <button type="button" class="btn" onclick="addOrderListRow()">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">Add Row</span>
+          </button>
+          <button type="button" class="btn" onclick="applyFirstNewRowToAll()">
+            <i class="fa-solid fa-copy"></i> <span data-i18n="btn_apply_first_row">Apply First Row</span>
+          </button>
+          <button type="button" class="btn" onclick="recalculateAllOrderRows()">
+            <i class="fa-solid fa-calculator"></i> <span data-i18n="btn_recalculate_orders">Recalculate</span>
+          </button>
+          <button type="button" class="btn btn-primary" onclick="saveOrderList()">
+            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">Save Changes</span>
+          </button>
+          <button type="button" class="btn" onclick="deleteSelectedOrders()">
+            <i class="fa-solid fa-trash"></i> <span data-i18n="btn_delete">Delete</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="ol-filter-bar" id="filterBar" style="display: none;">
+        <div class="ol-filter-row">
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_order_type">Order Type</label>
+            <input type="text" id="filterOrderType" class="ol-filter-input" list="filterOrderTypeList" data-i18n-placeholder="lbl_choose_or_type" placeholder="Search...">
+            <datalist id="filterOrderTypeList"></datalist>
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_customer_name">Customer Name</label>
+            <input type="text" id="filterCustomerName" class="ol-filter-input" list="filterCustomerNameList" data-i18n-placeholder="lbl_choose_or_type" placeholder="Search...">
+            <datalist id="filterCustomerNameList"></datalist>
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_model_code">Model Code</label>
+            <input type="text" id="filterModelCode" class="ol-filter-input" list="filterModelCodeList" data-i18n-placeholder="lbl_choose_or_type" placeholder="Search...">
+            <datalist id="filterModelCodeList"></datalist>
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_pantone_code">Pantone Code</label>
+            <input type="text" id="filterPantoneCode" class="ol-filter-input" list="filterPantoneCodeList" data-i18n-placeholder="lbl_choose_or_type" placeholder="Search...">
+            <datalist id="filterPantoneCodeList"></datalist>
+          </div>
+        </div>
+        <div class="ol-filter-row">
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_fixed_etd_from">Fixed ETD From</label>
+            <input type="date" id="filterFixedETDFrom" class="ol-filter-input">
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_fixed_etd_to">Fixed ETD To</label>
+            <input type="date" id="filterFixedETDTo" class="ol-filter-input">
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_period">Period</label>
+            <input type="month" id="filterPeriod" class="ol-filter-input">
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_order_date_from">Order Date From</label>
+            <input type="date" id="filterOrderDateFrom" class="ol-filter-input">
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_order_date_to">Order Date To</label>
+            <input type="date" id="filterOrderDateTo" class="ol-filter-input">
+          </div>
+        </div>
+        <div class="ol-filter-actions">
+          <button type="button" class="btn btn-primary" onclick="applyFilters()">
+            <i class="fa-solid fa-check"></i> <span data-i18n="btn_apply_filters">Apply Filters</span>
+          </button>
+          <button type="button" class="btn" onclick="resetFilters()">
+            <i class="fa-solid fa-arrow-rotate-left"></i> <span data-i18n="btn_reset">Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Bar -->
+      <div class="ol-info-bar">
+        <div id="orderRowsInfo">0 order(s)</div>
+        <div class="ol-hint">
+          <i class="fa-solid fa-circle-info"></i>
+          <span data-i18n="ol_hint_cell">Click a cell to edit • Ctrl + V supports Excel paste</span>
+        </div>
+      </div>
+      <div class="ol-table-card">
+        <div class="ol-table-wrap" id="orderTableContainer">
+          <div class="ol-loading"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="ol_loading_data">Loading Order List...</span></div>
+        </div>
+      </div>
+      <div class="ol-pagination">
+        <button class="ol-page-btn" id="orderPrevPage" onclick="changeOrderPage(-1)">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <span id="orderPageInfo">Page 1 / 1</span>
+        <button class="ol-page-btn" id="orderNextPage" onclick="changeOrderPage(1)">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  `;
+
+  initializeOrderListEvents();
+  populateFilterDropdowns(); // Điền dữ liệu vào dropdown
+  if (typeof applyTranslations === 'function') {
+    applyTranslations(container);
+  }
+  loadOrderList();
+  loadOrderListMapping();
+}
+
+/* ============================================================
+   INIT EVENTS
+   ============================================================ */
+function initializeOrderListEvents() {
+  var searchInput = document.getElementById('orderSearch');
+  if (searchInput) {
+    var timer;
+    searchInput.addEventListener('input', function() {
+      clearTimeout(timer);
+      timer = setTimeout(function() {
+        orderListState.search = searchInput.value.trim();
+        orderListState.page = 1;
+        loadOrderList();
+      }, 350);
+    });
+  }
+
+  var pageSize = document.getElementById('orderPageSize');
+  if (pageSize) {
+    pageSize.addEventListener('change', function() {
+      orderListState.pageSize = Number(pageSize.value);
+      orderListState.page = 1;
+      loadOrderList();
+    });
+  }
+}
+
+/* ============================================================
+   LOAD ORDER LIST
+   ============================================================ */
+function loadOrderList() {
+  var token = requireSession();
+  if (!token) return;
+
+  var filters = getFilterValues();
+
+  var container = document.getElementById('orderTableContainer');
+  if (container) {
+    container.innerHTML = '<div class="ol-loading"><i class="fa-solid fa-spinner fa-spin"></i> ' + (typeof t === 'function' ? t('ol_loading_data', 'Loading Order List...') : 'Loading Order List...') + '</div>';
+  }
+
+  google.script.run
+    .withSuccessHandler(handleOrderListData)
+    .withFailureHandler(handleOrderListError)
+    .getOrderListData(token, orderListState.page, orderListState.pageSize, orderListState.search, filters);
+}
+
+function handleOrderListData(result) {
+  if (!result) {
+    showToast('No data returned.');
+    var container = document.getElementById('orderTableContainer');
+    if (container) {
+      container.innerHTML = `
+        <div class="ol-empty" style="color:#ef4444; padding:30px; text-align:center;">
+          <i class="fa-solid fa-circle-exclamation" style="font-size:24px; margin-bottom:8px;"></i>
+          <div style="font-weight:600; margin-bottom:8px;">No data returned from server.</div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="loadOrderList()" style="margin:0 auto;">
+            <i class="fa-solid fa-rotate"></i> ${typeof t === 'function' ? t('btn_retry', 'Thử lại') : 'Thử lại'}
+          </button>
+        </div>
+      `;
+    }
+    return;
+  }
+  if (result.status === false) {
+    if (result.code === 'UNAUTHORIZED') {
+      redirectToLogin();
+      return;
+    }
+    var errMsg = result.message || 'Unable to load Order List.';
+    showToast(errMsg, 'error');
+    var container = document.getElementById('orderTableContainer');
+    if (container) {
+      container.innerHTML = `
+        <div class="ol-empty" style="color:#ef4444; padding:30px; text-align:center;">
+          <i class="fa-solid fa-circle-exclamation" style="font-size:24px; margin-bottom:8px;"></i>
+          <div style="font-weight:600; margin-bottom:8px;">${typeof escapeHtml === 'function' ? escapeHtml(errMsg) : errMsg}</div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="loadOrderList()" style="margin:0 auto;">
+            <i class="fa-solid fa-rotate"></i> ${typeof t === 'function' ? t('btn_retry', 'Thử lại') : 'Thử lại'}
+          </button>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  var data = result.data;
+  orderListState.headers = data.headers || [];
+  orderListState.rows = data.rows || [];
+  orderListState.totalRows = Number(data.totalRows || 0);
+  orderListState.page = Number(data.page || 1);
+  orderListState.pageSize = Number(data.pageSize || 40);
+  orderListState.totalPages = Number(data.totalPages || 1);
+  orderListState.dirtyRows.clear();
+  orderListState.selectedRows.clear();
+
+  renderOrderTable();
+  renderOrderPagination();
+}
+
+function handleOrderListError(error) {
+  console.error('Order List error:', error);
+  var errMsg = error && error.message ? error.message : 'Order List server error.';
+  showToast(errMsg, 'error');
+  var container = document.getElementById('orderTableContainer');
+  if (container) {
+    container.innerHTML = `
+      <div class="ol-empty" style="color:#ef4444; padding:30px; text-align:center;">
+        <i class="fa-solid fa-circle-exclamation" style="font-size:24px; margin-bottom:8px;"></i>
+        <div style="font-weight:600; margin-bottom:8px;">${typeof escapeHtml === 'function' ? escapeHtml(errMsg) : errMsg}</div>
+        <button type="button" class="btn btn-sm btn-primary" onclick="loadOrderList()" style="margin:0 auto;">
+          <i class="fa-solid fa-rotate"></i> ${typeof t === 'function' ? t('btn_retry', 'Thử lại') : 'Thử lại'}
+        </button>
+      </div>
+    `;
+  }
+}
+
+/* ============================================================
+   RENDER TABLE
+   ============================================================ */
+function renderOrderTable() {
+  var container = document.getElementById('orderTableContainer');
+  if (!container) return;
+
+  if (!orderListState.headers.length) {
+    container.innerHTML = `
+      <div class="ol-empty">
+        <i class="fa-solid fa-table"></i>
+        <strong>No columns found</strong>
+        <span>Please check ERP_MASTER → ORDER_LIST.</span>
+      </div>
+    `;
+    container.insertAdjacentHTML('beforeend', renderOrderDatalists());
+    return;
+  }
+
+  var html = `
+    <table class="ol-table" id="orderTable">
+      <thead>
+        <tr>
+          <th class="ol-select-col">
+            <input type="checkbox" id="selectAllOrders" onchange="toggleSelectAllOrders(this)">
+          </th>
+  `;
+
+  orderListState.headers.forEach(function(header, index) {
+    if (isOrderHiddenColumn(header)) return;
+    var displayHeader = (typeof translateColumnHeader === 'function') ? translateColumnHeader(header) : (header || '');
+    var widthClass = '';
+
+    // Custom size header
+    if (index >= 21 && index <= 49) {
+      var sizeIndex = index - 20;
+      var sizeNumber = 1 + (sizeIndex - 1) * 0.5;
+      var mm = 160 + (sizeIndex - 1) * 5;
+      //displayHeader = 'Size ' + sizeNumber + '/' + mm + 'mm';
+      displayHeader = sizeNumber + '<br>' + mm;
+    }
+
+    // Custom width classes
+    switch (index) {
+      case 0: widthClass = ' ol-col-no'; break;
+      case 1: widthClass = ' ol-col-planning'; break;
+      case 2: widthClass = ' ol-col-order-type'; break;
+      case 3: widthClass = ' ol-col-division'; break;
+      case 4: widthClass = ' ol-col-stage'; break;
+      case 9: widthClass = ' ol-col-separator'; break;
+      case 10: case 11: case 12: case 13: case 14: widthClass = ' ol-col-etd'; break;
+      case 15: widthClass = ' ol-col-seq'; break;
+      case 18: widthClass = ' ol-col-order-date'; break;
+      case 19: widthClass = ' ol-col-divide'; break;
+      case 20: widthClass = ' ol-col-total'; break;
+    }
+
+    if (index >= 21 && index <= 49) {
+      html += '<th class="' + getOrderStickyClass(index) + widthClass + '">' + displayHeader + '</th>';
+    } else {
+      html += '<th class="' + getOrderStickyClass(index) + widthClass + '">' + escapeHtml(displayHeader) + '</th>';
+    }
+  });
+
+  html += '</tr></thead><tbody>';
+
+  if (!orderListState.rows.length && !orderListState.newRows.length) {
+    html += '<tr><td colspan="' + (orderListState.headers.length + 1) + '" style="text-align:center; padding:40px 20px;">' +
+      '<div style="max-width:540px; margin:0 auto;">' +
+      '<i class="fa-solid fa-database" style="font-size:36px; color:#10b981; margin-bottom:14px; display:inline-block;"></i>' +
+      '<div style="font-size:16px; font-weight:600; margin-bottom:8px; color:var(--text-main);">Chưa có dữ liệu đơn hàng trong Database Supabase</div>' +
+      '<p style="color:var(--text-muted); font-size:13px; line-height:1.6; margin-bottom:18px;">Kết nối Supabase đã kích hoạt thành công! Bạn có thể thêm đơn hàng mới trực tiếp hoặc đồng bộ toàn bộ đơn hàng từ Google Sheet sang Database chỉ với 1 cú click.</p>' +
+      '<div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">' +
+      '<button type="button" class="btn btn-primary" onclick="triggerSyncToSupabase()" style="background:#059669; border-color:#059669; padding:8px 18px;"><i class="fa-solid fa-cloud-arrow-up"></i> Đồng bộ từ Google Sheet sang Database</button>' +
+      '<button type="button" class="btn" onclick="addOrderListRow()" style="padding:8px 18px;"><i class="fa-solid fa-plus"></i> Thêm đơn hàng</button>' +
+      '</div>' +
+      '</div></td></tr>';
+  } else {
+    orderListState.rows.forEach(function(item, rowIndex) {
+      html += renderOrderRow(item, rowIndex);
+    });
+
+    orderListState.newRows.forEach(function(row, index) {
+      html += renderNewOrderRow(row, index);
+    });
+  }
+
+  html += '</tbody><tfoot id="orderTableFoot"></tfoot></table>';
+
+  container.innerHTML = html;
+  container.insertAdjacentHTML('beforeend', renderOrderDatalists());
+  bindOrderTableEvents();
+  updateOrderSummaryFooter();
+}
+
+function isOrderHiddenColumn(header) {
+  return String(header || '').trim().toUpperCase() === 'STAGE_PRO';
+}
+
+function updateOrderSummaryFooter() {
+  var tfoot = document.getElementById('orderTableFoot');
+  if (!tfoot) return;
+
+  var allDataRows = [];
+  (orderListState.rows || []).forEach(function(item) {
+    if (item && Array.isArray(item.values)) allDataRows.push(item.values);
+  });
+  (orderListState.newRows || []).forEach(function(row) {
+    if (Array.isArray(row)) allDataRows.push(row);
+  });
+
+  if (allDataRows.length === 0) {
+    tfoot.innerHTML = '';
+    return;
+  }
+
+  var totalCol = getOrderColumnIndex('TOTAL');
+  var grandTotal = 0;
+  var sizeTotals = {};
+
+  allDataRows.forEach(function(row) {
+    orderListState.headers.forEach(function(header, colIndex) {
+      if (isOrderSizeColumn(header, colIndex)) {
+        var raw = String(row[colIndex] ?? '').replace(/,/g, '').trim();
+        if (raw && raw !== '-') {
+          var num = Number(raw);
+          if (!isNaN(num) && num > 0) {
+            sizeTotals[colIndex] = (sizeTotals[colIndex] || 0) + num;
+          }
+        }
+      }
+    });
+    var rowTot = calculateOrderTotal(row);
+    grandTotal += rowTot;
+  });
+
+  var labelTxt = (typeof t === 'function' ? t('lbl_grand_total', 'TỔNG CỘNG') : 'TỔNG CỘNG') + ' (' + allDataRows.length + ')';
+  var footHtml = '<tr><td class="ol-select-cell" style="text-align:center;"><i class="fa-solid fa-sigma"></i></td>';
+
+  orderListState.headers.forEach(function(header, colIndex) {
+    if (isOrderHiddenColumn(header)) return;
+    var stickyClass = getOrderStickyClass(colIndex);
+    if (colIndex === 1) {
+      footHtml += '<td class="' + stickyClass + '">' + escapeHtml(labelTxt) + '</td>';
+    } else if (colIndex === totalCol) {
+      footHtml += '<td class="' + stickyClass + '" style="text-align:right; font-size:13px;">' + grandTotal.toLocaleString('en-US') + '</td>';
+    } else if (isOrderSizeColumn(header, colIndex)) {
+      var sv = sizeTotals[colIndex] || 0;
+      footHtml += '<td class="' + stickyClass + '" style="text-align:right;">' + (sv > 0 ? sv.toLocaleString('en-US') : '-') + '</td>';
+    } else {
+      footHtml += '<td class="' + stickyClass + '"></td>';
+    }
+  });
+
+  footHtml += '</tr>';
+  tfoot.innerHTML = footHtml;
+}
+
+/* ============================================================
+   RENDER EXISTING ROW
+   ============================================================ */
+function renderOrderRow(item, rowIndex) {
+  var sheetRow = item.sheetRow;
+  var values = item.values || [];
+  var html = '<tr data-sheet-row="' + sheetRow + '">' +
+    '<td class="ol-select-cell">' +
+    '<input type="checkbox" class="order-row-check" data-row="' + sheetRow + '" onchange="toggleOrderRowSelection(' + sheetRow + ', this.checked)">' +
+    '</td>';
+
+  orderListState.headers.forEach(function(header, colIndex) {
+    if (isOrderHiddenColumn(header)) return;
+    var value = values[colIndex] ?? '';
+    var readonly = colIndex === 0 ? ' ol-readonly' : '';
+    var mappingKey = getOrderMappingKey(header);
+    var isDate = isOrderDateHeader(header);
+    var isReadonly = isOrderReadonlyColumn(header);
+    var stickyClass = getOrderStickyClass(colIndex);
+    var isSizeColumn = isOrderSizeColumn(header, colIndex);
+
+    if (isReadonly) {
+      var displayVal = value;
+      if (header.trim().toUpperCase() === 'TOTAL') {
+        displayVal = formatOrderTotalDisplay(value);
+      }
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ol-readonly-cell" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '" title="' + escapeHtml(header) + ' is read-only">' +
+        escapeHtml(displayVal) +
+        '</div></td>';
+    }
+    else if (isDate) {
+      var isPicker = isOrderDatePickerHeader(header);
+      var inputType = isPicker ? 'date' : 'text';
+      var inputValue = isPicker ? convertToDateInputValue(value) : normalizeOrderDateForInput(value);
+      var placeholder = isPicker ? '' : 'yyyy/mm/dd';
+      var dataValidate = isPicker ? '' : 'data-validate-date="true"';
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ol-date-cell" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '">' +
+        '<input type="' + inputType + '" class="ol-date" value="' + escapeHtml(inputValue) + '" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '" placeholder="' + placeholder + '" ' + dataValidate + '>' +
+        '</div></td>';
+    }
+    else if (isSizeColumn) {
+      var displaySize = formatOrderQuantityDisplay(value);
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ol-number-cell" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '">' +
+        '<input type="text" class="ol-number" value="' + escapeHtml(displaySize) + '" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '" inputmode="numeric">' +
+        '</div></td>';
+    }
+    else if (mappingKey) {
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ol-combo-cell" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '">' +
+        '<input type="text" class="ol-combo" list="' + getOrderDatalistId(mappingKey) + '" value="' + escapeHtml(value) + '" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '" data-mapping-key="' + mappingKey + '" autocomplete="off" spellcheck="false">' +
+        '</div></td>';
+    }
+    else {
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ' + readonly + '" contenteditable="' + (colIndex === 0 ? 'false' : 'true') + '" spellcheck="false" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '">' + escapeHtml(value) + '</div></td>';
+    }
+  });
+
+  html += '</tr>';
+  return html;
+}
+
+/* ============================================================
+   RENDER NEW ROW
+   ============================================================ */
+function renderNewOrderRow(row, index) {
+  var html = '<tr class="ol-new-row" data-new-row="' + index + '">' +
+    '<td class="ol-select-cell">' +
+    '<button type="button" class="ol-remove-draft" onclick="removeNewOrderRow(' + index + ')" title="Remove">' +
+    '<i class="fa-solid fa-xmark"></i>' +
+    '</button></td>';
+
+  orderListState.headers.forEach(function(header, colIndex) {
+    if (isOrderHiddenColumn(header)) return;
+    var value = row[colIndex] ?? '';
+    var readonly = colIndex === 0 ? ' ol-readonly' : '';
+    var mappingKey = getOrderMappingKey(header);
+    var isDate = isOrderDateHeader(header);
+    var isReadonly = isOrderReadonlyColumn(header);
+    var stickyClass = getOrderStickyClass(colIndex);
+    var isSizeColumn = isOrderSizeColumn(header, colIndex);
+
+    if (isReadonly) {
+      var displayVal = value;
+      if (header.trim().toUpperCase() === 'TOTAL') {
+        displayVal = formatOrderTotalDisplay(value);
+      }
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ol-readonly-cell" data-new-row="' + index + '" data-col="' + colIndex + '" title="' + escapeHtml(header) + ' is read-only">' +
+        escapeHtml(displayVal) +
+        '</div></td>';
+    }
+    else if (isDate) {
+      var isPicker = isOrderDatePickerHeader(header);
+      var inputType = isPicker ? 'date' : 'text';
+      var inputValue = isPicker ? convertToDateInputValue(value) : normalizeOrderDateForInput(value);
+      var placeholder = isPicker ? '' : 'yyyy/mm/dd';
+      var dataValidate = isPicker ? '' : 'data-validate-date="true"';
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ol-date-cell" data-new-row="' + index + '" data-col="' + colIndex + '">' +
+        '<input type="' + inputType + '" class="ol-date" value="' + escapeHtml(inputValue) + '" data-new-row="' + index + '" data-col="' + colIndex + '" placeholder="' + placeholder + '" ' + dataValidate + '>' +
+        '</div></td>';
+    }
+    else if (isSizeColumn) {
+      var displaySize = formatOrderQuantityDisplay(value);
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ol-number-cell" data-new-row="' + index + '" data-col="' + colIndex + '">' +
+        '<input type="text" class="ol-number" value="' + escapeHtml(displaySize) + '" data-new-row="' + index + '" data-col="' + colIndex + '" inputmode="numeric">' +
+        '</div></td>';
+    }
+    else if (mappingKey) {
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ol-combo-cell" data-new-row="' + index + '" data-col="' + colIndex + '">' +
+        '<input type="text" class="ol-combo" list="' + getOrderDatalistId(mappingKey) + '" value="' + escapeHtml(value) + '" data-new-row="' + index + '" data-col="' + colIndex + '" data-mapping-key="' + mappingKey + '" autocomplete="off" spellcheck="false">' +
+        '</div></td>';
+    }
+    else {
+      html += '<td class="' + stickyClass + '">' +
+        '<div class="ol-cell ' + readonly + '" contenteditable="' + (colIndex === 0 ? 'false' : 'true') + '" spellcheck="false" data-new-row="' + index + '" data-col="' + colIndex + '">' + escapeHtml(value) + '</div></td>';
+    }
+  });
+
+  html += '</tr>';
+  return html;
+}
+
+/* ============================================================
+   STICKY CLASS
+   ============================================================ */
+function getOrderStickyClass(colIndex) {
+  if (colIndex === 0) return 'ol-sticky-no';
+  if (colIndex === 1) return 'ol-sticky-planning';
+  return '';
+}
+
+/* ============================================================
+   BIND TABLE EVENTS
+   ============================================================ */
+function bindOrderTableEvents() {
+  var table = document.getElementById('orderTable');
+  if (!table) return;
+
+  table.addEventListener('focusin', function(e) {
+    var numInput = e.target.closest('.ol-number');
+    if (numInput) {
+      if (numInput.value === '-') {
+        numInput.value = '';
+      } else {
+        numInput.select();
+      }
+    }
+  });
+
+  table.addEventListener('input', function(event) {
+    // Combo
+    var combo = event.target.closest('.ol-combo');
+    if (combo) {
+      validateOrderComboInput(combo);
+      var sheetRow = combo.dataset.sheetRow;
+      var newRow = combo.dataset.newRow;
+      var col = Number(combo.dataset.col);
+      if (sheetRow) {
+        markOrderRowDirty(Number(sheetRow));
+      }
+      if (newRow !== undefined) {
+        var row = orderListState.newRows[Number(newRow)];
+        if (row) row[col] = combo.value;
+      }
+      return;
+    }
+
+    // Date
+    var dateInput = event.target.closest('.ol-date');
+    if (dateInput) {
+        if (dateInput.type === 'text' && dateInput.dataset.validateDate) {
+            validateOrderDateTextInput(dateInput);
+        }
+
+        var sheetRow = dateInput.dataset.sheetRow;
+        var newRow = dateInput.dataset.newRow;
+        var col = Number(dateInput.dataset.col);
+
+        if (sheetRow) markOrderRowDirty(Number(sheetRow));
+        if (newRow !== undefined) {
+            var row = orderListState.newRows[Number(newRow)];
+            if (row) {
+                var rawValue = dateInput.value;
+                row[col] = dateInput.type === 'date' ? rawValue.replace(/-/g, '/') : rawValue;
+            }
+        }
+
+        var cell = dateInput.closest('.ol-cell');
+        if (cell) {
+            validateRequiredCell(cell);
+        }
+
+        return;
+    }
+
+    // Number
+    var numberInput = event.target.closest('.ol-number');
+    if (numberInput) {
+      validateOrderNumberInput(numberInput);
+      var sheetRow = numberInput.dataset.sheetRow;
+      var newRow = numberInput.dataset.newRow;
+      var col = Number(numberInput.dataset.col);
+      var tr = numberInput.closest('tr');
+      var raw = numberInput.value.trim().replace(/,/g, '');
+
+      if (sheetRow) {
+          markOrderRowDirty(Number(sheetRow));
+          var existingRow = orderListState.rows.find(function(item) {
+              return Number(item.sheetRow) === Number(sheetRow);
+          });
+          if (existingRow) {
+              existingRow.values[col] = raw === '' || raw === '-' ? '-' : raw;
+              updateOrderTotal(existingRow.values, tr);
+              validateRowSizes(existingRow.values);
+          }
+      }
+      if (newRow !== undefined) {
+          var row = orderListState.newRows[Number(newRow)];
+          if (row) {
+              row[col] = raw === '' || raw === '-' ? '-' : raw;
+              updateOrderTotal(row, tr);
+              validateRowSizes(row);
+          }
+      }
+      return;
+    }
+
+    // Normal cell
+    var cell = event.target.closest('.ol-cell');
+    if (!cell) return;
+
+    var sheetRow = cell.dataset.sheetRow;
+    var newRow = cell.dataset.newRow;
+    var col = Number(cell.dataset.col);
+
+    // Cập nhật state cho new row
+    if (newRow !== undefined) {
+        var row = orderListState.newRows[Number(newRow)];
+        if (row) {
+            row[col] = cell.innerText;
+            var header = orderListState.headers[col];
+            if (isOrderSizeColumn(header, col)) {
+                updateOrderTotal(row, cell.closest('tr'));
+                validateRowSizes(row);
+            }
+        }
+    } else if (sheetRow) {
+        // Đánh dấu dirty cho existing row
+        markOrderRowDirty(Number(sheetRow));
+        var existingRow = orderListState.rows.find(function(item) {
+            return Number(item.sheetRow) === Number(sheetRow);
+        });
+        if (existingRow) {
+            var header = orderListState.headers[col];
+            if (isOrderSizeColumn(header, col)) {
+                existingRow.values[col] = cell.innerText;
+                updateOrderTotal(existingRow.values, cell.closest('tr'));
+                validateRowSizes(existingRow.values);
+            } else {
+                existingRow.values[col] = cell.innerText;
+            }
+        }
+    }
+
+    // Validate ô hiện tại nếu là required hoặc Period
+    var header = orderListState.headers[col];
+    var h = String(header || '').trim().toUpperCase();
+    if (h === 'PERIOD') {
+        validateOrderPeriodCell(cell);
+    } else {
+        validateRequiredCell(cell);
+    }
+  });
+
+  table.addEventListener('paste', handleOrderExcelPaste);
+
+  table.addEventListener('change', function(event) {
+    var dateInput = event.target.closest('.ol-date');
+    if (!dateInput) return;
+
+    if (dateInput.type === 'text' && dateInput.dataset.validateDate) {
+        validateOrderDateTextInput(dateInput);
+    }
+
+    var newRow = dateInput.dataset.newRow;
+    if (newRow === undefined) return;
+
+    var row = orderListState.newRows[Number(newRow)];
+    if (!row) return;
+
+    var col = Number(dateInput.dataset.col);
+    var rawValue = dateInput.value;
+    if (dateInput.type === 'date' && rawValue) {
+        rawValue = rawValue.replace(/-/g, '/');
+    }
+    row[col] = rawValue;
+
+    var hdr = String(orderListState.headers[col] || '').trim().toUpperCase();
+    if (hdr === 'ETD (1)' || hdr === 'ETD (2)' || hdr === 'ETD (3)') {
+      updateOrderFixedETD(row, dateInput.closest('tr'));
+    }
+
+    // Validate required cho cell
+    var cell = dateInput.closest('.ol-cell');
+    if (cell) {
+        validateRequiredCell(cell);
+    }
+  });
+
+  table.addEventListener('blur', function(e) {
+    var input = e.target.closest('.ol-date');
+    if (input) {
+      if (input.type === 'text' && input.dataset.validateDate) {
+        validateOrderDateTextInput(input);
+      }
+      var raw = input.value.trim();
+      if (raw) {
+        var parsed = normalizeOrderDateForInput(raw);
+        if (parsed && parsed !== raw) {
+          if (input.type === 'date') {
+            input.value = parsed.replace(/\//g, '-');
+          } else {
+            input.value = parsed;
+          }
+        }
+        var sheetRow = input.dataset.sheetRow;
+        if (sheetRow) {
+          markOrderRowDirty(Number(sheetRow));
+          var exRow = orderListState.rows.find(function(it) { return Number(it.sheetRow) === Number(sheetRow); });
+          if (exRow) {
+            var colEx = Number(input.dataset.col);
+            exRow.values[colEx] = parsed || raw;
+            var hdrEx = String(orderListState.headers[colEx] || '').trim().toUpperCase();
+            if (hdrEx === 'ETD (1)' || hdrEx === 'ETD (2)' || hdrEx === 'ETD (3)') {
+              updateOrderFixedETD(exRow.values, input.closest('tr'));
+            }
+          }
+        }
+        var newRow = input.dataset.newRow;
+        if (newRow !== undefined) {
+          var row = orderListState.newRows[Number(newRow)];
+          if (row) {
+            var col = Number(input.dataset.col);
+            row[col] = parsed || raw;
+            var hdrNew = String(orderListState.headers[col] || '').trim().toUpperCase();
+            if (hdrNew === 'ETD (1)' || hdrNew === 'ETD (2)' || hdrNew === 'ETD (3)') {
+              updateOrderFixedETD(row, input.closest('tr'));
+            }
+          }
+        }
+      }
+    }
+  
+    var numberInput = e.target.closest('.ol-number');
+    if (numberInput) {
+      var raw = numberInput.value.trim().replace(/,/g, '');
+      if (raw === '' || raw === '0' || raw === '-') {
+        numberInput.value = '-';
+      } else {
+        var num = Number(raw);
+        if (Number.isInteger(num) && num > 0) {
+          numberInput.value = num.toLocaleString('en-US');
+        }
+      }
+      validateOrderNumberInput(numberInput);
+
+      var sheetRow = numberInput.dataset.sheetRow;
+      var newRow = numberInput.dataset.newRow;
+      var col = Number(numberInput.dataset.col);
+      var valToStore = numberInput.value === '-' ? '-' : numberInput.value.replace(/,/g, '');
+      var tr = numberInput.closest('tr');
+
+      if (newRow !== undefined) {
+        var row = orderListState.newRows[Number(newRow)];
+        if (row) {
+          row[col] = valToStore;
+          updateOrderTotal(row, tr);
+          validateRowSizes(row);
+        }
+      }
+      if (sheetRow) {
+        var existingRow = orderListState.rows.find(function(item) {
+          return Number(item.sheetRow) === Number(sheetRow);
+        });
+        if (existingRow) {
+          existingRow.values[col] = valToStore;
+          updateOrderTotal(existingRow.values, tr);
+          validateRowSizes(existingRow.values);
+        }
+        markOrderRowDirty(Number(sheetRow));
+      }
+      return;
+    }
+  }, true);
+}
+
+/* ============================================================
+   UTILITY FUNCTIONS FOR ORDER LIST
+   ============================================================ */
+function isOrderDateHeader(header) {
+  var h = String(header || '').trim().toUpperCase();
+  return h === 'ETD (1)' || h === 'ETD (2)' || h === 'ETD (3)' || h === 'FIXED ETD' || h === 'ORDER DATE';
+}
+
+function isOrderDatePickerHeader(header) {
+  var h = String(header || '').trim().toUpperCase();
+  return h === 'FIXED ETD';
+}
+
+function normalizeOrderDateForInput(value) {
+  if (!value) return '';
+  var text = String(value).trim();
+  if (/^\d{4}\/\d{2}\/\d{2}$/.test(text)) return text;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text.replace(/-/g, '/');
+  var matchDMY = text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (matchDMY) return matchDMY[3] + '/' + matchDMY[2] + '/' + matchDMY[1];
+  var matchShort = text.match(/^(\d{1,2})\/(\d{1,2})$/);
+  if (matchShort) {
+    var month = matchShort[1].padStart(2, '0');
+    var day = matchShort[2].padStart(2, '0');
+    var year = new Date().getFullYear();
+    var dateObj = new Date(year, month - 1, day);
+    if (!isNaN(dateObj.getTime())) return year + '/' + month + '/' + day;
+  }
+  return text;
+}
+
+function convertToDateInputValue(value) {
+  if (!value) return '';
+  var normalized = normalizeOrderDateForInput(value);
+  if (/^\d{4}\/\d{2}\/\d{2}$/.test(normalized)) {
+    return normalized.replace(/\//g, '-');
+  }
+  return '';
+}
+
+function getOrderColumnIndex(headerName) {
+  var target = String(headerName || '').trim().toUpperCase();
+  for (var i = 0; i < orderListState.headers.length; i++) {
+    var h = String(orderListState.headers[i] || '').trim().toUpperCase();
+    if (h === target) return i;
+  }
+  if (target === 'DIVISION') {
+    for (var i = 0; i < orderListState.headers.length; i++) {
+      if (String(orderListState.headers[i] || '').trim().toUpperCase() === 'IP') return i;
+    }
+  }
+  return -1;
+}
+
+function isOrderSizeColumn(header, index) {
+  var totalIdx = getOrderColumnIndex('TOTAL');
+  if (totalIdx >= 0 && index > totalIdx && index <= totalIdx + 29) return true;
+  var h = String(header || '').trim().toUpperCase();
+  if (h === 'TOTAL' || h === 'PLANNING CODE' || h === 'NO.' || h === 'NO' || h === 'NO .') return false;
+  if (/^SIZE\s*\d+(\.\d+)?$/i.test(h)) return true;
+  if (/^SIZE\b/i.test(h)) return true;
+  var num = parseFloat(h);
+  if (!isNaN(num) && num >= 1 && num <= 15 && (num % 0.5 === 0)) return true;
+  return false;
+}
+
+function calculateOrderFixedETD(row) {
+  var etdColumns = [
+    getOrderColumnIndex('ETD (1)'),
+    getOrderColumnIndex('ETD (2)'),
+    getOrderColumnIndex('ETD (3)')
+  ];
+  var dates = [];
+  etdColumns.forEach(function(colIndex) {
+    if (colIndex < 0) return;
+    var value = row[colIndex];
+    var normalized = normalizeOrderDateForInput(value);
+    if (normalized) dates.push(normalized);
+  });
+  if (!dates.length) return '';
+  dates.sort();
+  return dates[dates.length - 1];
+}
+
+function calculateOrderTotal(row) {
+  var total = 0;
+  orderListState.headers.forEach(function(header, colIndex) {
+    if (isOrderSizeColumn(header, colIndex)) {
+      var raw = String(row[colIndex] ?? '').replace(/,/g, '').trim();
+      if (raw === '-' || raw === '') return;
+      var number = Number(raw);
+      if (!isNaN(number) && number > 0) total += number;
+    }
+  });
+  return total;
+}
+
+function updateOrderTotal(row, trElement) {
+  var totalCol = getOrderColumnIndex('TOTAL');
+  if (totalCol < 0) return;
+  var total = calculateOrderTotal(row);
+  row[totalCol] = total === 0 ? '-' : total;
+
+  if (trElement) {
+    var totalCell = trElement.querySelector('.ol-cell[data-col="' + totalCol + '"]');
+    if (totalCell) {
+      totalCell.innerText = formatOrderTotalDisplay(total);
+    }
+  }
+  updateOrderSummaryFooter();
+}
+
+function updateOrderFixedETD(row, trElement) {
+  var fixedETDCol = getOrderColumnIndex('FIXED ETD');
+  if (fixedETDCol < 0) return;
+  var fixedVal = calculateOrderFixedETD(row);
+  row[fixedETDCol] = fixedVal;
+  if (trElement) {
+    var fixedCell = trElement.querySelector('.ol-cell[data-col="' + fixedETDCol + '"]');
+    if (fixedCell) {
+      fixedCell.innerText = fixedVal;
+    }
+  }
+}
+
+function updateOrderPlanningCode(row, trElement) {
+  var planningCol = getOrderColumnIndex('PLANNING CODE');
+  if (planningCol < 0) return;
+
+  var modelCol = getOrderColumnIndex('MODEL CODE');
+  var pantoneCol = getOrderColumnIndex('PANTONE CODE');
+  var separatorCol = getOrderColumnIndex('SEPARATOR');
+  var fixedETDCol = getOrderColumnIndex('FIXED ETD');
+  var customerCol = getOrderColumnIndex('CUSTOMER NAME');
+  var orderTypeCol = getOrderColumnIndex('ORDER TYPE');
+
+  if (modelCol < 0 || pantoneCol < 0 || fixedETDCol < 0 || customerCol < 0 || orderTypeCol < 0) return;
+
+  var model = String(row[modelCol] || '').trim();
+  var pantone = String(row[pantoneCol] || '').trim();
+  var separator = separatorCol >= 0 ? String(row[separatorCol] || '').trim() : '';
+  var fixedETD = String(row[fixedETDCol] || '').trim();
+  var customer = String(row[customerCol] || '').trim();
+  var orderType = String(row[orderTypeCol] || '').trim();
+
+  if (!model || !pantone || !fixedETD || !customer || !orderType) return;
+
+  var processedModel = model;
+  if (model.toUpperCase().startsWith('ON')) {
+    processedModel = model.substring(2);
+  }
+  processedModel = processedModel.replace(/[^a-zA-Z0-9]/g, '');
+
+  var processedSeparator = separator.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  var processedPantone = pantone.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+
+  var etdMMDD = '';
+  var shortYear = '';
+  if (fixedETD) {
+    var parts = fixedETD.split(/[\/-]/);
+    if (parts.length === 3) {
+      var year = parts[0];
+      var month = parts[1].padStart(2, '0');
+      var day = parts[2].padStart(2, '0');
+      shortYear = year.slice(-2);
+      etdMMDD = month + day;
+    }
+  }
+
+  var shortNameMap = (orderListState.mapping && orderListState.mapping.shortNameMap) ? orderListState.mapping.shortNameMap : null;
+  var shortName = '';
+  if (customer && shortNameMap) {
+    shortName = shortNameMap[customer.toUpperCase()] || '';
+  }
+  if (!shortName) return;
+
+  var code = processedModel;
+  if (processedSeparator) code += processedSeparator;
+  code += processedPantone + etdMMDD + shortName + '/' + orderType.toUpperCase() + '-' + shortYear;
+
+  row[planningCol] = code;
+  if (trElement) {
+    var cell = trElement.querySelector('.ol-cell[data-col="' + planningCol + '"]');
+    if (cell) cell.innerText = code;
+  }
+}
+
+function recalculateOrderRow(row, trElement) {
+  updateOrderFixedETD(row, trElement);
+  updateOrderTotal(row, trElement);
+  updateOrderPlanningCode(row, trElement);
+  return row;
+}
+
+function isOrderReadonlyColumn(header) {
+  var h = String(header || '').trim().toUpperCase();
+  return h === 'PLANNING CODE' || h === 'FIXED ETD' || h === 'TOTAL';
+}
+
+function getOrderMappingKey(header) {
+  var h = String(header || '').trim().toUpperCase();
+  if (h === 'PANTONE CODE') return 'pantoneCode';
+  if (h === 'MODEL CODE') return 'modelCode';
+  if (h === 'CUSTOMER NAME') return 'customerName';
+  if (h === 'SEPARATOR') return 'separator';
+  if (h === 'ORDER TYPE') return 'orderType';
+  if (h === 'DIVISION') return 'division';
+  if (h === 'STAGE') return 'stage';
+  if (h === 'DIVIDE') return 'divide';
+  if (h === 'SEQ' || h === 'SEQUENCE') return 'sequence';
+  return null;
+}
+
+function getOrderDatalistId(mappingKey) {
+  return 'orderMapping_' + mappingKey;
+}
+
+function renderOrderDatalists() {
+  var mapping = orderListState.mapping || {};
+  var html = '';
+  Object.keys(mapping).forEach(function(key) {
+    var values = mapping[key];
+    if (!Array.isArray(values)) return;
+    if (values.length === 0) return;
+    html += '<datalist id="' + getOrderDatalistId(key) + '">';
+    values.forEach(function(value) {
+      html += '<option value="' + escapeHtml(value) + '">';
+    });
+    html += '</datalist>';
+  });
+  return html;
+}
+
+/* ============================================================
+   VALIDATION FUNCTIONS
+   ============================================================ */
+function setOrderInvalidCell(input, message) {
+  var cell = input.closest('.ol-combo-cell, .ol-date-cell, .ol-number-cell');
+  if (!cell) return;
+  cell.classList.add('ol-invalid');
+  cell.title = message || 'Invalid value.';
+  input.setAttribute('aria-invalid', 'true');
+}
+
+function clearOrderInvalidCell(input) {
+  var cell = input.closest('.ol-combo-cell, .ol-date-cell, .ol-number-cell');
+  if (!cell) return;
+  cell.classList.remove('ol-invalid', 'ol-no-border');
+  cell.removeAttribute('title');
+  input.removeAttribute('aria-invalid');
+}
+
+function validateOrderComboInput(input) {
+  var mappingKey = input.dataset.mappingKey;
+  if (!mappingKey) return true;
+  var value = String(input.value || '').trim();
+  if (!value) {
+    clearOrderInvalidCell(input);
+    return true;
+  }
+  var list = orderListState.mapping[mappingKey] || [];
+  var valid = list.some(function(item) {
+    return String(item).trim().toUpperCase() === value.toUpperCase();
+  });
+  if (!valid) {
+    setOrderInvalidCell(input, 'Invalid value "' + value + '". Please select a value from the Mapping list.');
+    return false;
+  }
+  clearOrderInvalidCell(input);
+  return true;
+}
+
+function validateOrderDateTextInput(input) {
+  var value = String(input.value || '').trim();
+  if (!value) {
+    clearOrderInvalidCell(input);
+    return true;
+  }
+  var normalized = normalizeOrderDateForInput(value);
+  var isValid = /^\d{4}\/\d{2}\/\d{2}$/.test(normalized) && !isNaN(new Date(normalized.replace(/\//g, '-')));
+  if (!isValid) {
+    setOrderInvalidCell(input, 'Invalid date format. Expected yyyy/mm/dd');
+    return false;
+  }
+  clearOrderInvalidCell(input);
+  return true;
+}
+
+function validateRequiredCell(cell) {
+  if (!cell) return true;
+  // Lấy giá trị từ cell (có thể là input hoặc text)
+  var value = '';
+  var input = cell.querySelector('input');
+  if (input) {
+    value = input.value.trim();
+  } else {
+    value = cell.innerText.trim();
+  }
+  // Kiểm tra xem cell có nằm trong danh sách required headers không
+  var colIdx = Number(cell.dataset.col);
+  var requiredHeaders = [
+    'ORDER TYPE', 'DIVISION', 'STAGE', 'CUSTOMER PO NUMBER',
+    'CUSTOMER NAME', 'MODEL CODE', 'PANTONE CODE',
+    'ETD (1)', 'PERIOD', 'ORDER DATE'
+  ];
+  var headerIndexMap = {};
+  orderListState.headers.forEach(function(h, idx) {
+    headerIndexMap[h.trim().toUpperCase()] = idx;
+  });
+  var requiredIndices = requiredHeaders
+    .map(function(h) { return headerIndexMap[h.trim().toUpperCase()]; })
+    .filter(function(idx) { return idx !== undefined; });
+  
+  // Nếu không phải required field -> không validate
+  if (requiredIndices.indexOf(colIdx) === -1) return true;
+  
+  if (value) {
+    // Có giá trị -> xóa lỗi
+    cell.classList.remove('ol-invalid');
+    cell.removeAttribute('title');
+    return true;
+  } else {
+    // Không có giá trị -> đánh dấu lỗi
+    cell.classList.add('ol-invalid');
+    cell.title = 'Required field';
+    return false;
+  }
+}
+
+function validateOrderNumberInput(input) {
+  var value = String(input.value || '').trim();
+  if (!value || value === '-') {
+    clearOrderInvalidCell(input);
+    return true;
+  }
+  var clean = value.replace(/,/g, '');
+  if (clean === '0') {
+    clearOrderInvalidCell(input);
+    return true;
+  }
+  var num = Number(clean);
+  if (/^[1-9]\d*$/.test(clean) && Number.isInteger(num) && num > 0) {
+    clearOrderInvalidCell(input);
+    return true;
+  } else {
+    setOrderInvalidCell(input, 'Please enter a positive integer.');
+    return false;
+  }
+}
+
+function validateOrderPeriodCell(cell) {
+  var value = '';
+  var input = cell.querySelector('input');
+  if (input) {
+    value = input.value.trim();
+  } else {
+    value = (cell.innerText || '').trim();
+  }
+
+  // Required
+  if (!value) {
+    cell.classList.add('ol-invalid', 'ol-no-border');
+    cell.title = 'Required field';
+    return false;
+  }
+
+  // Định dạng yyyy-mm hoặc yyyy/mm
+  var regex = /^\d{4}[-/]\d{2}$/;
+  if (!regex.test(value)) {
+    cell.classList.add('ol-invalid', 'ol-no-border');
+    cell.title = 'Invalid period format. Expected yyyy-mm or yyyy/mm';
+    if (input) {
+      input.setAttribute('aria-invalid', 'true');
+    }
+    return false;
+  } else {
+    clearOrderPeriodCell(cell);
+    return true;
+  }
+}
+
+function clearOrderPeriodCell(cell) {
+  cell.classList.remove('ol-invalid', 'ol-no-border');
+  cell.removeAttribute('title');
+  var input = cell.querySelector('input');
+  if (input) {
+    input.removeAttribute('aria-invalid');
+  }
+}
+
+function validateAllOrderCells() {
+  var table = document.getElementById('orderTable');
+  if (!table) return true;
+  var hasError = false;
+  var newRows = table.querySelectorAll('tr.ol-new-row');
+  var periodColIndex = getOrderColumnIndex('PERIOD');
+
+  newRows.forEach(function(row) {
+    row.querySelectorAll('.ol-combo').forEach(function(combo) {
+      if (!validateOrderComboInput(combo)) hasError = true;
+    });
+    row.querySelectorAll('.ol-date[type="text"]').forEach(function(input) {
+      if (!validateOrderDateTextInput(input)) hasError = true;
+    });
+    row.querySelectorAll('.ol-number').forEach(function(input) {
+      if (!validateOrderNumberInput(input)) hasError = true;
+    });
+    if (periodColIndex >= 0) {
+      row.querySelectorAll('.ol-cell[data-col="' + periodColIndex + '"]').forEach(function(cell) {
+        if (!validateOrderPeriodCell(cell)) hasError = true;
+      });
+    }
+  });
+  return !hasError;
+}
+
+function validateRequiredFieldsForNewRows() {
+  var requiredHeaders = [
+    'ORDER TYPE', 'DIVISION', 'STAGE', 'CUSTOMER PO NUMBER',
+    'CUSTOMER NAME', 'MODEL CODE', 'PANTONE CODE',
+    'ETD (1)', 'PERIOD', 'ORDER DATE'
+  ];
+  var headerIndexMap = {};
+  orderListState.headers.forEach(function(h, idx) {
+    headerIndexMap[h.trim().toUpperCase()] = idx;
+  });
+  var requiredIndices = requiredHeaders
+    .map(function(h) { return headerIndexMap[h.trim().toUpperCase()]; })
+    .filter(function(idx) { return idx !== undefined; });
+  if (requiredIndices.length === 0) return true;
+
+  var hasError = false;
+  orderListState.newRows.forEach(function(row, rowIndex) {
+    requiredIndices.forEach(function(colIndex) {
+      var value = (row[colIndex] || '').trim();
+      if (!value) {
+        hasError = true;
+        var tr = document.querySelector('tr.ol-new-row[data-new-row="' + rowIndex + '"]');
+        if (tr) {
+          var cell = tr.querySelector('.ol-cell[data-col="' + colIndex + '"]');
+          if (cell) {
+            cell.classList.add('ol-invalid');
+            cell.title = 'Required field';
+          }
+          var input = tr.querySelector('.ol-cell[data-col="' + colIndex + '"] input');
+          if (input) input.setAttribute('aria-invalid', 'true');
+        }
+      } else {
+        var tr = document.querySelector('tr.ol-new-row[data-new-row="' + rowIndex + '"]');
+        if (tr) {
+          var cell = tr.querySelector('.ol-cell[data-col="' + colIndex + '"]');
+          if (cell) {
+            cell.classList.remove('ol-invalid');
+            cell.removeAttribute('title');
+          }
+          var input = tr.querySelector('.ol-cell[data-col="' + colIndex + '"] input');
+          if (input) input.removeAttribute('aria-invalid');
+        }
+      }
+    });
+  });
+  return !hasError;
+}
+
+function validateTotalSizesForNewRows() {
+  var sizeStartIndex = 21;
+  var sizeEndIndex = 49;
+  if (orderListState.headers.length <= sizeEndIndex) return true;
+
+  var hasError = false;
+  orderListState.newRows.forEach(function(row, rowIndex) {
+    var total = 0;
+    for (var col = sizeStartIndex; col <= sizeEndIndex; col++) {
+      if (col < row.length) {
+        var val = String(row[col] || '').replace(/,/g, '').trim();
+        var num = parseFloat(val);
+        if (!isNaN(num) && num > 0) total += num;
+      }
+    }
+    if (total === 0) {
+      hasError = true;
+      var tr = document.querySelector('tr.ol-new-row[data-new-row="' + rowIndex + '"]');
+      if (tr) {
+        for (var col2 = sizeStartIndex; col2 <= sizeEndIndex; col2++) {
+          var cell = tr.querySelector('.ol-cell[data-col="' + col2 + '"]');
+          if (cell) {
+            cell.classList.add('ol-invalid');
+            cell.title = 'Total size quantity must be greater than 0';
+          }
+        }
+      }
+    } else {
+      var tr2 = document.querySelector('tr.ol-new-row[data-new-row="' + rowIndex + '"]');
+      if (tr2) {
+        for (var col3 = sizeStartIndex; col3 <= sizeEndIndex; col3++) {
+          var cell2 = tr2.querySelector('.ol-cell[data-col="' + col3 + '"]');
+          if (cell2) {
+            cell2.classList.remove('ol-invalid');
+            cell2.removeAttribute('title');
+          }
+        }
+      }
+    }
+  });
+  return !hasError;
+}
+
+/* ============================================================
+   DIRTY ROW
+   ============================================================ */
+function markOrderRowDirty(rowNumber) {
+  var existing = orderListState.rows.find(function(item) {
+    return Number(item.sheetRow) === Number(rowNumber);
+  });
+  if (!existing) return;
+  var row = getOrderRowValuesFromDOM(rowNumber);
+  orderListState.dirtyRows.set(rowNumber, row);
+  var tr = document.querySelector('tr[data-sheet-row="' + rowNumber + '"]');
+  if (tr) tr.classList.add('ol-dirty');
+}
+
+function getOrderRowValuesFromDOM(rowNumber) {
+  var values = [];
+  var row = document.querySelector('tr[data-sheet-row="' + rowNumber + '"]');
+  if (!row) return values;
+  row.querySelectorAll('.ol-cell').forEach(function(cell) {
+    var combo = cell.querySelector('.ol-combo');
+    if (combo) { values.push(combo.value); return; }
+    var dateInput = cell.querySelector('.ol-date');
+    if (dateInput) {
+      var val = dateInput.value;
+      if (dateInput.type === 'date' && val) val = val.replace(/-/g, '/');
+      values.push(val);
+      return;
+    }
+    var numberInput = cell.querySelector('.ol-number');
+    if (numberInput) {
+      var nv = numberInput.value.trim().replace(/,/g, '');
+      values.push(nv === '-' || nv === '' ? '-' : nv);
+      return;
+    }
+    values.push(cell.innerText);
+  });
+  return values;
+}
+
+/* ============================================================
+   ADD / REMOVE ROW
+   ============================================================ */
+function addOrderListRow() {
+  if (!orderListState.headers.length) {
+    showToast('Please wait for Order List to load.');
+    return;
+  }
+  var row = new Array(orderListState.headers.length).fill('');
+  row[0] = "";
+  var orderTypeCol = getOrderColumnIndex('ORDER TYPE');
+  var divisionCol = getOrderColumnIndex('DIVISION');
+  var stageCol = getOrderColumnIndex('STAGE');
+  var totalCol = getOrderColumnIndex('TOTAL');
+  if (orderTypeCol >= 0) row[orderTypeCol] = 'Normal';
+  if (divisionCol >= 0) row[divisionCol] = 'IP';
+  if (stageCol >= 0) row[stageCol] = 'COMP';
+  if (totalCol >= 0) row[totalCol] = '-';
+  orderListState.headers.forEach(function(header, idx) {
+    if (isOrderSizeColumn(header, idx)) {
+      row[idx] = '-';
+    }
+  });
+  // Clear bảng hiển thị hiện tại (chỉ clear UI, không xoá dữ liệu DB) trước khi thêm dòng mới
+  orderListState.rows = [];
+  if (orderListState.dirtyRows && typeof orderListState.dirtyRows.clear === 'function') orderListState.dirtyRows.clear();
+  if (orderListState.selectedRows && typeof orderListState.selectedRows.clear === 'function') orderListState.selectedRows.clear();
+  orderListState.newRows.push(row);
+  renderOrderTable();
+  setTimeout(function() {
+    var container = document.getElementById('orderTableContainer');
+    if (container) container.scrollTop = container.scrollHeight;
+  }, 50);
+}
+
+function removeNewOrderRow(index) {
+  orderListState.newRows.splice(index, 1);
+  renderOrderTable();
+}
+
+// Toggle hiển thị filter bar
+function toggleFilterBar() {
+  var bar = document.getElementById('filterBar');
+  if (bar) {
+    bar.style.display = bar.style.display === 'none' ? 'block' : 'none';
+  }
+}
+
+// Lấy giá trị các filter
+function getFilterValues() {
+  return {
+    orderType: document.getElementById('filterOrderType') ? document.getElementById('filterOrderType').value : '',
+    customerName: document.getElementById('filterCustomerName') ? document.getElementById('filterCustomerName').value : '',
+    modelCode: document.getElementById('filterModelCode') ? document.getElementById('filterModelCode').value : '',
+    pantoneCode: document.getElementById('filterPantoneCode') ? document.getElementById('filterPantoneCode').value : '',
+    fixedETDFrom: document.getElementById('filterFixedETDFrom') ? document.getElementById('filterFixedETDFrom').value : '',
+    fixedETDTo: document.getElementById('filterFixedETDTo') ? document.getElementById('filterFixedETDTo').value : '',
+    period: document.getElementById('filterPeriod') ? document.getElementById('filterPeriod').value : '',
+    orderDateFrom: document.getElementById('filterOrderDateFrom') ? document.getElementById('filterOrderDateFrom').value : '',
+    orderDateTo: document.getElementById('filterOrderDateTo') ? document.getElementById('filterOrderDateTo').value : ''
+  };
+}
+
+// Áp dụng filter
+function applyFilters() {
+  orderListState.page = 1;
+  loadOrderList();
+}
+
+// Reset filter
+function resetFilters() {
+  var inputs = document.querySelectorAll('.ol-filter-input');
+  inputs.forEach(function(el) {
+    if (el.type === 'date') {
+      el.value = '';
+    } else {
+      el.value = '';
+    }
+  });
+  applyFilters();
+}
+
+// Populate dữ liệu cho các dropdown filter từ mapping
+function populateFilterDropdowns() {
+  var datalistOrderType = document.getElementById('filterOrderTypeList');
+  var datalistCustomer = document.getElementById('filterCustomerNameList');
+  var datalistModel = document.getElementById('filterModelCodeList');
+  var datalistPantone = document.getElementById('filterPantoneCodeList');
+
+  if (datalistOrderType) {
+    datalistOrderType.innerHTML = '';
+    (orderListState.mapping.orderType || []).forEach(function(val) {
+      if (val) datalistOrderType.innerHTML += '<option value="' + escapeHtml(val) + '">';
+    });
+  }
+  if (datalistCustomer) {
+    datalistCustomer.innerHTML = '';
+    (orderListState.mapping.customerName || []).forEach(function(val) {
+      if (val) datalistCustomer.innerHTML += '<option value="' + escapeHtml(val) + '">';
+    });
+  }
+  if (datalistModel) {
+    datalistModel.innerHTML = '';
+    (orderListState.mapping.modelCode || []).forEach(function(val) {
+      if (val) datalistModel.innerHTML += '<option value="' + escapeHtml(val) + '">';
+    });
+  }
+  if (datalistPantone) {
+    datalistPantone.innerHTML = '';
+    (orderListState.mapping.pantoneCode || []).forEach(function(val) {
+      if (val) datalistPantone.innerHTML += '<option value="' + escapeHtml(val) + '">';
+    });
+  }
+}
+/* ============================================================
+   SELECT ROW
+   ============================================================ */
+function toggleOrderRowSelection(rowNumber, checked) {
+  if (checked) {
+    orderListState.selectedRows.add(Number(rowNumber));
+  } else {
+    orderListState.selectedRows.delete(Number(rowNumber));
+  }
+}
+
+function toggleSelectAllOrders(checkbox) {
+  var checks = document.querySelectorAll('.order-row-check');
+  checks.forEach(function(input) {
+    input.checked = checkbox.checked;
+    var rowNumber = Number(input.dataset.row);
+    if (checkbox.checked) {
+      orderListState.selectedRows.add(rowNumber);
+    } else {
+      orderListState.selectedRows.delete(rowNumber);
+    }
+  });
+}
+
+/* ============================================================
+   SAVE
+   ============================================================ */
+function saveOrderList() {
+  // Normalize ETD
+  var etdCols = ['ETD (1)', 'ETD (2)', 'ETD (3)'];
+  var etdIndices = etdCols.map(function(col) { return getOrderColumnIndex(col); }).filter(function(idx) { return idx >= 0; });
+  orderListState.newRows.forEach(function(row) {
+    etdIndices.forEach(function(colIdx) {
+      var raw = row[colIdx] || '';
+      var normalized = normalizeOrderDateForInput(raw);
+      if (normalized && /^\d{4}\/\d{2}\/\d{2}$/.test(normalized)) {
+        row[colIdx] = normalized;
+      }
+    });
+  });
+  // Tự động gán Order Type = Loss nếu Customer PO Number chứa Loss và tính lại Planning Code
+  var customerPoCol = getOrderColumnIndex('CUSTOMER PO NUMBER');
+  var orderTypeCol = getOrderColumnIndex('ORDER TYPE');
+  if (customerPoCol >= 0 && orderTypeCol >= 0) {
+    orderListState.newRows.forEach(function(row) {
+      if (/loss/i.test(String(row[customerPoCol] || '').trim())) {
+        row[orderTypeCol] = 'Loss';
+      }
+      recalculateOrderRow(row);
+    });
+  }
+
+  if (!validateAllRows()) {
+    showToast('Cannot save. Please fix all invalid cells (marked with red border).');
+    return;
+  }
+
+  var token = requireSession();
+  if (!token) return;
+
+  var changes = [];
+  orderListState.dirtyRows.forEach(function(values, rowNumber) {
+    if (customerPoCol >= 0 && orderTypeCol >= 0) {
+      if (/loss/i.test(String(values[customerPoCol] || '').trim())) {
+        values[orderTypeCol] = 'Loss';
+      }
+      recalculateOrderRow(values);
+    }
+    changes.push({ rowNumber: rowNumber, values: values });
+  });
+
+  var newRows = orderListState.newRows.map(function(row) {
+    return row.slice();
+  });
+
+  if (changes.length === 0 && newRows.length === 0) {
+    showToast('No changes to save.');
+    return;
+  }
+
+  showToast('Saving Order List...');
+  var completed = 0;
+
+  function finish() {
+    completed++;
+    if (completed >= ((changes.length > 0 ? 1 : 0) + (newRows.length > 0 ? 1 : 0))) {
+      showToast('Order List saved successfully.');
+      orderListState.newRows = [];
+      orderListState.dirtyRows.clear();
+      loadOrderList();
+    }
+  }
+
+  if (changes.length > 0) {
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (result && result.status === false) {
+          showToast(result.message || 'Update failed.');
+          return;
+        }
+        finish();
+      })
+      .withFailureHandler(handleOrderListError)
+      .updateOrderListRows(token, changes);
+  }
+
+  if (newRows.length > 0) {
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (result && result.status === false) {
+          var msg = result.message || 'Add failed.';
+          if (result.errors && result.errors.length) {
+            msg += '\nDetails:\n' + result.errors.map(function(e) { return 'Row ' + e.rowIndex + ': ' + e.message; }).join('\n');
+          }
+          showToast(msg);
+          return;
+        }
+        finish();
+      })
+      .withFailureHandler(handleOrderListError)
+      .addOrderListRows(token, newRows);
+  }
+}
+
+/* ============================================================
+   DELETE SELECTED
+   ============================================================ */
+function deleteSelectedOrders() {
+  var token = requireSession();
+  if (!token) return;
+  var rows = Array.from(orderListState.selectedRows);
+  if (rows.length === 0) {
+    showToast('Please select rows to delete.');
+    return;
+  }
+  var confirmed = window.confirm('Delete ' + rows.length + ' selected row(s)?');
+  if (!confirmed) return;
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      if (!result || result.status === false) {
+        showToast(result && result.message ? result.message : 'Delete failed.');
+        return;
+      }
+      showToast('Selected orders deleted.');
+      orderListState.selectedRows.clear();
+      orderListState.dirtyRows.clear();
+      loadOrderList();
+    })
+    .withFailureHandler(handleOrderListError)
+    .deleteOrderListRows(token, rows);
+}
+
+/* ============================================================
+   LOAD MAPPING
+   ============================================================ */
+function loadOrderListMapping() {
+  var token = requireSession();
+  if (!token) return;
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      if (!result || result.status === false) {
+        console.error('Order List Mapping error:', result);
+        return;
+      }
+      orderListState.mapping = result.data || {
+        pantoneCode: [], modelCode: [], customerName: [],
+        separator: [], orderType: [], division: [],
+        stage: [], divide: []
+      };
+      renderOrderTable();
+      populateFilterDropdowns();
+    })
+    .withFailureHandler(function(error) {
+      console.error('Order List Mapping error:', error);
+    })
+    .getOrderListMapping(token);
+}
+
+/* ============================================================
+   PAGINATION
+   ============================================================ */
+function renderOrderPagination() {
+  var pageInfo = document.getElementById('orderPageInfo');
+  var rowsInfo = document.getElementById('orderRowsInfo');
+  var prev = document.getElementById('orderPrevPage');
+  var next = document.getElementById('orderNextPage');
+
+  var pageWord = typeof t === 'function' ? t('lbl_page', 'Page') : 'Page';
+  var ofWord = typeof t === 'function' ? t('lbl_of', '/') : '/';
+  var orderWord = typeof t === 'function' ? t('lbl_orders', 'order(s)') : 'order(s)';
+
+  if (pageInfo) pageInfo.textContent = pageWord + ' ' + orderListState.page + ' ' + ofWord + ' ' + orderListState.totalPages;
+  if (rowsInfo) rowsInfo.textContent = orderListState.totalRows.toLocaleString() + ' ' + orderWord;
+  if (prev) {
+    prev.disabled = orderListState.page <= 1;
+    prev.title = typeof t === 'function' ? t('lbl_prev_page', 'Previous') : 'Previous';
+  }
+  if (next) {
+    next.disabled = orderListState.page >= orderListState.totalPages;
+    next.title = typeof t === 'function' ? t('lbl_next_page', 'Next') : 'Next';
+  }
+}
+
+function changeOrderPage(direction) {
+  var nextPage = orderListState.page + Number(direction);
+  if (nextPage < 1 || nextPage > orderListState.totalPages) return;
+  orderListState.page = nextPage;
+  loadOrderList();
+}
+
+function refreshOrderList() {
+  if (orderListState.dirtyRows.size > 0 || orderListState.newRows.length > 0) {
+    var confirmRefresh = window.confirm('There are unsaved changes. Refresh anyway?');
+    if (!confirmRefresh) return;
+  }
+  orderListState.dirtyRows.clear();
+  orderListState.selectedRows.clear();
+  orderListState.newRows = [];
+  loadOrderList();
+}
+
+/* ============================================================
+   APPLY FIRST ROW TO ALL
+   ============================================================ */
+function applyFirstNewRowToAll() {
+  var rows = orderListState.newRows;
+  if (!rows.length) {
+    showToast('Please add at least one new row.');
+    return;
+  }
+
+  var firstRow = rows[0];
+  var customerCol = getOrderColumnIndex('CUSTOMER NAME');
+  var modelCol = getOrderColumnIndex('MODEL CODE');
+  var orderDateCol = getOrderColumnIndex('ORDER DATE');
+  var seqCol = getOrderColumnIndex('SEQ');
+  var periodCol = getOrderColumnIndex('PERIOD');
+  var customerPoCol = getOrderColumnIndex('CUSTOMER PO NUMBER');
+  var orderTypeCol = getOrderColumnIndex('ORDER TYPE');
+  var divisionCol = getOrderColumnIndex('DIVISION');
+  var stageCol = getOrderColumnIndex('STAGE');
+
+  function isLossPo(val) {
+    return /loss/i.test(String(val || '').trim());
+  }
+
+  // Cập nhật Order Type cho dòng đầu tiên nếu Customer PO chứa Loss
+  if (orderTypeCol >= 0) {
+    if (customerPoCol >= 0 && isLossPo(firstRow[customerPoCol])) {
+      firstRow[orderTypeCol] = 'Loss';
+    } else if (!firstRow[orderTypeCol]) {
+      firstRow[orderTypeCol] = 'Normal';
+    }
+  }
+  if (divisionCol >= 0 && !firstRow[divisionCol]) firstRow[divisionCol] = 'IP';
+  if (stageCol >= 0 && !firstRow[stageCol]) firstRow[stageCol] = 'COMP';
+
+  recalculateOrderRow(firstRow);
+
+  if (rows.length === 1) {
+    renderOrderTable();
+    showToast('First row updated.');
+    return;
+  }
+
+  var baseOrderType = (firstRow[orderTypeCol] && firstRow[orderTypeCol] !== 'Loss') ? firstRow[orderTypeCol] : 'Normal';
+  var baseDivision = firstRow[divisionCol] || 'IP';
+  var baseStage = firstRow[stageCol] || 'COMP';
+
+  rows.forEach(function(row, index) {
+    if (index === 0) return;
+    if (customerCol >= 0) row[customerCol] = firstRow[customerCol] || '';
+    if (modelCol >= 0) row[modelCol] = firstRow[modelCol] || '';
+    if (orderDateCol >= 0) row[orderDateCol] = firstRow[orderDateCol] || '';
+    if (seqCol >= 0) row[seqCol] = firstRow[seqCol] || '';
+    if (periodCol >= 0) row[periodCol] = firstRow[periodCol] || '';
+
+    if (orderTypeCol >= 0) {
+      if (customerPoCol >= 0 && isLossPo(row[customerPoCol])) {
+        row[orderTypeCol] = 'Loss';
+      } else {
+        row[orderTypeCol] = baseOrderType;
+      }
+    }
+    if (divisionCol >= 0) row[divisionCol] = baseDivision;
+    if (stageCol >= 0) row[stageCol] = baseStage;
+
+    recalculateOrderRow(row);
+  });
+
+  renderOrderTable();
+  showToast('First row values applied to all new rows.');
+}
+
+function recalculateAllOrderRows() {
+  var updatedCount = 0;
+  var planningCol = getOrderColumnIndex('PLANNING CODE');
+  var fixedEtdCol = getOrderColumnIndex('FIXED ETD');
+  var totalCol = getOrderColumnIndex('TOTAL');
+
+  // 1. Tính lại toàn bộ các dòng mới đang nhập (newRows)
+  if (orderListState.newRows && orderListState.newRows.length > 0) {
+    orderListState.newRows.forEach(function(row) {
+      recalculateOrderRow(row);
+      updatedCount++;
+    });
+  }
+
+  // 2. Tính lại các dòng có sẵn (ưu tiên dòng đang tick chọn hoặc đang sửa; nếu không tick và không có newRows thì tính tất cả dòng đang hiển thị)
+  if (orderListState.rows && orderListState.rows.length > 0) {
+    var hasSelected = orderListState.selectedRows && orderListState.selectedRows.size > 0;
+    var hasNewRows = orderListState.newRows && orderListState.newRows.length > 0;
+
+    orderListState.rows.forEach(function(item) {
+      var sheetRow = Number(item.sheetRow);
+      var shouldRun = hasSelected
+        ? orderListState.selectedRows.has(sheetRow)
+        : (hasNewRows ? orderListState.dirtyRows.has(sheetRow) : true);
+      if (!shouldRun) return;
+
+      var oldPlan = planningCol >= 0 ? item.values[planningCol] : '';
+      var oldEtd = fixedEtdCol >= 0 ? item.values[fixedEtdCol] : '';
+      var oldTot = totalCol >= 0 ? item.values[totalCol] : '';
+
+      recalculateOrderRow(item.values);
+
+      var newPlan = planningCol >= 0 ? item.values[planningCol] : '';
+      var newEtd = fixedEtdCol >= 0 ? item.values[fixedEtdCol] : '';
+      var newTot = totalCol >= 0 ? item.values[totalCol] : '';
+
+      if (newPlan !== oldPlan || newEtd !== oldEtd || String(newTot) !== String(oldTot)) {
+        markOrderRowDirty(sheetRow);
+      }
+      updatedCount++;
+    });
+  }
+
+  if (updatedCount === 0) {
+    showToast('No rows to recalculate.');
+    return;
+  }
+
+  renderOrderTable();
+  showToast('Recalculated Planning Code, Fixed ETD & Total for ' + updatedCount + ' row(s).');
+}
+
+/* ============================================================
+   EXCEL / GOOGLE SHEETS PASTE
+   ============================================================ */
+function handleOrderExcelPaste(event) {
+  var target = event.target.closest('.ol-cell');
+  if (!target) return;
+
+  var clipboard = event.clipboardData || window.clipboardData;
+  if (!clipboard) return;
+
+  var text = clipboard.getData('text/plain') || clipboard.getData('text');
+  if (text === undefined || text === null) return;
+
+  var rawLines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  if (rawLines.length > 1 && rawLines[rawLines.length - 1] === '') {
+    rawLines.pop();
+  }
+  var matrix = rawLines.map(function(row) {
+    return row.split('\t');
+  });
+
+  if (!matrix.length) return;
+  var isMultiCellPaste = matrix.length > 1 || matrix.some(function(row) { return row.length > 1; });
+
+  // Single-cell paste: luôn dán dưới dạng văn bản thuần (plain text) & tự tính Fixed ETD nếu là ETD 1/2/3
+  if (!isMultiCellPaste) {
+    var singleVal = (matrix[0] && matrix[0][0] !== undefined) ? String(matrix[0][0]) : '';
+    var singleDateInput = target.querySelector('.ol-date');
+    var singleCombo = target.querySelector('.ol-combo');
+    var singleNum = target.querySelector('.ol-number');
+
+    if (!singleDateInput && !singleCombo && !singleNum && target.isContentEditable) {
+      event.preventDefault();
+      var cleanPlain = singleVal.replace(/\r?\n/g, ' ');
+      if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+        document.execCommand('insertText', false, cleanPlain);
+      } else {
+        target.innerText = cleanPlain;
+      }
+      var sRow = target.dataset.sheetRow;
+      var nRow = target.dataset.newRow;
+      var sCol = Number(target.dataset.col);
+      if (sRow) markOrderRowDirty(Number(sRow));
+      if (nRow !== undefined && orderListState.newRows[Number(nRow)]) {
+        orderListState.newRows[Number(nRow)][sCol] = target.innerText;
+      }
+      return;
+    }
+
+    if (singleDateInput) {
+      event.preventDefault();
+      var cleanDateStr = singleVal.trim();
+      var normDate = singleDateInput.type === 'date' ? convertToDateInputValue(cleanDateStr) : normalizeOrderDateForInput(cleanDateStr);
+      singleDateInput.value = normDate;
+      if (singleDateInput.type === 'text' && singleDateInput.dataset.validateDate) {
+        validateOrderDateTextInput(singleDateInput);
+      }
+      var sdCol = Number(target.dataset.col);
+      var sdHdr = String(orderListState.headers[sdCol] || '').trim().toUpperCase();
+      var sdStoredVal = singleDateInput.type === 'date' ? normDate.replace(/-/g, '/') : normDate;
+      var sdSheetRow = target.dataset.sheetRow;
+      var sdNewRow = target.dataset.newRow;
+      var trEl = target.closest('tr');
+      if (sdSheetRow) {
+        markOrderRowDirty(Number(sdSheetRow));
+        var exObj = orderListState.rows.find(function(it) { return Number(it.sheetRow) === Number(sdSheetRow); });
+        if (exObj) {
+          exObj.values[sdCol] = sdStoredVal;
+          if (sdHdr === 'ETD (1)' || sdHdr === 'ETD (2)' || sdHdr === 'ETD (3)') {
+            updateOrderFixedETD(exObj.values, trEl);
+          }
+        }
+      }
+      if (sdNewRow !== undefined && orderListState.newRows[Number(sdNewRow)]) {
+        var newObj = orderListState.newRows[Number(sdNewRow)];
+        newObj[sdCol] = sdStoredVal;
+        if (sdHdr === 'ETD (1)' || sdHdr === 'ETD (2)' || sdHdr === 'ETD (3)') {
+          updateOrderFixedETD(newObj, trEl);
+        }
+      }
+      return;
+    }
+
+    return;
+  }
+
+  event.preventDefault();
+
+  var startRow = target.closest('tr');
+  if (!startRow) return;
+
+  var allRows = Array.from(document.querySelectorAll('#orderTable tbody tr'));
+  var startRowIndex = allRows.indexOf(startRow);
+  var cells = Array.from(startRow.querySelectorAll('.ol-cell'));
+  var startVisualColIndex = cells.indexOf(target);
+
+  if (startRowIndex < 0 || startVisualColIndex < 0) return;
+
+  var targetNewRow = target.dataset.newRow;
+
+  if (targetNewRow !== undefined) {
+    var firstNewRowIndex = Number(targetNewRow);
+    var requiredRows = firstNewRowIndex + matrix.length;
+    var orderTypeCol = getOrderColumnIndex('ORDER TYPE');
+    var divisionCol = getOrderColumnIndex('DIVISION');
+    var stageCol = getOrderColumnIndex('STAGE');
+    var totalCol = getOrderColumnIndex('TOTAL');
+
+    while (orderListState.newRows.length < requiredRows) {
+      var emptyRow = new Array(orderListState.headers.length).fill('');
+      emptyRow[0] = "";
+      if (orderTypeCol >= 0) emptyRow[orderTypeCol] = 'Normal';
+      if (divisionCol >= 0) emptyRow[divisionCol] = 'IP';
+      if (stageCol >= 0) emptyRow[stageCol] = 'COMP';
+      if (totalCol >= 0) emptyRow[totalCol] = '-';
+      orderListState.headers.forEach(function(h, idx) {
+        if (isOrderSizeColumn(h, idx)) emptyRow[idx] = '-';
+      });
+      orderListState.newRows.push(emptyRow);
+    }
+
+    matrix.forEach(function(sourceRow, r) {
+      var newRowIndex = firstNewRowIndex + r;
+      var targetRow = orderListState.newRows[newRowIndex];
+      if (!targetRow) return;
+
+      var pastedEtd = false;
+      var pastedSize = false;
+
+      sourceRow.forEach(function(value, c) {
+        var visualCell = cells[startVisualColIndex + c];
+        var targetCol = visualCell ? Number(visualCell.dataset.col) : (Number(target.dataset.col) + c);
+        if (targetCol >= orderListState.headers.length) return;
+        if (targetCol === 0) return;
+        var header = orderListState.headers[targetCol];
+        if (!header || isOrderHiddenColumn(header)) return;
+        if (isOrderReadonlyColumn(header)) return;
+
+        var hUpper = String(header).trim().toUpperCase();
+        var plainVal = String(value === undefined || value === null ? '' : value);
+
+        if (isOrderSizeColumn(header, targetCol)) {
+          var cleanV = plainVal.replace(/,/g, '').trim();
+          targetRow[targetCol] = cleanV === '' || cleanV === '0' || cleanV === '-' ? '-' : cleanV;
+          pastedSize = true;
+        } else if (isOrderDateHeader(header)) {
+          targetRow[targetCol] = isOrderDatePickerHeader(header)
+            ? (convertToDateInputValue(plainVal).replace(/-/g, '/') || '')
+            : normalizeOrderDateForInput(plainVal);
+          if (hUpper === 'ETD (1)' || hUpper === 'ETD (2)' || hUpper === 'ETD (3)') {
+            pastedEtd = true;
+          }
+        } else {
+          targetRow[targetCol] = plainVal;
+        }
+      });
+
+      if (pastedEtd) {
+        updateOrderFixedETD(targetRow);
+      }
+      if (pastedSize) {
+        updateOrderTotal(targetRow);
+      }
+    });
+
+    renderOrderTable();
+    setTimeout(function() {
+      var newRowIndex2 = firstNewRowIndex + matrix.length - 1;
+      var finalVisualCell = cells[Math.min(startVisualColIndex + matrix[matrix.length - 1].length - 1, cells.length - 1)];
+      var finalColIndex = finalVisualCell ? Number(finalVisualCell.dataset.col) : Number(target.dataset.col);
+      var finalCell = document.querySelector('.ol-cell[data-new-row="' + newRowIndex2 + '"][data-col="' + finalColIndex + '"]');
+      if (finalCell) {
+        finalCell.focus();
+        var range = document.createRange();
+        var selection = window.getSelection();
+        range.selectNodeContents(finalCell);
+        range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }, 50);
+    return;
+  }
+
+  matrix.forEach(function(sourceRow, r) {
+    var targetRowIndex = startRowIndex + r;
+    var targetTr = allRows[targetRowIndex];
+
+    if (!targetTr) {
+      var newRow2 = new Array(orderListState.headers.length).fill('');
+      newRow2[0] = "";
+      var orderTypeCol2 = getOrderColumnIndex('ORDER TYPE');
+      var divisionCol2 = getOrderColumnIndex('DIVISION');
+      var stageCol2 = getOrderColumnIndex('STAGE');
+      var totalCol2 = getOrderColumnIndex('TOTAL');
+      if (orderTypeCol2 >= 0) newRow2[orderTypeCol2] = 'Normal';
+      if (divisionCol2 >= 0) newRow2[divisionCol2] = 'IP';
+      if (stageCol2 >= 0) newRow2[stageCol2] = 'COMP';
+      if (totalCol2 >= 0) newRow2[totalCol2] = '-';
+      orderListState.headers.forEach(function(h, idx) {
+        if (isOrderSizeColumn(h, idx)) newRow2[idx] = '-';
+      });
+
+      orderListState.newRows.push(newRow2);
+      renderOrderTable();
+      var updatedRows = Array.from(document.querySelectorAll('#orderTable tbody tr'));
+      targetTr = updatedRows[targetRowIndex];
+    }
+
+    if (!targetTr) return;
+    var targetCells = Array.from(targetTr.querySelectorAll('.ol-cell'));
+
+    sourceRow.forEach(function(value, c) {
+      var targetVisualCol = startVisualColIndex + c;
+      if (targetVisualCol >= targetCells.length) return;
+
+      var targetCell = targetCells[targetVisualCol];
+      if (!targetCell) return;
+      var colIdx = Number(targetCell.dataset.col);
+      if (colIdx === 0) return;
+
+      var sheetRow = targetCell.dataset.sheetRow;
+      if (sheetRow) markOrderRowDirty(Number(sheetRow));
+
+      var readonlyCell = targetCell.classList.contains('ol-readonly-cell') || targetCell.querySelector('.ol-readonly-cell');
+      if (readonlyCell) return;
+
+      var plainVal = String(value === undefined || value === null ? '' : value);
+      var header = orderListState.headers[colIdx] || '';
+      var hUpper = String(header).trim().toUpperCase();
+
+      var combo = targetCell.querySelector('.ol-combo');
+      if (combo) {
+        combo.value = plainVal;
+        validateOrderComboInput(combo);
+        var newRowC = targetCell.dataset.newRow;
+        if (sheetRow) {
+          var exRowC = orderListState.rows.find(function(it) { return Number(it.sheetRow) === Number(sheetRow); });
+          if (exRowC) exRowC.values[colIdx] = plainVal;
+        }
+        if (newRowC !== undefined && orderListState.newRows[Number(newRowC)]) {
+          orderListState.newRows[Number(newRowC)][colIdx] = plainVal;
+        }
+        return;
+      }
+
+      var dateInput = targetCell.querySelector('.ol-date');
+      if (dateInput) {
+        if (dateInput.type === 'date') {
+          dateInput.value = convertToDateInputValue(plainVal);
+        } else {
+          dateInput.value = normalizeOrderDateForInput(plainVal);
+          validateOrderDateTextInput(dateInput);
+        }
+        var storedDateVal = dateInput.type === 'date' ? (dateInput.value ? dateInput.value.replace(/-/g, '/') : '') : dateInput.value;
+        var newRowD = targetCell.dataset.newRow;
+        if (sheetRow) {
+          var exRowD = orderListState.rows.find(function(it) { return Number(it.sheetRow) === Number(sheetRow); });
+          if (exRowD) {
+            exRowD.values[colIdx] = storedDateVal;
+            if (hUpper === 'ETD (1)' || hUpper === 'ETD (2)' || hUpper === 'ETD (3)') {
+              updateOrderFixedETD(exRowD.values, targetTr);
+            }
+          }
+        }
+        if (newRowD !== undefined && orderListState.newRows[Number(newRowD)]) {
+          var rowD = orderListState.newRows[Number(newRowD)];
+          rowD[colIdx] = storedDateVal;
+          if (hUpper === 'ETD (1)' || hUpper === 'ETD (2)' || hUpper === 'ETD (3)') {
+            updateOrderFixedETD(rowD, targetTr);
+          }
+        }
+        return;
+      }
+
+      var numberInput = targetCell.querySelector('.ol-number');
+      if (numberInput) {
+        var cleanV = plainVal.replace(/,/g, '').trim();
+        var valFormatted = cleanV === '' || cleanV === '0' || cleanV === '-' ? '-' : formatOrderQuantityDisplay(cleanV);
+        numberInput.value = valFormatted;
+        validateOrderNumberInput(numberInput);
+        var newRow3 = targetCell.dataset.newRow;
+        var valToStore = valFormatted === '-' ? '-' : cleanV;
+        if (sheetRow) {
+          var existingRow = orderListState.rows.find(function(it) { return Number(it.sheetRow) === Number(sheetRow); });
+          if (existingRow) {
+            existingRow.values[colIdx] = valToStore;
+            updateOrderTotal(existingRow.values, targetTr);
+          }
+        }
+        if (newRow3 !== undefined && orderListState.newRows[Number(newRow3)]) {
+          var row3 = orderListState.newRows[Number(newRow3)];
+          row3[colIdx] = valToStore;
+          updateOrderTotal(row3, targetTr);
+        }
+        return;
+      }
+
+      if (targetCell.contentEditable === 'false') return;
+      targetCell.innerText = plainVal.replace(/\r?\n/g, ' ');
+      var newRowT = targetCell.dataset.newRow;
+      if (sheetRow) {
+        var exRowT = orderListState.rows.find(function(it) { return Number(it.sheetRow) === Number(sheetRow); });
+        if (exRowT) exRowT.values[colIdx] = targetCell.innerText;
+      }
+      if (newRowT !== undefined && orderListState.newRows[Number(newRowT)]) {
+        orderListState.newRows[Number(newRowT)][colIdx] = targetCell.innerText;
+      }
+    });
+  });
+
+  if (orderListState.newRows.length) {
+    renderOrderTable();
+  } else {
+    updateOrderSummaryFooter();
+  }
+}
+/* ============================================================
+   VALIDATE ALL ROWS (cả existing và new)
+   ============================================================ */
+function validateAllRows() {
+  var table = document.getElementById('orderTable');
+  if (!table) return true;
+  var rows = table.querySelectorAll('tbody tr');
+  var hasError = false;
+
+  // Các cột bắt buộc (required)
+  var requiredHeaders = [
+    'ORDER TYPE', 'DIVISION', 'STAGE', 'CUSTOMER PO NUMBER',
+    'CUSTOMER NAME', 'MODEL CODE', 'PANTONE CODE',
+    'ETD (1)', 'PERIOD', 'ORDER DATE'
+  ];
+  var headerIndexMap = {};
+  orderListState.headers.forEach(function(h, idx) {
+    headerIndexMap[h.trim().toUpperCase()] = idx;
+  });
+  var requiredIndices = requiredHeaders
+    .map(function(h) { return headerIndexMap[h.trim().toUpperCase()]; })
+    .filter(function(idx) { return idx !== undefined; });
+
+  // Duyệt từng dòng
+  rows.forEach(function(row) {
+    // 1. Kiểm tra combo
+    row.querySelectorAll('.ol-combo').forEach(function(combo) {
+      if (!validateOrderComboInput(combo)) hasError = true;
+    });
+    // 2. Kiểm tra date text (ETD)
+    row.querySelectorAll('.ol-date[type="text"]').forEach(function(input) {
+      if (!validateOrderDateTextInput(input)) hasError = true;
+    });
+    // 3. Kiểm tra number (Size columns)
+    row.querySelectorAll('.ol-number').forEach(function(input) {
+      if (!validateOrderNumberInput(input)) hasError = true;
+    });
+    // 4. Kiểm tra Period (cột PERIOD)
+    var periodColIndex = getOrderColumnIndex('PERIOD');
+    if (periodColIndex >= 0) {
+      row.querySelectorAll('.ol-cell[data-col="' + periodColIndex + '"]').forEach(function(cell) {
+        if (!validateOrderPeriodCell(cell)) hasError = true;
+      });
+    }
+    // 5. Kiểm tra required fields
+    requiredIndices.forEach(function(colIdx) {
+      var cell = row.querySelector('.ol-cell[data-col="' + colIdx + '"]');
+      if (cell) {
+        var value = '';
+        var input = cell.querySelector('input');
+        if (input) {
+          value = input.value.trim();
+        } else {
+          value = cell.innerText.trim();
+        }
+        if (!value) {
+          cell.classList.add('ol-invalid');
+          // Nếu là PERIOD hoặc CUSTOMER NAME (dựa vào header) thì thêm no-border
+          var header = orderListState.headers[colIdx];
+          var h = String(header || '').trim().toUpperCase();
+          if (h === 'PERIOD' || h === 'CUSTOMER PO NUMBER') {
+            cell.classList.add('ol-no-border');
+          }
+          cell.title = 'Required field';
+          hasError = true;
+        } else {
+          if (cell.title === 'Required field') {
+            cell.classList.remove('ol-invalid', 'ol-no-border');
+            cell.removeAttribute('title');
+          }
+        }
+      }
+    });
+    // 6. Kiểm tra các cột SIZE
+    var sizeIndices = [];
+    orderListState.headers.forEach(function(header, idx) {
+      if (isOrderSizeColumn(header, idx)) {
+        sizeIndices.push(idx);
+      }
+    });
+
+    if (sizeIndices.length > 0) {
+      var total = 0;
+      var hasSizeFormatError = false;
+
+      sizeIndices.forEach(function(col) {
+        var sizeCell = row.querySelector('.ol-cell[data-col="' + col + '"]');
+        if (!sizeCell) return;
+
+        var val = '';
+        var sizeInput = sizeCell.querySelector('input');
+        if (sizeInput) {
+          val = sizeInput.value.replace(/,/g, '').trim();
+        } else {
+          val = sizeCell.innerText.replace(/,/g, '').trim();
+        }
+
+        // Bỏ qua ô trống, "0" hoặc "-"
+        if (val === '' || val === '0' || val === '-') {
+          sizeCell.classList.remove('ol-invalid');
+          sizeCell.removeAttribute('title');
+          return;
+        }
+
+        var isNumericString = /^[1-9]\d*$/.test(val);
+        var num = parseFloat(val);
+        var isValid = isNumericString && Number.isInteger(num) && num > 0;
+
+        if (isValid) {
+          total += num;
+          sizeCell.classList.remove('ol-invalid');
+          sizeCell.removeAttribute('title');
+        } else {
+          sizeCell.classList.add('ol-invalid');
+          sizeCell.title = 'Please enter a positive integer';
+          hasSizeFormatError = true;
+        }
+      });
+
+      // Nếu không có lỗi định dạng nhưng total = 0
+      if (!hasSizeFormatError && total === 0) {
+        sizeIndices.forEach(function(col) {
+          var sizeCell = row.querySelector('.ol-cell[data-col="' + col + '"]');
+          if (sizeCell) {
+            sizeCell.classList.add('ol-invalid');
+            sizeCell.title = 'Total size quantity must be greater than 0';
+          }
+        });
+        hasError = true;
+      } else if (hasSizeFormatError) {
+        hasError = true;
+      }
+    }
+  });
+
+  return !hasError;
+}
+
+function validateRowSizes(row) {
+  var values = Array.isArray(row) ? row : row.values;
+  if (!values) return;
+
+  var totalCol = getOrderColumnIndex('TOTAL');
+  var sizeIndices = [];
+  orderListState.headers.forEach(function(header, idx) {
+    if (isOrderSizeColumn(header, idx)) {
+      sizeIndices.push(idx);
+    }
+  });
+
+  var total = 0;
+  sizeIndices.forEach(function(col) {
+    if (col < values.length) {
+      var val = String(values[col] || '').replace(/,/g, '').trim();
+      var num = parseFloat(val);
+      if (!isNaN(num) && num > 0) total += num;
+    }
+  });
+
+  var rowElement;
+  if (row.sheetRow) {
+    rowElement = document.querySelector('tr[data-sheet-row="' + row.sheetRow + '"]');
+  } else {
+    var newRowIndex = orderListState.newRows.indexOf(row);
+    if (newRowIndex !== -1) {
+      rowElement = document.querySelector('tr.ol-new-row[data-new-row="' + newRowIndex + '"]');
+    }
+  }
+  if (!rowElement) return;
+
+  if (totalCol >= 0) {
+    var totalCell = rowElement.querySelector('.ol-cell[data-col="' + totalCol + '"]');
+    if (totalCell) {
+      totalCell.innerText = formatOrderTotalDisplay(total);
+    }
+  }
+
+  sizeIndices.forEach(function(col2) {
+    var sizeCell = rowElement.querySelector('.ol-cell[data-col="' + col2 + '"]');
+    if (sizeCell) {
+      if (total === 0) {
+        sizeCell.classList.add('ol-invalid');
+        sizeCell.title = 'Total size quantity must be greater than 0';
+      } else {
+        sizeCell.classList.remove('ol-invalid');
+        sizeCell.removeAttribute('title');
+      }
+    }
+  });
+}
+
+// React to language change
+window.addEventListener('erpLanguageChanged', function() {
+  var active = document.querySelector('.nav-submenu a[data-page="order-list"].active');
+  if (active) {
+    setText('pageTitle', typeof t === 'function' ? t('nav_order_list', 'Order List') : 'Order List');
+    if (typeof applyTranslations === 'function') applyTranslations();
+    if (typeof renderOrderTable === 'function' && orderListState.headers && orderListState.headers.length) {
+      renderOrderTable();
+    }
+    if (typeof renderOrderPagination === 'function') {
+      renderOrderPagination();
+    }
+  }
+});
+
+function triggerSyncToSupabase() {
+  var ok = confirm('Bạn có muốn đồng bộ toàn bộ đơn hàng từ Google Sheet ORDER_LIST sang Database Supabase không?\n\nQuá trình này sẽ đọc Google Sheet và đẩy dữ liệu sang Supabase.');
+  if (!ok) return;
+
+  var token = (typeof requireSession === 'function') ? requireSession() : (sessionStorage.getItem('erp_token') || localStorage.getItem('erp_token'));
+  if (!token) {
+    showToast('Session expired. Please login again.', 'error');
+    if (typeof redirectToLogin === 'function') redirectToLogin();
+    return;
+  }
+
+  showToast('Đang đồng bộ dữ liệu sang Supabase...', 'info');
+  var container = document.getElementById('orderTableContainer');
+  if (container) {
+    container.innerHTML = '<div class="ol-loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang đọc từ Google Sheet và đồng bộ sang Database Supabase... Vui lòng không đóng trình duyệt.</div>';
+  }
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status) {
+        showToast(res.message || 'Đồng bộ thành công!', 'success');
+        loadOrderList();
+      } else {
+        showToast(res && res.message ? res.message : 'Đồng bộ thất bại', 'error');
+        loadOrderList();
+      }
+    })
+    .withFailureHandler(function(err) {
+      showToast('Lỗi: ' + (err && err.message ? err.message : err), 'error');
+      loadOrderList();
+    })
+    .syncOrderListFromSheetToSupabaseApi(token);
+}
+</script>

@@ -1,0 +1,2082 @@
+<!-- ============================================================
+     MODULE: CẤU HÌNH THUỘC TÍNH MAPPING (MAPPING MASTER DATA)
+     Sheet: MAPPING (gid: 2009922416) trong Spreadsheet 1gWLJGPrj2IbfZIITPug5wh_adUVntGB_FFaKcbA54VU
+     Đồng bộ thiết kế chuẩn ERP Yusung: Font size, Card, Pill, Table, Pagination
+     ============================================================ -->
+
+<style>
+  /* ========================================================
+     MAIN CONTAINER & TYPOGRAPHY
+  ======================================================== */
+  .mapset-page {
+    padding: 16px 20px 36px;
+    max-width: 100%;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+    animation: mapsetFadeIn 0.22s ease-out;
+  }
+  @keyframes mapsetFadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header Section */
+  .mapset-header-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mapset-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mapset-header-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  }
+  .mapset-header-title {
+    margin: 0 0 3px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+  .mapset-header-sub {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+  }
+  .mapset-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Standard Buttons */
+  .mapset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+    text-decoration: none;
+    line-height: 1.2;
+    height: 35px;
+    box-sizing: border-box;
+  }
+  .mapset-btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+  }
+  .mapset-btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
+  .mapset-btn-success {
+    background: #059669;
+    color: #ffffff;
+    border-color: #047857;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.2);
+  }
+  .mapset-btn-success:hover {
+    background: #047857;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+  }
+  .mapset-btn-outline {
+    background: #ffffff;
+    color: #475569;
+    border-color: #cbd5e1;
+  }
+  .mapset-btn-outline:hover {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #94a3b8;
+  }
+  .mapset-btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #b91c1c;
+  }
+  .mapset-btn-danger:hover {
+    background: #b91c1c;
+  }
+
+  /* Sheet Link Pill */
+  .mapset-sheet-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid #bfdbfe;
+    text-decoration: none;
+    transition: all 0.2s;
+    height: 35px;
+    box-sizing: border-box;
+  }
+  .mapset-sheet-pill:hover {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  /* ========================================================
+     EXECUTIVE MINI KPI CARDS
+  ======================================================== */
+  .mapset-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .mapset-kpi-card {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 12px 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mapset-kpi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .mapset-kpi-icon.blue { background: #eff6ff; color: #2563eb; }
+  .mapset-kpi-icon.emerald { background: #ecfdf5; color: #059669; }
+  .mapset-kpi-icon.indigo { background: #eef2ff; color: #4f46e5; }
+  .mapset-kpi-icon.amber { background: #fffbeb; color: #d97706; }
+  .mapset-kpi-meta h4 {
+    margin: 0 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .mapset-kpi-meta .val {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+  }
+
+  /* ========================================================
+     CATEGORY NAVIGATION TABS (PRESET PILLS)
+  ======================================================== */
+  .mapset-tabs-wrap {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  }
+  .mapset-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mapset-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    line-height: 1.2;
+  }
+  .mapset-tab-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .mapset-tab-btn.active {
+    background: #1e40af;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(30, 64, 175, 0.25);
+  }
+  .mapset-tab-badge {
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #475569;
+  }
+  .mapset-tab-btn.active .mapset-tab-badge {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  /* ========================================================
+     MAIN CONTENT CARD & TOOLBAR
+  ======================================================== */
+  .mapset-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+  }
+  .mapset-toolbar {
+    padding: 12px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mapset-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 260px;
+  }
+  .mapset-search-box {
+    position: relative;
+    max-width: 320px;
+    width: 100%;
+  }
+  .mapset-search-box i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 12px;
+  }
+  .mapset-search-box input {
+    width: 100%;
+    height: 35px;
+    padding: 0 12px 0 32px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 12.5px;
+    color: #0f172a;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.15s;
+  }
+  .mapset-search-box input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .mapset-col-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .mapset-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ========================================================
+     DATA TABLE DESIGN
+  ======================================================== */
+  .mapset-table-wrap {
+    overflow-x: auto;
+    max-height: calc(100vh - 380px);
+    min-height: 260px;
+  }
+  .mapset-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .mapset-table th {
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-bottom: 2px solid #e2e8f0;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .mapset-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+    vertical-align: middle;
+  }
+  .mapset-table tbody tr:hover {
+    background: #f8fafc;
+  }
+  .mapset-code-cell {
+    font-weight: 800;
+    color: #1e40af;
+    letter-spacing: 0.01em;
+  }
+  .mapset-row-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  /* Row Actions */
+  .mapset-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .mapset-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+    background: transparent;
+  }
+  .mapset-icon-btn.edit {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #bfdbfe;
+  }
+  .mapset-icon-btn.edit:hover {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+  }
+  .mapset-icon-btn.delete {
+    background: #fff1f2;
+    color: #e11d48;
+    border-color: #fecdd3;
+  }
+  .mapset-icon-btn.delete:hover {
+    background: #e11d48;
+    color: #ffffff;
+    border-color: #e11d48;
+  }
+
+  /* Empty & Loading */
+  .mapset-empty {
+    padding: 45px 20px;
+    text-align: center;
+    color: #94a3b8;
+  }
+  .mapset-empty i {
+    font-size: 38px;
+    margin-bottom: 10px;
+    color: #cbd5e1;
+  }
+  .mapset-skeleton {
+    padding: 40px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+  }
+  .mapset-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: mapsetSpin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes mapsetSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ========================================================
+     PAGINATION BAR (ĐỒNG BỘ CHUẨN ERP)
+  ======================================================== */
+  .mapset-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12px;
+    color: #64748b;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .mapset-page-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mapset-page-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mapset-page-btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+  .mapset-page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .mapset-page-select {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 11.5px;
+    color: #334155;
+    cursor: pointer;
+    outline: none;
+  }
+  .mapset-page-select:focus {
+    border-color: #2563eb;
+  }
+
+  /* ========================================================
+     MODAL DIALOGS (ADD, EDIT, DELETE)
+  ======================================================== */
+  .mapset-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: mapsetFadeIn 0.18s ease;
+  }
+  .mapset-modal-card {
+    background: #ffffff;
+    border-radius: 14px;
+    width: 92%;
+    max-width: 480px;
+    padding: 22px 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+    border: 1px solid #e2e8f0;
+  }
+  .mapset-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .mapset-modal-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mapset-close-x {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #64748b;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .mapset-close-x:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .mapset-form-group {
+    margin-bottom: 14px;
+  }
+  .mapset-form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .mapset-form-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    color: #0f172a;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.15s;
+  }
+  .mapset-form-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .mapset-form-input.error {
+    border-color: #ef4444;
+    background: #fff5f5;
+  }
+  .mapset-val-msg {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: #ef4444;
+    font-weight: 600;
+    display: none;
+  }
+  .mapset-val-msg.show {
+    display: block;
+  }
+  .mapset-modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  /* ============================================================
+     DARK MODE: MAPPING SETTINGS / MASTER DATA
+     ============================================================ */
+  body.theme-dark .mapset-page {
+    color: #f1f5f9;
+  }
+
+  /* Header Card */
+  body.theme-dark .mapset-header-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .mapset-header-title {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .mapset-header-sub {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-sheet-pill {
+    background: rgba(37, 99, 235, 0.18) !important;
+    border-color: #2563eb !important;
+    color: #60a5fa !important;
+  }
+  body.theme-dark .mapset-sheet-pill:hover {
+    background: rgba(37, 99, 235, 0.32) !important;
+    color: #93c5fd !important;
+  }
+
+  /* Buttons */
+  body.theme-dark .mapset-btn-outline {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .mapset-btn-outline:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+  }
+
+  /* Mini KPI Cards */
+  body.theme-dark .mapset-kpi-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .mapset-kpi-meta h4 {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-kpi-meta .val {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .mapset-kpi-icon.blue {
+    background: rgba(37, 99, 235, 0.2) !important;
+    color: #60a5fa !important;
+  }
+  body.theme-dark .mapset-kpi-icon.emerald {
+    background: rgba(16, 185, 129, 0.2) !important;
+    color: #4ade80 !important;
+  }
+  body.theme-dark .mapset-kpi-icon.indigo {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #a5b4fc !important;
+  }
+  body.theme-dark .mapset-kpi-icon.amber {
+    background: rgba(245, 158, 11, 0.2) !important;
+    color: #fbbf24 !important;
+  }
+
+  /* Category Navigation Tabs (Preset Pills) */
+  body.theme-dark .mapset-tabs-wrap {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .mapset-tab-btn {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-tab-btn:hover {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .mapset-tab-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4) !important;
+  }
+  body.theme-dark .mapset-tab-badge {
+    background: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .mapset-tab-btn.active .mapset-tab-badge {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+  }
+
+  /* Main Card & Toolbar */
+  body.theme-dark .mapset-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+  body.theme-dark .mapset-toolbar {
+    background: #0f172a !important;
+    border-bottom-color: #334155 !important;
+  }
+  body.theme-dark .mapset-search-box input {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .mapset-search-box input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+  }
+  body.theme-dark .mapset-search-box input::placeholder {
+    color: #64748b !important;
+  }
+  body.theme-dark .mapset-search-box i {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-col-pill {
+    background: #334155 !important;
+    border-color: #475569 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .mapset-col-pill b {
+    color: #38bdf8 !important;
+  }
+
+  /* Table Grid */
+  body.theme-dark .mapset-table-wrap {
+    border-color: #334155 !important;
+  }
+  body.theme-dark .mapset-table {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .mapset-table th {
+    background: #0f172a !important;
+    border-bottom-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-table td {
+    background: #1e293b !important;
+    border-bottom-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  body.theme-dark .mapset-table tbody tr:hover td {
+    background: #273549 !important;
+  }
+  body.theme-dark .mapset-code-cell {
+    color: #60a5fa !important;
+  }
+  body.theme-dark .mapset-row-badge {
+    background: #0f172a !important;
+    border: 1px solid #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-icon-btn.edit {
+    background: rgba(37, 99, 235, 0.2) !important;
+    color: #60a5fa !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+  }
+  body.theme-dark .mapset-icon-btn.edit:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+  }
+  body.theme-dark .mapset-icon-btn.delete {
+    background: rgba(239, 68, 68, 0.2) !important;
+    color: #f87171 !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+  }
+  body.theme-dark .mapset-icon-btn.delete:hover {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+  }
+
+  /* Empty & Loading */
+  body.theme-dark .mapset-empty {
+    color: #64748b !important;
+  }
+  body.theme-dark .mapset-empty i {
+    color: #475569 !important;
+  }
+  body.theme-dark .mapset-empty div[style*="color:#475569"],
+  body.theme-dark .mapset-empty div[style*="color: #475569"] {
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .mapset-skeleton {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-spinner {
+    border-color: #334155 !important;
+    border-top-color: #38bdf8 !important;
+  }
+
+  /* Pagination Bar */
+  body.theme-dark .mapset-pagination {
+    background: #1e293b !important;
+    border-top-color: #334155 !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-page-btn {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .mapset-page-btn:hover:not(:disabled) {
+    background: #334155 !important;
+    border-color: #475569 !important;
+    color: #ffffff !important;
+  }
+  body.theme-dark .mapset-page-select {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  body.theme-dark .mapset-page-controls span[style*="color:#0f172a"],
+  body.theme-dark .mapset-page-controls span[style*="color: #0f172a"] {
+    color: #f8fafc !important;
+  }
+
+  /* Modals */
+  body.theme-dark .mapset-modal-backdrop {
+    background: rgba(15, 23, 42, 0.75) !important;
+  }
+  body.theme-dark .mapset-modal-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
+  }
+  body.theme-dark .mapset-modal-head h3 {
+    color: #f8fafc !important;
+  }
+  body.theme-dark .mapset-close-x {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-close-x:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+  }
+  body.theme-dark .mapset-form-label {
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .mapset-form-input {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"],
+  body.theme-dark .mapset-form-input[type="date"] {
+    color-scheme: dark !important;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator,
+  body.theme-dark .mapset-form-input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.9;
+  }
+  body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  body.theme-dark .mapset-form-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+  body.theme-dark .mapset-form-input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+  }
+  body.theme-dark .mapset-modal-foot {
+    border-top-color: #334155 !important;
+  }
+  body.theme-dark #mapsetDeleteModal h3[style*="color:#0f172a"],
+  body.theme-dark #mapsetDeleteModal h3[style*="color: #0f172a"] {
+    color: #f8fafc !important;
+  }
+  body.theme-dark #mapsetDeleteModal p[style*="color:#475569"],
+  body.theme-dark #mapsetDeleteModal p[style*="color: #475569"] {
+    color: #cbd5e1 !important;
+  }
+  body.theme-dark .mapset-kpi-card p[style*="color:#059669"],
+  body.theme-dark .mapset-kpi-card p[style*="color: #059669"] {
+    color: #4ade80 !important;
+  }
+  body.theme-dark #mapsetDeleteModal div[style*="background:#fee2e2"],
+  body.theme-dark #mapsetDeleteModal div[style*="background: #fee2e2"] {
+    background: rgba(239, 68, 68, 0.2) !important;
+    color: #f87171 !important;
+  }
+  body.theme-dark .mapset-modal-card div[style*="color:#64748b"],
+  body.theme-dark .mapset-modal-card div[style*="color: #64748b"] {
+    color: #94a3b8 !important;
+  }
+  body.theme-dark .mapset-table td[style*="color:#64748b"],
+  body.theme-dark .mapset-table td[style*="color: #64748b"] {
+    color: #94a3b8 !important;
+  }
+</style>
+
+<script>
+  /* ========================================================
+     MODULE STATE WITH PAGINATION SUPPORT
+  ======================================================== */
+  var mappingSettingsState = {
+    activeCategory: 'pantone',
+    isLoading: false,
+    searchQuery: '',
+    currentPage: 1,
+    pageSize: 25,
+    data: {
+      pantone: [],
+      model: [],
+      customer: [],
+      separator: [],
+      orderType: [],
+      division: [],
+      stage: [],
+      divide: [],
+      replacementType: [],
+      sequence: []
+    },
+    editingItem: null,
+    deletingItem: null
+  };
+
+  var MAPSET_CATEGORIES = {
+    pantone: {
+      key: 'pantone',
+      icon: 'fa-palette',
+      title: 'Pantone Code',
+      colInfo: 'Cột A',
+      numCols: 1,
+      fields: ['code']
+    },
+    model: {
+      key: 'model',
+      icon: 'fa-shoe-prints',
+      title: 'Model Code',
+      colInfo: 'Cột B',
+      numCols: 1,
+      fields: ['code']
+    },
+    customer: {
+      key: 'customer',
+      icon: 'fa-building',
+      title: 'Customer',
+      colInfo: 'Cột C & D',
+      numCols: 2,
+      fields: ['name', 'shortName']
+    },
+    separator: {
+      key: 'separator',
+      icon: 'fa-minus',
+      title: 'Separator',
+      colInfo: 'Cột E & F',
+      numCols: 2,
+      fields: ['code', 'description']
+    },
+    orderType: {
+      key: 'orderType',
+      icon: 'fa-clipboard-list',
+      title: 'Order Type',
+      colInfo: 'Cột G & H',
+      numCols: 2,
+      fields: ['code', 'description']
+    },
+    division: {
+      key: 'division',
+      icon: 'fa-sitemap',
+      title: 'Division',
+      colInfo: 'Cột I',
+      numCols: 1,
+      fields: ['code']
+    },
+    stage: {
+      key: 'stage',
+      icon: 'fa-industry',
+      title: 'Stage',
+      colInfo: 'Cột J & K',
+      numCols: 2,
+      fields: ['code', 'description']
+    },
+    divide: {
+      key: 'divide',
+      icon: 'fa-divide',
+      title: 'Divide',
+      colInfo: 'Cột L & M',
+      numCols: 2,
+      fields: ['code', 'description']
+    },
+    replacementType: {
+      key: 'replacementType',
+      icon: 'fa-repeat',
+      title: 'Replacement Type',
+      colInfo: 'Cột N & O',
+      numCols: 2,
+      fields: ['code', 'description']
+    },
+    sequence: {
+      key: 'sequence',
+      icon: 'fa-arrow-down-1-9',
+      title: 'Sequence',
+      colInfo: 'Cột P & Q',
+      numCols: 2,
+      fields: ['code', 'description']
+    }
+  };
+
+  /* Helper functions for multi-language display */
+  function getCategoryTitle(key) {
+    if (typeof t === 'function') {
+      var mapKey = 'mapset_cat_' + (key === 'orderType' ? 'order_type' : (key === 'replacementType' ? 'replacement_type' : key));
+      var trans = t(mapKey, '');
+      if (trans) return trans;
+    }
+    return (MAPSET_CATEGORIES[key] && MAPSET_CATEGORIES[key].title) || key;
+  }
+
+  function getCategoryFieldLabel(key, idx) {
+    if (key === 'pantone') return (typeof t === 'function' ? t('mapset_field_pantone', 'Mã Màu Pantone') : 'Mã Màu Pantone');
+    if (key === 'model') return (typeof t === 'function' ? t('mapset_field_model', 'Mã Model') : 'Mã Model');
+    if (key === 'division') return (typeof t === 'function' ? t('mapset_field_division', 'Mã Bộ Phận (Division)') : 'Mã Bộ Phận (Division)');
+    if (key === 'customer') {
+      return idx === 0 ? (typeof t === 'function' ? t('mapset_field_cust_name', 'Customer Name (Tên Đầy Đủ)') : 'Customer Name (Tên Đầy Đủ)')
+                       : (typeof t === 'function' ? t('mapset_field_cust_short', 'Short Name (Tên Viết Tắt)') : 'Short Name (Tên Viết Tắt)');
+    }
+    return idx === 0 ? (typeof t === 'function' ? t('mapset_field_code', 'Mã Định Nghĩa') : 'Mã Định Nghĩa')
+                     : (typeof t === 'function' ? t('mapset_field_desc', 'Mô Tả Chi Tiết') : 'Mô Tả Chi Tiết');
+  }
+
+  function getCategoryPlaceholder(key, idx) {
+    if (key === 'pantone') return (typeof t === 'function' ? t('mapset_field_pantone_ph', 'Nhập mã màu Pantone (ví dụ: 19-4052 TCX)') : 'Nhập mã màu Pantone (ví dụ: 19-4052 TCX)');
+    if (key === 'model') return (typeof t === 'function' ? t('mapset_field_model_ph', 'Nhập mã Model (ví dụ: MD001)') : 'Nhập mã Model (ví dụ: MD001)');
+    if (key === 'division') return (typeof t === 'function' ? t('mapset_field_division_ph', 'Nhập mã bộ phận (ví dụ: IP, CP, TM...)') : 'Nhập mã bộ phận (ví dụ: IP, CP, TM...)');
+    if (key === 'customer') {
+      return idx === 0 ? (typeof t === 'function' ? t('mapset_field_cust_name_ph', 'Nhập tên đầy đủ khách hàng (ví dụ: YUSUNG TECH)') : 'Nhập tên đầy đủ khách hàng (ví dụ: YUSUNG TECH)')
+                       : (typeof t === 'function' ? t('mapset_field_cust_short_ph', 'Nhập tên viết tắt (ví dụ: YS)') : 'Nhập tên viết tắt (ví dụ: YS)');
+    }
+    return idx === 0 ? (typeof t === 'function' ? t('mapset_field_code_ph', 'Nhập mã định danh...') : 'Nhập mã định danh...')
+                     : (typeof t === 'function' ? t('mapset_field_desc_ph', 'Nhập mô tả chi tiết...') : 'Nhập mô tả chi tiết...');
+  }
+
+  /* ========================================================
+     ENTRY POINT: OPEN MODULE
+  ======================================================== */
+  function openMappingSettingsModule(event, tab) {
+    if (event && event.preventDefault) event.preventDefault();
+    document.body.classList.remove('sidebar-open');
+
+    // Highlight sidebar active link
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var targetNav = document.querySelector('.nav a[data-page="mapping-settings"]');
+    if (targetNav) targetNav.classList.add('active');
+
+    if (typeof setText === 'function') {
+      setText('pageTitle', typeof t === 'function' ? t('nav_mapping_settings', 'Cấu Hình Mapping (Master Data)') : 'Cấu Hình Mapping (Master Data)');
+    }
+
+    if (tab && MAPSET_CATEGORIES[tab]) {
+      mappingSettingsState.activeCategory = tab;
+      mappingSettingsState.currentPage = 1;
+    }
+
+    renderMappingSettingsPage();
+    loadMappingData();
+  }
+  window._openMappingSettingsModule = openMappingSettingsModule;
+  window.openMappingSettingsModule = openMappingSettingsModule;
+
+  /* ========================================================
+     RENDER FULL PAGE FRAME
+  ======================================================== */
+  function renderMappingSettingsPage() {
+    var container = document.getElementById('mainContent');
+    if (!container) return;
+
+    var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+    var curCat = MAPSET_CATEGORIES[curCatKey] || MAPSET_CATEGORIES.pantone;
+
+    // Tính tổng số bản ghi
+    var totalAllRecords = 0;
+    Object.keys(MAPSET_CATEGORIES).forEach(function(k) {
+      totalAllRecords += (mappingSettingsState.data[k] && mappingSettingsState.data[k].length) || 0;
+    });
+
+    var curCatCount = (mappingSettingsState.data[curCatKey] && mappingSettingsState.data[curCatKey].length) || 0;
+    var curCatTitle = getCategoryTitle(curCatKey);
+
+    // Render Tabs Navigation
+    var tabsHtml = '';
+    Object.keys(MAPSET_CATEGORIES).forEach(function(k) {
+      var c = MAPSET_CATEGORIES[k];
+      var isActive = (k === curCatKey) ? 'active' : '';
+      var count = (mappingSettingsState.data[k] && mappingSettingsState.data[k].length) || 0;
+      var catTitle = getCategoryTitle(k);
+      tabsHtml += `
+        <button type="button" class="mapset-tab-btn ${isActive}" onclick="switchMappingCategory('${k}')">
+          <i class="fa-solid ${c.icon}"></i>
+          <span>${catTitle}</span>
+          <span class="mapset-tab-badge">${count}</span>
+        </button>
+      `;
+    });
+
+    var txtPageTitle = typeof t === 'function' ? t('mapset_page_title', 'CẤU HÌNH THUỘC TÍNH MAPPING (MASTER DATA)') : 'CẤU HÌNH THUỘC TÍNH MAPPING (MASTER DATA)';
+    var txtPageDesc = typeof t === 'function' ? t('mapset_page_desc', 'Quản trị danh mục thông tin cơ sở và tham số định nghĩa dùng chung hệ thống') : 'Quản trị danh mục thông tin cơ sở và tham số định nghĩa dùng chung hệ thống';
+    var txtMasterSheet = typeof t === 'function' ? t('mapset_master_sheet', 'Dữ Liệu Nguồn (Master Data)') : 'Dữ Liệu Nguồn (Master Data)';
+    var txtRefresh = typeof t === 'function' ? t('btn_refresh', 'Làm Mới') : 'Làm Mới';
+    var txtTotalCat = typeof t === 'function' ? t('mapset_kpi_total_categories', 'Tổng Danh Mục') : 'Tổng Danh Mục';
+    var txtGroupsVal = typeof t === 'function' ? t('mapset_kpi_groups_val', '10 Phân Nhóm') : '10 Phân Nhóm';
+    var txtTotalRec = typeof t === 'function' ? t('mapset_kpi_total_records', 'Tổng Số Bản Ghi') : 'Tổng Số Bản Ghi';
+    var txtActiveCat = typeof t === 'function' ? t('mapset_kpi_current_category', 'Danh Mục Đang Chọn') : 'Danh Mục Đang Chọn';
+    var txtAntiDup = typeof t === 'function' ? t('mapset_kpi_anti_duplicate', 'Kiểm Soát Trùng Lặp') : 'Kiểm Soát Trùng Lặp';
+    var txtAntiDupActive = typeof t === 'function' ? t('mapset_kpi_anti_duplicate_active', 'Đang Kích Hoạt') : 'Đang Kích Hoạt';
+    var txtSearchPh = typeof t === 'function' ? t('mapset_search_placeholder', 'Tìm kiếm nhanh trong danh mục...') : 'Tìm kiếm nhanh trong danh mục...';
+    var txtColStorage = typeof t === 'function' ? t('mapset_col_storage', 'Cấu trúc lưu trữ') : 'Cấu trúc lưu trữ';
+    var txtBtnAdd = typeof t === 'function' ? t('mapset_btn_add', 'Thêm Mới Bản Ghi') : 'Thêm Mới Bản Ghi';
+
+    var html = `
+      <div class="mapset-page">
+        <!-- Header Hero -->
+        <div class="mapset-header-card">
+          <div class="mapset-header-left">
+            <div class="mapset-header-icon">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <div>
+              <h2 class="mapset-header-title">${escapeMapsetHtml(txtPageTitle)}</h2>
+              <p class="mapset-header-sub">${escapeMapsetHtml(txtPageDesc)}</p>
+            </div>
+          </div>
+          <div class="mapset-header-actions" style="display:flex;align-items:center;gap:10px;">
+            <span id="mapsetDbBadge" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);">
+              <i class="fa-solid fa-database"></i> <span>Supabase Cloud</span>
+            </span>
+            <button class="mapset-btn mapset-btn-outline" onclick="loadMappingData()" title="Làm mới danh mục từ hệ thống">
+              <i class="fa-solid fa-rotate"></i> <span>${escapeMapsetHtml(txtRefresh)}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Executive Mini KPI Cards -->
+        <div class="mapset-kpi-grid">
+          <div class="mapset-kpi-card">
+            <div class="mapset-kpi-icon blue">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div class="mapset-kpi-meta">
+              <h4>${escapeMapsetHtml(txtTotalCat)}</h4>
+              <p class="val">${escapeMapsetHtml(txtGroupsVal)}</p>
+            </div>
+          </div>
+
+          <div class="mapset-kpi-card">
+            <div class="mapset-kpi-icon emerald">
+              <i class="fa-solid fa-database"></i>
+            </div>
+            <div class="mapset-kpi-meta">
+              <h4>${escapeMapsetHtml(txtTotalRec)}</h4>
+              <p class="val">${totalAllRecords.toLocaleString('en-US')}</p>
+            </div>
+          </div>
+
+          <div class="mapset-kpi-card">
+            <div class="mapset-kpi-icon indigo">
+              <i class="fa-solid ${curCat.icon}"></i>
+            </div>
+            <div class="mapset-kpi-meta">
+              <h4>${escapeMapsetHtml(txtActiveCat)}</h4>
+              <p class="val">${escapeMapsetHtml(curCatTitle)} (${curCatCount})</p>
+            </div>
+          </div>
+
+          <div class="mapset-kpi-card">
+            <div class="mapset-kpi-icon amber">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="mapset-kpi-meta">
+              <h4>${escapeMapsetHtml(txtAntiDup)}</h4>
+              <p class="val" style="color:#059669; font-size:15px;"><i class="fa-solid fa-circle-check"></i> ${escapeMapsetHtml(txtAntiDupActive)}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Tabs Navigation -->
+        <div class="mapset-tabs-wrap">
+          <div class="mapset-tabs">
+            ${tabsHtml}
+          </div>
+        </div>
+
+        <!-- Main Card & Data Table -->
+        <div class="mapset-card">
+          <div class="mapset-toolbar">
+            <div class="mapset-toolbar-left">
+              <div class="mapset-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="mapsetSearchInput" placeholder="${escapeMapsetHtml(txtSearchPh)}" value="${escapeMapsetHtml(mappingSettingsState.searchQuery)}" oninput="filterMappingTable(this.value)">
+              </div>
+              <span class="mapset-col-pill">
+                <i class="fa-solid fa-table-columns" style="color:#2563eb;"></i>
+                ${escapeMapsetHtml(txtColStorage)}: <b>${curCat.colInfo}</b>
+              </span>
+            </div>
+            <div class="mapset-toolbar-right">
+              <button class="mapset-btn mapset-btn-success" onclick="openAddMappingModal()">
+                <i class="fa-solid fa-plus"></i>
+                <span>${escapeMapsetHtml(txtBtnAdd)} (${escapeMapsetHtml(curCatTitle)})</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="mapsetTableContainer">
+            ${renderMappingTableHtml()}
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.innerHTML = html;
+  }
+
+  /* ========================================================
+     RENDER TABLE CONTENT WITH FULL PAGINATION
+  ======================================================== */
+  function renderMappingTableHtml() {
+    if (mappingSettingsState.isLoading) {
+      var txtLoading = typeof t === 'function' ? t('mapset_msg_loading', 'Đang tải và đồng bộ danh mục hệ thống...') : 'Đang tải và đồng bộ danh mục hệ thống...';
+      return `
+        <div class="mapset-skeleton">
+          <div class="mapset-spinner"></div>
+          <div>${escapeMapsetHtml(txtLoading)}</div>
+        </div>
+      `;
+    }
+
+    var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+    var curCat = MAPSET_CATEGORIES[curCatKey] || MAPSET_CATEGORIES.pantone;
+    var curCatTitle = getCategoryTitle(curCatKey);
+    var allItems = mappingSettingsState.data[curCatKey] || [];
+    var q = (mappingSettingsState.searchQuery || '').trim().toLowerCase();
+
+    // 1. Lọc theo từ khóa tìm kiếm
+    var filtered = allItems.filter(function(item) {
+      if (!q) return true;
+      if (curCat.numCols === 1) {
+        return String(item.code || '').toLowerCase().indexOf(q) !== -1;
+      } else {
+        if (curCatKey === 'customer') {
+          return String(item.name || '').toLowerCase().indexOf(q) !== -1 ||
+                 String(item.shortName || '').toLowerCase().indexOf(q) !== -1;
+        } else {
+          return String(item.code || '').toLowerCase().indexOf(q) !== -1 ||
+                 String(item.description || '').toLowerCase().indexOf(q) !== -1;
+        }
+      }
+    });
+
+    var totalRows = filtered.length;
+
+    if (totalRows === 0) {
+      var txtEmptyTitle = typeof t === 'function' ? t('mapset_empty_title', 'Không có dữ liệu phù hợp') : 'Không có dữ liệu phù hợp';
+      var txtEmptyDesc = q 
+        ? (typeof t === 'function' ? t('mapset_no_data_desc', 'Không tìm thấy kết quả khớp với từ khóa tìm kiếm.') : 'Không tìm thấy kết quả khớp với từ khóa tìm kiếm.')
+        : (typeof t === 'function' ? t('mapset_empty_desc', 'Danh mục hiện tại chưa có dữ liệu hoặc không khớp với bộ lọc.') : 'Danh mục hiện tại chưa có dữ liệu hoặc không khớp với bộ lọc.');
+
+      return `
+        <div class="mapset-empty">
+          <i class="fa-solid fa-inbox"></i>
+          <div style="font-size:14px; font-weight:700; color:#475569; margin-bottom:4px;">${escapeMapsetHtml(txtEmptyTitle)}</div>
+          <div style="font-size:12px; color:#94a3b8;">
+            ${escapeMapsetHtml(txtEmptyDesc)}
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. Tính toán phân trang (Pagination)
+    var pageSize = mappingSettingsState.pageSize || 25;
+    var totalPages = Math.ceil(totalRows / pageSize) || 1;
+    if (mappingSettingsState.currentPage > totalPages) mappingSettingsState.currentPage = totalPages;
+    if (mappingSettingsState.currentPage < 1) mappingSettingsState.currentPage = 1;
+
+    var startIdx = (mappingSettingsState.currentPage - 1) * pageSize;
+    var endIdx = Math.min(startIdx + pageSize, totalRows);
+    var pagedItems = filtered.slice(startIdx, endIdx);
+
+    // 3. Render Table Headers
+    var label1 = getCategoryFieldLabel(curCatKey, 0);
+    var label2 = curCat.numCols === 2 ? getCategoryFieldLabel(curCatKey, 1) : '';
+    var txtStt = typeof t === 'function' ? t('mapset_th_stt', 'STT') : 'STT';
+    var txtRef = typeof t === 'function' ? t('mapset_th_ref', 'Mã Bản Ghi') : 'Mã Bản Ghi';
+    var txtActions = typeof t === 'function' ? t('mapset_th_actions', 'Thao Tác') : 'Thao Tác';
+
+    var thHtml = `
+      <th style="width:55px; text-align:center;">${escapeMapsetHtml(txtStt)}</th>
+      <th>${escapeMapsetHtml(label1)}</th>
+    `;
+    if (curCat.numCols === 2) {
+      thHtml += `<th>${escapeMapsetHtml(label2)}</th>`;
+    }
+    thHtml += `
+      <th style="width:115px; text-align:center;">${escapeMapsetHtml(txtRef)}</th>
+      <th style="width:110px; text-align:center;">${escapeMapsetHtml(txtActions)}</th>
+    `;
+
+    // 4. Render Table Rows
+    var trHtml = '';
+    var txtEdit = typeof t === 'function' ? t('btn_edit', 'Chỉnh sửa bản ghi') : 'Chỉnh sửa bản ghi';
+    var txtDelete = typeof t === 'function' ? t('btn_delete', 'Xoá bản ghi') : 'Xoá bản ghi';
+
+    pagedItems.forEach(function(item, idx) {
+      var itemIndex = startIdx + idx + 1;
+      var col1Val = curCatKey === 'customer' ? (item.name || '') : (item.code || '');
+      var col2Val = curCatKey === 'customer' ? (item.shortName || '') : (item.description || '');
+
+      trHtml += `
+        <tr>
+          <td style="text-align:center; color:#64748b; font-weight:600;">${itemIndex}</td>
+          <td class="mapset-code-cell">${escapeMapsetHtml(col1Val)}</td>
+          ${curCat.numCols === 2 ? `<td>${escapeMapsetHtml(col2Val || '-')}</td>` : ''}
+          <td style="text-align:center;">
+            <span class="mapset-row-badge">#${item.row}</span>
+          </td>
+          <td style="text-align:center;">
+            <div class="mapset-row-actions" style="justify-content:center;">
+              <button class="mapset-icon-btn edit" title="${escapeMapsetHtml(txtEdit)}" onclick="openEditMappingModal(${item.row})">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button class="mapset-icon-btn delete" title="${escapeMapsetHtml(txtDelete)}" onclick="openDeleteMappingConfirm(${item.row})">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    // 5. Render Pagination Bar
+    var prevDisabled = mappingSettingsState.currentPage <= 1 ? 'disabled' : '';
+    var nextDisabled = mappingSettingsState.currentPage >= totalPages ? 'disabled' : '';
+
+    var txtPageInfo = (typeof t === 'function' ? t('mapset_pagination_info', 'Đang hiển thị {from} - {to} trên tổng số {total} mục') : 'Đang hiển thị {from} - {to} trên tổng số {total} mục')
+      .replace('{from}', startIdx + 1)
+      .replace('{to}', endIdx)
+      .replace('{total}', totalRows);
+
+    var txtPrev = typeof t === 'function' ? t('lbl_prev', 'Trước') : 'Trước';
+    var txtNext = typeof t === 'function' ? t('lbl_next', 'Sau') : 'Sau';
+
+    return `
+      <div class="mapset-table-wrap">
+        <table class="mapset-table">
+          <thead>
+            <tr>${thHtml}</tr>
+          </thead>
+          <tbody>
+            ${trHtml}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Phân trang (Pagination) -->
+      <div class="mapset-pagination">
+        <div>
+          ${txtPageInfo}
+          ${q ? ` (${allItems.length})` : ''}
+        </div>
+
+        <div class="mapset-page-controls">
+          <select class="mapset-page-select" onchange="changeMappingPageSize(this.value)">
+            <option value="15" ${pageSize === 15 ? 'selected' : ''}>15 / trang</option>
+            <option value="25" ${pageSize === 25 ? 'selected' : ''}>25 / trang</option>
+            <option value="50" ${pageSize === 50 ? 'selected' : ''}>50 / trang</option>
+            <option value="100" ${pageSize === 100 ? 'selected' : ''}>100 / trang</option>
+          </select>
+
+          <button class="mapset-page-btn" onclick="changeMappingPage(-1)" ${prevDisabled} title="${escapeMapsetHtml(txtPrev)}">
+            <i class="fa-solid fa-chevron-left"></i> ${escapeMapsetHtml(txtPrev)}
+          </button>
+
+          <span style="font-weight:700; color:#0f172a; padding:0 6px;">
+            ${mappingSettingsState.currentPage} / ${totalPages}
+          </span>
+
+          <button class="mapset-page-btn" onclick="changeMappingPage(1)" ${nextDisabled} title="${escapeMapsetHtml(txtNext)}">
+            ${escapeMapsetHtml(txtNext)} <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ========================================================
+     PAGINATION & FILTER HANDLERS
+  ======================================================== */
+  function changeMappingPage(delta) {
+    mappingSettingsState.currentPage += delta;
+    var c = document.getElementById('mapsetTableContainer');
+    if (c) c.innerHTML = renderMappingTableHtml();
+  }
+
+  function changeMappingPageSize(val) {
+    mappingSettingsState.pageSize = parseInt(val, 10) || 25;
+    mappingSettingsState.currentPage = 1;
+    var c = document.getElementById('mapsetTableContainer');
+    if (c) c.innerHTML = renderMappingTableHtml();
+  }
+
+  function switchMappingCategory(catKey) {
+    if (!MAPSET_CATEGORIES[catKey]) return;
+    mappingSettingsState.activeCategory = catKey;
+    mappingSettingsState.searchQuery = '';
+    mappingSettingsState.currentPage = 1;
+    renderMappingSettingsPage();
+  }
+
+  function filterMappingTable(query) {
+    mappingSettingsState.searchQuery = query || '';
+    mappingSettingsState.currentPage = 1;
+    var c = document.getElementById('mapsetTableContainer');
+    if (c) c.innerHTML = renderMappingTableHtml();
+  }
+
+  /* ========================================================
+     DATA LOADING VIA APPS SCRIPT API
+  ======================================================== */
+  function loadMappingData(silent) {
+    if (!silent) {
+      mappingSettingsState.isLoading = true;
+      var c = document.getElementById('mapsetTableContainer');
+      if (c) c.innerHTML = renderMappingTableHtml();
+    }
+
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (sessionStorage.getItem('erp_session_token') || localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || '');
+
+    function handleSuccess(res) {
+      mappingSettingsState.isLoading = false;
+      if (res && res.status && res.data) {
+        mappingSettingsState.data = res.data;
+        mappingSettingsState.source = res.source || 'SUPABASE';
+        renderMappingSettingsPage();
+      } else {
+        if (!silent) {
+          showToast((res && res.message) || (typeof t === 'function' ? t('msg_loading_data_fail', 'Không thể tải dữ liệu danh mục.') : 'Không thể tải dữ liệu danh mục.'), 'error');
+          var c = document.getElementById('mapsetTableContainer');
+          if (c) c.innerHTML = renderMappingTableHtml();
+        }
+      }
+    }
+
+    function handleFailure(err) {
+      mappingSettingsState.isLoading = false;
+      console.error('loadMappingData error:', err);
+      if (!silent) {
+        showToast((typeof t === 'function' ? t('msg_loading_data_fail', 'Lỗi khi tải dữ liệu:') : 'Lỗi khi tải dữ liệu:') + ' ' + (err.message || err), 'error');
+        var c = document.getElementById('mapsetTableContainer');
+        if (c) c.innerHTML = renderMappingTableHtml();
+      }
+    }
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(handleSuccess)
+        .withFailureHandler(handleFailure)
+        .getMappingAllData(token);
+    } else {
+      fetch('?action=getmappingdata', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'getmappingdata', sessionToken: token })
+      })
+      .then(function(r) { return r.json(); })
+      .then(handleSuccess)
+      .catch(handleFailure);
+    }
+  }
+
+  /* ========================================================
+     ĐỒNG BỘ SUPABASE CHO MASTER DATA (MAPPING)
+  ======================================================== */
+  function triggerSyncMappingToSupabase() {
+    var ok = confirm('Bạn có muốn đồng bộ toàn bộ Master Data từ Google Sheet MAPPING sang Database Supabase không?\n\nQuá trình này sẽ đọc Google Sheet MAPPING (gid: 2009922416) và chuyển toàn bộ các danh mục thuộc tính sang Supabase master_mapping.');
+    if (!ok) return;
+
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (sessionStorage.getItem('erp_session_token') || localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || '');
+    if (!token) {
+      showToast('Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.', 'error');
+      return;
+    }
+
+    showToast('Đang đọc Google Sheet và đồng bộ sang Supabase...', 'info');
+    var container = document.getElementById('mapsetTableContainer');
+    if (container) {
+      container.innerHTML = '<div class="mapset-skeleton"><div class="mapset-spinner"></div><div>Đang đọc Google Sheet MAPPING và nạp sang Supabase... Vui lòng không đóng trình duyệt.</div></div>';
+    }
+
+    function handleSuccess(res) {
+      if (res && res.status) {
+        showToast(res.message || 'Đồng bộ Supabase thành công!', 'success');
+        loadMappingData();
+      } else {
+        showToast((res && res.message) ? res.message : 'Đồng bộ thất bại', 'error');
+        loadMappingData();
+      }
+    }
+
+    function handleFailure(err) {
+      console.error('syncMappingToSupabase error:', err);
+      showToast('Lỗi: ' + (err && err.message ? err.message : err), 'error');
+      loadMappingData();
+    }
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(handleSuccess)
+        .withFailureHandler(handleFailure)
+        .syncMappingFromSheetToSupabaseApi(token);
+    } else {
+      fetch('?action=syncmappingfromsheet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'syncmappingfromsheet', sessionToken: token })
+      })
+      .then(function(r) { return r.json(); })
+      .then(handleSuccess)
+      .catch(handleFailure);
+    }
+  }
+
+  /* ========================================================
+     ADD & EDIT MODAL
+  ======================================================== */
+  function openAddMappingModal() {
+    mappingSettingsState.editingItem = null;
+    showMappingModal('add');
+  }
+
+  function openEditMappingModal(rowNum) {
+    var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+    var allItems = mappingSettingsState.data[curCatKey] || [];
+    var target = allItems.find(function(it) { return String(it.row) === String(rowNum); });
+    if (!target) {
+      showToast(typeof t === 'function' ? t('msg_record_not_found', 'Không tìm thấy bản ghi cần chỉnh sửa.') : 'Không tìm thấy bản ghi cần chỉnh sửa.', 'error');
+      return;
+    }
+    mappingSettingsState.editingItem = target;
+    showMappingModal('edit');
+  }
+
+  function showMappingModal(mode) {
+    closeMappingModal();
+
+    var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+    var curCat = MAPSET_CATEGORIES[curCatKey] || MAPSET_CATEGORIES.pantone;
+    var curCatTitle = getCategoryTitle(curCatKey);
+    var isEdit = (mode === 'edit' && mappingSettingsState.editingItem);
+    var item = mappingSettingsState.editingItem || {};
+
+    var modalTitle = isEdit 
+      ? (typeof t === 'function' ? t('mapset_modal_edit_title', 'Chỉnh Sửa Bản Ghi Danh Mục') : 'Chỉnh Sửa Bản Ghi Danh Mục')
+      : (typeof t === 'function' ? t('mapset_modal_add_title', 'Thêm Mới Bản Ghi Vào Danh Mục') : 'Thêm Mới Bản Ghi Vào Danh Mục');
+
+    var val1 = curCatKey === 'customer' ? (item.name || '') : (item.code || '');
+    var val2 = curCatKey === 'customer' ? (item.shortName || '') : (item.description || '');
+
+    var label1 = getCategoryFieldLabel(curCatKey, 0);
+    var label2 = curCat.numCols === 2 ? getCategoryFieldLabel(curCatKey, 1) : '';
+    var ph1 = getCategoryPlaceholder(curCatKey, 0);
+    var ph2 = curCat.numCols === 2 ? getCategoryPlaceholder(curCatKey, 1) : '';
+
+    var refRowText = isEdit ? ('#' + item.row) : (typeof t === 'function' ? t('lbl_new', 'Mới') : 'Mới');
+    var refInfo = (typeof t === 'function' ? t('mapset_modal_ref_info', 'Thuộc tính: {col} • Bản ghi tham chiếu: {row}') : 'Thuộc tính: {col} • Bản ghi tham chiếu: {row}')
+      .replace('{col}', curCat.colInfo)
+      .replace('{row}', refRowText);
+
+    var txtBtnSave = isEdit 
+      ? (typeof t === 'function' ? t('mapset_btn_update', 'Cập Nhật') : 'Cập Nhật')
+      : (typeof t === 'function' ? t('mapset_btn_save', 'Lưu Bản Ghi') : 'Lưu Bản Ghi');
+    var txtBtnCancel = typeof t === 'function' ? t('btn_cancel', 'Hủy') : 'Hủy';
+
+    var modalHtml = `
+      <div id="mapsetEditModal" class="mapset-modal-backdrop">
+        <div class="mapset-modal-card">
+          <div class="mapset-modal-head">
+            <h3>
+              <i class="fa-solid ${isEdit ? 'fa-pen-to-square' : 'fa-plus'}" style="color:#2563eb;"></i>
+              <span>${escapeMapsetHtml(modalTitle)}</span>
+            </h3>
+            <button class="mapset-close-x" onclick="closeMappingModal()">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div style="font-size:12px; color:#64748b; margin-bottom:16px;">
+            ${escapeMapsetHtml(refInfo)}
+          </div>
+
+          <!-- Field 1 -->
+          <div class="mapset-form-group">
+            <label class="mapset-form-label">
+              ${escapeMapsetHtml(label1)} <span style="color:#ef4444;">*</span>
+            </label>
+            <input type="text" id="mapsetModalInput1" class="mapset-form-input" placeholder="${escapeMapsetHtml(ph1)}" value="${escapeMapsetHtml(val1)}" oninput="validateMappingInputLive()">
+            <div id="mapsetErrorMsg1" class="mapset-val-msg"></div>
+          </div>
+
+          <!-- Field 2 (nếu có 2 cột) -->
+          ${curCat.numCols === 2 ? `
+            <div class="mapset-form-group">
+              <label class="mapset-form-label">${escapeMapsetHtml(label2)}</label>
+              <input type="text" id="mapsetModalInput2" class="mapset-form-input" placeholder="${escapeMapsetHtml(ph2)}" value="${escapeMapsetHtml(val2)}" oninput="validateMappingInputLive()">
+              <div id="mapsetErrorMsg2" class="mapset-val-msg"></div>
+            </div>
+          ` : ''}
+
+          <div class="mapset-modal-foot">
+            <button type="button" class="mapset-btn mapset-btn-outline" onclick="closeMappingModal()">
+              ${escapeMapsetHtml(txtBtnCancel)}
+            </button>
+            <button type="button" id="mapsetModalSaveBtn" class="mapset-btn mapset-btn-primary" onclick="saveMappingModal()">
+              <i class="fa-solid fa-check"></i>
+              <span>${escapeMapsetHtml(txtBtnSave)}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    setTimeout(function() {
+      var in1 = document.getElementById('mapsetModalInput1');
+      if (in1) in1.focus();
+    }, 100);
+  }
+
+  /* ========================================================
+     REAL-TIME DUPLICATE VALIDATION
+  ======================================================== */
+  function validateMappingInputLive() {
+    var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+    var curCat = MAPSET_CATEGORIES[curCatKey] || MAPSET_CATEGORIES.pantone;
+    var allItems = mappingSettingsState.data[curCatKey] || [];
+    var editingRow = mappingSettingsState.editingItem ? mappingSettingsState.editingItem.row : null;
+
+    var in1 = document.getElementById('mapsetModalInput1');
+    var in2 = document.getElementById('mapsetModalInput2');
+    var err1 = document.getElementById('mapsetErrorMsg1');
+    var err2 = document.getElementById('mapsetErrorMsg2');
+    var saveBtn = document.getElementById('mapsetModalSaveBtn');
+
+    if (!in1) return false;
+
+    var val1 = in1.value.trim();
+    var val1Lower = val1.toLowerCase();
+    var val2 = in2 ? in2.value.trim() : '';
+    var val2Lower = val2.toLowerCase();
+
+    var hasError = false;
+
+    // 1. Kiểm tra rỗng
+    if (!val1) {
+      in1.classList.add('error');
+      if (err1) {
+        err1.innerText = typeof t === 'function' ? t('mapset_err_required', 'Thông tin này không được để trống!') : 'Thông tin này không được để trống!';
+        err1.classList.add('show');
+      }
+      hasError = true;
+    } else {
+      // 2. Kiểm tra trùng lặp Field 1
+      var dup1 = allItems.find(function(it) {
+        if (editingRow && it.row === editingRow) return false;
+        var existingVal = curCatKey === 'customer' ? (it.name || '') : (it.code || '');
+        return existingVal.trim().toLowerCase() === val1Lower;
+      });
+
+      if (dup1) {
+        in1.classList.add('error');
+        if (err1) {
+          var dupMsg = (typeof t === 'function' ? t('mapset_err_duplicate', 'Giá trị "{value}" đã tồn tại trong danh mục hệ thống (#{row})!') : 'Giá trị "{value}" đã tồn tại trong danh mục hệ thống (#{row})!')
+            .replace('{value}', val1)
+            .replace('{row}', dup1.row);
+          err1.innerText = '⚠️ ' + dupMsg;
+          err1.classList.add('show');
+        }
+        hasError = true;
+      } else {
+        in1.classList.remove('error');
+        if (err1) {
+          err1.innerText = '';
+          err1.classList.remove('show');
+        }
+      }
+    }
+
+    // 3. Kiểm tra trùng lặp Field 2 nếu là Khách hàng (Short Name)
+    if (in2 && err2) {
+      if (curCatKey === 'customer' && val2) {
+        var dup2 = allItems.find(function(it) {
+          if (editingRow && it.row === editingRow) return false;
+          return (it.shortName || '').trim().toLowerCase() === val2Lower;
+        });
+
+        if (dup2) {
+          in2.classList.add('error');
+          var dup2Msg = (typeof t === 'function' ? t('mapset_err_duplicate', 'Giá trị "{value}" đã tồn tại trong danh mục hệ thống (#{row})!') : 'Giá trị "{value}" đã tồn tại trong danh mục hệ thống (#{row})!')
+            .replace('{value}', val2)
+            .replace('{row}', dup2.row);
+          err2.innerText = '⚠️ ' + dup2Msg;
+          err2.classList.add('show');
+          hasError = true;
+        } else {
+          in2.classList.remove('error');
+          err2.innerText = '';
+          err2.classList.remove('show');
+        }
+      } else {
+        in2.classList.remove('error');
+        err2.innerText = '';
+        err2.classList.remove('show');
+      }
+    }
+
+    if (saveBtn) {
+      saveBtn.disabled = hasError;
+      saveBtn.style.opacity = hasError ? '0.5' : '1';
+      saveBtn.style.cursor = hasError ? 'not-allowed' : 'pointer';
+    }
+
+    return !hasError;
+  }
+
+  /* ========================================================
+     SAVE MODAL (ADD / UPDATE)
+  ======================================================== */
+  function saveMappingModal() {
+    if (!validateMappingInputLive()) {
+      showToast(typeof t === 'function' ? t('msg_fix_invalid_cells', 'Vui lòng kiểm tra lại thông tin nhập, không để trống hoặc trùng lặp!') : 'Vui lòng kiểm tra lại thông tin nhập, không để trống hoặc trùng lặp!', 'error');
+      return;
+    }
+
+    var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+    var curCat = MAPSET_CATEGORIES[curCatKey] || MAPSET_CATEGORIES.pantone;
+    var isEdit = Boolean(mappingSettingsState.editingItem);
+    var item = mappingSettingsState.editingItem;
+
+    var in1 = document.getElementById('mapsetModalInput1');
+    var in2 = document.getElementById('mapsetModalInput2');
+    var val1 = in1 ? in1.value.trim() : '';
+    var val2 = in2 ? in2.value.trim() : '';
+
+    var payload = {};
+    if (curCat.numCols === 1) {
+      payload.code = val1;
+    } else {
+      if (curCatKey === 'customer') {
+        payload.name = val1;
+        payload.shortName = val2;
+      } else {
+        payload.code = val1;
+        payload.description = val2;
+      }
+    }
+
+    var saveBtn = document.getElementById('mapsetModalSaveBtn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      var txtSaving = typeof t === 'function' ? t('mapset_btn_saving', 'Đang lưu...') : 'Đang lưu...';
+      saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + escapeMapsetHtml(txtSaving);
+    }
+
+    var token = (typeof getSessionToken === 'function') ? getSessionToken() : (sessionStorage.getItem('erp_session_token') || localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || '');
+
+    function handleSuccess(res) {
+      if (res && res.status) {
+        var successMsg = isEdit
+          ? (typeof t === 'function' ? t('mapset_msg_update_success', 'Cập nhật thông tin bản ghi thành công!') : 'Cập nhật thông tin bản ghi thành công!')
+          : (typeof t === 'function' ? t('mapset_msg_add_success', 'Thêm mới bản ghi vào danh mục thành công!') : 'Thêm mới bản ghi vào danh mục thành công!');
+        showToast(res.message || successMsg, 'success');
+        closeMappingModal();
+        loadMappingData();
+      } else {
+        showToast((res && res.message) || (typeof t === 'function' ? t('msg_save_error', 'Lưu dữ liệu thất bại!') : 'Lưu dữ liệu thất bại!'), 'error');
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          var btnLabel = isEdit ? (typeof t === 'function' ? t('mapset_btn_update', 'Cập Nhật') : 'Cập Nhật') : (typeof t === 'function' ? t('mapset_btn_save', 'Lưu Bản Ghi') : 'Lưu Bản Ghi');
+          saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> ' + escapeMapsetHtml(btnLabel);
+        }
+      }
+    }
+
+    function handleFailure(err) {
+      console.error('saveMappingModal error:', err);
+      showToast((typeof t === 'function' ? t('msg_save_error', 'Lỗi khi lưu dữ liệu:') : 'Lỗi khi lưu dữ liệu:') + ' ' + (err.message || err), 'error');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        var btnLabel = isEdit ? (typeof t === 'function' ? t('mapset_btn_update', 'Cập Nhật') : 'Cập Nhật') : (typeof t === 'function' ? t('mapset_btn_save', 'Lưu Bản Ghi') : 'Lưu Bản Ghi');
+        saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> ' + escapeMapsetHtml(btnLabel);
+      }
+    }
+
+    if (isEdit) {
+      // Update
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(handleSuccess)
+          .withFailureHandler(handleFailure)
+          .updateMappingItem(token, curCatKey, item.row, payload);
+      } else {
+        fetch('?action=updatemappingitem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'updatemappingitem', sessionToken: token, categoryKey: curCatKey, rowNumber: item.row, itemData: payload })
+        })
+        .then(function(r) { return r.json(); })
+        .then(handleSuccess)
+        .catch(handleFailure);
+      }
+    } else {
+      // Add
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(handleSuccess)
+          .withFailureHandler(handleFailure)
+          .addMappingItem(token, curCatKey, payload);
+      } else {
+        fetch('?action=addmappingitem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'addmappingitem', sessionToken: token, categoryKey: curCatKey, itemData: payload })
+        })
+        .then(function(r) { return r.json(); })
+        .then(handleSuccess)
+        .catch(handleFailure);
+      }
+    }
+  }
+
+  function closeMappingModal() {
+    var m = document.getElementById('mapsetEditModal');
+    if (m) m.remove();
+  }
+
+  /* ========================================================
+     DELETE CONFIRMATION MODAL
+  ======================================================== */
+  function openDeleteMappingConfirm(rowNum) {
+    // 1. Remove existing modal DOM if any without clearing state prematurely
+    var existingModal = document.getElementById('mapsetDeleteModal');
+    if (existingModal) existingModal.remove();
+
+    var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+    var curCat = MAPSET_CATEGORIES[curCatKey] || MAPSET_CATEGORIES.pantone;
+    var allItems = mappingSettingsState.data[curCatKey] || [];
+    var target = allItems.find(function(it) { return String(it.row) === String(rowNum); });
+    if (!target) {
+      console.warn('Item not found in current category by row:', rowNum);
+      showToast(typeof t === 'function' ? t('msg_record_not_found', 'Không tìm thấy bản ghi cần xoá.') : 'Không tìm thấy bản ghi cần xoá.', 'error');
+      return;
+    }
+
+    mappingSettingsState.deletingItem = target;
+
+    var displayVal = curCatKey === 'customer' ? (target.name || target.shortName || '') : (target.code || '');
+    var curCatTitle = getCategoryTitle(curCatKey);
+
+    var txtDelTitle = typeof t === 'function' ? t('mapset_modal_del_title', 'Xác Nhận Xoá Bản Ghi') : 'Xác Nhận Xoá Bản Ghi';
+    var txtDelPrompt = (typeof t === 'function' ? t('mapset_modal_del_prompt', 'Bạn có chắc chắn muốn xoá bản ghi "{value}" khỏi danh mục {category} không?') : 'Bạn có chắc chắn muốn xoá bản ghi "{value}" khỏi danh mục {category} không?')
+      .replace('{value}', displayVal)
+      .replace('{category}', curCatTitle);
+    var txtDelNote = typeof t === 'function' ? t('mapset_modal_del_note', '* Hệ thống sẽ cập nhật và tự động tái sắp xếp lại cấu trúc dữ liệu.') : '* Hệ thống sẽ cập nhật và tự động tái sắp xếp lại cấu trúc dữ liệu.';
+    var txtBtnCancel = typeof t === 'function' ? t('btn_cancel', 'Hủy Bỏ') : 'Hủy Bỏ';
+    var txtBtnConfirmDel = typeof t === 'function' ? t('mapset_btn_confirm_delete', 'Xác Nhận Xoá') : 'Xác Nhận Xoá';
+
+    var modalHtml = `
+      <div id="mapsetDeleteModal" class="mapset-modal-backdrop" onclick="if(event.target===this) closeMappingDeleteModal()">
+        <div class="mapset-modal-card" style="max-width:440px; text-align:center;">
+          <div style="width:50px; height:50px; border-radius:50%; background:#fee2e2; color:#ef4444; font-size:22px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:12px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <h3 style="margin:0 0 8px; font-size:16px; font-weight:800; color:#0f172a;">${escapeMapsetHtml(txtDelTitle)}</h3>
+          <p style="margin:0 0 16px; font-size:13px; color:#475569; line-height:1.5;">
+            ${escapeMapsetHtml(txtDelPrompt)}
+          </p>
+          <div style="font-size:11.5px; color:#94a3b8; margin-bottom:18px;">
+            ${escapeMapsetHtml(txtDelNote)}
+          </div>
+          <div style="display:flex; justify-content:center; gap:10px;">
+            <button id="mapsetCancelDelBtn" type="button" class="mapset-btn mapset-btn-outline" onclick="closeMappingDeleteModal()">
+              ${escapeMapsetHtml(txtBtnCancel)}
+            </button>
+            <button id="mapsetConfirmDelBtn" type="button" class="mapset-btn mapset-btn-danger" data-row="${target.row}" data-val="${escapeMapsetHtml(displayVal)}" onclick="confirmDeleteMapping('${target.row}', '${escapeMapsetHtml(displayVal)}')">
+              <i class="fa-solid fa-trash-can"></i> <span>${escapeMapsetHtml(txtBtnConfirmDel)}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    // Direct event listener binding to guarantee click execution
+    var delBtnEl = document.getElementById('mapsetConfirmDelBtn');
+    if (delBtnEl) {
+      delBtnEl.addEventListener('click', function(ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        confirmDeleteMapping(target.row, displayVal);
+      });
+    }
+  }
+
+  function confirmDeleteMapping(explicitRow, explicitVal) {
+    try {
+      var item = mappingSettingsState.deletingItem;
+      var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+
+      var targetRow = explicitRow || (item && item.row);
+      var targetVal = explicitVal || (item && (curCatKey === 'customer' ? (item.name || item.shortName) : item.code)) || '';
+
+      if (!targetRow && !targetVal) {
+        console.error('confirmDeleteMapping: no item or row identified');
+        showToast(typeof t === 'function' ? t('msg_record_not_found', 'Không xác định được bản ghi cần xoá.') : 'Không xác định được bản ghi cần xoá.', 'error');
+        return;
+      }
+
+      var delBtn = document.getElementById('mapsetConfirmDelBtn');
+      var cancelBtn = document.getElementById('mapsetCancelDelBtn');
+
+      if (delBtn) {
+        delBtn.disabled = true;
+        var txtDeleting = typeof t === 'function' ? t('mapset_btn_deleting', 'Đang xoá...') : 'Đang xoá...';
+        delBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>' + escapeMapsetHtml(txtDeleting) + '</span>';
+      }
+      if (cancelBtn) {
+        cancelBtn.disabled = true;
+      }
+
+      var token = (typeof getSessionToken === 'function') ? getSessionToken() : (sessionStorage.getItem('erp_session_token') || localStorage.getItem('erp_session_token') || localStorage.getItem('ERP_SESSION') || '');
+
+      function handleSuccess(res) {
+        if (res && res.status) {
+          var successMsg = typeof t === 'function' ? t('mapset_msg_delete_success', 'Đã xoá bản ghi khỏi hệ thống thành công!') : 'Đã xoá bản ghi khỏi hệ thống thành công!';
+          showToast(res.message || successMsg, 'success');
+          closeMappingDeleteModal();
+
+          // 1. Optimistic update: xóa khỏi client state ngay tức thì
+          if (mappingSettingsState.data[curCatKey]) {
+            mappingSettingsState.data[curCatKey] = mappingSettingsState.data[curCatKey].filter(function(it) {
+              var isSameRow = String(it.row) === String(targetRow);
+              var isSameVal = Boolean(targetVal) && (
+                curCatKey === 'customer'
+                  ? (String(it.name || '').trim().toLowerCase() === String(targetVal).trim().toLowerCase() || String(it.shortName || '').trim().toLowerCase() === String(targetVal).trim().toLowerCase())
+                  : (String(it.code || '').trim().toLowerCase() === String(targetVal).trim().toLowerCase())
+              );
+              return !(isSameRow || isSameVal);
+            });
+          }
+
+          // 2. Render lại trang ngay lập tức
+          renderMappingSettingsPage();
+
+          // 3. Tải lại ngầm (silent) từ máy chủ để đồng bộ toàn diện
+          loadMappingData(true);
+        } else {
+          var failMsg = typeof t === 'function' ? t('mapset_msg_delete_fail', 'Không thể xoá bản ghi. Vui lòng thử lại!') : 'Không thể xoá bản ghi. Vui lòng thử lại!';
+          showToast((res && res.message) || failMsg, 'error');
+          if (delBtn) {
+            delBtn.disabled = false;
+            var txtConfirmDel = typeof t === 'function' ? t('mapset_btn_confirm_delete', 'Xác Nhận Xoá') : 'Xác Nhận Xoá';
+            delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> <span>' + escapeMapsetHtml(txtConfirmDel) + '</span>';
+          }
+          if (cancelBtn) {
+            cancelBtn.disabled = false;
+          }
+        }
+      }
+
+      function handleFailure(err) {
+        console.error('confirmDeleteMapping error:', err);
+        var failMsg = typeof t === 'function' ? t('mapset_msg_delete_fail', 'Không thể xoá bản ghi. Vui lòng thử lại!') : 'Không thể xoá bản ghi. Vui lòng thử lại!';
+        showToast(failMsg + ' (' + (err && (err.message || err)) + ')', 'error');
+        if (delBtn) {
+          delBtn.disabled = false;
+          var txtConfirmDel = typeof t === 'function' ? t('mapset_btn_confirm_delete', 'Xác Nhận Xoá') : 'Xác Nhận Xoá';
+          delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> <span>' + escapeMapsetHtml(txtConfirmDel) + '</span>';
+        }
+        if (cancelBtn) {
+          cancelBtn.disabled = false;
+        }
+      }
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(handleSuccess)
+          .withFailureHandler(handleFailure)
+          .deleteMappingItem(token, curCatKey, targetRow, targetVal);
+      } else {
+        fetch('?action=deletemappingitem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'deletemappingitem', sessionToken: token, categoryKey: curCatKey, rowNumber: targetRow, targetValue: targetVal })
+        })
+        .then(function(r) { return r.json(); })
+        .then(handleSuccess)
+        .catch(handleFailure);
+      }
+    } catch(ex) {
+      console.error('confirmDeleteMapping unexpected error:', ex);
+      showToast('Lỗi thao tác: ' + (ex.message || ex), 'error');
+    }
+  }
+
+  function closeMappingDeleteModal() {
+    var m = document.getElementById('mapsetDeleteModal');
+    if (m) m.remove();
+    mappingSettingsState.deletingItem = null;
+  }
+
+  /* ========================================================
+     UTILITIES
+  ======================================================== */
+  function escapeMapsetHtml(val) {
+    return String(val || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Language Change Listener
+  window.addEventListener('erpLanguageChanged', function() {
+    var activePage = document.querySelector('.nav a[data-page="mapping-settings"].active');
+    if (activePage) {
+      if (typeof setText === 'function') {
+        setText('pageTitle', typeof t === 'function' ? t('nav_mapping_settings', 'Cấu Hình Mapping (Master Data)') : 'Cấu Hình Mapping (Master Data)');
+      }
+      renderMappingSettingsPage();
+    }
+  });
+
+  // Explicit window bindings
+  window._openMappingSettingsModule = openMappingSettingsModule;
+  window.openMappingSettingsModule = openMappingSettingsModule;
+  window.renderMappingSettingsPage = renderMappingSettingsPage;
+  window.loadMappingData = loadMappingData;
+  window.switchMappingCategory = switchMappingCategory;
+  window.filterMappingTable = filterMappingTable;
+  window.changeMappingPage = changeMappingPage;
+  window.changeMappingPageSize = changeMappingPageSize;
+  window.openAddMappingModal = openAddMappingModal;
+  window.openEditMappingModal = openEditMappingModal;
+  window.validateMappingInputLive = validateMappingInputLive;
+  window.saveMappingModal = saveMappingModal;
+  window.openDeleteMappingConfirm = openDeleteMappingConfirm;
+  window.confirmDeleteMapping = confirmDeleteMapping;
+  window.closeMappingModal = closeMappingModal;
+  window.closeMappingDeleteModal = closeMappingDeleteModal;
+</script>

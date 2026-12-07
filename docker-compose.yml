@@ -1,0 +1,14 @@
+services:
+  erp-app:
+    build: .
+    container_name: yusung-erp-node
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - erp_session_data:/app/data
+
+volumes:
+  erp_session_data:

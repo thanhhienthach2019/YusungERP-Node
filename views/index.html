@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <base target="_self">
+  <meta charset="UTF-8">
+  <title>YUSUNG ADVANCED TECH • ERP Production System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+
+  <style>
+    /* ======================================================
+       DESIGN SYSTEM & CSS VARIABLES
+    ======================================================= */
+    :root {
+      --bg-dark: #070d18;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --card-highlight: rgba(255, 255, 255, 0.25);
+      --primary-cyan: #06b6d4;
+      --primary-blue: #2563eb;
+      --primary-indigo: #6366f1;
+      --accent-glow: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --input-bg: rgba(255, 255, 255, 0.05);
+      --input-border: rgba(255, 255, 255, 0.14);
+      --input-focus: #38bdf8;
+      --success: #10b981;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-color: var(--bg-dark);
+      position: relative;
+      color: var(--text-main);
+      padding: 24px;
+    }
+
+    /* Ambient Cyber Background Grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(6, 182, 212, 0.08) 0%, rgba(37, 99, 235, 0.05) 50%, rgba(99, 102, 241, 0.08) 100%);
+      background-size: 32px 32px, 100% 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Floating Glowing Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.35) 0%, rgba(37, 99, 235, 0.15) 70%, transparent 100%);
+      top: -120px;
+      left: -120px;
+      animation: floatOrb1 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.30) 0%, rgba(37, 99, 235, 0.12) 70%, transparent 100%);
+      bottom: -100px;
+      right: -100px;
+      animation: floatOrb2 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.20) 0%, transparent 70%);
+      top: 45%;
+      left: 60%;
+      transform: translate(-50%, -50%);
+      animation: floatOrb3 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 70px) scale(1.12); }
+    }
+
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, -60px) scale(1.08); }
+    }
+
+    @keyframes floatOrb3 {
+      0% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0.6; transform: translate(-40%, -40%) scale(1.15); }
+    }
+
+    /* ======================================================
+       LOGIN CONTAINER & CARD
+    ======================================================= */
+    .login-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      animation: cardEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .login-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--card-border);
+      border-top: 1px solid var(--card-highlight);
+      border-radius: 28px;
+      padding: 44px 38px 36px;
+      box-shadow: 
+        0 30px 70px -15px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--primary-cyan), var(--primary-indigo), transparent);
+    }
+
+    body.auth-checking .login-wrapper {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96);
+    }
+
+    body.auth-ready .login-wrapper {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ======================================================
+       BRAND HEADER & LOGO
+    ======================================================= */
+    .brand-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .brand-logo-container {
+      width: 250px;
+      max-width: 100%;
+      height: 78px;
+      margin: 0 auto 18px;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 
+        0 14px 35px rgba(0, 0, 0, 0.5),
+        0 0 0 1.5px rgba(255, 255, 255, 0.35),
+        0 0 25px rgba(6, 182, 212, 0.35);
+      position: relative;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .brand-logo-container:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 
+        0 18px 45px rgba(0, 0, 0, 0.6),
+        0 0 0 2px var(--primary-cyan),
+        0 0 35px rgba(6, 182, 212, 0.55);
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .brand-system-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .brand-system-badge .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 8px #22d3ee;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* ======================================================
+       FORM & INPUTS
+    ======================================================= */
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.02em;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--text-dim);
+      font-size: 15px;
+      pointer-events: none;
+      transition: color 0.25s ease;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      border: 1px solid var(--input-border);
+      border-radius: 14px;
+      background: var(--input-bg);
+      color: #ffffff;
+      font-size: 14.5px;
+      outline: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .form-control::placeholder {
+      color: #64748b;
+      font-size: 13.5px;
+    }
+
+    .form-control:focus {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.20), 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-control:focus + .input-icon,
+    .input-wrapper:focus-within .input-icon {
+      color: var(--input-focus);
+    }
+
+    /* Password Toggle Button */
+    .toggle-password-btn {
+      position: absolute;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+    }
+
+    .toggle-password-btn:hover {
+      color: #cbd5e1;
+    }
+
+    /* Options Row (Remember Me & Forgot Password) */
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 26px;
+      font-size: 13px;
+    }
+
+    .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .remember-label:hover {
+      color: #e2e8f0;
+    }
+
+    .custom-checkbox {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      accent-color: var(--primary-cyan);
+      cursor: pointer;
+    }
+
+    .forgot-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .forgot-link:hover {
+      color: #7dd3fc;
+      text-decoration: underline;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+    }
+
+    /* ======================================================
+       SUBMIT BUTTON & SPINNER
+    ======================================================= */
+    .btn-login {
+      width: 100%;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%);
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.45);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    .btn-login::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .btn-login:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -4px rgba(37, 99, 235, 0.6), 0 0 20px rgba(6, 182, 212, 0.35);
+      background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 50%, #4338ca 100%);
+    }
+
+    .btn-login:hover:not(:disabled)::before {
+      left: 100%;
+    }
+
+    .btn-login:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .btn-login.loading .btn-spinner {
+      display: inline-block;
+    }
+
+    .btn-login.loading .btn-icon {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ======================================================
+       STATUS & FOOTER
+    ======================================================= */
+    .status-bar {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .status-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 12px;
+      color: #64748b;
+      letter-spacing: 0.02em;
+    }
+
+    .footer-note strong {
+      color: #94a3b8;
+    }
+
+    /* ======================================================
+       MULTI-LANGUAGE SELECTOR
+    ======================================================= */
+    .auth-lang-picker {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 999px;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .auth-lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-lang-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-lang-btn.active {
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.18);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.25);
+    }
+
+    /* ======================================================
+       CONTACT & IT SUPPORT MODAL
+    ======================================================= */
+    .contact-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 999999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: contactModalFadeIn 0.22s ease;
+    }
+    .contact-modal-backdrop.show {
+      display: flex;
+    }
+    @keyframes contactModalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .contact-modal-dialog {
+      background: #ffffff;
+      width: 100%;
+      max-width: 530px;
+      border-radius: 20px;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      transform: scale(0.96) translateY(10px);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .contact-modal-backdrop.show .contact-modal-dialog {
+      transform: scale(1) translateY(0);
+    }
+    .contact-modal-header {
+      background: linear-gradient(135deg, #0b1220 0%, #1e293b 60%, #0f172a 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #0284c7;
+    }
+    .contact-modal-title-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .contact-modal-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+      flex-shrink: 0;
+    }
+    .contact-modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .contact-modal-subtitle {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .contact-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .contact-modal-close:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #ef4444;
+    }
+    .contact-modal-body {
+      padding: 20px 22px;
+      background: #f8fafc;
+      overflow-y: auto;
+      max-height: calc(85vh - 130px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .contact-profile-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .contact-profile-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+    .contact-profile-name {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    .contact-profile-role {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563eb;
+      margin-top: 2px;
+    }
+    .contact-profile-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .contact-profile-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+    .contact-details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 480px) {
+      .contact-details-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .contact-detail-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+      transition: all 0.2s ease;
+    }
+    .contact-detail-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.08);
+    }
+    .contact-detail-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .contact-detail-value {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .contact-detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .contact-action-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .contact-action-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    .contact-action-btn.primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    .contact-action-btn.primary:hover {
+      background: #1d4ed8;
+    }
+    .contact-company-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .contact-company-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .contact-company-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .contact-company-row i {
+      font-size: 12px;
+      color: #0284c7;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .contact-modal-footer {
+      padding: 13px 22px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Contact / IT Helpdesk Modal - Dark Mode Adjustments */
+    body.theme-dark .contact-modal-dialog {
+      background: #0f172a !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px #334155 !important;
+    }
+    body.theme-dark .contact-modal-header {
+      background: linear-gradient(135deg, #070d18 0%, #0f172a 60%, #1e293b 100%) !important;
+      border-bottom: 1px solid #334155 !important;
+    }
+    body.theme-dark .contact-modal-body {
+      background: #0b1324 !important;
+    }
+    body.theme-dark .contact-modal-footer {
+      background: #0f172a !important;
+      border-top: 1px solid #334155 !important;
+    }
+    body.theme-dark .contact-profile-box {
+      background: #1e293b !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+    }
+    body.theme-dark .contact-profile-name {
+      color: #f8fafc !important;
+    }
+    body.theme-dark .contact-profile-role {
+      color: #60a5fa !important;
+    }
+    body.theme-dark .contact-profile-status {
+      background: rgba(34, 197, 94, 0.15) !important;
+      color: #4ade80 !important;
+      border: 1px solid rgba(34, 197, 94, 0.3) !important;
+    }
+    body.theme-dark .contact-detail-card {
+      background: #1e293b !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important;
+    }
+    body.theme-dark .contact-detail-card:hover {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.15) !important;
+    }
+    body.theme-dark .contact-detail-label {
+      color: #94a3b8 !important;
+    }
+    body.theme-dark .contact-detail-value {
+      color: #38bdf8 !important;
+    }
+    body.theme-dark .contact-action-btn {
+      background: #0f172a !important;
+      border: 1px solid #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.theme-dark .contact-action-btn:hover {
+      background: #1e293b !important;
+      border-color: #38bdf8 !important;
+      color: #38bdf8 !important;
+    }
+    body.theme-dark .contact-action-btn.primary {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+    body.theme-dark .contact-action-btn.primary:hover {
+      background: #1d4ed8 !important;
+    }
+    body.theme-dark .contact-company-card {
+      background: #1e293b !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important;
+    }
+    body.theme-dark .contact-company-title {
+      color: #f8fafc !important;
+    }
+    body.theme-dark .contact-company-row {
+      color: #cbd5e1 !important;
+    }
+    body.theme-dark .contact-company-row i {
+      color: #38bdf8 !important;
+    }
+    body.theme-dark .contact-company-row div[data-i18n*="label"],
+    body.theme-dark .contact-company-row div[style*="color:#64748b"],
+    body.theme-dark .contact-company-row div[style*="color: #64748b"],
+    body.theme-dark .contact-company-label {
+      color: #94a3b8 !important;
+    }
+    body.theme-dark .contact-company-row strong,
+    body.theme-dark .contact-company-name-text,
+    body.theme-dark [data-i18n="it_support_company_name"] {
+      color: #f8fafc !important;
+    }
+    body.theme-dark .contact-company-tax-code,
+    body.theme-dark .contact-company-row strong[style*="monospace"] {
+      color: #38bdf8 !important;
+    }
+    body.theme-dark .contact-company-address-text,
+    body.theme-dark [data-i18n="it_support_address_val"] {
+      color: #cbd5e1 !important;
+    }
+    body.theme-dark .contact-modal-footer .btn:not(.btn-primary) {
+      background: #1e293b !important;
+      border: 1px solid #334155 !important;
+      color: #60a5fa !important;
+    }
+    body.theme-dark .contact-modal-footer .btn:not(.btn-primary):hover {
+      background: #0f172a !important;
+      border-color: #38bdf8 !important;
+      color: #38bdf8 !important;
+    }
+
+    /* ======================================================
+       FULLSCREEN AUTH LOADER SCREEN
+    ======================================================= */
+    .auth-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(7, 13, 24, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .auth-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-card {
+      text-align: center;
+      max-width: 380px;
+      padding: 30px;
+      animation: loaderAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes loaderAppear {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .loader-logo-ring {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-spinner-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 30px;
+      border: 2px dashed rgba(6, 182, 212, 0.45);
+      animation: rotateRing 8s linear infinite;
+    }
+
+    @keyframes rotateRing {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-logo-box {
+      width: 200px;
+      height: 64px;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(6, 182, 212, 0.4);
+      z-index: 2;
+    }
+
+    .loader-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .loader-subtitle {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .loader-status-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .loader-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary-cyan);
+      box-shadow: 0 0 10px var(--primary-cyan);
+      animation: pulseDot 1.4s infinite;
+    }
+
+    /* ======================================================
+       RESPONSIVE
+       ======================================================= */
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 34px 24px 28px;
+        border-radius: 22px;
+      }
+      .brand-title {
+        font-size: 18px;
+      }
+      .brand-logo-container {
+        width: 210px;
+        height: 66px;
+        border-radius: 14px;
+        padding: 6px 14px;
+      }
+    }
+  </style>
+</head>
+
+<body class="auth-checking">
+
+  <!-- Floating Ambient Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- ======================================================
+       AUTH LOADER (CHECKING SESSION STATE)
+  ======================================================= -->
+  <div id="authLoader" class="auth-loader">
+    <div class="loader-card">
+      <div class="loader-logo-ring">
+        <div class="loader-spinner-ring"></div>
+        <div class="loader-logo-box">
+          <img src="https://lh3.googleusercontent.com/d/1d7IJwULlKEVvqJK93Po1WAWK6ynfXI8x" 
+               alt="Yusung Advanced Tech" 
+               class="brand-logo-img" 
+               onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=download&id=1d7IJwULlKEVvqJK93Po1WAWK6ynfXI8x';">
+        </div>
+      </div>
+      <div class="loader-title">YUSUNG ADVANCED TECH</div>
+      <div class="loader-subtitle">ERP Production System</div>
+      <div class="loader-status-text">
+        <span class="loader-pulse"></span>
+        <span id="loaderText">Đang kiểm tra phiên làm việc...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       LOGIN CONTAINER
+  ======================================================= -->
+  <div class="login-wrapper">
+    <div class="login-card">
+
+      <!-- MULTI-LANGUAGE SELECTOR -->
+      <div class="auth-lang-picker">
+        <button type="button" class="auth-lang-btn active" data-auth-lang="vi" onclick="changeLoginLanguage('vi')">🇻🇳 VI</button>
+        <button type="button" class="auth-lang-btn" data-auth-lang="en" onclick="changeLoginLanguage('en')">🇺🇸 EN</button>
+        <button type="button" class="auth-lang-btn" data-auth-lang="ko" onclick="changeLoginLanguage('ko')">🇰🇷 KO</button>
+        <button type="button" class="auth-lang-btn" data-auth-lang="zh" onclick="changeLoginLanguage('zh')">🇨🇳 ZH</button>
+      </div>
+
+      <!-- BRAND HEADER -->
+      <div class="brand-header">
+        <div class="brand-logo-container">
+          <img src="https://lh3.googleusercontent.com/d/1d7IJwULlKEVvqJK93Po1WAWK6ynfXI8x" 
+               alt="Yusung Advanced Tech" 
+               class="brand-logo-img" 
+               onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=download&id=1d7IJwULlKEVvqJK93Po1WAWK6ynfXI8x';">
+        </div>
+        <!-- <h1 class="brand-title">YUSUNG ADVANCED TECH</h1> -->
+        <div class="brand-system-badge">
+          <span class="badge-dot"></span>
+          <span id="loginBrandBadgeText">ERP PRODUCTION SYSTEM</span>
+        </div>
+        <p class="brand-subtitle" id="loginBrandSubtitle">Đăng nhập tài khoản để truy cập hệ thống quản trị</p>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="event.preventDefault(); login();" autocomplete="on">
+        
+        <!-- USERNAME -->
+        <div class="form-group">
+          <label class="form-label" for="username" id="lblUsername">Tên đăng nhập / Username</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user input-icon"></i>
+            <input id="username" 
+                   type="text" 
+                   class="form-control" 
+                   placeholder="Nhập tên đăng nhập" 
+                   autocomplete="username" 
+                   required>
+          </div>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="form-group">
+          <label class="form-label" for="password" id="lblPassword">Mật khẩu / Password</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input id="password" 
+                   type="password" 
+                   class="form-control" 
+                   placeholder="Nhập mật khẩu" 
+                   autocomplete="current-password" 
+                   required>
+            <button type="button" class="toggle-password-btn" id="togglePasswordBtn" onclick="togglePasswordVisibility()" title="Ẩn/Hiện mật khẩu">
+              <i class="fa-regular fa-eye" id="togglePasswordIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- OPTIONS: REMEMBER ME & FORGOT PASSWORD -->
+        <div class="form-options">
+          <label class="remember-label">
+            <input id="rememberMe" type="checkbox" class="custom-checkbox">
+            <span id="lblRemember">Ghi nhớ đăng nhập</span>
+          </label>
+          <a href="javascript:void(0)" class="forgot-link" id="linkForgot" onclick="showForgotPasswordNotice()">
+            Quên mật khẩu?
+          </a>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <button id="loginButton" type="submit" class="btn-login">
+          <span class="btn-spinner"></span>
+          <i class="fa-solid fa-right-to-bracket btn-icon"></i>
+          <span id="loginButtonText">Đăng Nhập Hệ Thống</span>
+        </button>
+
+      </form>
+
+      <!-- SECURITY STATUS BAR -->
+      <div class="status-bar">
+        <span class="status-badge-dot"></span>
+        <span id="loginSecurityText">Hệ thống bảo mật SSL 256-Bit • Trực tuyến 24/7</span>
+      </div>
+
+      <!-- IT SUPPORT QUICK LINK -->
+      <div style="text-align:center; margin-top:14px;">
+        <a href="javascript:void(0)" onclick="openContactSupportModal(event)" style="font-size:12px; color:#38bdf8; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.22); transition:all 0.2s ease;">
+          <i class="fa-solid fa-headset"></i> <span id="loginContactSupportText">Hỗ trợ kỹ thuật / IT Support: 0975 448 616</span>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- FOOTER COPYRIGHT -->
+    <div class="footer-note">
+      © 2026 <strong>YUSUNG ADVANCED TECH CO., LTD.</strong> All Rights Reserved.
+    </div>
+  </div>
+
+  <!-- CONTACT & IT SUPPORT MODAL -->
+  <div class="contact-modal-backdrop" id="contactSupportModal" onclick="if(event.target===this) closeContactSupportModal()">
+    <div class="contact-modal-dialog">
+      <!-- Header -->
+      <div class="contact-modal-header">
+        <div class="contact-modal-title-box">
+          <div class="contact-modal-icon-badge">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div>
+            <div class="contact-modal-title" data-i18n="it_support_modal_title">Liên Hệ Hỗ Trợ Kỹ Thuật • IT Support</div>
+            <div class="contact-modal-subtitle" data-i18n="it_support_modal_subtitle">YUSUNG ADVANCED TECH • ERP SYSTEM &amp; DATA HELPDESK</div>
+          </div>
+        </div>
+        <button type="button" class="contact-modal-close" onclick="closeContactSupportModal()" data-i18n-title="it_support_btn_close" title="Đóng">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="contact-modal-body">
+        <!-- 1. Profile Box -->
+        <div class="contact-profile-box">
+          <div class="contact-profile-avatar">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div class="contact-profile-name" data-i18n="it_support_name">Thạch Thanh Hiền</div>
+            <div class="contact-profile-role" data-i18n="it_support_role">IT Executive | System &amp; Data Support</div>
+            <div class="contact-profile-status">
+              <span class="contact-profile-status-dot"></span>
+              <span data-i18n="it_support_online_status">Hỗ trợ trực tuyến / Sẵn sàng phục vụ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Direct Contacts Grid -->
+        <div class="contact-details-grid">
+          <!-- Mobile -->
+          <div class="contact-detail-card">
+            <div class="contact-detail-label">
+              <i class="fa-solid fa-phone" style="color:#0284c7;"></i>
+              <span data-i18n="it_support_phone_label">Số Điện Thoại / Mobile</span>
+            </div>
+            <div class="contact-detail-value" style="color:#0284c7; font-size:15px; font-weight:800;">
+              0975 448 616
+            </div>
+            <div class="contact-detail-actions">
+              <a href="tel:0975448616" class="contact-action-btn primary" data-i18n-title="it_support_call_btn" title="Gọi điện">
+                <i class="fa-solid fa-phone"></i> <span data-i18n="it_support_call_btn">Gọi ngay</span>
+              </a>
+              <button type="button" class="contact-action-btn" onclick="copyContactText('0975448616', 'it_support_phone_label')" data-i18n-title="it_support_copy_btn" title="Sao chép số điện thoại">
+                <i class="fa-regular fa-copy"></i> <span data-i18n="it_support_copy_btn">Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="contact-detail-card">
+            <div class="contact-detail-label">
+              <i class="fa-solid fa-envelope" style="color:#2563eb;"></i>
+              <span data-i18n="it_support_email_label">Email Hỗ Trợ</span>
+            </div>
+            <div class="contact-detail-value" style="color:#1e40af; font-size:12.5px; font-weight:700;">
+              it-hienthach@yusungms.com
+            </div>
+            <div class="contact-detail-actions">
+              <a href="mailto:it-hienthach@yusungms.com" class="contact-action-btn primary" data-i18n-title="it_support_email_btn" title="Gửi email">
+                <i class="fa-solid fa-paper-plane"></i> <span data-i18n="it_support_email_btn">Gửi mail</span>
+              </a>
+              <button type="button" class="contact-action-btn" onclick="copyContactText('it-hienthach@yusungms.com', 'it_support_email_label')" data-i18n-title="it_support_copy_btn" title="Sao chép email">
+                <i class="fa-regular fa-copy"></i> <span data-i18n="it_support_copy_btn">Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Company & Legal Information -->
+        <div class="contact-company-card">
+          <div class="contact-company-title">
+            <i class="fa-solid fa-building" style="color:#2563eb;"></i>
+            <span data-i18n="it_support_company_title">Thông Tin Doanh Nghiệp / Company Information</span>
+          </div>
+
+        <div class="contact-company-row">
+          <i class="fa-solid fa-briefcase"></i>
+          <div>
+            <div class="contact-company-label" style="font-size:11px; color:#64748b; font-weight:600;" data-i18n="it_support_company_name_label">Tên Doanh Nghiệp:</div>
+            <strong class="contact-company-name-text" style="color:#0f172a; font-size:13px;" data-i18n="it_support_company_name">YUSUNG ATECH VINA CO.,LTD</strong>
+          </div>
+        </div>
+
+        <div class="contact-company-row">
+          <i class="fa-solid fa-receipt"></i>
+          <div style="display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; gap:6px;">
+            <div>
+              <div class="contact-company-label" style="font-size:11px; color:#64748b; font-weight:600;" data-i18n="it_support_tax_code_label">Mã Số Thuế (Tax Code):</div>
+              <strong class="contact-company-tax-code" style="color:#0f172a; font-size:13px; font-family:monospace; letter-spacing:0.5px;">3702493376</strong>
+            </div>
+            <button type="button" class="contact-action-btn" onclick="copyContactText('3702493376', 'it_support_tax_code_label')" style="margin-left:auto;">
+              <i class="fa-regular fa-copy"></i> <span data-i18n="it_support_copy_tax_btn">Copy MST</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="contact-company-row">
+          <i class="fa-solid fa-location-dot"></i>
+          <div>
+            <div class="contact-company-label" style="font-size:11px; color:#64748b; font-weight:600;" data-i18n="it_support_address_label">Địa Chỉ Trụ Sở:</div>
+            <div class="contact-company-address-text" style="color:#334155; font-size:12px; line-height:1.45;" data-i18n="it_support_address_val">
+              16B Vsip II-A, Road No. 26, Vietnam - Singapore Industrial Park II-A, Vinh Tan Ward, Ho Chi Minh City, Vietnam
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="contact-modal-footer">
+      <button type="button" class="btn" onclick="copyAllContactInfo()" style="font-size:12px; height:36px; padding:0 14px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:8px; cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+        <i class="fa-regular fa-clipboard"></i> <span data-i18n="it_support_copy_all_btn">Sao Chép Toàn Bộ</span>
+      </button>
+      <button type="button" class="btn btn-primary" onclick="closeContactSupportModal()" style="font-size:12px; height:36px; padding:0 18px; background:#2563eb; color:#ffffff; border:none; border-radius:8px; cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+        <i class="fa-solid fa-check"></i> <span data-i18n="it_support_btn_close">Đóng</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+  <!-- ======================================================
+       AUTHENTICATION LOGIC SCRIPT
+  ======================================================= -->
+  <script>
+    /* -----------------------------------------------------
+       1. INITIALIZATION & SESSION VALIDATION
+    ------------------------------------------------------ */
+    document.addEventListener("DOMContentLoaded", function() {
+      if (typeof changeLoginLanguage === 'function') {
+        changeLoginLanguage(currentLoginLang);
+      }
+      checkSession();
+    });
+
+    function checkSession() {
+      const token = localStorage.getItem("ERP_SESSION");
+
+      if (!token) {
+        showLogin();
+        return;
+      }
+
+      setLoaderText("Đang xác thực phiên làm việc...");
+
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(sessionSuccess)
+          .withFailureHandler(sessionError)
+          .validateSession(token);
+      } else {
+        showLogin();
+      }
+    }
+
+    function sessionSuccess(result) {
+      if (result && result.status === true) {
+        setLoaderText("Xác thực thành công. Đang tải Dashboard...");
+        goToPage("dashboard");
+        return;
+      }
+
+      // Token không hợp lệ hoặc đã hết hạn
+      try {
+        localStorage.removeItem("ERP_SESSION");
+        localStorage.removeItem("ERP_USER");
+      } catch(e) {}
+
+      showLogin();
+    }
+
+    function sessionError(error) {
+      console.warn("Session validation error:", error);
+      try {
+        localStorage.removeItem("ERP_SESSION");
+        localStorage.removeItem("ERP_USER");
+      } catch(e) {}
+      showLogin();
+    }
+
+    function showLogin() {
+      document.body.classList.remove("auth-checking");
+      document.body.classList.add("auth-ready");
+
+      const loader = document.getElementById("authLoader");
+      if (loader) {
+        loader.classList.add("hidden");
+      }
+
+      setTimeout(function() {
+        const uInput = document.getElementById("username");
+        if (uInput && !uInput.value) {
+          uInput.focus();
+        }
+      }, 200);
+    }
+
+    function setLoaderText(message) {
+      const el = document.getElementById("loaderText");
+      if (el) el.textContent = message;
+    }
+
+    /* -----------------------------------------------------
+       2. PAGE NAVIGATION HELPER (GAS IFRAME COMPLIANT)
+    ------------------------------------------------------ */
+    function goToPage(page) {
+      function doNavigate(baseUrl) {
+        const targetUrl = baseUrl ? (baseUrl + "?page=" + encodeURIComponent(page)) : ("?page=" + encodeURIComponent(page));
+        try {
+          window.location.replace(targetUrl);
+        } catch(e) {
+          window.location.href = targetUrl;
+        }
+      }
+
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(baseUrl) {
+            doNavigate(baseUrl);
+          })
+          .withFailureHandler(function() {
+            doNavigate("");
+          })
+          .getWebAppUrl();
+      } else {
+        doNavigate("");
+      }
+    }
+
+    /* -----------------------------------------------------
+       3. LOGIN ACTION
+    ------------------------------------------------------ */
+    function login() {
+      const uEl = document.getElementById("username");
+      const pEl = document.getElementById("password");
+      const rEl = document.getElementById("rememberMe");
+
+      const user = uEl ? uEl.value.trim() : "";
+      const pass = pEl ? pEl.value : "";
+      const rememberMe = rEl ? rEl.checked : false;
+
+      if (!user || !pass) {
+        alert("Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu.");
+        if (!user && uEl) uEl.focus();
+        else if (!pass && pEl) pEl.focus();
+        return;
+      }
+
+      setLoginLoading(true);
+
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(loginSuccess)
+          .withFailureHandler(loginError)
+          .checkLogin(user, pass, rememberMe);
+      } else {
+        setLoginLoading(false);
+        alert("Môi trường phát triển cục bộ: Vui lòng chạy trên Google Apps Script Web App.");
+      }
+    }
+
+    function loginSuccess(result) {
+      if (result && result.status === true) {
+        try {
+          sessionStorage.clear();
+          localStorage.removeItem("ERP_DASHBOARD_CACHE");
+          localStorage.removeItem("ERP_USER_PERMS");
+          localStorage.setItem("ERP_SESSION", result.sessionToken);
+          if (result.user) {
+            localStorage.setItem("ERP_USER", JSON.stringify(result.user));
+          }
+        } catch(e) {
+          console.error("Storage error:", e);
+        }
+
+        const btnText = document.getElementById("loginButtonText");
+        if (btnText) btnText.textContent = "Đăng nhập thành công! Đang chuyển hướng...";
+
+        goToPage("dashboard");
+        return;
+      }
+
+      setLoginLoading(false);
+      alert((result && result.message) ? result.message : "Đăng nhập không thành công. Vui lòng thử lại.");
+    }
+
+    function loginError(error) {
+      console.error("Login Server Error:", error);
+      setLoginLoading(false);
+      const msg = (error && error.message) ? error.message : String(error);
+      alert("Lỗi máy chủ khi đăng nhập:\n\n" + msg);
+    }
+
+    function setLoginLoading(loading) {
+      const button = document.getElementById("loginButton");
+      const text = document.getElementById("loginButtonText");
+      if (!button) return;
+
+      if (loading) {
+        button.disabled = true;
+        button.classList.add("loading");
+        if (text) text.textContent = "Đang xác thực thông tin...";
+      } else {
+        button.disabled = false;
+        button.classList.remove("loading");
+        if (text) text.textContent = "Đăng Nhập Hệ Thống";
+      }
+    }
+
+    /* -----------------------------------------------------
+       4. UI HELPERS (PASSWORD TOGGLE & NOTICES)
+    ------------------------------------------------------ */
+    function togglePasswordVisibility() {
+      const pInput = document.getElementById("password");
+      const icon = document.getElementById("togglePasswordIcon");
+      if (!pInput || !icon) return;
+
+      if (pInput.type === "password") {
+        pInput.type = "text";
+        icon.className = "fa-regular fa-eye-slash";
+      } else {
+        pInput.type = "password";
+        icon.className = "fa-regular fa-eye";
+      }
+    }
+
+    function showForgotPasswordNotice() {
+      openContactSupportModal();
+    }
+
+    /* -----------------------------------------------------
+       5. MULTI-LANGUAGE SYSTEM & DICTIONARY
+    ------------------------------------------------------ */
+    var loginI18n = {
+      vi: {
+        brand_badge: "ERP PRODUCTION SYSTEM",
+        subtitle_login: "Đăng nhập tài khoản để truy cập hệ thống quản trị",
+        lbl_username: "Tên đăng nhập / Username",
+        placeholder_username: "Nhập tên đăng nhập",
+        lbl_password: "Mật khẩu / Password",
+        placeholder_password: "Nhập mật khẩu",
+        lbl_remember: "Ghi nhớ đăng nhập",
+        link_forgot: "Quên mật khẩu?",
+        btn_login: "Đăng Nhập Hệ Thống",
+        btn_logging_in: "Đang xác thực thông tin...",
+        security_text: "Hệ thống bảo mật SSL 256-Bit • Trực tuyến 24/7",
+        it_support_link: "Hỗ trợ kỹ thuật / IT Support: 0975 448 616",
+
+        it_support_modal_title: "Liên Hệ Hỗ Trợ Kỹ Thuật • IT Support",
+        it_support_modal_subtitle: "YUSUNG ADVANCED TECH • HỆ THỐNG ERP & HỖ TRỢ DỮ LIỆU",
+        it_support_name: "Thạch Thanh Hiền",
+        it_support_role: "IT Executive | Hỗ Trợ Hệ Thống & Dữ Liệu",
+        it_support_online_status: "Hỗ trợ trực tuyến / Sẵn sàng phục vụ",
+        it_support_phone_label: "Số Điện Thoại / Mobile",
+        it_support_call_btn: "Gọi ngay",
+        it_support_copy_btn: "Copy",
+        it_support_email_label: "Email Hỗ Trợ",
+        it_support_email_btn: "Gửi mail",
+        it_support_company_title: "Thông Tin Doanh Nghiệp / Company Information",
+        it_support_company_name_label: "Tên Doanh Nghiệp:",
+        it_support_company_name: "YUSUNG ATECH VINA CO.,LTD",
+        it_support_tax_code_label: "Mã Số Thuế (Tax Code):",
+        it_support_copy_tax_btn: "Copy MST",
+        it_support_address_label: "Địa Chỉ Trụ Sở:",
+        it_support_address_val: "16B Vsip II-A, Road No. 26, Vietnam - Singapore Industrial Park II-A, Vinh Tan Ward, Ho Chi Minh City, Vietnam",
+        it_support_copy_all_btn: "Sao Chép Toàn Bộ",
+        it_support_btn_close: "Đóng",
+        it_support_copied_toast: "Đã sao chép",
+        it_support_copy_failed_toast: "Không thể sao chép",
+        it_support_summary_header: "THÔNG TIN LIÊN HỆ & HỖ TRỢ KỸ THUẬT ERP"
+      },
+      en: {
+        brand_badge: "ERP PRODUCTION SYSTEM",
+        subtitle_login: "Sign in to access ERP Production Management System",
+        lbl_username: "Username",
+        placeholder_username: "Enter your username",
+        lbl_password: "Password",
+        placeholder_password: "Enter your password",
+        lbl_remember: "Remember me",
+        link_forgot: "Forgot password?",
+        btn_login: "Sign In to System",
+        btn_logging_in: "Authenticating...",
+        security_text: "256-Bit SSL Secured • 24/7 Online",
+        it_support_link: "IT Support / Helpdesk: 0975 448 616",
+
+        it_support_modal_title: "Technical Support • IT Support & Helpdesk",
+        it_support_modal_subtitle: "YUSUNG ADVANCED TECH • ERP SYSTEM & DATA HELPDESK",
+        it_support_name: "Thach Thanh Hien",
+        it_support_role: "IT Executive | System & Data Support",
+        it_support_online_status: "Online Support / Ready to Help",
+        it_support_phone_label: "Phone Number / Mobile",
+        it_support_call_btn: "Call Now",
+        it_support_copy_btn: "Copy",
+        it_support_email_label: "Support Email",
+        it_support_email_btn: "Send Email",
+        it_support_company_title: "Company Information",
+        it_support_company_name_label: "Company Name:",
+        it_support_company_name: "YUSUNG ATECH VINA CO.,LTD",
+        it_support_tax_code_label: "Tax Code:",
+        it_support_copy_tax_btn: "Copy Tax Code",
+        it_support_address_label: "Head Office Address:",
+        it_support_address_val: "16B Vsip II-A, Road No. 26, Vietnam - Singapore Industrial Park II-A, Vinh Tan Ward, Ho Chi Minh City, Vietnam",
+        it_support_copy_all_btn: "Copy All Info",
+        it_support_btn_close: "Close",
+        it_support_copied_toast: "Copied successfully",
+        it_support_copy_failed_toast: "Unable to copy",
+        it_support_summary_header: "ERP SYSTEM & IT TECHNICAL SUPPORT CONTACT"
+      },
+      ko: {
+        brand_badge: "ERP 생산 관리 시스템",
+        subtitle_login: "ERP 생산 관리 시스템에 접속하기 위해 로그인하십시오",
+        lbl_username: "아이디 (Username)",
+        placeholder_username: "아이디를 입력하세요",
+        lbl_password: "비밀번호 (Password)",
+        placeholder_password: "비밀번호를 입력하세요",
+        lbl_remember: "로그인 유지",
+        link_forgot: "비밀번호 찾기",
+        btn_login: "시스템 로그인",
+        btn_logging_in: "인증 진행 중...",
+        security_text: "256비트 SSL 보안 • 24/7 온라인",
+        it_support_link: "IT 기술 지원 / 헬프데스크: 0975 448 616",
+
+        it_support_modal_title: "IT 기술 지원 및 시스템 문의 • IT Support",
+        it_support_modal_subtitle: "유성 어드밴스드 테크 • ERP 시스템 & 데이터 헬프데스크",
+        it_support_name: "Thach Thanh Hien (타익 타인 히엔)",
+        it_support_role: "IT 담당자 | 시스템 및 데이터 지원",
+        it_support_online_status: "온라인 지원 중 / 즉시 상담 가능",
+        it_support_phone_label: "전화번호 / Mobile",
+        it_support_call_btn: "전화 걸기",
+        it_support_copy_btn: "복사",
+        it_support_email_label: "지원 이메일 / Email",
+        it_support_email_btn: "메일 발송",
+        it_support_company_title: "회사 정보 / Company Information",
+        it_support_company_name_label: "회사명 (Company Name):",
+        it_support_company_name: "YUSUNG ATECH VINA CO.,LTD",
+        it_support_tax_code_label: "사업자 등록번호 (Tax Code):",
+        it_support_copy_tax_btn: "사업자번호 복사",
+        it_support_address_label: "본사 주소 (Address):",
+        it_support_address_val: "16B Vsip II-A, Road No. 26, Vietnam - Singapore Industrial Park II-A, Vinh Tan Ward, Ho Chi Minh City, Vietnam",
+        it_support_copy_all_btn: "전체 정보 복사",
+        it_support_btn_close: "닫기",
+        it_support_copied_toast: "복사되었습니다",
+        it_support_copy_failed_toast: "복사할 수 없습니다",
+        it_support_summary_header: "ERP 시스템 및 IT 기술 지원 연락처"
+      },
+      zh: {
+        brand_badge: "ERP 生产管理系统",
+        subtitle_login: "登录以访问 ERP 生产管理系统",
+        lbl_username: "用户名 (Username)",
+        placeholder_username: "请输入用户名",
+        lbl_password: "密码 (Password)",
+        placeholder_password: "请输入密码",
+        lbl_remember: "记住登录",
+        link_forgot: "忘记密码？",
+        btn_login: "登录系统",
+        btn_logging_in: "正在验证信息...",
+        security_text: "256位 SSL 安全加密 • 24/7 在线",
+        it_support_link: "IT 技术支持 / 服务热线: 0975 448 616",
+
+        it_support_modal_title: "联系 IT 技术支持 • IT Support",
+        it_support_modal_subtitle: "佑成先进科技 • ERP 系统与数据服务台",
+        it_support_name: "Thach Thanh Hien (石成显)",
+        it_support_role: "IT 专员 | 系统与数据技术支持",
+        it_support_online_status: "在线技术支持 / 随时为您服务",
+        it_support_phone_label: "联系电话 / Mobile",
+        it_support_call_btn: "立即拨打",
+        it_support_copy_btn: "复制",
+        it_support_email_label: "支持邮箱 / Email",
+        it_support_email_btn: "发送邮件",
+        it_support_company_title: "企业信息 / Company Information",
+        it_support_company_name_label: "企业名称:",
+        it_support_company_name: "YUSUNG ATECH VINA CO.,LTD",
+        it_support_tax_code_label: "企业税号 (Tax Code):",
+        it_support_copy_tax_btn: "复制税号",
+        it_support_address_label: "企业地址:",
+        it_support_address_val: "16B Vsip II-A, Road No. 26, Vietnam - Singapore Industrial Park II-A, Vinh Tan Ward, Ho Chi Minh City, Vietnam",
+        it_support_copy_all_btn: "复制全部信息",
+        it_support_btn_close: "关闭",
+        it_support_copied_toast: "已复制",
+        it_support_copy_failed_toast: "无法复制",
+        it_support_summary_header: "ERP 系统与 IT 技术支持联系信息"
+      }
+    };
+
+    var currentLoginLang = (localStorage.getItem('ERP_LANGUAGE') || localStorage.getItem('ERP_LANG') || 'vi').toLowerCase();
+    if (!loginI18n[currentLoginLang]) currentLoginLang = 'vi';
+
+    function changeLoginLanguage(lang) {
+      lang = (lang || 'vi').toLowerCase();
+      if (!loginI18n[lang]) lang = 'vi';
+      currentLoginLang = lang;
+      try {
+        localStorage.setItem('ERP_LANGUAGE', lang);
+        localStorage.setItem('ERP_LANG', lang);
+      } catch(e) {}
+
+      document.querySelectorAll('.auth-lang-btn').forEach(function(btn) {
+        if (btn.getAttribute('data-auth-lang') === lang) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      var t = loginI18n[lang] || loginI18n.vi;
+
+      var badge = document.getElementById('loginBrandBadgeText');
+      if (badge) badge.textContent = t.brand_badge;
+
+      var sub = document.getElementById('loginBrandSubtitle');
+      if (sub) sub.textContent = t.subtitle_login;
+
+      var lblU = document.getElementById('lblUsername');
+      if (lblU) lblU.textContent = t.lbl_username;
+
+      var inpU = document.getElementById('username');
+      if (inpU) inpU.placeholder = t.placeholder_username;
+
+      var lblP = document.getElementById('lblPassword');
+      if (lblP) lblP.textContent = t.lbl_password;
+
+      var inpP = document.getElementById('password');
+      if (inpP) inpP.placeholder = t.placeholder_password;
+
+      var lblR = document.getElementById('lblRemember');
+      if (lblR) lblR.textContent = t.lbl_remember;
+
+      var lnkF = document.getElementById('linkForgot');
+      if (lnkF) lnkF.textContent = t.link_forgot;
+
+      var btnT = document.getElementById('loginButtonText');
+      var btnEl = document.getElementById('loginButton');
+      if (btnT && btnEl && !btnEl.classList.contains('loading')) {
+        btnT.textContent = t.btn_login;
+      }
+
+      var sec = document.getElementById('loginSecurityText');
+      if (sec) sec.textContent = t.security_text;
+
+      var itLink = document.getElementById('loginContactSupportText');
+      if (itLink) itLink.textContent = t.it_support_link;
+
+      applyLoginModalTranslations();
+    }
+
+    function applyLoginModalTranslations() {
+      var lang = currentLoginLang;
+      var t = loginI18n[lang] || loginI18n.vi;
+      var modal = document.getElementById('contactSupportModal');
+      if (!modal) return;
+
+      modal.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var k = el.getAttribute('data-i18n');
+        if (k && t[k]) el.textContent = t[k];
+      });
+
+      modal.querySelectorAll('[data-i18n-title]').forEach(function(el) {
+        var k = el.getAttribute('data-i18n-title');
+        if (k && t[k]) el.title = t[k];
+      });
+    }
+
+    /* -----------------------------------------------------
+       6. CONTACT & IT SUPPORT MODAL HANDLERS
+    ------------------------------------------------------ */
+    function openContactSupportModal(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      applyLoginModalTranslations();
+      var m = document.getElementById('contactSupportModal');
+      if (m) m.classList.add('show');
+    }
+
+    function closeContactSupportModal() {
+      var m = document.getElementById('contactSupportModal');
+      if (m) m.classList.remove('show');
+    }
+
+    function copyContactText(text, labelKey) {
+      if (!text) return;
+      var t = loginI18n[currentLoginLang] || loginI18n.vi;
+      var label = (labelKey && t[labelKey]) ? t[labelKey] : (labelKey || '');
+      var copiedPrefix = t.it_support_copied_toast || 'Đã sao chép';
+      var msg = copiedPrefix + (label ? ' ' + label : '') + ': ' + text;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          alert(msg);
+        }).catch(function() {
+          fallbackCopyText(text, label);
+        });
+      } else {
+        fallbackCopyText(text, label);
+      }
+    }
+
+    function fallbackCopyText(text, label) {
+      var t = loginI18n[currentLoginLang] || loginI18n.vi;
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var copiedPrefix = t.it_support_copied_toast || 'Đã sao chép';
+      var failPrefix = t.it_support_copy_failed_toast || 'Không thể sao chép';
+      try {
+        document.execCommand('copy');
+        alert(copiedPrefix + (label ? ' ' + label : '') + ': ' + text);
+      } catch(err) {
+        alert(failPrefix + ': ' + text);
+      }
+      if (ta.parentNode) document.body.removeChild(ta);
+    }
+
+    function copyAllContactInfo() {
+      var t = loginI18n[currentLoginLang] || loginI18n.vi;
+      var header = t.it_support_summary_header || 'THÔNG TIN LIÊN HỆ & HỖ TRỢ KỸ THUẬT ERP';
+      var name = t.it_support_name || 'Thạch Thanh Hiền';
+      var role = t.it_support_role || 'IT Executive | System & Data Support';
+      var company = t.it_support_company_name || 'YUSUNG ATECH VINA CO.,LTD';
+      var addr = t.it_support_address_val || '16B Vsip II-A, Road No. 26, Vietnam - Singapore Industrial Park II-A, Vinh Tan Ward, Ho Chi Minh City, Vietnam';
+      var labelAll = t.it_support_copy_all_btn || 'toàn bộ thông tin hỗ trợ';
+
+      var info = header + ":\n" +
+        "• Name: " + name + "\n" +
+        "• Title: " + role + "\n" +
+        "• Mobile: 0975 448 616\n" +
+        "• Email: it-hienthach@yusungms.com\n" +
+        "• Company: " + company + "\n" +
+        "• Tax Code: 3702493376\n" +
+        "• Address: " + addr;
+      copyContactText(info, labelAll);
+    }
+
+    window.openContactSupportModal = openContactSupportModal;
+    window.closeContactSupportModal = closeContactSupportModal;
+    window.copyContactText = copyContactText;
+    window.copyAllContactInfo = copyAllContactInfo;
+    window.changeLoginLanguage = changeLoginLanguage;
+  </script>
+
+</body>
+</html>

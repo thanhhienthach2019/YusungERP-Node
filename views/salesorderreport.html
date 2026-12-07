@@ -1,0 +1,4034 @@
+<!-- ============================================================
+  SALES ORDER REPORT - HTML, CSS, JAVASCRIPT
+  Báo cáo tổng hợp & phân tích dữ liệu Đơn hàng (ORDER_LIST)
+  3 góc nhìn:
+    1. By Items (Gộp theo Model Code, Pantone Code, Separator)
+    2. By Planning Code (Gộp theo Planning Code)
+    3. By Customer Name (Gộp theo Customer Name)
+  Tích hợp: KPIs, Biểu đồ phân tích nhanh, Bộ lọc nâng cao,
+            Ẩn size trống, Print Report (A4), Export Excel (.xlsx)
+  ============================================================ -->
+
+<style>
+/* ============================================================
+   SALES ORDER REPORT STYLES (.or-*)
+   ============================================================ */
+.or-page {
+  width: 100%;
+  animation: orFadeIn .25s ease;
+}
+
+@keyframes orFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ----------------- KPI CARDS ----------------- */
+.or-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.or-kpi-card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, .04);
+  transition: transform .2s ease, box-shadow .2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.or-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}
+
+.or-kpi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.or-kpi-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted, #64748b);
+}
+
+.or-kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+.or-kpi-blue .or-kpi-icon { background: rgba(37, 99, 235, .10); color: #2563eb; }
+.or-kpi-cyan .or-kpi-icon { background: rgba(6, 182, 212, .10); color: #06b6d4; }
+.or-kpi-emerald .or-kpi-icon { background: rgba(16, 185, 129, .10); color: #10b981; }
+.or-kpi-amber .or-kpi-icon { background: rgba(245, 158, 11, .10); color: #f59e0b; }
+.or-kpi-purple .or-kpi-icon { background: rgba(139, 92, 246, .10); color: #8b5cf6; }
+
+.or-kpi-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text, #0f172a);
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.or-kpi-sub {
+  font-size: 11px;
+  color: var(--muted, #64748b);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.or-kpi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.or-badge-blue { background: #eff6ff; color: #1d4ed8; }
+.or-badge-emerald { background: #ecfdf5; color: #047857; }
+.or-badge-amber { background: #fffbeb; color: #b45309; }
+.or-badge-purple { background: #f5f3ff; color: #6d28d9; }
+.or-badge-cyan { background: #ecfeff; color: #0e7490; }
+
+/* ----------------- ANALYTICS PANEL ----------------- */
+.or-analytics-panel {
+  display: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+  animation: orFadeIn .2s ease;
+}
+
+.or-analytics-panel.open {
+  display: grid;
+}
+
+.or-chart-card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .03);
+}
+
+.or-chart-card.full-span {
+  grid-column: 1 / -1;
+}
+
+.or-chart-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.or-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.or-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  padding: 3px 4px;
+  border-radius: 6px;
+  transition: background .15s ease;
+}
+
+.or-bar-item:hover {
+  background: #f1f5f9;
+}
+
+.or-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  gap: 8px;
+}
+
+.or-bar-label {
+  font-weight: 700;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.or-bar-val {
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.or-bar-track {
+  width: 100%;
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.or-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width .35s ease;
+}
+
+/* Size Curve Bar Chart */
+.or-size-curve {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 112px;
+  padding-top: 14px;
+  overflow-x: auto;
+}
+
+.or-size-col {
+  flex: 1;
+  min-width: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.or-size-bar-val {
+  font-size: 9px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1;
+}
+
+.or-size-bar-rect {
+  width: 100%;
+  max-width: 22px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  transition: height .3s ease;
+}
+
+.or-size-bar-rect.peak {
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+}
+
+.or-size-bar-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+
+.or-size-bar-mm {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  line-height: 1;
+}
+
+/* 3-Period Side-by-Side Columns (By Period Tab) */
+.or-period-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+
+.or-period-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.or-period-col {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.or-period-col.p-accent-0 { border-top: 3px solid #2563eb; }
+.or-period-col.p-accent-1 { border-top: 3px solid #10b981; }
+.or-period-col.p-accent-2 { border-top: 3px solid #8b5cf6; }
+
+.or-period-header {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 13px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.or-period-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.or-period-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.or-period-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: monospace;
+}
+
+.or-period-badge.p-accent-0 { background: #dbeafe; color: #1d4ed8; }
+.or-period-badge.p-accent-1 { background: #dcfce7; color: #047857; }
+.or-period-badge.p-accent-2 { background: #ede9fe; color: #6d28d9; }
+
+.or-period-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.or-period-stat-pill {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.or-period-stat-pill.total {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.or-period-mini-table {
+  width: 100%;
+  min-width: 0 !important;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  table-layout: fixed;
+}
+
+.or-period-mini-table thead th {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 8px 8px;
+  text-align: left;
+  border-bottom: 1.5px solid #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.or-period-mini-table thead th.or-pm-total-th {
+  text-align: right;
+  color: #1d4ed8;
+}
+
+.or-period-mini-table tbody td {
+  padding: 8px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.or-period-mini-table tbody td.or-pm-total-td {
+  text-align: right;
+  font-weight: 800;
+  color: #1d4ed8;
+  font-variant-numeric: tabular-nums;
+}
+
+.or-period-mini-table tbody tr.or-period-data-row:hover {
+  background: #f8fafc;
+}
+
+.or-period-mini-table tfoot td {
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-weight: 800;
+  padding: 8px 8px;
+  border-top: 1.5px solid #93c5fd;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.or-period-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: none;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+
+.or-period-sub-btn:hover {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.or-period-child-box {
+  padding: 6px 8px 8px;
+  background: #f8fafc;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.or-period-child-table {
+  width: 100%;
+  min-width: 0 !important;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.or-period-child-table th {
+  background: #e2e8f0;
+  color: #334155;
+  padding: 4px 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.or-period-child-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}
+
+.or-period-empty {
+  padding: 28px 14px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.or-period-grand-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1e3a8a, #2563eb);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* ----------------- TOOLBAR & TABS ----------------- */
+.or-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.or-toolbar-left,
+.or-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.or-segmented-control {
+  display: inline-flex;
+  background: #e2e8f0;
+  padding: 3px;
+  border-radius: 12px;
+  gap: 2px;
+}
+
+.or-segment-btn {
+  border: 0;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all .2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.or-segment-btn:hover {
+  color: #0f172a;
+}
+
+.or-segment-btn.active {
+  background: #ffffff;
+  color: #2563eb;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
+}
+
+.or-search {
+  position: relative;
+  min-width: 250px;
+}
+
+.or-search i {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.or-search input {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px 0 36px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  box-sizing: border-box;
+}
+
+.or-search input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+}
+
+.or-select {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ----------------- FILTER PANEL ----------------- */
+.or-filter-panel {
+  display: none;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, .04);
+}
+
+.or-filter-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.or-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.or-filter-group label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.or-filter-input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.or-filter-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, .12);
+}
+
+.or-filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ----------------- MODEL TABS ----------------- */
+.or-model-tabs-box {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.or-model-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 82px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.or-model-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s ease;
+  white-space: nowrap;
+}
+
+.or-model-tab:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.or-model-tab.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, .28);
+}
+
+.or-tab-count {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, .08);
+  color: inherit;
+}
+
+.or-model-tab.active .or-tab-count {
+  background: rgba(255, 255, 255, .22);
+  color: #ffffff;
+}
+
+/* ----------------- SUB TOOLBAR & PILLS ----------------- */
+.or-sub-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.or-type-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.or-pill {
+  border: 1px solid var(--border, #e2e8f0);
+  background: #ffffff;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .15s ease;
+}
+
+.or-pill:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.or-pill.active {
+  background: #1e293b;
+  color: #ffffff;
+  border-color: #1e293b;
+}
+
+.or-pill-count {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, .08);
+}
+
+.or-pill.active .or-pill-count {
+  background: rgba(255, 255, 255, .22);
+  color: #ffffff;
+}
+
+.or-quick-options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.or-check-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  user-select: none;
+}
+
+.or-check-toggle input {
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+/* ----------------- TABLE ----------------- */
+.or-table-container {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, .04);
+}
+
+.or-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 340px);
+  min-height: 260px;
+}
+
+.or-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.or-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 800;
+  font-size: 11px;
+  text-transform: uppercase;
+  padding: 10px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  text-align: left;
+  user-select: none;
+}
+
+.or-table thead th.or-th-num,
+.or-table thead th.or-th-size {
+  text-align: right;
+}
+
+.or-table thead th.or-th-size {
+  text-align: center;
+  min-width: 46px;
+  padding: 6px 6px;
+}
+
+.or-size-header-top {
+  font-size: 11px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.1;
+}
+
+.or-size-header-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.or-th-total {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  text-align: right !important;
+}
+
+.or-table tbody td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f1f5f9;
+  color: #1e293b;
+  vertical-align: middle;
+}
+
+.or-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.or-group-row {
+  background: #ffffff;
+}
+
+.or-group-row:hover {
+  background: #f1f5f9;
+}
+
+.or-sticky-col-1 {
+  position: sticky;
+  left: 0;
+  z-index: 12;
+  background: #ffffff;
+  width: 38px;
+  min-width: 38px;
+  text-align: center !important;
+}
+
+.or-sticky-col-2 {
+  position: sticky;
+  left: 38px;
+  z-index: 12;
+  background: #ffffff;
+  box-shadow: 4px 0 8px rgba(15, 23, 42, .06);
+}
+
+.or-table thead th.or-sticky-col-1,
+.or-table thead th.or-sticky-col-2 {
+  z-index: 30;
+  background: #f8fafc;
+}
+
+.or-table tbody tr:hover .or-sticky-col-1,
+.or-table tbody tr:hover .or-sticky-col-2 {
+  background: #f1f5f9;
+}
+
+.or-expand-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  transition: all .15s ease;
+}
+
+.or-expand-btn:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.or-sub-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.or-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.or-type-badge.loss {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.or-type-badge.sample {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.or-share-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 78px;
+}
+
+.or-share-bar {
+  width: 38px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.or-share-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4);
+}
+
+.or-td-total {
+  text-align: right !important;
+  font-weight: 800;
+  color: #1d4ed8 !important;
+  background: rgba(37, 99, 235, .04);
+}
+
+.or-td-size {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.or-qty-dash {
+  color: #cbd5e1;
+  font-weight: 400;
+}
+
+/* Grand Total Footer Row */
+.or-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 18;
+  background: #dbeafe !important;
+  color: #1e3a8a !important;
+  font-weight: 800;
+  padding: 10px 10px;
+  border-top: 2px solid #93c5fd;
+  border-right: 1px solid #bfdbfe;
+}
+
+.or-table tfoot td.or-sticky-col-1,
+.or-table tfoot td.or-sticky-col-2 {
+  z-index: 25;
+  background: #dbeafe !important;
+}
+
+/* Child Expanded Table */
+.or-child-row {
+  background: #f8fafc !important;
+}
+
+.or-child-wrapper {
+  padding: 10px 14px 14px 44px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.or-child-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  font-size: 11.5px;
+}
+
+.or-child-table th {
+  background: #e2e8f0;
+  color: #334155;
+  font-weight: 700;
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid #cbd5e1;
+  border-right: 1px solid #cbd5e1;
+  font-size: 10.5px;
+}
+
+.or-child-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f1f5f9;
+}
+
+/* Loading & Empty */
+.or-loading-state {
+  padding: 48px 20px;
+  text-align: center;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.or-loading-spinner {
+  font-size: 28px;
+  color: #2563eb;
+  margin-bottom: 10px;
+  animation: orSpin 1s linear infinite;
+}
+
+@keyframes orSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Pagination */
+.or-pagination-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #475569;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.or-page-btns {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.or-page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.or-page-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #2563eb;
+}
+
+.or-page-btn.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.or-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   DARK MODE: SALES ORDER REPORT
+   ============================================================ */
+body.theme-dark .or-kpi-card,
+body.theme-dark .or-chart-card,
+body.theme-dark .or-filter-panel,
+body.theme-dark .or-model-tabs-box,
+body.theme-dark .or-table-container {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .3) !important;
+}
+
+body.theme-dark .or-kpi-title,
+body.theme-dark .or-kpi-sub,
+body.theme-dark .or-filter-group label,
+body.theme-dark .or-size-header-sub,
+body.theme-dark .or-size-bar-val,
+body.theme-dark .or-size-bar-lbl,
+body.theme-dark .or-bar-val,
+body.theme-dark .or-pagination-bar {
+  color: #94a3b8 !important;
+}
+
+body.theme-dark .or-kpi-value,
+body.theme-dark .or-chart-title,
+body.theme-dark .or-bar-label {
+  color: #f8fafc !important;
+}
+
+body.theme-dark .or-badge-blue { background: rgba(37, 99, 235, .25) !important; color: #93c5fd !important; }
+body.theme-dark .or-badge-emerald { background: rgba(16, 185, 129, .25) !important; color: #6ee7b7 !important; }
+body.theme-dark .or-badge-amber { background: rgba(245, 158, 11, .25) !important; color: #fcd34d !important; }
+body.theme-dark .or-badge-purple { background: rgba(139, 92, 246, .25) !important; color: #c4b5fd !important; }
+body.theme-dark .or-badge-cyan { background: rgba(6, 182, 212, .25) !important; color: #67e8f9 !important; }
+
+body.theme-dark .or-bar-item:hover {
+  background: #273549 !important;
+}
+body.theme-dark .or-bar-track,
+body.theme-dark .or-share-bar {
+  background: #0f172a !important;
+}
+
+body.theme-dark .or-segmented-control {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+}
+body.theme-dark .or-segment-btn {
+  color: #94a3b8 !important;
+}
+body.theme-dark .or-segment-btn:hover {
+  color: #f8fafc !important;
+}
+body.theme-dark .or-segment-btn.active {
+  background: #1e293b !important;
+  color: #60a5fa !important;
+}
+
+body.theme-dark .or-search input,
+body.theme-dark .or-select,
+body.theme-dark .or-filter-input {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+  color-scheme: dark !important;
+}
+body.theme-dark .or-search input::placeholder,
+body.theme-dark .or-filter-input::placeholder {
+  color: #64748b !important;
+}
+body.theme-dark .or-filter-actions {
+  border-top-color: #334155 !important;
+}
+
+body.theme-dark .or-page .btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+body.theme-dark .or-page .btn:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+body.theme-dark .or-page .btn-primary {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+body.theme-dark .or-page .btn-primary:hover {
+  background: #1d4ed8 !important;
+}
+
+body.theme-dark .or-model-tab {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+}
+body.theme-dark .or-model-tab:hover {
+  background: #334155 !important;
+  color: #f8fafc !important;
+}
+body.theme-dark .or-model-tab.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  color: #ffffff !important;
+}
+
+body.theme-dark .or-pill,
+body.theme-dark .or-check-toggle {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+body.theme-dark .or-pill:hover {
+  background: #334155 !important;
+  color: #f8fafc !important;
+}
+body.theme-dark .or-pill.active {
+  background: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+body.theme-dark .or-pill-count {
+  background: rgba(255, 255, 255, .14) !important;
+  color: #cbd5e1 !important;
+}
+
+body.theme-dark .or-table {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+body.theme-dark .or-table thead th,
+body.theme-dark .or-table thead th.or-sticky-col-1,
+body.theme-dark .or-table thead th.or-sticky-col-2 {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+body.theme-dark .or-size-header-top {
+  color: #cbd5e1 !important;
+}
+body.theme-dark .or-th-total {
+  background: #182234 !important;
+  color: #93c5fd !important;
+}
+body.theme-dark .or-table tbody tr,
+body.theme-dark .or-group-row,
+body.theme-dark .or-sticky-col-1,
+body.theme-dark .or-sticky-col-2 {
+  background: #1e293b !important;
+}
+body.theme-dark .or-table tbody td {
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+body.theme-dark .or-table tbody tr:hover,
+body.theme-dark .or-table tbody tr:hover .or-sticky-col-1,
+body.theme-dark .or-table tbody tr:hover .or-sticky-col-2 {
+  background: #273549 !important;
+}
+body.theme-dark .or-td-total {
+  color: #60a5fa !important;
+  background: rgba(59, 130, 246, .12) !important;
+}
+body.theme-dark .or-qty-dash {
+  color: #475569 !important;
+}
+body.theme-dark .or-expand-btn {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+body.theme-dark .or-expand-btn:hover {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+body.theme-dark .or-sub-badge {
+  background: rgba(139, 92, 246, .25) !important;
+  color: #c4b5fd !important;
+}
+body.theme-dark .or-type-badge {
+  background: rgba(14, 165, 233, .22) !important;
+  color: #38bdf8 !important;
+}
+body.theme-dark .or-type-badge.loss {
+  background: rgba(239, 68, 68, .22) !important;
+  color: #fca5a5 !important;
+}
+body.theme-dark .or-type-badge.sample {
+  background: rgba(245, 158, 11, .22) !important;
+  color: #fcd34d !important;
+}
+
+body.theme-dark .or-child-wrapper {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+}
+body.theme-dark .or-child-table {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+body.theme-dark .or-child-table th {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+  border-color: #334155 !important;
+}
+body.theme-dark .or-child-table td {
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+body.theme-dark .or-table tfoot td,
+body.theme-dark .or-table tfoot td.or-sticky-col-1,
+body.theme-dark .or-table tfoot td.or-sticky-col-2 {
+  background: #172554 !important;
+  color: #93c5fd !important;
+  border-color: #1d4ed8 !important;
+}
+
+body.theme-dark .or-pagination-bar {
+  border-top-color: #334155 !important;
+}
+body.theme-dark .or-page-btn {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+body.theme-dark .or-page-btn.active {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+body.theme-dark .or-size-bar-lbl {
+  color: #e2e8f0 !important;
+}
+body.theme-dark .or-size-bar-mm {
+  color: #64748b !important;
+}
+body.theme-dark .or-period-col {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+body.theme-dark .or-period-header {
+  background: #0f172a !important;
+  border-bottom-color: #334155 !important;
+}
+body.theme-dark .or-period-title {
+  color: #f8fafc !important;
+}
+body.theme-dark .or-period-badge.p-accent-0 { background: rgba(37, 99, 235, .28) !important; color: #93c5fd !important; }
+body.theme-dark .or-period-badge.p-accent-1 { background: rgba(16, 185, 129, .28) !important; color: #6ee7b7 !important; }
+body.theme-dark .or-period-badge.p-accent-2 { background: rgba(139, 92, 246, .28) !important; color: #c4b5fd !important; }
+body.theme-dark .or-period-stat-pill {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border: 1px solid #334155;
+}
+body.theme-dark .or-period-stat-pill.total {
+  background: rgba(37, 99, 235, .25) !important;
+  color: #93c5fd !important;
+  border-color: rgba(59, 130, 246, .4);
+}
+body.theme-dark .or-period-mini-table thead th {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+  border-bottom-color: #334155 !important;
+}
+body.theme-dark .or-period-mini-table thead th.or-pm-total-th {
+  color: #60a5fa !important;
+}
+body.theme-dark .or-period-mini-table tbody td {
+  color: #e2e8f0 !important;
+  border-bottom-color: #334155 !important;
+}
+body.theme-dark .or-period-mini-table tbody td.or-pm-total-td {
+  color: #60a5fa !important;
+}
+body.theme-dark .or-period-mini-table tbody tr.or-period-data-row:hover {
+  background: #273549 !important;
+}
+body.theme-dark .or-period-mini-table tfoot td {
+  background: #172554 !important;
+  color: #93c5fd !important;
+  border-top-color: #1d4ed8 !important;
+}
+body.theme-dark .or-period-sub-btn {
+  background: rgba(139, 92, 246, .25) !important;
+  color: #c4b5fd !important;
+}
+body.theme-dark .or-period-sub-btn:hover {
+  background: #7c3aed !important;
+  color: #ffffff !important;
+}
+body.theme-dark .or-period-child-box {
+  background: #0f172a !important;
+  border-bottom-color: #334155 !important;
+}
+body.theme-dark .or-period-child-table {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+body.theme-dark .or-period-child-table th {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+}
+body.theme-dark .or-period-child-table td {
+  color: #e2e8f0 !important;
+  border-bottom-color: #334155 !important;
+}
+body.theme-dark .or-period-grand-bar {
+  background: linear-gradient(135deg, #172554, #1d4ed8) !important;
+  border: 1px solid #3b82f6;
+}
+
+@media (max-width: 1200px) {
+  .or-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .or-filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .or-analytics-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1100px) {
+  .or-period-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .or-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .or-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .or-analytics-panel { grid-template-columns: 1fr; }
+}
+</style>
+
+<script>
+/* ============================================================
+   SALES ORDER REPORT STATE & HELPERS
+   ============================================================ */
+var salesOrderReportState = {
+  viewMode: 'items', // 'items' | 'planning' | 'customer' | 'period'
+  page: 1,
+  pageSize: 40,
+  search: '',
+  hideEmptySizes: false,
+  includeLossSample: true,
+  showAnalytics: false,
+  sortBy: 'default', // 'default' | 'qty_desc' | 'qty_asc' | 'etd_asc' | 'customer_asc'
+  filters: {
+    orderTypePill: 'ALL',
+    orderType: '',
+    customerName: '',
+    modelCode: '',
+    pantoneCode: '',
+    separator: '',
+    customerPO: '',
+    division: '',
+    period: '',
+    fixedETDFrom: '',
+    fixedETDTo: '',
+    orderDateFrom: '',
+    orderDateTo: ''
+  },
+  rawItems: [],
+  standardSizes: [],
+  mapping: null,
+  computed: null,
+  expandedGroups: new Set(),
+  hasLoadedData: false,
+  lastAllModelTabs: null,
+  loading: false
+};
+
+var OR_DEFAULT_SIZES = ['1','1.5','2','2.5','3','3.5','4','4.5','5','5.5','6','6.5','7','7.5','8','8.5','9','9.5','10','10.5','11','11.5','12','12.5','13','13.5','14','14.5','15'];
+
+function orTr(key, fallback) {
+  return (typeof t === 'function') ? t(key, fallback) : fallback;
+}
+
+function orEsc(val) {
+  if (val === null || val === undefined) return '';
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function orFmtNum(val) {
+  var n = Number(val) || 0;
+  return n.toLocaleString('en-US');
+}
+
+function orGetSizeMm(sizeStr) {
+  var n = parseFloat(sizeStr);
+  if (isNaN(n)) return '';
+  return String(Math.round(150 + n * 10));
+}
+
+function orDateToNum(val) {
+  if (!val) return 0;
+  var s = String(val).trim();
+  if (!s || s === '-') return 0;
+  var m = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  if (m) return Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]);
+  m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  if (m) return Number(m[3]) * 10000 + Number(m[2]) * 100 + Number(m[1]);
+  var d = new Date(s);
+  if (!isNaN(d.getTime())) return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  return 0;
+}
+
+function orEarliestEtdNum(val) {
+  if (!val || val === '-') return 99999999;
+  var first = String(val).split(',')[0].trim();
+  return orDateToNum(first) || 99999999;
+}
+
+/* Chuẩn hóa Period về khóa YYYY-MM để sắp xếp thời gian chính xác */
+function orParsePeriodKey(item) {
+  var raw = String((item && item.period) || '').trim();
+  if (!raw && item) {
+    raw = String(item.fixedETD || item.orderDate || '').trim();
+  }
+  if (!raw) return '';
+  var m = raw.match(/^(\d{4})[\/-](\d{1,2})/);
+  if (m) return m[1] + '-' + String(Number(m[2])).padStart(2, '0');
+  m = raw.match(/^(\d{1,2})[\/-](\d{4})$/);
+  if (m) return m[2] + '-' + String(Number(m[1])).padStart(2, '0');
+  m = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  if (m) return m[3] + '-' + String(Number(m[2])).padStart(2, '0');
+  return raw;
+}
+
+/* Hiển thị Period theo chuẩn MM-YYYY (vd: 09-2026, 10-2026, 12-2026) */
+function orFormatPeriodDisplay(ymKey) {
+  if (!ymKey) return '-';
+  var m = String(ymKey).match(/^(\d{4})-(\d{2})$/);
+  if (m) return m[2] + '-' + m[1];
+  return String(ymKey);
+}
+
+/* Lùi tháng theo số nguyên delta (vd: 2026-12 lùi 1 -> 2026-11) */
+function orShiftMonthKey(ymKey, deltaMonths) {
+  var m = String(ymKey || '').match(/^(\d{4})-(\d{2})$/);
+  var y, mo;
+  if (m) {
+    y = Number(m[1]);
+    mo = Number(m[2]) - 1;
+  } else {
+    var now = new Date();
+    y = now.getFullYear();
+    mo = now.getMonth();
+  }
+  var d = new Date(y, mo + deltaMonths, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+/* ============================================================
+   ENTRY POINT & PAGE RENDERING
+   ============================================================ */
+function openOrderReportDirect(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  document.body.classList.remove('sidebar-open');
+
+  var g = document.getElementById('salesNavGroup');
+  if (g) g.classList.add('open');
+
+  document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+  var link = document.querySelector('.nav a[data-page="order-report"]');
+  if (link) link.classList.add('active');
+
+  if (typeof setText === 'function') {
+    setText('pageTitle', orTr('or_page_title', 'Báo Cáo Đơn Hàng (Order Report)'));
+  }
+
+  salesOrderReportState.hasLoadedData = false;
+  salesOrderReportState.lastAllModelTabs = null;
+  salesOrderReportState.computed = null;
+  renderSalesOrderReportPage();
+  showSalesOrderReportInitialPrompt();
+  loadSalesOrderFilterOptions();
+}
+window.openOrderReportDirect = openOrderReportDirect;
+
+function renderSalesOrderReportPage() {
+  var container = document.getElementById('mainContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="or-page" id="salesOrderReportPage">
+      <!-- 1. KPI Cards -->
+      <div class="or-kpi-grid">
+        <div class="or-kpi-card or-kpi-blue">
+          <div class="or-kpi-header">
+            <span class="or-kpi-title" data-i18n="or_kpi_orders_title">Đơn Hàng (Orders / POs)</span>
+            <div class="or-kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+          </div>
+          <div>
+            <div class="or-kpi-value" id="orKpiOrders">0</div>
+            <div class="or-kpi-sub">
+              <span class="or-kpi-badge or-badge-blue" id="orKpiPOs">0 POs</span>
+              <span id="orKpiPlannings">0 Planning</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="or-kpi-card or-kpi-cyan">
+          <div class="or-kpi-header">
+            <span class="or-kpi-title" data-i18n="or_kpi_total_qty_title">Tổng Số Lượng Đặt (PRS)</span>
+            <div class="or-kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+          </div>
+          <div>
+            <div class="or-kpi-value" id="orKpiTotalQty">0</div>
+            <div class="or-kpi-sub">
+              <span class="or-kpi-badge or-badge-cyan" id="orKpiAvgPerOrder">0 / order</span>
+              <span data-i18n="or_kpi_avg_sub">TB mỗi dòng đơn</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="or-kpi-card or-kpi-emerald">
+          <div class="or-kpi-header">
+            <span class="or-kpi-title" data-i18n="or_kpi_customers_title">Khách Hàng (Customers)</span>
+            <div class="or-kpi-icon"><i class="fa-solid fa-building-user"></i></div>
+          </div>
+          <div>
+            <div class="or-kpi-value" id="orKpiCustomers">0</div>
+            <div class="or-kpi-sub">
+              <span class="or-kpi-badge or-badge-emerald" id="orKpiTopCustomer">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="or-kpi-card or-kpi-amber">
+          <div class="or-kpi-header">
+            <span class="or-kpi-title" data-i18n="or_kpi_models_title">Models & Mã Màu</span>
+            <div class="or-kpi-icon"><i class="fa-solid fa-shoe-prints"></i></div>
+          </div>
+          <div>
+            <div class="or-kpi-value" id="orKpiModels">0</div>
+            <div class="or-kpi-sub">
+              <span class="or-kpi-badge or-badge-amber" id="orKpiColorways">0 colorways</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="or-kpi-card or-kpi-purple">
+          <div class="or-kpi-header">
+            <span class="or-kpi-title" data-i18n="or_kpi_etd_range_title">Lịch Giao (Fixed ETD)</span>
+            <div class="or-kpi-icon"><i class="fa-solid fa-calendar-days"></i></div>
+          </div>
+          <div>
+            <div class="or-kpi-value" id="orKpiEtdRange" style="font-size:15px; line-height:1.35;">-</div>
+            <div class="or-kpi-sub">
+              <span class="or-kpi-badge or-badge-purple" id="orKpiPeriods">0 periods</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Main Toolbar -->
+      <div class="or-toolbar">
+        <div class="or-toolbar-left">
+          <!-- 4 Perspective Tabs -->
+          <div class="or-segmented-control">
+            <button type="button" class="or-segment-btn ${salesOrderReportState.viewMode === 'items' ? 'active' : ''}" data-view="items" onclick="switchSalesOrderReportView('items')">
+              <i class="fa-solid fa-layer-group"></i> <span data-i18n="or_tab_items">By Items</span>
+            </button>
+            <button type="button" class="or-segment-btn ${salesOrderReportState.viewMode === 'planning' ? 'active' : ''}" data-view="planning" onclick="switchSalesOrderReportView('planning')">
+              <i class="fa-solid fa-diagram-project"></i> <span data-i18n="or_tab_planning">By Planning Code</span>
+            </button>
+            <button type="button" class="or-segment-btn ${salesOrderReportState.viewMode === 'customer' ? 'active' : ''}" data-view="customer" onclick="switchSalesOrderReportView('customer')">
+              <i class="fa-solid fa-users"></i> <span data-i18n="or_tab_customer">By Customer Name</span>
+            </button>
+            <button type="button" class="or-segment-btn ${salesOrderReportState.viewMode === 'period' ? 'active' : ''}" data-view="period" onclick="switchSalesOrderReportView('period')">
+              <i class="fa-solid fa-calendar-week"></i> <span data-i18n="or_tab_period">By Period</span>
+            </button>
+          </div>
+
+          <!-- Page Size -->
+          <select id="orPageSize" class="or-select" onchange="changeSalesOrderReportPageSize()">
+            <option value="20" ${salesOrderReportState.pageSize === 20 ? 'selected' : ''}>20</option>
+            <option value="40" ${salesOrderReportState.pageSize === 40 ? 'selected' : ''}>40</option>
+            <option value="80" ${salesOrderReportState.pageSize === 80 ? 'selected' : ''}>80</option>
+            <option value="150" ${salesOrderReportState.pageSize === 150 ? 'selected' : ''}>150</option>
+            <option value="99999" ${salesOrderReportState.pageSize === 99999 ? 'selected' : ''} data-i18n="filter_all">All</option>
+          </select>
+        </div>
+
+        <div class="or-toolbar-right">
+          <button type="button" class="btn" id="orAnalyticsToggleBtn" onclick="toggleSalesOrderAnalytics()">
+            <i class="fa-solid fa-chart-simple"></i> <span data-i18n="or_btn_analytics">Phân Tích</span>
+          </button>
+          <button type="button" class="btn" id="orFilterToggleBtn" onclick="toggleSalesOrderFilterBar()">
+            <i class="fa-solid fa-filter"></i> <span data-i18n="btn_filters">Bộ Lọc</span>
+            <span id="orFilterCountBadge" class="or-pill-count" style="display:none;">0</span>
+          </button>
+          <button type="button" class="btn" onclick="loadSalesOrderReport(true)">
+            <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm Mới</span>
+          </button>
+          <button type="button" class="btn" onclick="printSalesOrderReport()">
+            <i class="fa-solid fa-print"></i> <span data-i18n="btn_print">In Báo Cáo</span>
+          </button>
+          <button type="button" class="btn btn-primary" onclick="exportSalesOrderReportExcel()">
+            <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">Xuất Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Executive Visual Analytics Panel (Collapsible) -->
+      <div class="or-analytics-panel ${salesOrderReportState.showAnalytics ? 'open' : ''}" id="orAnalyticsPanel">
+        <div class="or-chart-card">
+          <div class="or-chart-title">
+            <span><i class="fa-solid fa-building-user" style="color:#10b981; margin-right:6px;"></i><span data-i18n="or_chart_top_customers">Top Khách Hàng Theo Sản Lượng</span></span>
+          </div>
+          <div class="or-bar-list" id="orChartTopCustomers"></div>
+        </div>
+        <div class="or-chart-card">
+          <div class="or-chart-title">
+            <span><i class="fa-solid fa-shoe-prints" style="color:#2563eb; margin-right:6px;"></i><span data-i18n="or_chart_top_models">Top Model Theo Sản Lượng</span></span>
+          </div>
+          <div class="or-bar-list" id="orChartTopModels"></div>
+        </div>
+        <div class="or-chart-card">
+          <div class="or-chart-title">
+            <span><i class="fa-solid fa-calendar-week" style="color:#8b5cf6; margin-right:6px;"></i><span data-i18n="or_chart_by_period">Phân Bổ Theo Kỳ / Tháng ETD</span></span>
+          </div>
+          <div class="or-bar-list" id="orChartByPeriod"></div>
+        </div>
+        <div class="or-chart-card full-span">
+          <div class="or-chart-title">
+            <span><i class="fa-solid fa-chart-column" style="color:#f59e0b; margin-right:6px;"></i><span data-i18n="or_chart_size_curve">Phân Bổ Cơ Cấu Size (Size Curve 1 → 15)</span></span>
+            <span id="orChartPeakSize" style="font-size:11px; color:#d97706; font-weight:700;"></span>
+          </div>
+          <div class="or-size-curve" id="orChartSizeCurve"></div>
+        </div>
+      </div>
+
+      <!-- 4. Advanced Filter Panel (Collapsible) -->
+      <div class="or-filter-panel" id="orFilterPanel">
+        <div class="or-filter-row">
+          <div class="or-filter-group">
+            <label data-i18n="lbl_order_type">Loại Đơn (Order Type)</label>
+            <input type="text" id="orFilterOrderType" class="or-filter-input" list="orDatalistOrderType" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="orDatalistOrderType"></datalist>
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_customer_name">Khách Hàng</label>
+            <input type="text" id="orFilterCustomerName" class="or-filter-input" list="orDatalistCustomerName" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="orDatalistCustomerName"></datalist>
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_model_code">Model Code</label>
+            <input type="text" id="orFilterModelCode" class="or-filter-input" list="orDatalistModelCode" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="orDatalistModelCode"></datalist>
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_pantone_code">Pantone Code</label>
+            <input type="text" id="orFilterPantoneCode" class="or-filter-input" list="orDatalistPantoneCode" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="orDatalistPantoneCode"></datalist>
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_separator">Phân Cách (Separator)</label>
+            <input type="text" id="orFilterSeparator" class="or-filter-input" list="orDatalistSeparator" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="orDatalistSeparator"></datalist>
+          </div>
+        </div>
+
+        <div class="or-filter-row">
+          <div class="or-filter-group">
+            <label data-i18n="lbl_customer_po">Customer PO</label>
+            <input type="text" id="orFilterCustomerPO" class="or-filter-input" data-i18n-placeholder="lbl_enter_customer_po" placeholder="Nhập Customer PO...">
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="col_division">Bộ Phận (Division)</label>
+            <input type="text" id="orFilterDivision" class="or-filter-input" list="orDatalistDivision" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="orDatalistDivision"></datalist>
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_period">Period (Tháng)</label>
+            <input type="month" id="orFilterPeriod" class="or-filter-input">
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_fixed_etd_from">Fixed ETD Từ</label>
+            <input type="date" id="orFilterFixedETDFrom" class="or-filter-input">
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_fixed_etd_to">Fixed ETD Đến</label>
+            <input type="date" id="orFilterFixedETDTo" class="or-filter-input">
+          </div>
+        </div>
+
+        <div class="or-filter-row">
+          <div class="or-filter-group">
+            <label data-i18n="lbl_order_date_from">Order Date Từ</label>
+            <input type="date" id="orFilterOrderDateFrom" class="or-filter-input">
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_order_date_to">Order Date Đến</label>
+            <input type="date" id="orFilterOrderDateTo" class="or-filter-input">
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="or_lbl_sort_by">Sắp Xếp Theo</label>
+            <select id="orSortBySelect" class="or-filter-input" onchange="changeSalesOrderSort(this.value)">
+              <option value="default" data-i18n="or_sort_default">Mặc định (Model / Pantone / ETD)</option>
+              <option value="qty_desc" data-i18n="or_sort_qty_desc">Số lượng (Cao → Thấp)</option>
+              <option value="qty_asc" data-i18n="or_sort_qty_asc">Số lượng (Thấp → Cao)</option>
+              <option value="etd_asc" data-i18n="or_sort_etd_asc">Fixed ETD (Sớm nhất)</option>
+              <option value="customer_asc" data-i18n="or_sort_customer_asc">Khách hàng (A → Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="or-filter-actions">
+          <button type="button" class="btn btn-primary" onclick="applySalesOrderFilters()">
+            <i class="fa-solid fa-check"></i> <span data-i18n="btn_apply_filters">Áp Dụng Bộ Lọc</span>
+          </button>
+          <button type="button" class="btn" onclick="resetSalesOrderFilters()">
+            <i class="fa-solid fa-arrow-rotate-left"></i> <span data-i18n="btn_reset">Đặt Lại</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. Model Code Tabs Bar -->
+      <div class="or-model-tabs-box" id="orModelTabsBox">
+        <div class="or-model-tabs" id="orModelTabs">
+          <div class="or-model-tab active" onclick="switchSalesOrderModelTab('ALL')">
+            <span data-i18n="tab_all_models">Tất Cả Model</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Sub Toolbar: Order Type Pills & Pro Table Controls -->
+      <div class="or-sub-toolbar">
+        <div class="or-type-pills" id="orOrderTypePills"></div>
+
+        <div class="or-quick-options">
+          <label class="or-check-toggle">
+            <input type="checkbox" id="orHideEmptySizesChk" ${salesOrderReportState.hideEmptySizes ? 'checked' : ''} onchange="toggleSalesOrderHideEmptySizes(this.checked)">
+            <span data-i18n="or_hide_empty_sizes">Ẩn Size Trống (0)</span>
+          </label>
+          <label class="or-check-toggle" id="orLossSampleToggleLbl">
+            <input type="checkbox" id="orIncludeLossSampleChk" ${salesOrderReportState.includeLossSample ? 'checked' : ''} onchange="toggleSalesOrderIncludeLossSample(this.checked)">
+            <span data-i18n="or_chk_loss_sample">Loss &amp; Sample</span>
+          </label>
+          <button type="button" class="btn" style="height:30px; padding:0 10px; font-size:11px;" onclick="toggleSalesOrderExpandAll()">
+            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+            <span id="orExpandAllLabel" data-i18n="or_btn_expand_all">Mở Rộng Tất Cả</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 7. Table Container -->
+      <div class="or-table-container">
+        <div class="or-table-scroll" id="orTableScroll">
+          <div class="or-loading-state" id="orLoading">
+            <i class="fa-solid fa-spinner or-loading-spinner"></i>
+            <div data-i18n="or_loading_data">Đang tải dữ liệu báo cáo đơn hàng...</div>
+          </div>
+          <div id="orTableContainer" style="display:none;"></div>
+        </div>
+
+        <div class="or-pagination-bar" id="orPaginationBar">
+          <div id="orPaginationInfo">0 dòng</div>
+          <div class="or-page-btns" id="orPageButtons"></div>
+        </div>
+      </div>
+
+      <!-- Hidden Print Frame -->
+      <iframe id="orPrintIframe" style="display:none;" title="Order Report Print Frame"></iframe>
+    </div>
+  `;
+
+  bindSalesOrderReportEvents();
+  if (typeof applyTranslations === 'function') {
+    applyTranslations(container);
+  }
+}
+
+function loadSalesOrderFilterOptions() {
+  var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+  if (!token) return;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status && res.data) {
+        salesOrderReportState.mapping = res.data;
+        populateSalesOrderDatalists(res.data);
+      }
+    })
+    .getOrderFilterDropdownOptions(token);
+}
+
+function showSalesOrderReportInitialPrompt() {
+  var loadingEl = document.getElementById('orLoading');
+  var tableEl = document.getElementById('orTableContainer');
+  var infoEl = document.getElementById('orPaginationInfo');
+  var btnsEl = document.getElementById('orPageButtons');
+  if (loadingEl) loadingEl.style.display = 'none';
+  if (btnsEl) btnsEl.innerHTML = '';
+  if (infoEl) {
+    infoEl.setAttribute('data-i18n', 'lbl_no_records_loaded');
+    infoEl.textContent = orTr('lbl_no_records_loaded', '0 dòng');
+  }
+  if (tableEl) {
+    var titleTxt = orTr('msg_filter_to_view_data', 'Chưa có dữ liệu hiển thị');
+    var subTxt = orTr('msg_filter_to_view_sub', 'Vui lòng mở Bộ Lọc và chọn điều kiện để tra cứu dữ liệu.');
+    tableEl.style.display = 'block';
+    tableEl.innerHTML =
+      '<div style="padding:56px 20px; text-align:center; color:#64748b;">' +
+        '<div style="font-size:32px; color:#94a3b8; margin-bottom:12px;"><i class="fa-solid fa-inbox"></i></div>' +
+        '<div style="font-size:15px; font-weight:700; color:var(--text, #0f172a); margin-bottom:6px;" data-i18n="msg_filter_to_view_data">' + orEsc(titleTxt) + '</div>' +
+        '<div style="font-size:12.5px; max-width:480px; margin:0 auto;" data-i18n="msg_filter_to_view_sub">' + orEsc(subTxt) + '</div>' +
+      '</div>';
+  }
+}
+
+function syncSalesOrderFiltersFromInputs_() {
+  var getVal = function(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  var f = salesOrderReportState.filters;
+  f.orderType = getVal('orFilterOrderType');
+  f.customerName = getVal('orFilterCustomerName');
+  f.modelCode = getVal('orFilterModelCode');
+  f.pantoneCode = getVal('orFilterPantoneCode');
+  f.separator = getVal('orFilterSeparator');
+  f.customerPO = getVal('orFilterCustomerPO');
+  f.division = getVal('orFilterDivision');
+  f.period = getVal('orFilterPeriod');
+  f.fixedETDFrom = getVal('orFilterFixedETDFrom');
+  f.fixedETDTo = getVal('orFilterFixedETDTo');
+  f.orderDateFrom = getVal('orFilterOrderDateFrom');
+  f.orderDateTo = getVal('orFilterOrderDateTo');
+  updateSalesOrderFilterBadge();
+}
+
+function triggerSalesOrderSearch() {
+  var searchEl = document.getElementById('orSearchInput');
+  salesOrderReportState.search = searchEl ? searchEl.value.trim() : '';
+  syncSalesOrderFiltersFromInputs_();
+  salesOrderReportState.page = 1;
+  salesOrderReportState.hasLoadedData = true;
+  applySalesOrderReportView();
+}
+
+function bindSalesOrderReportEvents() {
+  var searchEl = document.getElementById('orSearchInput');
+  if (searchEl) {
+    var timer = null;
+    searchEl.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(timer);
+        triggerSalesOrderSearch();
+      }
+    });
+    searchEl.addEventListener('input', function() {
+      clearTimeout(timer);
+      if (!salesOrderReportState.hasLoadedData) return;
+      timer = setTimeout(function() {
+        salesOrderReportState.search = searchEl.value.trim();
+        salesOrderReportState.page = 1;
+        applySalesOrderReportView();
+      }, 300);
+    });
+  }
+}
+
+/* ============================================================
+   LOAD DATA FROM BACKEND (SUPABASE PRIORITY)
+   ============================================================ */
+function loadSalesOrderReport(forceRefresh) {
+  var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+  salesOrderReportState.hasLoadedData = true;
+  var loadingEl = document.getElementById('orLoading');
+  var tableEl = document.getElementById('orTableContainer');
+  if (loadingEl) loadingEl.style.display = 'block';
+  if (tableEl) tableEl.style.display = 'none';
+
+  salesOrderReportState.loading = true;
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      salesOrderReportState.loading = false;
+      if (!res || !res.status) {
+        if (loadingEl) {
+          loadingEl.innerHTML = '<div style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> ' + orEsc((res && res.message) || 'Error loading Order Report') + '</div>';
+        }
+        return;
+      }
+
+      var d = res.data || {};
+      salesOrderReportState.standardSizes = (d.standardSizes && d.standardSizes.length) ? d.standardSizes : OR_DEFAULT_SIZES;
+      salesOrderReportState.mapping = d.mapping || {};
+      salesOrderReportState.modelTabs = d.modelTabs || [];
+      if (d.activeModel && d.activeModel !== 'ALL' && !salesOrderReportState.filters.modelCode) {
+        salesOrderReportState.filters.modelCode = d.activeModel;
+      }
+      if (d.page) salesOrderReportState.page = d.page;
+
+      var sizes = salesOrderReportState.standardSizes;
+      var viewMode = d.viewMode || salesOrderReportState.viewMode || 'items';
+      var sizeTotals = d.sizeTotals || {};
+      var visibleSizes = salesOrderReportState.hideEmptySizes
+        ? sizes.filter(function(sz) { return (sizeTotals[sz] || 0) > 0; })
+        : sizes.slice();
+      if (visibleSizes.length === 0) visibleSizes = sizes.slice();
+
+      var periodData = null;
+      var allGroupedRows = d.rows || [];
+      var grandTotalQty = d.grandTotalQty || 0;
+      if (viewMode === 'period') {
+        periodData = buildThreeRecentPeriodSections(d.allItems || [], sizes);
+        allGroupedRows = [];
+        periodData.sections.forEach(function(sec) {
+          sec.rows.forEach(function(r) { allGroupedRows.push(r); });
+        });
+        grandTotalQty = periodData.grandTotalQty;
+        sizeTotals = periodData.grandSizeTotals;
+      }
+
+      salesOrderReportState.computed = {
+        filteredItems: d.allItems || [],
+        allGroupedRows: allGroupedRows,
+        periodData: periodData,
+        pageRows: d.rows || [],
+        totalRows: d.totalRows || 0,
+        filteredItemCount: d.filteredItemCount || 0,
+        page: d.page || 1,
+        pageSize: d.pageSize || salesOrderReportState.pageSize || 40,
+        totalPages: d.totalPages || 1,
+        grandTotalQty: grandTotalQty,
+        sizeTotals: sizeTotals,
+        analytics: d.analytics || null,
+        visibleSizes: visibleSizes
+      };
+
+      populateSalesOrderDatalists(salesOrderReportState.mapping);
+      renderSalesOrderKPIsFromServer(d.kpis);
+      var orTabsToRender = d.modelTabs || [];
+      if (!salesOrderReportState.filters.modelCode || salesOrderReportState.filters.modelCode.toUpperCase() === 'ALL') {
+        salesOrderReportState.lastAllModelTabs = orTabsToRender;
+      } else if (Array.isArray(salesOrderReportState.lastAllModelTabs) && salesOrderReportState.lastAllModelTabs.length > 0) {
+        orTabsToRender = salesOrderReportState.lastAllModelTabs;
+      }
+      renderSalesOrderModelTabsFromServer(orTabsToRender);
+      renderSalesOrderTypePillsFromServer(d.orderTypeCounts || {}, d.filteredItemCount || 0);
+      renderSalesOrderTable();
+      renderSalesOrderPagination();
+      if (salesOrderReportState.showAnalytics) {
+        var compNow = salesOrderReportState.computed;
+        renderSalesOrderAnalytics(compNow.filteredItems, compNow.grandTotalQty, compNow.sizeTotals, salesOrderReportState.standardSizes || OR_DEFAULT_SIZES, compNow.analytics);
+      }
+    })
+    .withFailureHandler(function(err) {
+      salesOrderReportState.loading = false;
+      if (loadingEl) {
+        loadingEl.innerHTML = '<div style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> ' + orEsc(err.message || err) + '</div>';
+      }
+    })
+    .getSalesOrderReportData(token, {
+      modelCode: salesOrderReportState.filters.modelCode || '',
+      viewMode: salesOrderReportState.viewMode || 'items',
+      page: salesOrderReportState.page || 1,
+      pageSize: Number(salesOrderReportState.pageSize) || 40,
+      search: salesOrderReportState.search || '',
+      includeLossSample: salesOrderReportState.includeLossSample,
+      sortBy: salesOrderReportState.sortBy || 'default',
+      filters: salesOrderReportState.filters || {}
+    });
+}
+
+function populateSalesOrderDatalists(mapping) {
+  if (!mapping) return;
+  var fill = function(id, arr) {
+    var dl = document.getElementById(id);
+    if (!dl) return;
+    dl.innerHTML = (arr || []).map(function(v) {
+      return '<option value="' + orEsc(v) + '"></option>';
+    }).join('');
+  };
+  fill('orDatalistOrderType', mapping.orderTypes);
+  fill('orDatalistCustomerName', mapping.customerNames);
+  fill('orDatalistModelCode', mapping.modelCodes);
+  fill('orDatalistPantoneCode', mapping.pantoneCodes);
+  fill('orDatalistSeparator', mapping.separators);
+  fill('orDatalistPlanningCode', mapping.planningCodes);
+  fill('orDatalistDivision', mapping.divisions);
+}
+
+/* ============================================================
+   CLIENT-SIDE FILTERING, GROUPING & COMPUTATION (0ms INSTANT)
+   ============================================================ */
+function matchesSalesOrderBaseFilters(item, opts) {
+  opts = opts || {};
+  var f = salesOrderReportState.filters;
+  var s = String(salesOrderReportState.search || '').trim().toLowerCase();
+
+  // Checkbox Loss & Sample: nếu bỏ tích thì loại trừ đơn hàng có order_type là LOSS hoặc SAMPLE
+  if (!salesOrderReportState.includeLossSample) {
+    var otUp = String(item.orderType || '').trim().toUpperCase();
+    var plUp = String(item.planningCode || '').trim().toUpperCase();
+    var poUp = String(item.poNumber || '').trim().toUpperCase();
+    var isLoss = (otUp.indexOf('LOSS') !== -1) || (plUp.indexOf('/LOSS') !== -1) || (poUp.indexOf('LOSS') !== -1);
+    var isSample = (otUp.indexOf('SAMPLE') !== -1) || (otUp === 'SMP') || (plUp.indexOf('/SAMPLE') !== -1);
+    if (isLoss || isSample) return false;
+  }
+
+  if (s) {
+    var haystack = [
+      item.poNumber, item.customerName, item.modelCode, item.pantoneCode,
+      item.separator, item.planningCode, item.orderType, item.division, item.period, item.remark
+    ].join(' ').toLowerCase();
+    if (haystack.indexOf(s) === -1) return false;
+  }
+
+  if (!opts.ignoreOrderTypePill && f.orderTypePill && f.orderTypePill !== 'ALL') {
+    if (String(item.orderType || '').trim().toUpperCase() !== f.orderTypePill.toUpperCase()) return false;
+  }
+  if (f.orderType && String(item.orderType || '').trim().toUpperCase() !== f.orderType.toUpperCase()) return false;
+  if (f.customerName && String(item.customerName || '').trim().toUpperCase() !== f.customerName.toUpperCase()) return false;
+  if (!opts.ignoreModelCode && f.modelCode && String(item.modelCode || '').trim().toUpperCase() !== f.modelCode.toUpperCase()) return false;
+  if (f.pantoneCode && String(item.pantoneCode || '').trim().toUpperCase() !== f.pantoneCode.toUpperCase()) return false;
+  if (f.separator && String(item.separator || '').trim().toUpperCase() !== f.separator.toUpperCase()) return false;
+  if (f.planningCode && String(item.planningCode || '').trim().toUpperCase() !== f.planningCode.toUpperCase()) return false;
+  if (f.division && String(item.division || '').trim().toUpperCase() !== f.division.toUpperCase()) return false;
+
+  if (f.period) {
+    var pStr = String(item.period || '').toLowerCase();
+    var etdStr = String(item.fixedETD || '').toLowerCase();
+    var pFilter = f.period.toLowerCase();
+    if (pStr.indexOf(pFilter) === -1 && etdStr.indexOf(pFilter) === -1 && etdStr.replace(/\//g, '-').indexOf(pFilter) === -1) {
+      return false;
+    }
+  }
+
+  if (f.fixedETDFrom || f.fixedETDTo) {
+    var etdNum = orDateToNum(item.fixedETD);
+    var fromNum = orDateToNum(f.fixedETDFrom);
+    var toNum = orDateToNum(f.fixedETDTo);
+    if (fromNum && (!etdNum || etdNum < fromNum)) return false;
+    if (toNum && (!etdNum || etdNum > toNum)) return false;
+  }
+
+  if (f.orderDateFrom || f.orderDateTo) {
+    var odNum = orDateToNum(item.orderDate);
+    var odFrom = orDateToNum(f.orderDateFrom);
+    var odTo = orDateToNum(f.orderDateTo);
+    if (odFrom && (!odNum || odNum < odFrom)) return false;
+    if (odTo && (!odNum || odNum > odTo)) return false;
+  }
+
+  return true;
+}
+
+function groupSalesOrderItems(items, viewMode, standardSizes) {
+  var map = new Map();
+
+  items.forEach(function(it) {
+    var key = '';
+    if (viewMode === 'planning') {
+      key = (String(it.planningCode || '').trim() || '(NO PLANNING CODE)').toUpperCase();
+    } else if (viewMode === 'customer') {
+      key = (String(it.customerName || '').trim() || '(NO CUSTOMER)').toUpperCase();
+    } else {
+      // 'items': Model Code + Pantone Code + Separator
+      var m = String(it.modelCode || '').trim().toUpperCase() || 'NO_MODEL';
+      var p = String(it.pantoneCode || '').trim().toUpperCase() || 'NO_PANTONE';
+      var sep = String(it.separator || '').trim().toUpperCase() || 'NO_SEP';
+      key = m + '___' + p + '___' + sep;
+    }
+
+    if (!map.has(key)) {
+      var sizesObj = {};
+      standardSizes.forEach(function(sz) { sizesObj[sz] = 0; });
+      map.set(key, {
+        groupId: viewMode + '_' + encodeURIComponent(key),
+        modelCode: viewMode === 'items' ? (it.modelCode || '-') : '',
+        pantoneCode: viewMode === 'items' ? (it.pantoneCode || '-') : '',
+        separator: viewMode === 'items' ? (it.separator || '-') : '',
+        planningCode: viewMode === 'planning' ? (it.planningCode || '(No Planning Code)') : '',
+        customerName: viewMode === 'customer' ? (it.customerName || '(No Customer)') : '',
+        customerSet: new Set(),
+        modelSet: new Set(),
+        pantoneSet: new Set(),
+        separatorSet: new Set(),
+        planningSet: new Set(),
+        poSet: new Set(),
+        etdSet: new Set(),
+        orderTypeSet: new Set(),
+        divisionSet: new Set(),
+        itemCount: 0,
+        orderTotal: 0,
+        orderedBySize: sizesObj,
+        items: []
+      });
+    }
+
+    var rec = map.get(key);
+    rec.itemCount++;
+    if (it.customerName) rec.customerSet.add(it.customerName);
+    if (it.modelCode) rec.modelSet.add(it.modelCode);
+    if (it.pantoneCode) rec.pantoneSet.add(it.pantoneCode);
+    if (it.separator) rec.separatorSet.add(it.separator);
+    if (it.planningCode) rec.planningSet.add(it.planningCode);
+    if (it.poNumber) rec.poSet.add(it.poNumber);
+    if (it.fixedETD) rec.etdSet.add(it.fixedETD);
+    if (it.orderType) rec.orderTypeSet.add(it.orderType);
+    if (it.division) rec.divisionSet.add(it.division);
+
+    rec.orderTotal += (Number(it.orderTotal) || 0);
+    var szMap = it.orderedBySize || {};
+    for (var sz in szMap) {
+      if (szMap[sz] > 0) {
+        rec.orderedBySize[sz] = (rec.orderedBySize[sz] || 0) + Number(szMap[sz]);
+      }
+    }
+    rec.items.push(it);
+  });
+
+  var rows = [];
+  var grandTotalQty = items.reduce(function(acc, it) { return acc + (Number(it.orderTotal) || 0); }, 0);
+
+  map.forEach(function(g) {
+    var sortArr = function(setObj) {
+      return Array.from(setObj).filter(Boolean).sort(function(a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+    };
+    var custArr = sortArr(g.customerSet);
+    var modArr = sortArr(g.modelSet);
+    var panArr = sortArr(g.pantoneSet);
+    var sepArr = sortArr(g.separatorSet);
+    var etdArr = Array.from(g.etdSet).filter(Boolean).sort(function(a, b) { return orDateToNum(a) - orDateToNum(b); });
+    var typeArr = sortArr(g.orderTypeSet);
+
+    if (viewMode !== 'customer') g.customerName = custArr.join(', ') || '-';
+    if (viewMode !== 'items') {
+      g.modelCode = modArr.join(', ') || '-';
+      g.pantoneCode = panArr.join(', ') || '-';
+      g.separator = sepArr.join(', ') || '-';
+    }
+    if (viewMode !== 'planning') {
+      g.planningCode = sortArr(g.planningSet).join(', ') || '-';
+    }
+    g.poCount = g.poSet.size;
+    g.modelCount = modArr.length;
+    g.pantoneCount = panArr.length;
+    g.planningCount = g.planningSet.size;
+    g.orderType = typeArr.join(', ') || '-';
+    g.division = sortArr(g.divisionSet).join(', ') || '-';
+    g.fixedETD = etdArr.length > 2 ? (etdArr[0] + ' → ' + etdArr[etdArr.length - 1]) : (etdArr.join(', ') || '-');
+    g.earliestEtdNum = etdArr.length > 0 ? orDateToNum(etdArr[0]) : 99999999;
+    g.sharePct = grandTotalQty > 0 ? Math.round((g.orderTotal / grandTotalQty) * 1000) / 10 : 0;
+
+    delete g.customerSet;
+    delete g.modelSet;
+    delete g.pantoneSet;
+    delete g.separatorSet;
+    delete g.planningSet;
+    delete g.poSet;
+    delete g.etdSet;
+    delete g.orderTypeSet;
+    delete g.divisionSet;
+
+    rows.push(g);
+  });
+
+  // Sort rows based on user preference
+  var sortMode = salesOrderReportState.sortBy || 'default';
+  rows.sort(function(a, b) {
+    if (sortMode === 'qty_desc') return (b.orderTotal - a.orderTotal) || a.modelCode.localeCompare(b.modelCode);
+    if (sortMode === 'qty_asc') return (a.orderTotal - b.orderTotal) || a.modelCode.localeCompare(b.modelCode);
+    if (sortMode === 'etd_asc') return (a.earliestEtdNum - b.earliestEtdNum) || (b.orderTotal - a.orderTotal);
+    if (sortMode === 'customer_asc') {
+      var cComp = String(a.customerName || '').localeCompare(String(b.customerName || ''), undefined, { numeric: true, sensitivity: 'base' });
+      if (cComp !== 0) return cComp;
+      return b.orderTotal - a.orderTotal;
+    }
+    // Default
+    if (viewMode === 'customer') {
+      return (b.orderTotal - a.orderTotal) || String(a.customerName || '').localeCompare(String(b.customerName || ''));
+    }
+    var mComp = String(a.modelCode || '').localeCompare(String(b.modelCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+    if (mComp !== 0) return mComp;
+    var pComp = String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+    if (pComp !== 0) return pComp;
+    if (a.earliestEtdNum !== b.earliestEtdNum) return a.earliestEtdNum - b.earliestEtdNum;
+    return String(a.planningCode || '').localeCompare(String(b.planningCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+  });
+
+  return rows;
+}
+
+/* ============================================================
+   BUILD 3 MOST RECENT PERIOD SECTIONS
+   Gộp theo: Customer Name + Model Code + Period (MM-YYYY)
+   Chia làm 3 phần hiển thị 3 kỳ đơn hàng gần nhất
+   ============================================================ */
+function buildThreeRecentPeriodSections(filteredItems, standardSizes) {
+  var periodMap = new Map();
+  filteredItems.forEach(function(it) {
+    var pk = orParsePeriodKey(it);
+    if (!pk) return;
+    if (!periodMap.has(pk)) periodMap.set(pk, []);
+    periodMap.get(pk).push(it);
+  });
+
+  // Sắp xếp các kỳ có dữ liệu giảm dần (mới nhất trước)
+  var sortedKeys = Array.from(periodMap.keys()).sort(function(a, b) {
+    return b.localeCompare(a);
+  });
+
+  // Lấy tối đa 3 kỳ gần nhất; nếu dữ liệu ít hơn 3 kỳ thì tự bổ sung các tháng liền trước để luôn đủ 3 phần
+  var targetKeys = sortedKeys.slice(0, 3);
+  if (targetKeys.length === 0) {
+    var now = new Date();
+    var curYm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    targetKeys = [curYm, orShiftMonthKey(curYm, -1), orShiftMonthKey(curYm, -2)];
+  } else {
+    var baseYm = targetKeys[targetKeys.length - 1];
+    var step = -1;
+    while (targetKeys.length < 3) {
+      var prevYm = orShiftMonthKey(baseYm, step);
+      if (targetKeys.indexOf(prevYm) === -1) {
+        targetKeys.push(prevYm);
+      }
+      step--;
+      if (step < -12) break;
+    }
+  }
+
+  var sections = [];
+  var grandTotalQty = 0;
+  var grandOrderCount = 0;
+  var grandGroupCount = 0;
+  var grandSizeTotals = {};
+  standardSizes.forEach(function(sz) { grandSizeTotals[sz] = 0; });
+  var allPeriodItems = [];
+
+  var sortMode = salesOrderReportState.sortBy || 'default';
+
+  targetKeys.forEach(function(pk, pIdx) {
+    var pItems = periodMap.get(pk) || [];
+    var pDisplay = orFormatPeriodDisplay(pk);
+    var groupMap = new Map();
+    var pTotalQty = 0;
+    var pSizeTotals = {};
+    standardSizes.forEach(function(sz) { pSizeTotals[sz] = 0; });
+
+    pItems.forEach(function(it) {
+      allPeriodItems.push(it);
+      var cName = String(it.customerName || '').trim() || '(No Customer)';
+      var mCode = String(it.modelCode || '').trim() || '(No Model)';
+      var gKey = cName.toUpperCase() + '___' + mCode.toUpperCase() + '___' + pk;
+
+      if (!groupMap.has(gKey)) {
+        var szObj = {};
+        standardSizes.forEach(function(sz) { szObj[sz] = 0; });
+        groupMap.set(gKey, {
+          groupId: 'period_' + encodeURIComponent(gKey),
+          customerName: cName,
+          modelCode: mCode,
+          periodKey: pk,
+          periodDisplay: pDisplay,
+          poSet: new Set(),
+          pantoneSet: new Set(),
+          itemCount: 0,
+          orderTotal: 0,
+          orderedBySize: szObj,
+          items: []
+        });
+      }
+
+      var rec = groupMap.get(gKey);
+      rec.itemCount++;
+      if (it.poNumber) rec.poSet.add(it.poNumber);
+      if (it.pantoneCode) rec.pantoneSet.add(it.pantoneCode);
+      var q = Number(it.orderTotal) || 0;
+      rec.orderTotal += q;
+      pTotalQty += q;
+      var szMap = it.orderedBySize || {};
+      for (var sz in szMap) {
+        if (szMap[sz] > 0) {
+          var v = Number(szMap[sz]);
+          rec.orderedBySize[sz] = (rec.orderedBySize[sz] || 0) + v;
+          pSizeTotals[sz] = (pSizeTotals[sz] || 0) + v;
+        }
+      }
+      rec.items.push(it);
+    });
+
+    var pRows = [];
+    groupMap.forEach(function(g) {
+      g.poCount = g.poSet.size;
+      g.pantoneCount = g.pantoneSet.size;
+      g.sharePct = pTotalQty > 0 ? Math.round((g.orderTotal / pTotalQty) * 1000) / 10 : 0;
+      delete g.poSet;
+      delete g.pantoneSet;
+      pRows.push(g);
+    });
+
+    pRows.sort(function(a, b) {
+      if (sortMode === 'qty_desc') return (b.orderTotal - a.orderTotal) || a.customerName.localeCompare(b.customerName);
+      if (sortMode === 'qty_asc') return (a.orderTotal - b.orderTotal) || a.customerName.localeCompare(b.customerName);
+      var cComp = a.customerName.localeCompare(b.customerName, undefined, { numeric: true, sensitivity: 'base' });
+      if (cComp !== 0) return cComp;
+      return a.modelCode.localeCompare(b.modelCode, undefined, { numeric: true, sensitivity: 'base' });
+    });
+
+    grandTotalQty += pTotalQty;
+    grandOrderCount += pItems.length;
+    grandGroupCount += pRows.length;
+    standardSizes.forEach(function(sz) { grandSizeTotals[sz] += (pSizeTotals[sz] || 0); });
+
+    sections.push({
+      index: pIdx,
+      periodKey: pk,
+      periodDisplay: pDisplay,
+      rows: pRows,
+      orderCount: pItems.length,
+      totalQty: pTotalQty,
+      sizeTotals: pSizeTotals
+    });
+  });
+
+  sections.forEach(function(sec) {
+    sec.shareOfThreePct = grandTotalQty > 0 ? Math.round((sec.totalQty / grandTotalQty) * 1000) / 10 : 0;
+  });
+
+  return {
+    sections: sections,
+    allPeriodItems: allPeriodItems,
+    grandTotalQty: grandTotalQty,
+    grandOrderCount: grandOrderCount,
+    grandGroupCount: grandGroupCount,
+    grandSizeTotals: grandSizeTotals
+  };
+}
+
+function applySalesOrderReportView() {
+  loadSalesOrderReport(true);
+}
+
+function renderSalesOrderKPIsFromServer(kpis) {
+  if (!kpis) return;
+  var setEl = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+  setEl('orKpiOrders', orFmtNum(kpis.totalOrders || 0));
+  setEl('orKpiPOs', orFmtNum(kpis.totalPOs || 0) + ' POs');
+  setEl('orKpiPlannings', orFmtNum(kpis.totalPlanningCodes || 0) + ' Planning');
+  setEl('orKpiTotalQty', orFmtNum(kpis.totalOrderedQty || 0));
+  setEl('orKpiAvgPerOrder', orFmtNum(kpis.avgPerOrder || 0) + ' ' + orTr('or_unit_prs_order', 'đôi/đơn'));
+  setEl('orKpiCustomers', orFmtNum(kpis.activeCustomers || 0));
+  setEl('orKpiTopCustomer', (kpis.topCustomer && kpis.topCustomer !== '-') ? ('Top: ' + kpis.topCustomer + ' (' + (kpis.topCustomerPct || 0) + '%)') : '-');
+  setEl('orKpiModels', orFmtNum(kpis.modelCount || 0));
+  setEl('orKpiColorways', orFmtNum(kpis.colorwayCount || 0) + ' ' + orTr('or_unit_colorways', 'mã màu'));
+  setEl('orKpiEtdRange', kpis.etdRange || '-');
+  setEl('orKpiPeriods', orFmtNum(kpis.periodCount || 0) + ' ' + orTr('or_unit_periods', 'kỳ/tháng'));
+}
+
+function renderSalesOrderModelTabsFromServer(modelTabs) {
+  var bar = document.getElementById('orModelTabs');
+  if (!bar) return;
+  var activeModel = String(salesOrderReportState.filters.modelCode || '').trim().toUpperCase();
+  var html = '';
+  (modelTabs || []).forEach(function(mt) {
+    var m = mt.modelCode || mt.label || '';
+    if (!m) return;
+    var isAll = (m.toUpperCase() === 'ALL');
+    var isActive = isAll ? (!activeModel || activeModel === 'ALL') : (activeModel === m.toUpperCase());
+    var label = isAll ? orTr('tab_all_models', 'Tất Cả Model') : m;
+    html += '<div class="or-model-tab ' + (isActive ? 'active' : '') + '" onclick="switchSalesOrderModelTab(\'' + orEsc(m).replace(/'/g, "\\'") + '\')">' +
+      '<span>' + orEsc(label) + '</span>' +
+      '<span class="or-tab-count">' + orFmtNum(mt.count || 0) + '</span>' +
+      '</div>';
+  });
+  bar.innerHTML = html;
+}
+
+function renderSalesOrderTypePillsFromServer(counts, totalCount) {
+  var container = document.getElementById('orOrderTypePills');
+  if (!container) return;
+  var types = Object.keys(counts || {}).sort();
+  var activePill = salesOrderReportState.filters.orderTypePill || 'ALL';
+  var allTotal = types.reduce(function(acc, k) { return acc + (counts[k] || 0); }, 0) || totalCount || 0;
+  var html = '<button type="button" class="or-pill ' + (activePill === 'ALL' ? 'active' : '') + '" onclick="quickFilterSalesOrderType(\'ALL\')">' +
+    '<span>' + orEsc(orTr('filter_all', 'All')) + '</span>' +
+    '<span class="or-pill-count">' + allTotal + '</span>' +
+    '</button>';
+  types.forEach(function(ot) {
+    var isAct = activePill.toUpperCase() === ot.toUpperCase();
+    html += '<button type="button" class="or-pill ' + (isAct ? 'active' : '') + '" onclick="quickFilterSalesOrderType(\'' + orEsc(ot).replace(/'/g, "\\'") + '\')">' +
+      '<span>' + orEsc(ot) + '</span>' +
+      '<span class="or-pill-count">' + counts[ot] + '</span>' +
+      '</button>';
+  });
+  container.innerHTML = html;
+}
+
+function _unusedOldApplySalesOrderReportView() {
+  var allItems = salesOrderReportState.rawItems || [];
+  var sizes = salesOrderReportState.standardSizes || OR_DEFAULT_SIZES;
+  var viewMode = salesOrderReportState.viewMode || 'items';
+
+  // 1. Items filtered by everything EXCEPT modelCode (for Model Tab counts)
+  var itemsForModelTabs = allItems.filter(function(it) {
+    return matchesSalesOrderBaseFilters(it, { ignoreModelCode: true });
+  });
+
+  // 2. Items filtered by everything EXCEPT orderTypePill (for Order Type Pill counts)
+  var itemsForTypePills = allItems.filter(function(it) {
+    return matchesSalesOrderBaseFilters(it, { ignoreOrderTypePill: true });
+  });
+
+  // 3. Final filtered items
+  var filteredItems = allItems.filter(function(it) {
+    return matchesSalesOrderBaseFilters(it, {});
+  });
+
+  var periodData = null;
+  var allGroupedRows = [];
+  var sizeTotals = {};
+  sizes.forEach(function(sz) { sizeTotals[sz] = 0; });
+  var grandTotalQty = 0;
+
+  if (viewMode === 'period') {
+    periodData = buildThreeRecentPeriodSections(filteredItems, sizes);
+    periodData.sections.forEach(function(sec) {
+      sec.rows.forEach(function(r) { allGroupedRows.push(r); });
+    });
+    grandTotalQty = periodData.grandTotalQty;
+    sizeTotals = periodData.grandSizeTotals;
+  } else {
+    allGroupedRows = groupSalesOrderItems(filteredItems, viewMode, sizes);
+    allGroupedRows.forEach(function(r) {
+      grandTotalQty += (r.orderTotal || 0);
+      sizes.forEach(function(sz) {
+        sizeTotals[sz] += ((r.orderedBySize && r.orderedBySize[sz]) || 0);
+      });
+    });
+  }
+
+  var visibleSizes = salesOrderReportState.hideEmptySizes
+    ? sizes.filter(function(sz) { return (sizeTotals[sz] || 0) > 0; })
+    : sizes.slice();
+  if (visibleSizes.length === 0) visibleSizes = sizes.slice();
+
+  // 6. Pagination
+  var pageSize = (viewMode === 'period') ? 99999 : (Number(salesOrderReportState.pageSize) || 40);
+  var totalRows = allGroupedRows.length;
+  var totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+  if (salesOrderReportState.page > totalPages) salesOrderReportState.page = totalPages;
+  var startIdx = (salesOrderReportState.page - 1) * pageSize;
+  var pageRows = allGroupedRows.slice(startIdx, startIdx + pageSize);
+
+  salesOrderReportState.computed = {
+    filteredItems: filteredItems,
+    allGroupedRows: allGroupedRows,
+    periodData: periodData,
+    pageRows: pageRows,
+    totalRows: totalRows,
+    page: salesOrderReportState.page,
+    pageSize: pageSize,
+    totalPages: totalPages,
+    grandTotalQty: grandTotalQty,
+    sizeTotals: sizeTotals,
+    visibleSizes: visibleSizes
+  };
+
+  renderSalesOrderKPIs(filteredItems, filteredItems.reduce(function(acc, it) { return acc + (Number(it.orderTotal) || 0); }, 0));
+  renderSalesOrderModelTabs(allItems, itemsForModelTabs, viewMode);
+  renderSalesOrderTypePills(itemsForTypePills);
+  if (salesOrderReportState.showAnalytics) {
+    var kpiSizeTotals = {};
+    sizes.forEach(function(sz) { kpiSizeTotals[sz] = 0; });
+    var kpiGrandQty = 0;
+    filteredItems.forEach(function(it) {
+      kpiGrandQty += (Number(it.orderTotal) || 0);
+      var sm = it.orderedBySize || {};
+      for (var sz in sm) { if (sm[sz] > 0) kpiSizeTotals[sz] = (kpiSizeTotals[sz] || 0) + Number(sm[sz]); }
+    });
+    renderSalesOrderAnalytics(filteredItems, kpiGrandQty, kpiSizeTotals, sizes);
+  }
+  renderSalesOrderTable();
+  renderSalesOrderPagination();
+}
+
+/* ============================================================
+   RENDER KPIS, MODEL TABS, TYPE PILLS & ANALYTICS
+   ============================================================ */
+function renderSalesOrderKPIs(items, grandTotalQty) {
+  var setEl = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+
+  var poSet = new Set();
+  var planSet = new Set();
+  var custTotals = {};
+  var modelSet = new Set();
+  var colorwaySet = new Set();
+  var periodSet = new Set();
+  var etdList = [];
+
+  items.forEach(function(it) {
+    if (it.poNumber) poSet.add(it.poNumber);
+    if (it.planningCode) planSet.add(it.planningCode);
+    if (it.customerName) {
+      custTotals[it.customerName] = (custTotals[it.customerName] || 0) + (it.orderTotal || 0);
+    }
+    if (it.modelCode) modelSet.add(it.modelCode);
+    colorwaySet.add((it.modelCode || '') + '|' + (it.pantoneCode || '') + '|' + (it.separator || ''));
+    if (it.period) periodSet.add(it.period);
+    var etdNum = orDateToNum(it.fixedETD);
+    if (etdNum > 0) etdList.push({ num: etdNum, str: it.fixedETD });
+  });
+
+  var avgOrder = items.length > 0 ? Math.round(grandTotalQty / items.length) : 0;
+
+  var custKeys = Object.keys(custTotals);
+  var topCust = '-';
+  var topCustPct = 0;
+  if (custKeys.length > 0) {
+    custKeys.sort(function(a, b) { return custTotals[b] - custTotals[a]; });
+    topCust = custKeys[0];
+    topCustPct = grandTotalQty > 0 ? Math.round((custTotals[topCust] / grandTotalQty) * 1000) / 10 : 0;
+  }
+
+  etdList.sort(function(a, b) { return a.num - b.num; });
+  var etdRange = '-';
+  if (etdList.length === 1) etdRange = etdList[0].str;
+  else if (etdList.length > 1) {
+    etdRange = (etdList[0].str === etdList[etdList.length - 1].str)
+      ? etdList[0].str
+      : (etdList[0].str + ' → ' + etdList[etdList.length - 1].str);
+  }
+
+  setEl('orKpiOrders', orFmtNum(items.length));
+  setEl('orKpiPOs', orFmtNum(poSet.size) + ' POs');
+  setEl('orKpiPlannings', orFmtNum(planSet.size) + ' Planning');
+  setEl('orKpiTotalQty', orFmtNum(grandTotalQty));
+  setEl('orKpiAvgPerOrder', orFmtNum(avgOrder) + ' ' + orTr('or_unit_prs_order', 'đôi/đơn'));
+  setEl('orKpiCustomers', orFmtNum(custKeys.length));
+  setEl('orKpiTopCustomer', topCust !== '-' ? ('Top: ' + topCust + ' (' + topCustPct + '%)') : '-');
+  setEl('orKpiModels', orFmtNum(modelSet.size));
+  setEl('orKpiColorways', orFmtNum(colorwaySet.size) + ' ' + orTr('or_unit_colorways', 'mã màu'));
+  setEl('orKpiEtdRange', etdRange);
+  setEl('orKpiPeriods', orFmtNum(periodSet.size) + ' ' + orTr('or_unit_periods', 'kỳ/tháng'));
+}
+
+function renderSalesOrderModelTabs(allItems, itemsForModelTabs, viewMode) {
+  var bar = document.getElementById('orModelTabs');
+  if (!bar) return;
+
+  var allModelsSet = new Set();
+  allItems.forEach(function(it) { if (it.modelCode) allModelsSet.add(it.modelCode.trim()); });
+  var sortedModels = Array.from(allModelsSet).sort(function(a, b) {
+    return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  });
+
+  var countGroups = function(arr) {
+    if (viewMode === 'planning') return new Set(arr.map(function(i) { return i.planningCode || 'NO_PLAN'; })).size;
+    if (viewMode === 'customer') return new Set(arr.map(function(i) { return i.customerName || 'NO_CUST'; })).size;
+    if (viewMode === 'period') return new Set(arr.map(function(i) { return (i.customerName || '') + '|' + (i.modelCode || '') + '|' + orParsePeriodKey(i); })).size;
+    return new Set(arr.map(function(i) { return (i.modelCode || '') + '|' + (i.pantoneCode || '') + '|' + (i.separator || ''); })).size;
+  };
+
+  var activeModel = String(salesOrderReportState.filters.modelCode || '').trim();
+  var html = '';
+
+  html += '<div class="or-model-tab ' + (!activeModel ? 'active' : '') + '" onclick="switchSalesOrderModelTab(\'ALL\')">' +
+    '<span>' + orEsc(orTr('tab_all_models', 'Tất Cả Model')) + '</span>' +
+    '<span class="or-tab-count">' + countGroups(itemsForModelTabs) + '</span>' +
+    '</div>';
+
+  sortedModels.forEach(function(m) {
+    var mItems = itemsForModelTabs.filter(function(i) { return i.modelCode === m; });
+    var cnt = countGroups(mItems);
+    if (cnt === 0 && activeModel.toUpperCase() !== m.toUpperCase()) return;
+    var isActive = activeModel.toUpperCase() === m.toUpperCase();
+    html += '<div class="or-model-tab ' + (isActive ? 'active' : '') + '" onclick="switchSalesOrderModelTab(\'' + orEsc(m).replace(/'/g, "\\'") + '\')">' +
+      '<span>' + orEsc(m) + '</span>' +
+      '<span class="or-tab-count">' + cnt + '</span>' +
+      '</div>';
+  });
+
+  bar.innerHTML = html;
+}
+
+function renderSalesOrderTypePills(itemsForTypePills) {
+  var container = document.getElementById('orOrderTypePills');
+  if (!container) return;
+
+  var counts = {};
+  itemsForTypePills.forEach(function(it) {
+    var ot = String(it.orderType || 'Normal').trim();
+    counts[ot] = (counts[ot] || 0) + 1;
+  });
+
+  var types = Object.keys(counts).sort();
+  var activePill = salesOrderReportState.filters.orderTypePill || 'ALL';
+
+  var html = '<button type="button" class="or-pill ' + (activePill === 'ALL' ? 'active' : '') + '" onclick="quickFilterSalesOrderType(\'ALL\')">' +
+    '<span>' + orEsc(orTr('filter_all', 'All')) + '</span>' +
+    '<span class="or-pill-count">' + itemsForTypePills.length + '</span>' +
+    '</button>';
+
+  types.forEach(function(ot) {
+    var isAct = activePill.toUpperCase() === ot.toUpperCase();
+    html += '<button type="button" class="or-pill ' + (isAct ? 'active' : '') + '" onclick="quickFilterSalesOrderType(\'' + orEsc(ot).replace(/'/g, "\\'") + '\')">' +
+      '<span>' + orEsc(ot) + '</span>' +
+      '<span class="or-pill-count">' + counts[ot] + '</span>' +
+      '</button>';
+  });
+
+  container.innerHTML = html;
+}
+
+function renderSalesOrderAnalytics(items, grandTotalQty, sizeTotals, sizes, analytics) {
+  var renderBars = function(elId, entries, colorGrad, onClickType) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    if (!entries || entries.length === 0) {
+      el.innerHTML = '<div style="font-size:11.5px; color:#94a3b8; text-align:center; padding:18px 0;">' + orEsc(orTr('msg_no_data', 'Không có dữ liệu')) + '</div>';
+      return;
+    }
+    var maxVal = entries[0].qty || 1;
+    el.innerHTML = entries.slice(0, 7).map(function(e) {
+      var barW = Math.max(4, Math.round((e.qty / maxVal) * 100));
+      var pct = grandTotalQty > 0 ? Math.round((e.qty / grandTotalQty) * 1000) / 10 : 0;
+      var clickAttr = onClickType === 'customer'
+        ? 'onclick="quickDrillSalesOrder(\'customer\', \'' + orEsc(e.label).replace(/'/g, "\\'") + '\')"'
+        : (onClickType === 'model' ? 'onclick="switchSalesOrderModelTab(\'' + orEsc(e.label).replace(/'/g, "\\'") + '\')"' : '');
+      return '<div class="or-bar-item" ' + clickAttr + '>' +
+        '<div class="or-bar-top">' +
+          '<span class="or-bar-label">' + orEsc(e.label) + '</span>' +
+          '<span class="or-bar-val">' + orFmtNum(e.qty) + ' (' + pct + '%)</span>' +
+        '</div>' +
+        '<div class="or-bar-track"><div class="or-bar-fill" style="width:' + barW + '%; background:' + colorGrad + ';"></div></div>' +
+      '</div>';
+    }).join('');
+  };
+
+  var topCustomers = (analytics && Array.isArray(analytics.topCustomers)) ? analytics.topCustomers : null;
+  var topModels = (analytics && Array.isArray(analytics.topModels)) ? analytics.topModels : null;
+  var byPeriod = (analytics && Array.isArray(analytics.byPeriod)) ? analytics.byPeriod : null;
+
+  if (!topCustomers || !topModels || !byPeriod) {
+    var custMap = {}, modMap = {}, periodMap = {};
+    (items || []).forEach(function(it) {
+      var q = Number(it.orderTotal) || 0;
+      var c = it.customerName || '(No Customer)';
+      var m = it.modelCode || '(No Model)';
+      var p = it.period || (it.fixedETD ? String(it.fixedETD).slice(0, 7) : 'N/A');
+      custMap[c] = (custMap[c] || 0) + q;
+      modMap[m] = (modMap[m] || 0) + q;
+      periodMap[p] = (periodMap[p] || 0) + q;
+    });
+    var toSorted = function(obj) {
+      return Object.keys(obj).map(function(k) { return { label: k, qty: obj[k] }; }).sort(function(a, b) { return b.qty - a.qty; });
+    };
+    if (!topCustomers) topCustomers = toSorted(custMap);
+    if (!topModels) topModels = toSorted(modMap);
+    if (!byPeriod) byPeriod = toSorted(periodMap);
+  }
+
+  renderBars('orChartTopCustomers', topCustomers, 'linear-gradient(90deg, #10b981, #06b6d4)', 'customer');
+  renderBars('orChartTopModels', topModels, 'linear-gradient(90deg, #3b82f6, #6366f1)', 'model');
+  renderBars('orChartByPeriod', byPeriod, 'linear-gradient(90deg, #8b5cf6, #ec4899)', '');
+
+  // Size Curve
+  var curveEl = document.getElementById('orChartSizeCurve');
+  var peakEl = document.getElementById('orChartPeakSize');
+  if (curveEl) {
+    var maxSz = 0, peakSz = '';
+    sizes.forEach(function(sz) {
+      var v = sizeTotals[sz] || 0;
+      if (v > maxSz) { maxSz = v; peakSz = sz; }
+    });
+    if (peakEl) {
+      peakEl.textContent = peakSz ? (orTr('or_peak_size', 'Size cao nhất:') + ' Size ' + peakSz + ' (' + orFmtNum(maxSz) + ')') : '';
+    }
+    curveEl.innerHTML = sizes.map(function(sz) {
+      var v = sizeTotals[sz] || 0;
+      var h = maxSz > 0 ? Math.max(v > 0 ? 5 : 2, Math.round((v / maxSz) * 62)) : 2;
+      var isPeak = (sz === peakSz && v > 0);
+      var shortVal = v >= 1000 ? ((v / 1000).toFixed(1) + 'k') : (v > 0 ? String(v) : '');
+      return '<div class="or-size-col" title="Size ' + sz + ' (' + orGetSizeMm(sz) + 'mm): ' + orFmtNum(v) + '">' +
+        '<div class="or-size-bar-val">' + shortVal + '</div>' +
+        '<div class="or-size-bar-rect ' + (isPeak ? 'peak' : '') + '" style="height:' + h + 'px; opacity:' + (v > 0 ? '1' : '0.2') + ';"></div>' +
+        '<div class="or-size-bar-lbl">' + sz + '</div>' +
+        '<div class="or-size-bar-mm">' + orGetSizeMm(sz) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+}
+
+/* ============================================================
+   RENDER MAIN TABLE & EXPANDABLE SUB-ORDERS
+   ============================================================ */
+function renderSalesOrderTable() {
+  var loadingEl = document.getElementById('orLoading');
+  var container = document.getElementById('orTableContainer');
+  if (!container) return;
+  if (loadingEl) loadingEl.style.display = 'none';
+  container.style.display = 'block';
+
+  var comp = salesOrderReportState.computed;
+  var viewMode = salesOrderReportState.viewMode || 'items';
+
+  if (viewMode === 'period') {
+    renderSalesOrderPeriodView(container, comp);
+    return;
+  }
+
+  if (!comp || !comp.pageRows || comp.pageRows.length === 0) {
+    container.innerHTML = '<div class="or-loading-state"><i class="fa-solid fa-inbox" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i><div>' + orEsc(orTr('or_no_data_found', 'Không tìm thấy dữ liệu đơn hàng phù hợp với bộ lọc.')) + '</div></div>';
+    return;
+  }
+
+  var viewMode = salesOrderReportState.viewMode || 'items';
+  var visibleSizes = comp.visibleSizes;
+  var pageRows = comp.pageRows;
+
+  var thHtml = '<thead><tr>';
+  thHtml += '<th class="or-sticky-col-1">#</th>';
+
+  var fixedColCount = 0;
+  if (viewMode === 'items') {
+    thHtml += '<th class="or-sticky-col-2">' + orEsc(orTr('col_model_code', 'MODEL CODE')) + '</th>';
+    thHtml += '<th>' + orEsc(orTr('col_pantone_code', 'PANTONE CODE')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('col_separator', 'SEPARATOR')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('or_col_sub_orders', 'SUB-ORDERS')) + '</th>';
+    thHtml += '<th class="or-th-total">' + orEsc(orTr('or_col_total_ordered', 'TOTAL ORDERED')) + '</th>';
+    thHtml += '<th>' + orEsc(orTr('or_col_share_pct', '% SHARE')) + '</th>';
+    fixedColCount = 7;
+  } else if (viewMode === 'planning') {
+    thHtml += '<th class="or-sticky-col-2">' + orEsc(orTr('col_planning_code', 'PLANNING CODE')) + '</th>';
+    thHtml += '<th>' + orEsc(orTr('col_customer_name', 'CUSTOMER NAME')) + '</th>';
+    thHtml += '<th>' + orEsc(orTr('col_model_code', 'MODEL CODE')) + '</th>';
+    thHtml += '<th>' + orEsc(orTr('col_pantone_code', 'PANTONE CODE')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('col_separator', 'SEPARATOR')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('col_fixed_etd', 'FIXED ETD')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('lbl_order_type', 'ORDER TYPE')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('or_col_sub_orders', 'SUB-ORDERS')) + '</th>';
+    thHtml += '<th class="or-th-total">' + orEsc(orTr('or_col_total_ordered', 'TOTAL ORDERED')) + '</th>';
+    thHtml += '<th>' + orEsc(orTr('or_col_share_pct', '% SHARE')) + '</th>';
+    fixedColCount = 11;
+  } else {
+    // 'customer'
+    thHtml += '<th class="or-sticky-col-2">' + orEsc(orTr('col_customer_name', 'CUSTOMER NAME')) + '</th>';
+    thHtml += '<th style="text-align:center;">POs</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('or_col_models_cnt', 'MODELS')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('or_col_pantones_cnt', 'PANTONES')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('or_col_sub_orders', 'SUB-ORDERS')) + '</th>';
+    thHtml += '<th class="or-th-total">' + orEsc(orTr('or_col_total_ordered', 'TOTAL ORDERED')) + '</th>';
+    thHtml += '<th>' + orEsc(orTr('or_col_share_pct', '% SHARE')) + '</th>';
+    fixedColCount = 8;
+  }
+
+  visibleSizes.forEach(function(sz) {
+    thHtml += '<th class="or-th-size"><div class="or-size-header-top">' + sz + '</div><div class="or-size-header-sub">' + orGetSizeMm(sz) + '</div></th>';
+  });
+  thHtml += '</tr></thead>';
+
+  var totalColSpan = fixedColCount + visibleSizes.length;
+  var orderWord = orTr('or_unit_order_short', 'orders');
+  var tbHtml = '<tbody>';
+
+  pageRows.forEach(function(r) {
+    var isExp = salesOrderReportState.expandedGroups.has(r.groupId);
+    var safeId = r.groupId.replace(/'/g, "\\'");
+
+    tbHtml += '<tr class="or-group-row">';
+    tbHtml += '<td class="or-sticky-col-1"><button type="button" class="or-expand-btn" onclick="toggleSalesOrderRowExpand(\'' + safeId + '\')" title="' + orEsc(orTr('lbl_click_to_toggle', 'Mở rộng / Thu gọn')) + '"><i class="fa-solid ' + (isExp ? 'fa-minus' : 'fa-plus') + '"></i></button></td>';
+
+    var shareCell = '<td><div class="or-share-wrap"><div class="or-share-bar"><div class="or-share-fill" style="width:' + Math.min(100, r.sharePct || 0) + '%;"></div></div><span style="font-weight:700; font-size:11px;">' + (r.sharePct || 0) + '%</span></div></td>';
+
+    if (viewMode === 'items') {
+      tbHtml += '<td class="or-sticky-col-2"><strong>' + orEsc(r.modelCode) + '</strong></td>';
+      tbHtml += '<td><strong>' + orEsc(r.pantoneCode) + '</strong></td>';
+      tbHtml += '<td style="text-align:center;">' + orEsc(r.separator || '-') + '</td>';
+      tbHtml += '<td style="text-align:center;"><span class="or-sub-badge">' + r.itemCount + ' ' + orEsc(orderWord) + '</span></td>';
+      tbHtml += '<td class="or-td-total">' + orFmtNum(r.orderTotal) + '</td>';
+      tbHtml += shareCell;
+    } else if (viewMode === 'planning') {
+      var otLower = String(r.orderType || '').toLowerCase();
+      var otClass = otLower.indexOf('loss') !== -1 ? 'loss' : (otLower.indexOf('sample') !== -1 ? 'sample' : '');
+      tbHtml += '<td class="or-sticky-col-2"><strong style="font-family:monospace;">' + orEsc(r.planningCode) + '</strong></td>';
+      tbHtml += '<td>' + orEsc(r.customerName) + '</td>';
+      tbHtml += '<td><strong>' + orEsc(r.modelCode) + '</strong></td>';
+      tbHtml += '<td>' + orEsc(r.pantoneCode) + '</td>';
+      tbHtml += '<td style="text-align:center;">' + orEsc(r.separator || '-') + '</td>';
+      tbHtml += '<td style="text-align:center;">' + orEsc(r.fixedETD) + '</td>';
+      tbHtml += '<td style="text-align:center;"><span class="or-type-badge ' + otClass + '">' + orEsc(r.orderType) + '</span></td>';
+      tbHtml += '<td style="text-align:center;"><span class="or-sub-badge">' + r.itemCount + ' ' + orEsc(orderWord) + '</span></td>';
+      tbHtml += '<td class="or-td-total">' + orFmtNum(r.orderTotal) + '</td>';
+      tbHtml += shareCell;
+    } else {
+      tbHtml += '<td class="or-sticky-col-2"><strong><i class="fa-solid fa-building" style="color:#10b981; margin-right:6px;"></i>' + orEsc(r.customerName) + '</strong></td>';
+      tbHtml += '<td style="text-align:center; font-weight:700;">' + orFmtNum(r.poCount) + '</td>';
+      tbHtml += '<td style="text-align:center; font-weight:700;">' + orFmtNum(r.modelCount) + '</td>';
+      tbHtml += '<td style="text-align:center; font-weight:700;">' + orFmtNum(r.pantoneCount) + '</td>';
+      tbHtml += '<td style="text-align:center;"><span class="or-sub-badge">' + r.itemCount + ' ' + orEsc(orderWord) + '</span></td>';
+      tbHtml += '<td class="or-td-total">' + orFmtNum(r.orderTotal) + '</td>';
+      tbHtml += shareCell;
+    }
+
+    visibleSizes.forEach(function(sz) {
+      var val = (r.orderedBySize && r.orderedBySize[sz]) || 0;
+      tbHtml += '<td class="or-td-size">' + (val > 0 ? orFmtNum(val) : '<span class="or-qty-dash">-</span>') + '</td>';
+    });
+
+    tbHtml += '</tr>';
+
+    if (isExp && r.items && r.items.length > 0) {
+      tbHtml += '<tr class="or-child-row"><td colspan="' + totalColSpan + '" style="padding:0;">';
+      tbHtml += '<div class="or-child-wrapper"><table class="or-child-table"><thead><tr>';
+      tbHtml += '<th>#</th><th>PO NUMBER</th><th>PLANNING CODE</th><th>CUSTOMER</th><th>MODEL</th><th>PANTONE</th><th>SEP</th><th>ORDER TYPE</th><th>ORDER DATE</th><th>FIXED ETD</th><th>PERIOD</th><th style="text-align:right;">TOTAL</th>';
+      visibleSizes.forEach(function(sz) {
+        tbHtml += '<th style="text-align:right;">' + sz + '</th>';
+      });
+      tbHtml += '</tr></thead><tbody>';
+
+      r.items.forEach(function(sub, sIdx) {
+        tbHtml += '<tr>';
+        tbHtml += '<td style="text-align:center;">' + (sIdx + 1) + '</td>';
+        tbHtml += '<td><strong>' + orEsc(sub.poNumber || '-') + '</strong></td>';
+        tbHtml += '<td style="font-family:monospace;">' + orEsc(sub.planningCode || '-') + '</td>';
+        tbHtml += '<td>' + orEsc(sub.customerName || '-') + '</td>';
+        tbHtml += '<td><strong>' + orEsc(sub.modelCode || '-') + '</strong></td>';
+        tbHtml += '<td>' + orEsc(sub.pantoneCode || '-') + '</td>';
+        tbHtml += '<td style="text-align:center;">' + orEsc(sub.separator || '-') + '</td>';
+        tbHtml += '<td>' + orEsc(sub.orderType || '-') + '</td>';
+        tbHtml += '<td style="text-align:center;">' + orEsc(sub.orderDate || '-') + '</td>';
+        tbHtml += '<td style="text-align:center;">' + orEsc(sub.fixedETD || '-') + '</td>';
+        tbHtml += '<td style="text-align:center;">' + orEsc(sub.period || '-') + '</td>';
+        tbHtml += '<td style="text-align:right; font-weight:800; color:#2563eb;">' + orFmtNum(sub.orderTotal) + '</td>';
+        visibleSizes.forEach(function(sz) {
+          var v = (sub.orderedBySize && sub.orderedBySize[sz]) || 0;
+          tbHtml += '<td style="text-align:right;">' + (v > 0 ? orFmtNum(v) : '<span class="or-qty-dash">-</span>') + '</td>';
+        });
+        tbHtml += '</tr>';
+      });
+
+      tbHtml += '</tbody></table></div></td></tr>';
+    }
+  });
+  tbHtml += '</tbody>';
+
+  // Grand Total Footer Row (Across ALL filtered rows)
+  var tfHtml = '<tfoot><tr>';
+  tfHtml += '<td class="or-sticky-col-1" style="text-align:center;"><i class="fa-solid fa-sigma"></i></td>';
+  tfHtml += '<td class="or-sticky-col-2">' + orEsc(orTr('lbl_grand_total', 'TỔNG CỘNG')) + ' (' + orFmtNum(comp.totalRows) + ')</td>';
+  var emptyFootCols = fixedColCount - 4; // minus col1, col2, total, share
+  for (var ec = 0; ec < emptyFootCols; ec++) {
+    tfHtml += '<td></td>';
+  }
+  tfHtml += '<td style="text-align:right; font-size:13px;">' + orFmtNum(comp.grandTotalQty) + '</td>';
+  tfHtml += '<td style="text-align:center;">100%</td>';
+  visibleSizes.forEach(function(sz) {
+    var sv = comp.sizeTotals[sz] || 0;
+    tfHtml += '<td style="text-align:right;">' + (sv > 0 ? orFmtNum(sv) : '-') + '</td>';
+  });
+  tfHtml += '</tr></tfoot>';
+
+  container.innerHTML = '<table class="or-table">' + thHtml + tbHtml + tfHtml + '</table>';
+}
+
+/* ============================================================
+   RENDER 4TH TAB: BY PERIOD (3 MOST RECENT PERIODS - 3 COLUMNS)
+   Gộp theo: Customer Name + Model Code + Period (MM-YYYY)
+   Hiển thị 3 cột ngang cho 3 kỳ, mỗi cột chỉ gồm:
+   CUSTOMER NAME, MODEL CODE, SUB-ORDERS, TOTAL ORDER
+   ============================================================ */
+function renderSalesOrderPeriodView(container, comp) {
+  if (!comp || !comp.periodData || !comp.periodData.sections) {
+    container.innerHTML = '<div class="or-loading-state"><i class="fa-solid fa-inbox" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i><div>' + orEsc(orTr('or_no_data_found', 'Không tìm thấy dữ liệu đơn hàng phù hợp với bộ lọc.')) + '</div></div>';
+    return;
+  }
+
+  var pData = comp.periodData;
+  var sections = pData.sections;
+  var orderWord = orTr('or_unit_order_short', 'orders');
+  var periodLbl = orTr('or_lbl_period_section', 'Kỳ');
+  var latestTag = orTr('or_lbl_latest_period', 'Gần nhất');
+  var emptyPeriodTxt = orTr('or_msg_no_orders_in_period', 'Không có đơn hàng nào trong kỳ này.');
+
+  var colCust = orTr('col_customer_name', 'CUSTOMER NAME');
+  var colModel = orTr('col_model_code', 'MODEL CODE');
+  var colSub = orTr('or_col_sub_orders', 'SUB-ORDERS');
+  var colTotal = orTr('or_col_total_ordered', 'TOTAL ORDER');
+
+  var html = '<div class="or-period-wrapper">';
+  html += '<div class="or-period-grid">';
+
+  sections.forEach(function(sec, idx) {
+    var accentCls = 'p-accent-' + (idx % 3);
+    var accentColor = idx === 0 ? '#2563eb' : (idx === 1 ? '#10b981' : '#8b5cf6');
+    var secLabel = periodLbl + ' ' + (idx + 1) + (idx === 0 ? (' (' + latestTag + ')') : '');
+
+    html += '<div class="or-period-col ' + accentCls + '">';
+    html += '  <div class="or-period-header">';
+    html += '    <div class="or-period-header-top">';
+    html += '      <div class="or-period-title">';
+    html += '        <i class="fa-solid fa-calendar-days" style="color:' + accentColor + ';"></i>';
+    html += '        <span>' + orEsc(secLabel) + '</span>';
+    html += '      </div>';
+    html += '      <span class="or-period-badge ' + accentCls + '">' + orEsc(sec.periodDisplay) + '</span>';
+    html += '    </div>';
+    html += '  </div>';
+
+    if (!sec.rows || sec.rows.length === 0) {
+      html += '  <div class="or-period-empty"><i class="fa-regular fa-calendar-xmark" style="font-size:20px; display:block; margin-bottom:6px; opacity:.55;"></i>' + orEsc(emptyPeriodTxt) + '</div>';
+      html += '</div>';
+      return;
+    }
+
+    html += '  <table class="or-period-mini-table">';
+    html += '    <colgroup>';
+    html += '      <col style="width:28%;">';
+    html += '      <col style="width:22%;">';
+    html += '      <col style="width:22%;">';
+    html += '      <col style="width:28%;">';
+    html += '    </colgroup>';
+    html += '    <thead><tr>';
+    html += '      <th>' + orEsc(colCust) + '</th>';
+    html += '      <th>' + orEsc(colModel) + '</th>';
+    html += '      <th style="text-align:center;">' + orEsc(colSub) + '</th>';
+    html += '      <th class="or-pm-total-th">' + orEsc(colTotal) + '</th>';
+    html += '    </tr></thead><tbody>';
+
+    sec.rows.forEach(function(r) {
+      var isExp = salesOrderReportState.expandedGroups.has(r.groupId);
+      var safeId = r.groupId.replace(/'/g, "\\'");
+
+      html += '<tr class="or-period-data-row">';
+      html += '  <td title="' + orEsc(r.customerName) + '"><strong>' + orEsc(r.customerName) + '</strong></td>';
+      html += '  <td title="' + orEsc(r.modelCode) + '"><strong>' + orEsc(r.modelCode) + '</strong></td>';
+      html += '  <td style="text-align:center;"><button type="button" class="or-period-sub-btn" onclick="toggleSalesOrderRowExpand(\'' + safeId + '\')" title="' + orEsc(orTr('lbl_click_to_toggle', 'Mở rộng / Thu gọn')) + '"><i class="fa-solid ' + (isExp ? 'fa-chevron-up' : 'fa-chevron-down') + '" style="font-size:9px;"></i> ' + r.itemCount + '</button></td>';
+      html += '  <td class="or-pm-total-td">' + orFmtNum(r.orderTotal) + '</td>';
+      html += '</tr>';
+
+      if (isExp && r.items && r.items.length > 0) {
+        html += '<tr><td colspan="4" style="padding:0; white-space:normal;">';
+        html += '  <div class="or-period-child-box"><table class="or-period-child-table"><thead><tr>';
+        html += '    <th>PO</th><th>PANTONE</th><th>ETD</th><th style="text-align:right;">QTY</th>';
+        html += '  </tr></thead><tbody>';
+        r.items.forEach(function(sub) {
+          html += '  <tr>';
+          html += '    <td><strong>' + orEsc(sub.poNumber || '-') + '</strong></td>';
+          html += '    <td>' + orEsc(sub.pantoneCode || '-') + '</td>';
+          html += '    <td>' + orEsc(sub.fixedETD || '-') + '</td>';
+          html += '    <td style="text-align:right; font-weight:700; color:#2563eb;">' + orFmtNum(sub.orderTotal) + '</td>';
+          html += '  </tr>';
+        });
+        html += '  </tbody></table></div>';
+        html += '</td></tr>';
+      }
+    });
+
+    html += '    </tbody><tfoot><tr>';
+    html += '      <td colspan="2">' + orEsc(orTr('or_lbl_period_subtotal', 'TỔNG KỲ')) + ' ' + orEsc(sec.periodDisplay) + '</td>';
+    html += '      <td style="text-align:center;">' + orFmtNum(sec.orderCount) + '</td>';
+    html += '      <td style="text-align:right; font-variant-numeric:tabular-nums;">' + orFmtNum(sec.totalQty) + '</td>';
+    html += '    </tr></tfoot>';
+    html += '  </table>';
+    html += '</div>';
+  });
+
+  html += '</div>'; // end .or-period-grid
+
+  // Combined 3-Period Summary Bar
+  html += '<div class="or-period-grand-bar">';
+  html += '  <span><i class="fa-solid fa-layer-group" style="margin-right:8px;"></i>' + orEsc(orTr('or_lbl_three_period_total', 'TỔNG CỘNG 3 KỲ GẦN NHẤT')) + ' (' + sections.map(function(s) { return s.periodDisplay; }).join(' / ') + ')</span>';
+  html += '  <span>' + orFmtNum(pData.grandGroupCount) + ' ' + orEsc(orTr('or_unit_groups', 'nhóm')) + ' &bull; ' + orFmtNum(pData.grandOrderCount) + ' ' + orEsc(orderWord) + ' &bull; ' + orFmtNum(pData.grandTotalQty) + ' PRS</span>';
+  html += '</div>';
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderSalesOrderPagination() {
+  var infoEl = document.getElementById('orPaginationInfo');
+  var btnsEl = document.getElementById('orPageButtons');
+  var comp = salesOrderReportState.computed;
+  if (!infoEl || !btnsEl || !comp) return;
+
+  if (salesOrderReportState.viewMode === 'period' && comp.periodData) {
+    var pd = comp.periodData;
+    var pNames = pd.sections.map(function(s) { return s.periodDisplay; }).join(', ');
+    infoEl.innerHTML = '<strong>' + orEsc(orTr('or_lbl_three_period_total', '3 Kỳ gần nhất')) + ':</strong> ' + orEsc(pNames) +
+      ' &bull; <strong>' + orFmtNum(pd.grandGroupCount) + '</strong> ' + orEsc(orTr('or_unit_groups', 'nhóm')) +
+      ' (' + orFmtNum(pd.grandOrderCount) + ' ' + orEsc(orTr('or_unit_order_short', 'orders')) + ')';
+    btnsEl.innerHTML = '';
+    return;
+  }
+
+  var total = comp.totalRows || 0;
+  var page = comp.page || 1;
+  var pageSize = comp.pageSize || 40;
+  var totalPages = comp.totalPages || 1;
+  var from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  var to = Math.min(total, page * pageSize);
+
+  var showingTxt = orTr('lbl_showing_rows', 'Hiển thị');
+  var inTotalTxt = orTr('lbl_in_total', 'trong tổng số');
+  var groupsUnit = orTr('or_unit_groups', 'nhóm');
+
+  var ordersCnt = (comp.filteredItemCount !== undefined) ? comp.filteredItemCount : (comp.filteredItems ? comp.filteredItems.length : 0);
+  infoEl.innerHTML = showingTxt + ' <strong>' + from + ' - ' + to + '</strong> ' + inTotalTxt + ' <strong>' + orFmtNum(total) + '</strong> ' + groupsUnit +
+    ' (' + orFmtNum(ordersCnt) + ' ' + orTr('or_unit_order_short', 'orders') + ')';
+
+  var html = '';
+  html += '<button type="button" class="or-page-btn" ' + (page <= 1 ? 'disabled' : '') + ' onclick="changeSalesOrderPage(1)"><i class="fa-solid fa-angles-left"></i></button>';
+  html += '<button type="button" class="or-page-btn" ' + (page <= 1 ? 'disabled' : '') + ' onclick="changeSalesOrderPage(' + (page - 1) + ')"><i class="fa-solid fa-angle-left"></i></button>';
+  var startP = Math.max(1, page - 2);
+  var endP = Math.min(totalPages, page + 2);
+  for (var p = startP; p <= endP; p++) {
+    html += '<button type="button" class="or-page-btn ' + (p === page ? 'active' : '') + '" onclick="changeSalesOrderPage(' + p + ')">' + p + '</button>';
+  }
+  html += '<button type="button" class="or-page-btn" ' + (page >= totalPages ? 'disabled' : '') + ' onclick="changeSalesOrderPage(' + (page + 1) + ')"><i class="fa-solid fa-angle-right"></i></button>';
+  html += '<button type="button" class="or-page-btn" ' + (page >= totalPages ? 'disabled' : '') + ' onclick="changeSalesOrderPage(' + totalPages + ')"><i class="fa-solid fa-angles-right"></i></button>';
+  btnsEl.innerHTML = html;
+}
+
+/* ============================================================
+   USER INTERACTIONS
+   ============================================================ */
+function switchSalesOrderReportView(mode) {
+  salesOrderReportState.viewMode = mode;
+  salesOrderReportState.page = 1;
+  salesOrderReportState.expandedGroups.clear();
+
+  document.querySelectorAll('.or-segmented-control .or-segment-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.view === mode);
+  });
+
+  if (salesOrderReportState.hasLoadedData) {
+    applySalesOrderReportView();
+  }
+}
+
+function switchSalesOrderModelTab(modelCode) {
+  var val = (modelCode === 'ALL') ? '' : modelCode;
+  salesOrderReportState.filters.modelCode = val;
+  var inp = document.getElementById('orFilterModelCode');
+  if (inp) inp.value = val;
+  salesOrderReportState.page = 1;
+  salesOrderReportState.hasLoadedData = true;
+  updateSalesOrderFilterBadge();
+  applySalesOrderReportView();
+}
+
+function quickFilterSalesOrderType(ot) {
+  salesOrderReportState.filters.orderTypePill = ot || 'ALL';
+  salesOrderReportState.page = 1;
+  salesOrderReportState.hasLoadedData = true;
+  applySalesOrderReportView();
+}
+
+function quickDrillSalesOrder(type, val) {
+  if (type === 'customer') {
+    salesOrderReportState.filters.customerName = val;
+    var inp = document.getElementById('orFilterCustomerName');
+    if (inp) inp.value = val;
+    salesOrderReportState.page = 1;
+    salesOrderReportState.hasLoadedData = true;
+    updateSalesOrderFilterBadge();
+    applySalesOrderReportView();
+  }
+}
+
+function toggleSalesOrderAnalytics() {
+  salesOrderReportState.showAnalytics = !salesOrderReportState.showAnalytics;
+  var panel = document.getElementById('orAnalyticsPanel');
+  if (panel) panel.classList.toggle('open', salesOrderReportState.showAnalytics);
+  if (salesOrderReportState.showAnalytics && salesOrderReportState.computed) {
+    var comp = salesOrderReportState.computed;
+    renderSalesOrderAnalytics(comp.filteredItems, comp.grandTotalQty, comp.sizeTotals, salesOrderReportState.standardSizes || OR_DEFAULT_SIZES, comp.analytics);
+  }
+}
+
+function toggleSalesOrderFilterBar() {
+  var panel = document.getElementById('orFilterPanel');
+  if (!panel) return;
+  panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
+}
+
+function toggleSalesOrderHideEmptySizes(checked) {
+  salesOrderReportState.hideEmptySizes = !!checked;
+  if (salesOrderReportState.hasLoadedData) {
+    applySalesOrderReportView();
+  }
+}
+
+function toggleSalesOrderIncludeLossSample(checked) {
+  salesOrderReportState.includeLossSample = !!checked;
+  salesOrderReportState.page = 1;
+  if (salesOrderReportState.hasLoadedData) {
+    applySalesOrderReportView();
+  }
+}
+
+function toggleSalesOrderRowExpand(groupId) {
+  if (salesOrderReportState.expandedGroups.has(groupId)) {
+    salesOrderReportState.expandedGroups.delete(groupId);
+  } else {
+    salesOrderReportState.expandedGroups.add(groupId);
+  }
+  renderSalesOrderTable();
+}
+
+function toggleSalesOrderExpandAll() {
+  var comp = salesOrderReportState.computed;
+  if (!comp || !comp.pageRows) return;
+  var allExpanded = comp.pageRows.every(function(r) { return salesOrderReportState.expandedGroups.has(r.groupId); });
+  if (allExpanded) {
+    salesOrderReportState.expandedGroups.clear();
+  } else {
+    comp.pageRows.forEach(function(r) { salesOrderReportState.expandedGroups.add(r.groupId); });
+  }
+  var lbl = document.getElementById('orExpandAllLabel');
+  if (lbl) {
+    lbl.textContent = allExpanded ? orTr('or_btn_expand_all', 'Mở Rộng Tất Cả') : orTr('or_btn_collapse_all', 'Thu Gọn Tất Cả');
+  }
+  renderSalesOrderTable();
+}
+
+function changeSalesOrderSort(val) {
+  salesOrderReportState.sortBy = val || 'default';
+  salesOrderReportState.page = 1;
+  if (salesOrderReportState.hasLoadedData) {
+    applySalesOrderReportView();
+  }
+}
+
+function changeSalesOrderReportPageSize() {
+  var sel = document.getElementById('orPageSize');
+  if (sel) {
+    salesOrderReportState.pageSize = Number(sel.value) || 40;
+    salesOrderReportState.page = 1;
+    if (salesOrderReportState.hasLoadedData) {
+      applySalesOrderReportView();
+    }
+  }
+}
+
+function changeSalesOrderPage(newPage) {
+  salesOrderReportState.page = newPage;
+  applySalesOrderReportView();
+  var sc = document.getElementById('orTableScroll');
+  if (sc) sc.scrollTop = 0;
+}
+
+function updateSalesOrderFilterBadge() {
+  var count = 0;
+  var f = salesOrderReportState.filters;
+  ['orderType','customerName','modelCode','pantoneCode','separator','customerPO','division','period','fixedETDFrom','fixedETDTo','orderDateFrom','orderDateTo'].forEach(function(k) {
+    if (f[k]) count++;
+  });
+  var badge = document.getElementById('orFilterCountBadge');
+  if (badge) {
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'inline-block' : 'none';
+  }
+}
+
+function applySalesOrderFilters() {
+  syncSalesOrderFiltersFromInputs_();
+  salesOrderReportState.lastAllModelTabs = null;
+  salesOrderReportState.page = 1;
+  salesOrderReportState.hasLoadedData = true;
+  applySalesOrderReportView();
+}
+
+function resetSalesOrderFilters() {
+  ['orFilterOrderType','orFilterCustomerName','orFilterModelCode','orFilterPantoneCode','orFilterSeparator',
+   'orFilterCustomerPO','orFilterDivision','orFilterPeriod','orFilterFixedETDFrom','orFilterFixedETDTo',
+   'orFilterOrderDateFrom','orFilterOrderDateTo'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  var sortSel = document.getElementById('orSortBySelect');
+  if (sortSel) sortSel.value = 'default';
+  var searchEl = document.getElementById('orSearchInput');
+  if (searchEl) searchEl.value = '';
+  var lossChk = document.getElementById('orIncludeLossSampleChk');
+  if (lossChk) lossChk.checked = true;
+
+  salesOrderReportState.search = '';
+  salesOrderReportState.sortBy = 'default';
+  salesOrderReportState.includeLossSample = true;
+  salesOrderReportState.hasLoadedData = false;
+  salesOrderReportState.lastAllModelTabs = null;
+  salesOrderReportState.computed = null;
+  salesOrderReportState.filters = {
+    orderTypePill: 'ALL',
+    orderType: '',
+    customerName: '',
+    modelCode: '',
+    pantoneCode: '',
+    separator: '',
+    customerPO: '',
+    division: '',
+    period: '',
+    fixedETDFrom: '',
+    fixedETDTo: '',
+    orderDateFrom: '',
+    orderDateTo: ''
+  };
+  salesOrderReportState.page = 1;
+  updateSalesOrderFilterBadge();
+  showSalesOrderReportInitialPrompt();
+}
+
+/* ============================================================
+   EXPORT EXCEL (.XLSX VIA EXCELJS - PER ACTIVE TAB + RAW SHEET)
+   ============================================================ */
+function ensureSalesOrderExcelJs(callback) {
+  if (window.ExcelJS) return callback(true);
+  var script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  script.onload = function() { callback(true); };
+  script.onerror = function() {
+    var s2 = document.createElement('script');
+    s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+    s2.onload = function() { callback(true); };
+    s2.onerror = function() { callback(false); };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(script);
+}
+
+function fetchAllSalesOrderRowsForActiveModel(callback) {
+  var comp = salesOrderReportState.computed;
+  if (!comp) return;
+  var curRows = comp.allGroupedRows || [];
+  var totalRows = comp.totalRows || curRows.length;
+  var hasAllItems = (comp.filteredItems && comp.filteredItems.length > 0) || (comp.filteredItemCount === 0);
+  if (curRows.length >= totalRows && hasAllItems) {
+    callback(comp);
+    return;
+  }
+
+  var token = (typeof getSessionToken === 'function') ? getSessionToken() : (localStorage.getItem('sessionToken') || '');
+  if (typeof showToast === 'function') showToast('Đang tải toàn bộ dữ liệu của tab Model hiện tại...');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status && res.data) {
+        var d = res.data;
+        var sizes = (d.standardSizes && d.standardSizes.length) ? d.standardSizes : (salesOrderReportState.standardSizes || OR_DEFAULT_SIZES);
+        var sizeTotals = d.sizeTotals || {};
+        var visibleSizes = salesOrderReportState.hideEmptySizes
+          ? sizes.filter(function(sz) { return (sizeTotals[sz] || 0) > 0; })
+          : sizes.slice();
+        if (visibleSizes.length === 0) visibleSizes = sizes.slice();
+        callback({
+          filteredItems: d.allItems || [],
+          allGroupedRows: d.rows || [],
+          periodData: comp.periodData,
+          pageRows: d.rows || [],
+          totalRows: d.totalRows || 0,
+          filteredItemCount: d.filteredItemCount || 0,
+          grandTotalQty: d.grandTotalQty || 0,
+          sizeTotals: sizeTotals,
+          visibleSizes: visibleSizes
+        });
+      } else {
+        callback(comp);
+      }
+    })
+    .withFailureHandler(function() {
+      callback(comp);
+    })
+    .getSalesOrderReportData(token, {
+      modelCode: salesOrderReportState.filters.modelCode || '',
+      viewMode: salesOrderReportState.viewMode || 'items',
+      page: 1,
+      pageSize: 500,
+      exportAll: true,
+      search: salesOrderReportState.search || '',
+      includeLossSample: salesOrderReportState.includeLossSample,
+      sortBy: salesOrderReportState.sortBy || 'default',
+      filters: salesOrderReportState.filters || {}
+    });
+}
+
+function exportSalesOrderReportExcel() {
+  var initComp = salesOrderReportState.computed;
+  var initRows = (initComp && initComp.allGroupedRows) || [];
+  if (!initRows.length) {
+    if (typeof showToast === 'function') showToast(orTr('ob_no_data_export', 'Không có dữ liệu để xuất Excel.'));
+    return;
+  }
+
+  var inIframe = false;
+  try { inIframe = (window.self !== window.top); } catch (e) { inIframe = true; }
+  var dlWin = null;
+  if (inIframe) {
+    try {
+      dlWin = window.open('', '_blank', 'width=460,height=260');
+      if (dlWin) {
+        var doc = dlWin.document;
+        doc.open();
+        doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Export Excel - Yusung ERP</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:26px 20px;background:#f8fafc;color:#0f172a;margin:0;}.spinner{width:36px;height:36px;border:3px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 14px;}@keyframes spin{to{transform:rotate(360deg);}}h3{margin:0 0 6px;font-size:15px;color:#1e3a8a;}p{margin:0 0 16px;font-size:12px;color:#64748b;}.btn{display:inline-block;padding:10px 22px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;font-size:13px;}</style></head><body><div class="spinner" id="sp"></div><h3 id="t">Generating Excel Report...</h3><p id="sub">Please wait...</p><div id="bArea" style="display:none;"><a id="bDl" class="btn" href="#">Download Excel (.xlsx)</a></div></body></html>');
+        doc.close();
+      }
+    } catch (e) {}
+  }
+
+  if (typeof showToast === 'function') showToast(orTr('or_msg_exporting_excel', 'Đang khởi tạo file Excel báo cáo đơn hàng...'));
+
+  fetchAllSalesOrderRowsForActiveModel(function(comp) {
+    var rows = (comp && comp.allGroupedRows) || [];
+    ensureSalesOrderExcelJs(function(ok) {
+      if (!ok) {
+        if (dlWin && !dlWin.closed) { try { dlWin.close(); } catch (e) {} }
+        if (typeof showToast === 'function') showToast('Không thể tải thư viện ExcelJS.');
+        return;
+      }
+
+      try {
+      var wb = new ExcelJS.Workbook();
+      wb.creator = 'YUSUNG ADVANCED TECH CO., LTD';
+      wb.created = new Date();
+
+      var viewMode = salesOrderReportState.viewMode || 'items';
+      var sizes = comp.visibleSizes || salesOrderReportState.standardSizes || OR_DEFAULT_SIZES;
+      var tabCode = viewMode === 'planning' ? 'BY_PLANNING_CODE' : (viewMode === 'customer' ? 'BY_CUSTOMER_NAME' : (viewMode === 'period' ? 'BY_PERIOD_3_RECENT' : 'BY_ITEMS'));
+      var todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      var fileName = 'Order_Report_' + tabCode + '_' + todayStr + '.xlsx';
+      var sheetName = viewMode === 'planning' ? 'By_Planning_Code' : (viewMode === 'customer' ? 'By_Customer_Name' : (viewMode === 'period' ? 'By_Period_3_Recent' : 'By_Items'));
+
+      var ws = wb.addWorksheet(sheetName, { views: [{ state: 'frozen', ySplit: viewMode === 'period' ? 5 : 4 }] });
+
+      if (viewMode === 'period' && comp.periodData && comp.periodData.sections) {
+        // 3 Period Blocks Side-by-Side: [A-D] Period 1, [E] spacer, [F-I] Period 2, [J] spacer, [K-N] Period 3
+        var secs = comp.periodData.sections;
+        var pTotalCols = 14;
+        var colStarts = [1, 6, 11];
+        var secBgFills = ['FF1E40AF', 'FF047857', 'FF6D28D9'];
+        var secSubFills = ['FFDBEAFE', 'FFD1FAE5', 'FFEDE9FE'];
+        var secSubText = ['FF1E3A8A', 'FF065F46', 'FF5B21B6'];
+
+        var pTitleRow = ws.addRow(['YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY PERIOD)']);
+        ws.mergeCells(1, 1, 1, pTotalCols);
+        pTitleRow.height = 28;
+        pTitleRow.getCell(1).font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+        pTitleRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+        pTitleRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+        var pSubText = 'Exported: ' + new Date().toLocaleString() +
+          ' | Tab: BY_PERIOD' +
+          ' | Loss & Sample: ' + (salesOrderReportState.includeLossSample ? 'Included' : 'Excluded') +
+          ' | Model: ' + (salesOrderReportState.filters.modelCode || 'ALL') +
+          ' | Customer: ' + (salesOrderReportState.filters.customerName || 'ALL') +
+          ' | Total Ordered (3 Periods): ' + orFmtNum(comp.periodData.grandTotalQty) + ' PRS';
+        var pSubRow = ws.addRow([pSubText]);
+        ws.mergeCells(2, 1, 2, pTotalCols);
+        pSubRow.height = 18;
+        pSubRow.getCell(1).font = { name: 'Arial', size: 9.5, italic: true, color: { argb: 'FF475569' } };
+        pSubRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ws.addRow([]);
+
+        // Row 4: Period Group Banners
+        var banArr = new Array(pTotalCols).fill('');
+        secs.forEach(function(sec, i) {
+          var cs = colStarts[i];
+          banArr[cs - 1] = 'PERIOD ' + (i + 1) + ': ' + sec.periodDisplay + '  (' + orFmtNum(sec.totalQty) + ' PRS)';
+        });
+        var banRow = ws.addRow(banArr);
+        banRow.height = 24;
+        secs.forEach(function(sec, i) {
+          var cs = colStarts[i];
+          ws.mergeCells(4, cs, 4, cs + 3);
+          var c = banRow.getCell(cs);
+          c.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: secBgFills[i % 3] } };
+          c.alignment = { vertical: 'middle', horizontal: 'center' };
+        });
+
+        // Row 5: Column Headers for each of the 3 Period Blocks
+        var hdrArr = new Array(pTotalCols).fill('');
+        var colCustLbl = orTr('col_customer_name', 'Customer Name');
+        var colModelLbl = orTr('col_model_code', 'Model Code');
+        var colSubLbl = orTr('or_col_sub_orders', 'Sub-Orders');
+        var colTotLbl = orTr('or_col_total_ordered', 'Total Order');
+        secs.forEach(function(sec, i) {
+          var cs = colStarts[i];
+          hdrArr[cs - 1] = colCustLbl;
+          hdrArr[cs] = colModelLbl;
+          hdrArr[cs + 1] = colSubLbl;
+          hdrArr[cs + 2] = colTotLbl;
+        });
+        var pHdrRow = ws.addRow(hdrArr);
+        pHdrRow.height = 24;
+        secs.forEach(function(sec, i) {
+          var cs = colStarts[i];
+          for (var k = 0; k < 4; k++) {
+            var hc = pHdrRow.getCell(cs + k);
+            hc.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: secSubText[i % 3] } };
+            hc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: secSubFills[i % 3] } };
+            hc.alignment = { vertical: 'middle', horizontal: k >= 2 ? 'center' : 'left' };
+            hc.border = { top: { style: 'thin', color: { argb: 'FF94A3B8' } }, bottom: { style: 'medium', color: { argb: 'FF64748B' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+          }
+        });
+
+        // Data Rows aligned side-by-side
+        var maxRows = Math.max(1, secs[0].rows.length, secs[1].rows.length, secs[2].rows.length);
+        for (var rIdx = 0; rIdx < maxRows; rIdx++) {
+          var lineArr = new Array(pTotalCols).fill('');
+          secs.forEach(function(sec, i) {
+            var cs = colStarts[i];
+            var r = sec.rows[rIdx];
+            if (r) {
+              lineArr[cs - 1] = r.customerName;
+              lineArr[cs] = r.modelCode;
+              lineArr[cs + 1] = r.itemCount;
+              lineArr[cs + 2] = r.orderTotal;
+            }
+          });
+          var dRow = ws.addRow(lineArr);
+          dRow.height = 20;
+          var bg = (rIdx % 2 === 1) ? 'FFF8FAFC' : 'FFFFFFFF';
+          secs.forEach(function(sec, i) {
+            var cs = colStarts[i];
+            for (var k = 0; k < 4; k++) {
+              var cell = dRow.getCell(cs + k);
+              cell.font = { name: 'Arial', size: 9, color: { argb: 'FF0F172A' } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+              cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+              if (k === 2) {
+                cell.alignment = { horizontal: 'center' };
+                if (cell.value !== '') cell.numFmt = '#,##0';
+              } else if (k === 3) {
+                cell.alignment = { horizontal: 'right' };
+                if (cell.value !== '') {
+                  cell.numFmt = '#,##0';
+                  cell.font = { name: 'Arial', size: 9, bold: true, color: { argb: 'FF1D4ED8' } };
+                }
+              } else {
+                cell.alignment = { horizontal: 'left' };
+              }
+            }
+          });
+        }
+
+        // Subtotal Row for all 3 Period Blocks
+        var subArr = new Array(pTotalCols).fill('');
+        secs.forEach(function(sec, i) {
+          var cs = colStarts[i];
+          subArr[cs - 1] = 'SUBTOTAL ' + sec.periodDisplay;
+          subArr[cs + 1] = sec.orderCount;
+          subArr[cs + 2] = sec.totalQty;
+        });
+        var pSubTotRow = ws.addRow(subArr);
+        pSubTotRow.height = 23;
+        secs.forEach(function(sec, i) {
+          var cs = colStarts[i];
+          for (var k = 0; k < 4; k++) {
+            var sc = pSubTotRow.getCell(cs + k);
+            sc.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: secSubText[i % 3] } };
+            sc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: secSubFills[i % 3] } };
+            sc.border = { top: { style: 'thin', color: { argb: 'FF94A3B8' } }, bottom: { style: 'double', color: { argb: 'FF1E3A8A' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+            if (k === 2) { sc.numFmt = '#,##0'; sc.alignment = { horizontal: 'center' }; }
+            else if (k === 3) { sc.numFmt = '#,##0'; sc.alignment = { horizontal: 'right' }; }
+          }
+        });
+
+        ws.addRow([]);
+        var gRow = ws.addRow(['GRAND TOTAL (3 MOST RECENT PERIODS): ' + orFmtNum(comp.periodData.grandOrderCount) + ' Orders  |  ' + orFmtNum(comp.periodData.grandTotalQty) + ' PRS']);
+        ws.mergeCells(gRow.number, 1, gRow.number, pTotalCols);
+        gRow.height = 24;
+        gRow.getCell(1).font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        gRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+        gRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+        var colWidths = [22, 14, 12, 15, 3, 22, 14, 12, 15, 3, 22, 14, 12, 15];
+        ws.columns.forEach(function(col, idx) { col.width = colWidths[idx] || 14; });
+      } else {
+        var baseHeaders = [];
+        if (viewMode === 'items') {
+          baseHeaders = ['STT', 'Model Code', 'Pantone Code', 'Separator', 'Sub-Orders', 'Total Ordered (PRS)', '% Share'];
+        } else if (viewMode === 'planning') {
+          baseHeaders = ['STT', 'Planning Code', 'Customer Name', 'Model Code', 'Pantone Code', 'Separator', 'Fixed ETD', 'Order Type', 'Sub-Orders', 'Total Ordered (PRS)', '% Share'];
+        } else {
+          baseHeaders = ['STT', 'Customer Name', 'POs', 'Models', 'Pantones', 'Sub-Orders', 'Total Ordered (PRS)', '% Share'];
+        }
+
+        var fullHeaders = baseHeaders.slice();
+        sizes.forEach(function(s) { fullHeaders.push(s + '\n' + orGetSizeMm(s)); });
+        var colOffset = baseHeaders.length;
+        var totalCols = fullHeaders.length;
+
+        // Row 1: Title Banner
+        var titleLabel = viewMode === 'planning'
+          ? 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY PLANNING CODE)'
+          : (viewMode === 'customer'
+            ? 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY CUSTOMER NAME)'
+            : 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY ITEMS)');
+        var titleRow = ws.addRow([titleLabel]);
+        ws.mergeCells(1, 1, 1, totalCols);
+        titleRow.height = 28;
+        var tCell = titleRow.getCell(1);
+        tCell.font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+        tCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+        tCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        // Row 2: Subtitle / Filter summary
+        var subText = 'Exported: ' + new Date().toLocaleString() +
+          ' | Tab: ' + tabCode +
+          ' | Loss & Sample: ' + (salesOrderReportState.includeLossSample ? 'Included' : 'Excluded') +
+          ' | Model: ' + (salesOrderReportState.filters.modelCode || 'ALL') +
+          ' | Customer: ' + (salesOrderReportState.filters.customerName || 'ALL') +
+          ' | Groups: ' + rows.length +
+          ' | Total Ordered: ' + orFmtNum(comp.grandTotalQty) + ' PRS';
+        var subRow = ws.addRow([subText]);
+        ws.mergeCells(2, 1, 2, totalCols);
+        subRow.height = 18;
+        subRow.getCell(1).font = { name: 'Arial', size: 9.5, italic: true, color: { argb: 'FF475569' } };
+        subRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ws.addRow([]);
+
+        // Row 4: Table Header
+        var hRow = ws.addRow(fullHeaders);
+        hRow.height = 28;
+        hRow.eachCell(function(cell) {
+          cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E40AF' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF93C5FD' } },
+            left: { style: 'thin', color: { argb: 'FF93C5FD' } },
+            bottom: { style: 'medium', color: { argb: 'FF1E3A8A' } },
+            right: { style: 'thin', color: { argb: 'FF93C5FD' } }
+          };
+        });
+
+        var styleExcelDataRow = function(dRow, idx) {
+          dRow.height = 20;
+          var bg = (idx % 2 === 1) ? 'FFF8FAFC' : 'FFFFFFFF';
+          dRow.eachCell(function(cell, cIdx) {
+            cell.font = { name: 'Arial', size: 9, color: { argb: 'FF0F172A' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+            cell.border = {
+              top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+            };
+            if (cIdx === 1) {
+              cell.alignment = { horizontal: 'center' };
+            } else if (cIdx === colOffset - 1) {
+              cell.numFmt = '#,##0';
+              cell.alignment = { horizontal: 'right' };
+              cell.font = { name: 'Arial', size: 9, bold: true, color: { argb: 'FF1D4ED8' } };
+            } else if (cIdx === colOffset) {
+              cell.numFmt = '0.0%';
+              cell.alignment = { horizontal: 'center' };
+            } else if (cIdx > colOffset) {
+              cell.numFmt = '#,##0';
+              cell.alignment = { horizontal: 'right' };
+              if ((Number(cell.value) || 0) === 0) cell.font = { name: 'Arial', size: 9, color: { argb: 'FF94A3B8' } };
+            } else {
+              cell.alignment = { horizontal: 'left' };
+            }
+          });
+        };
+
+        rows.forEach(function(r, idx) {
+          var line = [];
+          if (viewMode === 'items') {
+            line = [idx + 1, r.modelCode, r.pantoneCode, r.separator, r.itemCount, r.orderTotal, (r.sharePct || 0) / 100];
+          } else if (viewMode === 'planning') {
+            line = [idx + 1, r.planningCode, r.customerName, r.modelCode, r.pantoneCode, r.separator, r.fixedETD, r.orderType, r.itemCount, r.orderTotal, (r.sharePct || 0) / 100];
+          } else {
+            line = [idx + 1, r.customerName, r.poCount, r.modelCount, r.pantoneCount, r.itemCount, r.orderTotal, (r.sharePct || 0) / 100];
+          }
+          sizes.forEach(function(s) { line.push((r.orderedBySize && r.orderedBySize[s]) || 0); });
+          styleExcelDataRow(ws.addRow(line), idx);
+        });
+
+        // Grand Total Row
+        var totLine = [];
+        for (var i = 0; i < colOffset - 2; i++) {
+          totLine.push(i === 1 ? ('GRAND TOTAL (' + rows.length + ')') : '');
+        }
+        totLine.push(comp.grandTotalQty, 1);
+        sizes.forEach(function(s) { totLine.push(comp.sizeTotals[s] || 0); });
+
+        var totRow = ws.addRow(totLine);
+        totRow.height = 24;
+        totRow.eachCell(function(cell, cIdx) {
+          cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FF1E3A8A' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF93C5FD' } },
+            left: { style: 'thin', color: { argb: 'FF93C5FD' } },
+            bottom: { style: 'double', color: { argb: 'FF1E3A8A' } },
+            right: { style: 'thin', color: { argb: 'FF93C5FD' } }
+          };
+          if (cIdx === colOffset - 1 || cIdx > colOffset) {
+            cell.numFmt = '#,##0';
+            cell.alignment = { horizontal: 'right' };
+          } else if (cIdx === colOffset) {
+            cell.numFmt = '0.0%';
+            cell.alignment = { horizontal: 'center' };
+          }
+        });
+
+        ws.columns.forEach(function(col, idx) {
+          if (idx === 0) col.width = 6;
+          else if (idx >= colOffset) col.width = 9;
+          else col.width = 18;
+        });
+      }
+
+      // Sheet 2: Underlying Order Details (Raw Filtered Lines)
+      var wsDetail = wb.addWorksheet('Order_Details', { views: [{ state: 'frozen', ySplit: 1 }] });
+      var detHeaders = ['STT', 'PO Number', 'Planning Code', 'Customer Name', 'Model Code', 'Pantone Code', 'Separator', 'Order Type', 'Division', 'Order Date', 'Fixed ETD', 'Period', 'Total Ordered'];
+      sizes.forEach(function(s) { detHeaders.push(s); });
+      var dhRow = wsDetail.addRow(detHeaders);
+      dhRow.height = 22;
+      dhRow.eachCell(function(cell) {
+        cell.font = { name: 'Arial', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      });
+      (comp.filteredItems || []).forEach(function(it, idx) {
+        var rArr = [idx + 1, it.poNumber, it.planningCode, it.customerName, it.modelCode, it.pantoneCode, it.separator, it.orderType, it.division, it.orderDate, it.fixedETD, it.period, it.orderTotal];
+        sizes.forEach(function(s) { rArr.push((it.orderedBySize && it.orderedBySize[s]) || 0); });
+        wsDetail.addRow(rArr);
+      });
+      wsDetail.columns.forEach(function(col, idx) {
+        col.width = idx === 0 ? 6 : (idx >= 13 ? 8 : 16);
+      });
+
+      wb.xlsx.writeBuffer().then(function(buffer) {
+        downloadSalesOrderExcelSafely(buffer, fileName, dlWin);
+        if (typeof showToast === 'function') showToast(orTr('or_msg_export_success', 'Xuất Excel thành công: ') + fileName);
+      }).catch(function(err) {
+        if (dlWin && !dlWin.closed) { try { dlWin.close(); } catch (e) {} }
+        if (typeof showToast === 'function') showToast('Excel error: ' + (err.message || err));
+      });
+    } catch (ex) {
+      if (dlWin && !dlWin.closed) { try { dlWin.close(); } catch (e) {} }
+      if (typeof showToast === 'function') showToast('Excel error: ' + (ex.message || ex));
+    }
+    });
+  });
+}
+
+function downloadSalesOrderExcelSafely(buffer, fileName, dlWin) {
+  var bytes = new Uint8Array(buffer);
+  var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  var objectUrl = window.URL.createObjectURL(blob);
+
+  try {
+    var a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = objectUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { try { a.remove(); } catch (e) {} }, 1000);
+  } catch (err) {}
+
+  setTimeout(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (e) {} }, 120000);
+
+  if (dlWin && !dlWin.closed) {
+    try {
+      var wDoc = dlWin.document;
+      var winBlob = new (dlWin.Blob || Blob)([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var winUrl = (dlWin.URL || window.URL).createObjectURL(winBlob);
+      var sp = wDoc.getElementById('sp'); if (sp) sp.style.display = 'none';
+      var tEl = wDoc.getElementById('t'); if (tEl) tEl.innerText = 'Excel Created Successfully!';
+      var sub = wDoc.getElementById('sub'); if (sub) sub.innerText = fileName;
+      var bArea = wDoc.getElementById('bArea'); if (bArea) bArea.style.display = 'block';
+      var bDl = wDoc.getElementById('bDl'); if (bDl) { bDl.href = winUrl; bDl.download = fileName; }
+      var wa = wDoc.createElement('a');
+      wa.href = winUrl; wa.download = fileName;
+      wDoc.body.appendChild(wa); wa.click();
+      setTimeout(function() { try { wa.remove(); dlWin.close(); } catch (e) {} }, 2600);
+    } catch (e) {}
+  }
+
+  var existing = document.getElementById('orDownloadModal');
+  if (existing) existing.remove();
+  var safeName = orEsc(fileName);
+  document.body.insertAdjacentHTML('beforeend',
+    '<div id="orDownloadModal" style="display:flex; position:fixed; z-index:99999; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); align-items:center; justify-content:center;">' +
+    '  <div style="background:#ffffff; border-radius:16px; width:90%; max-width:460px; padding:26px 28px; box-shadow:0 20px 45px rgba(0,0,0,0.3); text-align:center; border:1px solid #e2e8f0;">' +
+    '    <div style="width:54px; height:54px; border-radius:50%; background:#dcfce7; color:#16a34a; font-size:26px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px;"><i class="fa-solid fa-file-excel"></i></div>' +
+    '    <h3 style="margin:0 0 6px; font-size:17px; font-weight:800; color:#0f172a;">' + orEsc(orTr('or_excel_ready_title', 'Đã Tạo File Excel Thành Công!')) + '</h3>' +
+    '    <p style="margin:0 0 14px; font-size:12.5px; color:#475569; word-break:break-all;">File: <b style="color:#0284c7;">' + safeName + '</b></p>' +
+    '    <a href="' + objectUrl + '" download="' + safeName + '" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; font-size:13px; font-weight:700; border-radius:10px; text-decoration:none; background:#10b981; color:#ffffff; margin-bottom:12px;"><i class="fa-solid fa-download"></i> ' + orEsc(orTr('btn_download_excel', 'Tải File Excel (.xlsx)')) + '</a><br>' +
+    '    <button type="button" style="padding:6px 20px; font-size:12.5px; font-weight:700; border-radius:8px; cursor:pointer; background:#ffffff; color:#475569; border:1px solid #cbd5e1;" onclick="var m=document.getElementById(\'orDownloadModal\');if(m)m.remove();">' + orEsc(orTr('btn_close', 'Đóng')) + '</button>' +
+    '  </div></div>'
+  );
+}
+
+/* ============================================================
+   PRINT REPORT (A4 LANDSCAPE - PER ACTIVE TAB)
+   ============================================================ */
+function printSalesOrderReport() {
+  var initComp = salesOrderReportState.computed;
+  var initRows = (initComp && initComp.allGroupedRows) || [];
+  if (!initRows.length) {
+    if (typeof showToast === 'function') showToast(orTr('ob_no_data_print', 'Không có dữ liệu để in báo cáo.'));
+    return;
+  }
+
+  fetchAllSalesOrderRowsForActiveModel(function(comp) {
+    _executePrintSalesOrderReport(comp);
+  });
+}
+
+function _executePrintSalesOrderReport(comp) {
+  var rows = (comp && comp.allGroupedRows) || [];
+  if (!rows.length) return;
+
+  var viewMode = salesOrderReportState.viewMode || 'items';
+  var sizes = comp.visibleSizes || salesOrderReportState.standardSizes || OR_DEFAULT_SIZES;
+  var viewTitle = viewMode === 'planning'
+    ? orTr('or_print_title_planning', 'BÁO CÁO ĐƠN HÀNG THEO PLANNING CODE')
+    : (viewMode === 'customer'
+      ? orTr('or_print_title_customer', 'BÁO CÁO ĐƠN HÀNG THEO KHÁCH HÀNG (CUSTOMER NAME)')
+      : (viewMode === 'period'
+        ? orTr('or_print_title_period', 'BÁO CÁO ĐƠN HÀNG THEO KỲ (3 KỲ GẦN NHẤT)')
+        : orTr('or_print_title_items', 'BÁO CÁO ĐƠN HÀNG THEO MODEL - PANTONE - SEPARATOR')));
+
+  var now = new Date();
+  var printTime = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+  var contentHtml = '';
+  if (viewMode === 'period' && comp.periodData && comp.periodData.sections) {
+    var pCols = '';
+    var colCustH = orTr('col_customer_name', 'CUSTOMER NAME');
+    var colModelH = orTr('col_model_code', 'MODEL CODE');
+    var colSubH = orTr('or_col_sub_orders', 'SUB-ORDERS');
+    var colTotH = orTr('or_col_total_ordered', 'TOTAL ORDER');
+    var accColors = ['#1e40af', '#047857', '#6d28d9'];
+    var accSoft = ['#dbeafe', '#d1fae5', '#ede9fe'];
+
+    comp.periodData.sections.forEach(function(sec, sIdx) {
+      var rowsHtml = '';
+      if (!sec.rows || sec.rows.length === 0) {
+        rowsHtml = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:14px;">' + orEsc(orTr('or_msg_no_orders_in_period', 'No orders in this period.')) + '</td></tr>';
+      } else {
+        sec.rows.forEach(function(r, idx) {
+          rowsHtml += '<tr style="background:' + (idx % 2 === 0 ? '#ffffff' : '#f8fafc') + ';">' +
+            '<td><strong>' + orEsc(r.customerName) + '</strong></td>' +
+            '<td><strong>' + orEsc(r.modelCode) + '</strong></td>' +
+            '<td style="text-align:center;">' + orFmtNum(r.itemCount) + '</td>' +
+            '<td style="text-align:right; font-weight:bold; color:#1d4ed8;">' + orFmtNum(r.orderTotal) + '</td>' +
+          '</tr>';
+        });
+      }
+      pCols += '<div class="p-period-col">' +
+        '<div class="p-period-head" style="background:' + accColors[sIdx % 3] + ';">' +
+          '<span>' + orEsc(orTr('or_lbl_period_section', 'Period')) + ' ' + (sIdx + 1) + ': ' + orEsc(sec.periodDisplay) + '</span>' +
+          '<span>' + orFmtNum(sec.totalQty) + ' PRS</span>' +
+        '</div>' +
+        '<table><thead><tr>' +
+          '<th style="background:' + accSoft[sIdx % 3] + '; color:#0f172a;">' + orEsc(colCustH) + '</th>' +
+          '<th style="background:' + accSoft[sIdx % 3] + '; color:#0f172a;">' + orEsc(colModelH) + '</th>' +
+          '<th style="background:' + accSoft[sIdx % 3] + '; color:#0f172a; text-align:center;">' + orEsc(colSubH) + '</th>' +
+          '<th style="background:' + accSoft[sIdx % 3] + '; color:#0f172a; text-align:right;">' + orEsc(colTotH) + '</th>' +
+        '</tr></thead><tbody>' + rowsHtml + '</tbody><tfoot>' +
+          '<tr style="background:' + accSoft[sIdx % 3] + '; font-weight:bold;">' +
+            '<td colspan="2">SUBTOTAL ' + orEsc(sec.periodDisplay) + '</td>' +
+            '<td style="text-align:center;">' + orFmtNum(sec.orderCount) + '</td>' +
+            '<td style="text-align:right;">' + orFmtNum(sec.totalQty) + '</td>' +
+          '</tr>' +
+        '</tfoot></table>' +
+      '</div>';
+    });
+
+    contentHtml = '<div class="p-period-grid">' + pCols + '</div>' +
+      '<div class="p-period-grand">' +
+        '<span>' + orEsc(orTr('or_lbl_three_period_total', 'TOTAL (3 MOST RECENT PERIODS)')) + ' (' + comp.periodData.sections.map(function(s) { return s.periodDisplay; }).join(' / ') + ')</span>' +
+        '<span>' + orFmtNum(comp.periodData.grandOrderCount) + ' Orders &bull; ' + orFmtNum(comp.periodData.grandTotalQty) + ' PRS</span>' +
+      '</div>';
+  } else {
+    var headCols = '<th style="width:24px;">STT</th>';
+    var metaSpan = 0;
+    if (viewMode === 'items') {
+      headCols += '<th>Model Code</th><th>Pantone Code</th><th>Sep</th><th>Orders</th><th>Total (PRS)</th><th>%</th>';
+      metaSpan = 5;
+    } else if (viewMode === 'planning') {
+      headCols += '<th>Planning Code</th><th>Customer</th><th>Model</th><th>Pantone</th><th>Sep</th><th>Fixed ETD</th><th>Type</th><th>Orders</th><th>Total (PRS)</th><th>%</th>';
+      metaSpan = 9;
+    } else {
+      headCols += '<th>Customer Name</th><th>POs</th><th>Models</th><th>Pantones</th><th>Orders</th><th>Total (PRS)</th><th>%</th>';
+      metaSpan = 6;
+    }
+    sizes.forEach(function(s) {
+      headCols += '<th style="text-align:center;">' + s + '<br><span style="font-size:6.5px; color:#cbd5e1;">' + orGetSizeMm(s) + '</span></th>';
+    });
+
+    var bodyRows = '';
+    rows.forEach(function(r, idx) {
+      bodyRows += '<tr style="background:' + (idx % 2 === 0 ? '#ffffff' : '#f8fafc') + ';">';
+      bodyRows += '<td style="text-align:center;">' + (idx + 1) + '</td>';
+      if (viewMode === 'items') {
+        bodyRows += '<td><strong>' + orEsc(r.modelCode) + '</strong></td>';
+        bodyRows += '<td>' + orEsc(r.pantoneCode) + '</td>';
+        bodyRows += '<td style="text-align:center;">' + orEsc(r.separator || '-') + '</td>';
+        bodyRows += '<td style="text-align:center;">' + r.itemCount + '</td>';
+      } else if (viewMode === 'planning') {
+        bodyRows += '<td><strong>' + orEsc(r.planningCode) + '</strong></td>';
+        bodyRows += '<td>' + orEsc(r.customerName) + '</td>';
+        bodyRows += '<td><strong>' + orEsc(r.modelCode) + '</strong></td>';
+        bodyRows += '<td>' + orEsc(r.pantoneCode) + '</td>';
+        bodyRows += '<td style="text-align:center;">' + orEsc(r.separator || '-') + '</td>';
+        bodyRows += '<td style="text-align:center;">' + orEsc(r.fixedETD) + '</td>';
+        bodyRows += '<td style="text-align:center;">' + orEsc(r.orderType) + '</td>';
+        bodyRows += '<td style="text-align:center;">' + r.itemCount + '</td>';
+      } else {
+        bodyRows += '<td><strong>' + orEsc(r.customerName) + '</strong></td>';
+        bodyRows += '<td style="text-align:center;">' + r.poCount + '</td>';
+        bodyRows += '<td style="text-align:center;">' + r.modelCount + '</td>';
+        bodyRows += '<td style="text-align:center;">' + r.pantoneCount + '</td>';
+        bodyRows += '<td style="text-align:center;">' + r.itemCount + '</td>';
+      }
+      bodyRows += '<td style="text-align:right; font-weight:bold; color:#1d4ed8;">' + orFmtNum(r.orderTotal) + '</td>';
+      bodyRows += '<td style="text-align:center;">' + (r.sharePct || 0) + '%</td>';
+      sizes.forEach(function(s) {
+        var v = (r.orderedBySize && r.orderedBySize[s]) || 0;
+        bodyRows += '<td style="text-align:right; color:' + (v > 0 ? '#0f172a' : '#94a3b8') + ';">' + (v > 0 ? orFmtNum(v) : '-') + '</td>';
+      });
+      bodyRows += '</tr>';
+    });
+
+    var footRow = '<tr style="background:#dbeafe; font-weight:bold; color:#1e3a8a;">';
+    footRow += '<td colspan="' + metaSpan + '" style="text-align:right; padding-right:8px;">GRAND TOTAL (' + rows.length + ' groups / ' + comp.filteredItems.length + ' orders)</td>';
+    footRow += '<td style="text-align:right;">' + orFmtNum(comp.grandTotalQty) + '</td>';
+    footRow += '<td style="text-align:center;">100%</td>';
+    sizes.forEach(function(s) {
+      var sv = comp.sizeTotals[s] || 0;
+      footRow += '<td style="text-align:right;">' + (sv > 0 ? orFmtNum(sv) : '-') + '</td>';
+    });
+    footRow += '</tr>';
+
+    contentHtml = '<table><thead><tr>' + headCols + '</tr></thead><tbody>' + bodyRows + '</tbody><tfoot>' + footRow + '</tfoot></table>';
+  }
+
+  var printHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + orEsc(viewTitle) + '</title><style>' +
+    '@page { size: A4 landscape; margin: 8mm; }' +
+    'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 8.5px; }' +
+    '.p-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1e3a8a; padding-bottom: 6px; margin-bottom: 8px; }' +
+    '.p-comp { font-size: 11px; font-weight: 800; color: #1e3a8a; }' +
+    '.p-title { font-size: 14px; font-weight: 900; color: #0f172a; text-align: center; }' +
+    '.p-meta { font-size: 8.5px; color: #475569; margin-bottom: 8px; display: flex; justify-content: space-between; }' +
+    'table { width: 100%; border-collapse: collapse; font-size: 7.5px; }' +
+    'th { background: #1e3a8a; color: #ffffff; border: 1px solid #94a3b8; padding: 4px 3px; text-align: left; }' +
+    'td { border: 1px solid #cbd5e1; padding: 3px 4px; white-space: nowrap; }' +
+    '.p-period-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start; }' +
+    '.p-period-col { border: 1px solid #94a3b8; border-radius: 6px; overflow: hidden; }' +
+    '.p-period-head { display: flex; justify-content: space-between; color: #ffffff; font-weight: 800; font-size: 9px; padding: 5px 8px; }' +
+    '.p-period-grand { margin-top: 10px; background: #1e3a8a; color: #ffffff; font-weight: 800; font-size: 9.5px; padding: 6px 10px; border-radius: 5px; display: flex; justify-content: space-between; }' +
+    '.p-sign { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; text-align: center; font-size: 9px; font-weight: 700; }' +
+    '.p-sign-box { height: 48px; }' +
+    '</style></head><body>' +
+    '<div class="p-head"><div class="p-comp">YUSUNG ADVANCED TECH CO., LTD</div><div class="p-title">' + orEsc(viewTitle) + '</div><div style="font-size:8px; color:#475569;">Printed: ' + printTime + '</div></div>' +
+    '<div class="p-meta"><span>Model: <b>' + orEsc(salesOrderReportState.filters.modelCode || 'ALL') + '</b> | Customer: <b>' + orEsc(salesOrderReportState.filters.customerName || 'ALL') + '</b> | Loss &amp; Sample: <b>' + (salesOrderReportState.includeLossSample ? 'Included' : 'Excluded') + '</b> | Order Type: <b>' + orEsc(salesOrderReportState.filters.orderType || salesOrderReportState.filters.orderTypePill || 'ALL') + '</b></span><span>Total Ordered: <b>' + orFmtNum(comp.grandTotalQty) + ' PRS</b></span></div>' +
+    contentHtml +
+    '<div class="p-sign"><div>Prepared By<div class="p-sign-box"></div></div><div>Checked By<div class="p-sign-box"></div></div><div>Approved By<div class="p-sign-box"></div></div></div>' +
+    '</body></html>';
+
+  var iframe = document.getElementById('orPrintIframe');
+  if (!iframe) return;
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(printHtml);
+  iframe.contentDocument.close();
+  setTimeout(function() {
+    try {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch (e) {
+      window.print();
+    }
+  }, 250);
+}
+
+/* ============================================================
+   LANGUAGE SWITCH LISTENER
+   ============================================================ */
+window.addEventListener('erpLanguageChanged', function() {
+  var active = document.querySelector('.nav a[data-page="order-report"].active');
+  var page = document.getElementById('salesOrderReportPage');
+  if (active && page) {
+    if (typeof setText === 'function') {
+      setText('pageTitle', orTr('or_page_title', 'Báo Cáo Đơn Hàng (Order Report)'));
+    }
+    if (typeof applyTranslations === 'function') {
+      applyTranslations(page);
+    }
+    if (salesOrderReportState.hasLoadedData && salesOrderReportState.computed) {
+      var comp = salesOrderReportState.computed;
+      renderSalesOrderModelTabsFromServer(salesOrderReportState.lastAllModelTabs || salesOrderReportState.modelTabs || []);
+      renderSalesOrderTable();
+      renderSalesOrderPagination();
+      if (salesOrderReportState.showAnalytics) {
+        renderSalesOrderAnalytics(comp.filteredItems, comp.grandTotalQty, comp.sizeTotals, salesOrderReportState.standardSizes || OR_DEFAULT_SIZES, comp.analytics);
+      }
+    } else {
+      showSalesOrderReportInitialPrompt();
+    }
+  }
+});
+</script>
