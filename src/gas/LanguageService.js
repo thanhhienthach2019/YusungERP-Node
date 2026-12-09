@@ -76,6 +76,8 @@ function getDefaultTranslationDictionary_() {
     { key: "or_tab_items", vi: "By Items", ko: "품목별 (By Items)", zh: "按项目 (By Items)", en: "By Items" },
     { key: "or_tab_planning", vi: "By Planning Code", ko: "플래닝별 (Planning)", zh: "按计划码 (Planning)", en: "By Planning Code" },
     { key: "or_tab_customer", vi: "By Customer Name", ko: "고객사별 (Customer)", zh: "按客户 (Customer)", en: "By Customer Name" },
+    { key: "or_tab_model", vi: "By Model", ko: "모델별 (Model)", zh: "按款号 (Model)", en: "By Model" },
+    { key: "or_print_title_model", vi: "BÁO CÁO ĐƠN HÀNG THEO MODEL CODE", ko: "모델별 주문 보고서 (MODEL CODE)", zh: "按款号订单报表 (MODEL CODE)", en: "ORDER REPORT BY MODEL CODE" },
     { key: "or_tab_period", vi: "By Period", ko: "기간별", zh: "按周期", en: "By Period" },
     { key: "or_chk_loss_sample", vi: "Loss & Sample", ko: "Loss & Sample", zh: "Loss & Sample", en: "Loss & Sample" },
     { key: "or_lbl_period_section", vi: "Kỳ", ko: "기간", zh: "周期", en: "Period" },

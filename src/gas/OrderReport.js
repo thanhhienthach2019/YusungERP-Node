@@ -1907,6 +1907,8 @@ function getSalesOrderReportData(sessionToken, options) {
         key = (String(it.planningCode || '').trim() || '(NO PLANNING CODE)').toUpperCase();
       } else if (viewMode === 'customer') {
         key = (String(it.customerName || '').trim() || '(NO CUSTOMER)').toUpperCase();
+      } else if (viewMode === 'model') {
+        key = (String(it.modelCode || '').trim() || '(NO MODEL)').toUpperCase();
       } else {
         const m = String(it.modelCode || '').trim().toUpperCase() || 'NO_MODEL';
         const p = String(it.pantoneCode || '').trim().toUpperCase() || 'NO_PANTONE';
@@ -1918,7 +1920,7 @@ function getSalesOrderReportData(sessionToken, options) {
         STANDARD_SIZES.forEach(function(sz) { szObj[sz] = 0; });
         groupMap.set(key, {
           groupId: viewMode + '_' + encodeURIComponent(key),
-          modelCode: viewMode === 'items' ? (it.modelCode || '-') : '',
+          modelCode: (viewMode === 'items' || viewMode === 'model') ? (it.modelCode || (viewMode === 'model' ? '(No Model)' : '-')) : '',
           pantoneCode: viewMode === 'items' ? (it.pantoneCode || '-') : '',
           separator: viewMode === 'items' ? (it.separator || '-') : '',
           planningCode: viewMode === 'planning' ? (it.planningCode || '(No Planning Code)') : '',
@@ -1964,8 +1966,10 @@ function getSalesOrderReportData(sessionToken, options) {
       const typeArr = sortNat(g.orderTypeSet);
 
       if (viewMode !== 'customer') g.customerName = custArr.join(', ') || '-';
-      if (viewMode !== 'items') {
+      if (viewMode !== 'items' && viewMode !== 'model') {
         g.modelCode = modArr.join(', ') || '-';
+      }
+      if (viewMode !== 'items') {
         g.pantoneCode = panArr.join(', ') || '-';
         g.separator = sepArr.join(', ') || '-';
       }

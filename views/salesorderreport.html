@@ -1685,10 +1685,13 @@ function renderSalesOrderReportPage() {
       <!-- 2. Main Toolbar -->
       <div class="or-toolbar">
         <div class="or-toolbar-left">
-          <!-- 4 Perspective Tabs -->
+          <!-- 5 Perspective Tabs -->
           <div class="or-segmented-control">
             <button type="button" class="or-segment-btn ${salesOrderReportState.viewMode === 'items' ? 'active' : ''}" data-view="items" onclick="switchSalesOrderReportView('items')">
               <i class="fa-solid fa-layer-group"></i> <span data-i18n="or_tab_items">By Items</span>
+            </button>
+            <button type="button" class="or-segment-btn ${salesOrderReportState.viewMode === 'model' ? 'active' : ''}" data-view="model" onclick="switchSalesOrderReportView('model')">
+              <i class="fa-solid fa-shoe-prints"></i> <span data-i18n="or_tab_model">By Model</span>
             </button>
             <button type="button" class="or-segment-btn ${salesOrderReportState.viewMode === 'planning' ? 'active' : ''}" data-view="planning" onclick="switchSalesOrderReportView('planning')">
               <i class="fa-solid fa-diagram-project"></i> <span data-i18n="or_tab_planning">By Planning Code</span>
@@ -2865,6 +2868,14 @@ function renderSalesOrderTable() {
     thHtml += '<th class="or-th-total">' + orEsc(orTr('or_col_total_ordered', 'TOTAL ORDERED')) + '</th>';
     thHtml += '<th>' + orEsc(orTr('or_col_share_pct', '% SHARE')) + '</th>';
     fixedColCount = 11;
+  } else if (viewMode === 'model') {
+    thHtml += '<th class="or-sticky-col-2">' + orEsc(orTr('col_model_code', 'MODEL CODE')) + '</th>';
+    thHtml += '<th style="text-align:center;">POs</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('or_col_pantones_cnt', 'PANTONES')) + '</th>';
+    thHtml += '<th style="text-align:center;">' + orEsc(orTr('or_col_sub_orders', 'SUB-ORDERS')) + '</th>';
+    thHtml += '<th class="or-th-total">' + orEsc(orTr('or_col_total_ordered', 'TOTAL ORDERED')) + '</th>';
+    thHtml += '<th>' + orEsc(orTr('or_col_share_pct', '% SHARE')) + '</th>';
+    fixedColCount = 7;
   } else {
     // 'customer'
     thHtml += '<th class="or-sticky-col-2">' + orEsc(orTr('col_customer_name', 'CUSTOMER NAME')) + '</th>';
@@ -2912,6 +2923,13 @@ function renderSalesOrderTable() {
       tbHtml += '<td style="text-align:center;">' + orEsc(r.separator || '-') + '</td>';
       tbHtml += '<td style="text-align:center;">' + orEsc(r.fixedETD) + '</td>';
       tbHtml += '<td style="text-align:center;"><span class="or-type-badge ' + otClass + '">' + orEsc(r.orderType) + '</span></td>';
+      tbHtml += '<td style="text-align:center;"><span class="or-sub-badge">' + r.itemCount + ' ' + orEsc(orderWord) + '</span></td>';
+      tbHtml += '<td class="or-td-total">' + orFmtNum(r.orderTotal) + '</td>';
+      tbHtml += shareCell;
+    } else if (viewMode === 'model') {
+      tbHtml += '<td class="or-sticky-col-2"><strong><i class="fa-solid fa-shoe-prints" style="color:#3b82f6; margin-right:6px;"></i>' + orEsc(r.modelCode) + '</strong></td>';
+      tbHtml += '<td style="text-align:center; font-weight:700;">' + orFmtNum(r.poCount) + '</td>';
+      tbHtml += '<td style="text-align:center; font-weight:700;">' + orFmtNum(r.pantoneCount) + '</td>';
       tbHtml += '<td style="text-align:center;"><span class="or-sub-badge">' + r.itemCount + ' ' + orEsc(orderWord) + '</span></td>';
       tbHtml += '<td class="or-td-total">' + orFmtNum(r.orderTotal) + '</td>';
       tbHtml += shareCell;
@@ -3446,10 +3464,10 @@ function exportSalesOrderReportExcel() {
 
       var viewMode = salesOrderReportState.viewMode || 'items';
       var sizes = comp.visibleSizes || salesOrderReportState.standardSizes || OR_DEFAULT_SIZES;
-      var tabCode = viewMode === 'planning' ? 'BY_PLANNING_CODE' : (viewMode === 'customer' ? 'BY_CUSTOMER_NAME' : (viewMode === 'period' ? 'BY_PERIOD_3_RECENT' : 'BY_ITEMS'));
+      var tabCode = viewMode === 'model' ? 'BY_MODEL' : (viewMode === 'planning' ? 'BY_PLANNING_CODE' : (viewMode === 'customer' ? 'BY_CUSTOMER_NAME' : (viewMode === 'period' ? 'BY_PERIOD_3_RECENT' : 'BY_ITEMS')));
       var todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       var fileName = 'Order_Report_' + tabCode + '_' + todayStr + '.xlsx';
-      var sheetName = viewMode === 'planning' ? 'By_Planning_Code' : (viewMode === 'customer' ? 'By_Customer_Name' : (viewMode === 'period' ? 'By_Period_3_Recent' : 'By_Items'));
+      var sheetName = viewMode === 'model' ? 'By_Model' : (viewMode === 'planning' ? 'By_Planning_Code' : (viewMode === 'customer' ? 'By_Customer_Name' : (viewMode === 'period' ? 'By_Period_3_Recent' : 'By_Items')));
 
       var ws = wb.addWorksheet(sheetName, { views: [{ state: 'frozen', ySplit: viewMode === 'period' ? 5 : 4 }] });
 
@@ -3602,6 +3620,8 @@ function exportSalesOrderReportExcel() {
         var baseHeaders = [];
         if (viewMode === 'items') {
           baseHeaders = ['STT', 'Model Code', 'Pantone Code', 'Separator', 'Sub-Orders', 'Total Ordered (PRS)', '% Share'];
+        } else if (viewMode === 'model') {
+          baseHeaders = ['STT', 'Model Code', 'POs', 'Pantones', 'Sub-Orders', 'Total Ordered (PRS)', '% Share'];
         } else if (viewMode === 'planning') {
           baseHeaders = ['STT', 'Planning Code', 'Customer Name', 'Model Code', 'Pantone Code', 'Separator', 'Fixed ETD', 'Order Type', 'Sub-Orders', 'Total Ordered (PRS)', '% Share'];
         } else {
@@ -3614,11 +3634,13 @@ function exportSalesOrderReportExcel() {
         var totalCols = fullHeaders.length;
 
         // Row 1: Title Banner
-        var titleLabel = viewMode === 'planning'
-          ? 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY PLANNING CODE)'
-          : (viewMode === 'customer'
-            ? 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY CUSTOMER NAME)'
-            : 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY ITEMS)');
+        var titleLabel = viewMode === 'model'
+          ? 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY MODEL)'
+          : (viewMode === 'planning'
+            ? 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY PLANNING CODE)'
+            : (viewMode === 'customer'
+              ? 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY CUSTOMER NAME)'
+              : 'YUSUNG ADVANCED TECH CO., LTD - ORDER REPORT (BY ITEMS)'));
         var titleRow = ws.addRow([titleLabel]);
         ws.mergeCells(1, 1, 1, totalCols);
         titleRow.height = 28;
@@ -3693,6 +3715,8 @@ function exportSalesOrderReportExcel() {
           var line = [];
           if (viewMode === 'items') {
             line = [idx + 1, r.modelCode, r.pantoneCode, r.separator, r.itemCount, r.orderTotal, (r.sharePct || 0) / 100];
+          } else if (viewMode === 'model') {
+            line = [idx + 1, r.modelCode, r.poCount, r.pantoneCount, r.itemCount, r.orderTotal, (r.sharePct || 0) / 100];
           } else if (viewMode === 'planning') {
             line = [idx + 1, r.planningCode, r.customerName, r.modelCode, r.pantoneCode, r.separator, r.fixedETD, r.orderType, r.itemCount, r.orderTotal, (r.sharePct || 0) / 100];
           } else {
@@ -3843,13 +3867,15 @@ function _executePrintSalesOrderReport(comp) {
 
   var viewMode = salesOrderReportState.viewMode || 'items';
   var sizes = comp.visibleSizes || salesOrderReportState.standardSizes || OR_DEFAULT_SIZES;
-  var viewTitle = viewMode === 'planning'
-    ? orTr('or_print_title_planning', 'BÁO CÁO ĐƠN HÀNG THEO PLANNING CODE')
-    : (viewMode === 'customer'
-      ? orTr('or_print_title_customer', 'BÁO CÁO ĐƠN HÀNG THEO KHÁCH HÀNG (CUSTOMER NAME)')
-      : (viewMode === 'period'
-        ? orTr('or_print_title_period', 'BÁO CÁO ĐƠN HÀNG THEO KỲ (3 KỲ GẦN NHẤT)')
-        : orTr('or_print_title_items', 'BÁO CÁO ĐƠN HÀNG THEO MODEL - PANTONE - SEPARATOR')));
+  var viewTitle = viewMode === 'model'
+    ? orTr('or_print_title_model', 'BÁO CÁO ĐƠN HÀNG THEO MODEL CODE')
+    : (viewMode === 'planning'
+      ? orTr('or_print_title_planning', 'BÁO CÁO ĐƠN HÀNG THEO PLANNING CODE')
+      : (viewMode === 'customer'
+        ? orTr('or_print_title_customer', 'BÁO CÁO ĐƠN HÀNG THEO KHÁCH HÀNG (CUSTOMER NAME)')
+        : (viewMode === 'period'
+          ? orTr('or_print_title_period', 'BÁO CÁO ĐƠN HÀNG THEO KỲ (3 KỲ GẦN NHẤT)')
+          : orTr('or_print_title_items', 'BÁO CÁO ĐƠN HÀNG THEO MODEL - PANTONE - SEPARATOR'))));
 
   var now = new Date();
   var printTime = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -3909,6 +3935,9 @@ function _executePrintSalesOrderReport(comp) {
     if (viewMode === 'items') {
       headCols += '<th>Model Code</th><th>Pantone Code</th><th>Sep</th><th>Orders</th><th>Total (PRS)</th><th>%</th>';
       metaSpan = 5;
+    } else if (viewMode === 'model') {
+      headCols += '<th>Model Code</th><th>POs</th><th>Pantones</th><th>Orders</th><th>Total (PRS)</th><th>%</th>';
+      metaSpan = 5;
     } else if (viewMode === 'planning') {
       headCols += '<th>Planning Code</th><th>Customer</th><th>Model</th><th>Pantone</th><th>Sep</th><th>Fixed ETD</th><th>Type</th><th>Orders</th><th>Total (PRS)</th><th>%</th>';
       metaSpan = 9;
@@ -3928,6 +3957,11 @@ function _executePrintSalesOrderReport(comp) {
         bodyRows += '<td><strong>' + orEsc(r.modelCode) + '</strong></td>';
         bodyRows += '<td>' + orEsc(r.pantoneCode) + '</td>';
         bodyRows += '<td style="text-align:center;">' + orEsc(r.separator || '-') + '</td>';
+        bodyRows += '<td style="text-align:center;">' + r.itemCount + '</td>';
+      } else if (viewMode === 'model') {
+        bodyRows += '<td><strong>' + orEsc(r.modelCode) + '</strong></td>';
+        bodyRows += '<td style="text-align:center;">' + r.poCount + '</td>';
+        bodyRows += '<td style="text-align:center;">' + r.pantoneCount + '</td>';
         bodyRows += '<td style="text-align:center;">' + r.itemCount + '</td>';
       } else if (viewMode === 'planning') {
         bodyRows += '<td><strong>' + orEsc(r.planningCode) + '</strong></td>';
