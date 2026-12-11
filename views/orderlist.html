@@ -1667,7 +1667,10 @@ function bindOrderTableEvents() {
     // Combo
     var combo = event.target.closest('.ol-combo');
     if (combo) {
-      validateOrderComboInput(combo);
+      var isComboOk = validateOrderComboInput(combo);
+      if (isComboOk) {
+        validateRequiredCell(combo.closest('.ol-cell'));
+      }
       var sheetRow = combo.dataset.sheetRow;
       var newRow = combo.dataset.newRow;
       var col = Number(combo.dataset.col);
@@ -1744,6 +1747,15 @@ function bindOrderTableEvents() {
     // Normal cell
     var cell = event.target.closest('.ol-cell');
     if (!cell) return;
+
+    var headerAtCol = orderListState.headers[col];
+    if (String(headerAtCol || '').trim().toUpperCase() === 'PERIOD') {
+      if (validateOrderPeriodCell(cell)) {
+        validateRequiredCell(cell);
+      }
+    } else if (!isOrderSizeColumn(headerAtCol, col)) {
+      validateRequiredCell(cell);
+    }
 
     var sheetRow = cell.dataset.sheetRow;
     var newRow = cell.dataset.newRow;
@@ -2485,6 +2497,7 @@ function addOrderListRow() {
   if (orderListState.selectedRows && typeof orderListState.selectedRows.clear === 'function') orderListState.selectedRows.clear();
   orderListState.newRows.push(row);
   renderOrderTable();
+  validateAllRows();
   setTimeout(function() {
     var container = document.getElementById('orderTableContainer');
     if (container) container.scrollTop = container.scrollHeight;
@@ -2494,6 +2507,9 @@ function addOrderListRow() {
 function removeNewOrderRow(index) {
   orderListState.newRows.splice(index, 1);
   renderOrderTable();
+  if (orderListState.newRows.length > 0) {
+    validateAllRows();
+  }
 }
 
 // Toggle hiển thị filter bar
@@ -3234,6 +3250,7 @@ function handleOrderExcelPaste(event) {
   } else {
     updateOrderSummaryFooter();
   }
+  validateAllRows();
 }
 /* ============================================================
    VALIDATE ALL ROWS (cả existing và new)
