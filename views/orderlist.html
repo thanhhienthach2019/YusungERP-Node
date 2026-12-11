@@ -3070,6 +3070,7 @@ function handleOrderExcelPaste(event) {
       if (nRow !== undefined && orderListState.newRows[Number(nRow)]) {
         orderListState.newRows[Number(nRow)][sCol] = target.innerText;
       }
+      validateAllRows();
       return;
     }
 
@@ -3104,6 +3105,7 @@ function handleOrderExcelPaste(event) {
           updateOrderFixedETD(newObj, trEl);
         }
       }
+      validateAllRows();
       return;
     }
 
@@ -3190,6 +3192,7 @@ function handleOrderExcelPaste(event) {
     });
 
     renderOrderTable();
+    validateAllRows();
     setTimeout(function() {
       var newRowIndex2 = firstNewRowIndex + matrix.length - 1;
       var finalVisualCell = cells[Math.min(startVisualColIndex + matrix[matrix.length - 1].length - 1, cells.length - 1)];
