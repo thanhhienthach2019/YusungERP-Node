@@ -1935,20 +1935,110 @@ function isOrderDatePickerHeader(header) {
   return h === 'FIXED ETD';
 }
 
+function excelSerialToYmd_(serial) {
+  var num = Number(serial);
+  if (!isFinite(num) || num < 20000 || num > 100000) return '';
+  var utcMs = Date.UTC(1899, 11, 30) + Math.floor(num) * 86400000;
+  var d = new Date(utcMs);
+  if (isNaN(d.getTime())) return '';
+  return d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCDate()).padStart(2, '0');
+}
+
+function extractDatesFromClipboardHtml_(htmlStr, plainMatrix) {
+  if (!htmlStr || typeof DOMParser === 'undefined') return plainMatrix;
+  try {
+    var doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+    var trs = doc.querySelectorAll('table tr');
+    if (!trs || !trs.length) return plainMatrix;
+    var out = plainMatrix.map(function(r) { return r.slice(); });
+    for (var r = 0; r < out.length && r < trs.length; r++) {
+      var tds = trs[r].querySelectorAll('td, th');
+      for (var c = 0; c < out[r].length && c < tds.length; c++) {
+        var plainCell = String(out[r][c] || '').trim();
+        // Only override short date text (e.g. 01/20, 20/01, 1/20) where year was hidden by sheet formatting
+        if (!/^\d{1,2}[\/-]\d{1,2}$/.test(plainCell)) continue;
+        var td = tds[c];
+        var sheetsVal = td.getAttribute('data-sheets-value');
+        if (sheetsVal) {
+          try {
+            var parsed = JSON.parse(sheetsVal);
+            if (parsed && parsed['3'] !== undefined) {
+              var ymd = excelSerialToYmd_(parsed['3']);
+              if (ymd) { out[r][c] = ymd; continue; }
+            }
+          } catch (_e) {}
+        }
+        var xNum = td.getAttribute('x:num');
+        if (xNum !== null && xNum !== '') {
+          var ymd2 = excelSerialToYmd_(xNum);
+          if (ymd2) { out[r][c] = ymd2; }
+        }
+      }
+    }
+    return out;
+  } catch (_err) {
+    return plainMatrix;
+  }
+}
+
 function normalizeOrderDateForInput(value) {
   if (!value) return '';
   var text = String(value).trim();
   if (/^\d{4}\/\d{2}\/\d{2}$/.test(text)) return text;
   if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text.replace(/-/g, '/');
-  var matchDMY = text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (matchDMY) return matchDMY[3] + '/' + matchDMY[2] + '/' + matchDMY[1];
-  var matchShort = text.match(/^(\d{1,2})\/(\d{1,2})$/);
+
+  // YYYY/M/D or YYYY-M-D or YYYY.M.D
+  var matchYMD = text.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+  if (matchYMD) {
+    return matchYMD[1] + '/' + matchYMD[2].padStart(2, '0') + '/' + matchYMD[3].padStart(2, '0');
+  }
+
+  // DD/MM/YYYY or MM/DD/YYYY (supports 1 or 2 digit day/month)
+  var matchFull = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if (matchFull) {
+    var p1 = parseInt(matchFull[1], 10);
+    var p2 = parseInt(matchFull[2], 10);
+    var yr = matchFull[3];
+    var mm, dd;
+    if (p1 > 12 && p2 <= 12) {
+      dd = String(p1).padStart(2, '0');
+      mm = String(p2).padStart(2, '0');
+    } else if (p2 > 12 && p1 <= 12) {
+      mm = String(p1).padStart(2, '0');
+      dd = String(p2).padStart(2, '0');
+    } else {
+      dd = String(p1).padStart(2, '0');
+      mm = String(p2).padStart(2, '0');
+    }
+    return yr + '/' + mm + '/' + dd;
+  }
+
+  // Short date without year: MM/DD or DD/MM
+  var matchShort = text.match(/^(\d{1,2})[\/-](\d{1,2})$/);
   if (matchShort) {
-    var month = matchShort[1].padStart(2, '0');
-    var day = matchShort[2].padStart(2, '0');
-    var year = new Date().getFullYear();
-    var dateObj = new Date(year, month - 1, day);
-    if (!isNaN(dateObj.getTime())) return year + '/' + month + '/' + day;
+    var s1 = parseInt(matchShort[1], 10);
+    var s2 = parseInt(matchShort[2], 10);
+    var mNum, dNum;
+    if (s1 > 12 && s2 <= 12) {
+      dNum = s1;
+      mNum = s2;
+    } else {
+      mNum = s1;
+      dNum = s2;
+    }
+    var now = new Date();
+    var year = now.getFullYear();
+    var curMonth = now.getMonth() + 1;
+    // Handle year-end rollover (e.g. pasting 01/20 in Dec -> next year 2027)
+    if (mNum < curMonth - 5) {
+      year += 1;
+    }
+    var month = String(mNum).padStart(2, '0');
+    var day = String(dNum).padStart(2, '0');
+    var dateObj = new Date(year, mNum - 1, dNum);
+    if (!isNaN(dateObj.getTime()) && dateObj.getMonth() === (mNum - 1) && dateObj.getDate() === dNum) {
+      return year + '/' + month + '/' + day;
+    }
   }
   return text;
 }
@@ -2950,6 +3040,10 @@ function handleOrderExcelPaste(event) {
   var matrix = rawLines.map(function(row) {
     return row.split('\t');
   });
+  var htmlData = clipboard.getData('text/html');
+  if (htmlData) {
+    matrix = extractDatesFromClipboardHtml_(htmlData, matrix);
+  }
 
   if (!matrix.length) return;
   var isMultiCellPaste = matrix.length > 1 || matrix.some(function(row) { return row.length > 1; });
