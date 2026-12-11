@@ -3070,7 +3070,7 @@ function handleOrderExcelPaste(event) {
       if (nRow !== undefined && orderListState.newRows[Number(nRow)]) {
         orderListState.newRows[Number(nRow)][sCol] = target.innerText;
       }
-      validateAllRows();
+      validateOrderPastedCell(target);
       return;
     }
 
@@ -3105,7 +3105,7 @@ function handleOrderExcelPaste(event) {
           updateOrderFixedETD(newObj, trEl);
         }
       }
-      validateAllRows();
+      validateOrderPastedCell(target);
       return;
     }
 
@@ -3147,6 +3147,8 @@ function handleOrderExcelPaste(event) {
       orderListState.newRows.push(emptyRow);
     }
 
+    var pastedNewCoords = [];
+
     matrix.forEach(function(sourceRow, r) {
       var newRowIndex = firstNewRowIndex + r;
       var targetRow = orderListState.newRows[newRowIndex];
@@ -3163,6 +3165,8 @@ function handleOrderExcelPaste(event) {
         var header = orderListState.headers[targetCol];
         if (!header || isOrderHiddenColumn(header)) return;
         if (isOrderReadonlyColumn(header)) return;
+
+        pastedNewCoords.push({ row: newRowIndex, col: targetCol });
 
         var hUpper = String(header).trim().toUpperCase();
         var plainVal = String(value === undefined || value === null ? '' : value);
@@ -3192,7 +3196,10 @@ function handleOrderExcelPaste(event) {
     });
 
     renderOrderTable();
-    validateAllRows();
+    pastedNewCoords.forEach(function(coord) {
+      var pastedCell = document.querySelector('.ol-cell[data-new-row="' + coord.row + '"][data-col="' + coord.col + '"]');
+      if (pastedCell) validateOrderPastedCell(pastedCell);
+    });
     setTimeout(function() {
       var newRowIndex2 = firstNewRowIndex + matrix.length - 1;
       var finalVisualCell = cells[Math.min(startVisualColIndex + matrix[matrix.length - 1].length - 1, cells.length - 1)];
@@ -3210,6 +3217,8 @@ function handleOrderExcelPaste(event) {
     }, 50);
     return;
   }
+
+  var pastedCellsCoords = [];
 
   matrix.forEach(function(sourceRow, r) {
     var targetRowIndex = startRowIndex + r;
@@ -3253,6 +3262,12 @@ function handleOrderExcelPaste(event) {
 
       var readonlyCell = targetCell.classList.contains('ol-readonly-cell') || targetCell.querySelector('.ol-readonly-cell');
       if (readonlyCell) return;
+
+      pastedCellsCoords.push({
+        sheetRow: sheetRow,
+        newRow: targetCell.dataset.newRow,
+        col: colIdx
+      });
 
       var plainVal = String(value === undefined || value === null ? '' : value);
       var header = orderListState.headers[colIdx] || '';
@@ -3343,7 +3358,57 @@ function handleOrderExcelPaste(event) {
   } else {
     updateOrderSummaryFooter();
   }
-  validateAllRows();
+  pastedCellsCoords.forEach(function(coord) {
+    var selector = coord.newRow !== undefined
+      ? '.ol-cell[data-new-row="' + coord.newRow + '"][data-col="' + coord.col + '"]'
+      : '.ol-cell[data-sheet-row="' + coord.sheetRow + '"][data-col="' + coord.col + '"]';
+    var pastedCell = document.querySelector(selector);
+    if (pastedCell) validateOrderPastedCell(pastedCell);
+  });
+}
+
+function validateOrderPastedCell(cell) {
+  if (!cell) return;
+  var col = Number(cell.dataset.col);
+  var header = orderListState.headers[col] || '';
+  var hUpper = String(header).trim().toUpperCase();
+
+  var combo = cell.querySelector('.ol-combo');
+  if (combo) {
+    if (validateOrderComboInput(combo)) {
+      validateRequiredCell(cell);
+    }
+    return;
+  }
+
+  var dateInput = cell.querySelector('.ol-date');
+  if (dateInput) {
+    var dateOk = true;
+    if (dateInput.type === 'text' && dateInput.dataset.validateDate) {
+      dateOk = validateOrderDateTextInput(dateInput);
+    }
+    if (dateOk) {
+      validateRequiredCell(cell);
+    }
+    return;
+  }
+
+  var numberInput = cell.querySelector('.ol-number');
+  if (numberInput) {
+    validateOrderNumberInput(numberInput);
+    return;
+  }
+
+  if (hUpper === 'PERIOD') {
+    if (validateOrderPeriodCell(cell)) {
+      validateRequiredCell(cell);
+    }
+    return;
+  }
+
+  if (!isOrderSizeColumn(header, col)) {
+    validateRequiredCell(cell);
+  }
 }
 /* ============================================================
    VALIDATE ALL ROWS (cả existing và new)
