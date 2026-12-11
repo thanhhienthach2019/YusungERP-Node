@@ -2497,7 +2497,6 @@ function addOrderListRow() {
   if (orderListState.selectedRows && typeof orderListState.selectedRows.clear === 'function') orderListState.selectedRows.clear();
   orderListState.newRows.push(row);
   renderOrderTable();
-  validateAllRows();
   setTimeout(function() {
     var container = document.getElementById('orderTableContainer');
     if (container) container.scrollTop = container.scrollHeight;
@@ -2507,9 +2506,6 @@ function addOrderListRow() {
 function removeNewOrderRow(index) {
   orderListState.newRows.splice(index, 1);
   renderOrderTable();
-  if (orderListState.newRows.length > 0) {
-    validateAllRows();
-  }
 }
 
 // Toggle hiển thị filter bar
