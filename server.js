@@ -159,10 +159,59 @@ app.post('/', async (req, res) => {
   if (!action) return res.status(400).json({ status: false, message: 'Missing action' });
   try {
     const result = await callGasRpc('handleApiRequestRaw', [action, req.body || {}]);
+    if (MAPPING_MUTATION_FNS.has(action) && result && result.status !== false) {
+      broadcastMappingUpdated(action);
+    }
     return res.json(result);
   } catch (err) {
     return res.status(500).json({ status: false, message: err.message });
   }
+});
+
+const mappingSseClients = new Set();
+let mappingVersion = Date.now();
+const MAPPING_MUTATION_FNS = new Set([
+  'addMappingItem',
+  'updateMappingItem',
+  'deleteMappingItem',
+  'syncMappingFromSheetToSupabaseApi'
+]);
+
+function broadcastMappingUpdated(reason) {
+  mappingVersion = Date.now();
+  const payload = `data: ${JSON.stringify({ type: 'mapping_updated', version: mappingVersion, reason: reason || 'update' })}\n\n`;
+  mappingSseClients.forEach((clientRes) => {
+    try {
+      clientRes.write(payload);
+    } catch (_) {
+      mappingSseClients.delete(clientRes);
+    }
+  });
+}
+
+app.get('/api/events/mapping', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  mappingSseClients.add(res);
+  res.write(`data: ${JSON.stringify({ type: 'connected', version: mappingVersion })}\n\n`);
+
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch (_) {
+      clearInterval(heartbeat);
+      mappingSseClients.delete(res);
+    }
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    mappingSseClients.delete(res);
+  });
 });
 
 app.post('/api/rpc/:fn', async (req, res) => {
@@ -170,6 +219,9 @@ app.post('/api/rpc/:fn', async (req, res) => {
   const args = (req.body && Array.isArray(req.body.args)) ? req.body.args : [];
   try {
     const result = await callGasRpc(fnName, args);
+    if (MAPPING_MUTATION_FNS.has(fnName) && result && result.status !== false) {
+      broadcastMappingUpdated(fnName);
+    }
     res.json({ result });
   } catch (err) {
     console.error('[RPC Error]', fnName, err.message);

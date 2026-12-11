@@ -1089,6 +1089,7 @@ function openOrderList(event) {
   renderOrderListPage();
   loadOrderList();
   loadOrderListMapping();
+  initOrderListMappingRealtime();
 }
 window.openOrderListDirect = openOrderList;
 window._openOrderListDirect = openOrderList;
@@ -2850,6 +2851,106 @@ function loadOrderListMapping() {
       console.error('Order List Mapping error:', error);
     })
     .getOrderListMapping(token);
+}
+
+function updateOrderDatalistsInPlace() {
+  var container = document.getElementById('orderTableContainer');
+  if (!container) return;
+  var mapping = orderListState.mapping || {};
+  Object.keys(mapping).forEach(function(key) {
+    var values = mapping[key];
+    if (!Array.isArray(values)) return;
+    var datalistId = getOrderDatalistId(key);
+    var dl = document.getElementById(datalistId);
+    if (!dl) {
+      dl = document.createElement('datalist');
+      dl.id = datalistId;
+      container.appendChild(dl);
+    }
+    var optsHtml = '';
+    values.forEach(function(value) {
+      optsHtml += '<option value="' + escapeHtml(value) + '">';
+    });
+    dl.innerHTML = optsHtml;
+  });
+}
+
+function revalidateOrderComboCells() {
+  var table = document.getElementById('orderTable');
+  if (!table) return;
+  table.querySelectorAll('tbody .ol-combo').forEach(function(combo) {
+    var val = String(combo.value || '').trim();
+    if (!val) return;
+    var cell = combo.closest('.ol-combo-cell');
+    var isInvalid = cell && cell.classList.contains('ol-invalid');
+    var isNewOrDirty = combo.dataset.newRow !== undefined || (combo.dataset.sheetRow && orderListState.dirtyRows && orderListState.dirtyRows.has(Number(combo.dataset.sheetRow)));
+    if (isInvalid || isNewOrDirty) {
+      validateOrderComboInput(combo);
+    }
+  });
+}
+
+var _orderMappingSyncInFlight = false;
+function syncOrderListMappingRealtime() {
+  if (!document.getElementById('orderTable')) return;
+  if (_orderMappingSyncInFlight) return;
+  var token = typeof getSessionToken === 'function' ? getSessionToken() : (localStorage.getItem('erp_session_token') || '');
+  if (!token) return;
+
+  _orderMappingSyncInFlight = true;
+  google.script.run
+    .withSuccessHandler(function(result) {
+      _orderMappingSyncInFlight = false;
+      if (!result || result.status === false || !result.data) return;
+      orderListState.mapping = result.data;
+      updateOrderDatalistsInPlace();
+      populateFilterDropdowns();
+      revalidateOrderComboCells();
+    })
+    .withFailureHandler(function() {
+      _orderMappingSyncInFlight = false;
+    })
+    .getOrderListMapping(token);
+}
+
+function initOrderListMappingRealtime() {
+  if (typeof EventSource !== 'undefined') {
+    if (window._orderListMappingSse) {
+      try { window._orderListMappingSse.close(); } catch (_) {}
+      window._orderListMappingSse = null;
+    }
+    var hasOpenedOnce = false;
+    var es = new EventSource('/api/events/mapping');
+    es.onopen = function() {
+      if (hasOpenedOnce) {
+        syncOrderListMappingRealtime();
+      }
+      hasOpenedOnce = true;
+    };
+    es.onmessage = function(ev) {
+      try {
+        var msg = JSON.parse(ev.data || '{}');
+        if (msg && msg.type === 'mapping_updated') {
+          syncOrderListMappingRealtime();
+        }
+      } catch (_) {}
+    };
+    window._orderListMappingSse = es;
+  }
+
+  if (!window._orderListMappingFocusBound) {
+    window._orderListMappingFocusBound = true;
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden && document.getElementById('orderTable')) {
+        syncOrderListMappingRealtime();
+      }
+    });
+    window.addEventListener('focus', function() {
+      if (document.getElementById('orderTable')) {
+        syncOrderListMappingRealtime();
+      }
+    });
+  }
 }
 
 /* ============================================================
