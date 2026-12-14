@@ -1032,6 +1032,22 @@ function normalizeOrderKeyPart_(val) {
   return String(val ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
 }
 
+function normalizeSeparatorKeyPart_(val) {
+  const s = normalizeOrderKeyPart_(val);
+  if (s === '-' || s === '--' || s === 'NONE' || s === 'N/A' || s === 'NA') return '';
+  return s;
+}
+
+function buildOrderBalanceSpecKey_(poNumber, customerName, modelCode, pantoneCode, separator) {
+  return [
+    normalizeOrderKeyPart_(poNumber),
+    normalizeOrderKeyPart_(customerName),
+    normalizeOrderKeyPart_(modelCode),
+    normalizeOrderKeyPart_(pantoneCode),
+    normalizeSeparatorKeyPart_(separator)
+  ].join('__||__');
+}
+
 function buildOrderTupleKey_(orderType, division, poNumber, customerName, modelCode, pantoneCode, separator, paymentCode) {
   return [
     normalizeOrderKeyPart_(orderType),
@@ -1157,15 +1173,12 @@ function validateShippingAgainstOrders(sessionToken, payload) {
       ordersByPO.set(poNorm, []);
     }
 
-    const oKey = buildOrderTupleKey_(
-      oIdxOrderType >= 0 ? oRow[oIdxOrderType] : '',
-      oIdxDivision >= 0 ? oRow[oIdxDivision] : '',
+    const oKey = buildOrderBalanceSpecKey_(
       poRaw,
       custRaw,
       modelRaw,
       pantoneRaw,
-      sepRaw,
-      oIdxPayment >= 0 ? oRow[oIdxPayment] : ''
+      sepRaw
     );
 
     let orderRec = ordersMap.get(oKey);
@@ -1266,15 +1279,12 @@ function validateShippingAgainstOrders(sessionToken, payload) {
         if (updatedSheetRows.has(sheetRowNum)) continue;
 
         const row = shippedData[r];
-        const key = buildOrderTupleKey_(
-          shIdxOrderType >= 0 ? row[shIdxOrderType] : '',
-          shIdxDivision >= 0 ? row[shIdxDivision] : '',
+        const key = buildOrderBalanceSpecKey_(
           shIdxPO >= 0 ? row[shIdxPO] : '',
           shIdxCustomer >= 0 ? row[shIdxCustomer] : '',
           shIdxModel >= 0 ? row[shIdxModel] : '',
           shIdxPantone >= 0 ? row[shIdxPantone] : '',
-          shIdxSeparator >= 0 ? row[shIdxSeparator] : '',
-          shIdxPayment >= 0 ? row[shIdxPayment] : ''
+          shIdxSeparator >= 0 ? row[shIdxSeparator] : ''
         );
 
         if (!existingShippedMap.has(key)) {
@@ -1482,15 +1492,12 @@ function validateShippingAgainstOrders(sessionToken, payload) {
       }
 
       // E. Kiểm tra số lượng size xuất
-      const oKey = buildOrderTupleKey_(
-        sIdxOrderType >= 0 ? values[sIdxOrderType] : '',
-        sIdxDivision >= 0 ? values[sIdxDivision] : '',
+      const oKey = buildOrderBalanceSpecKey_(
         poRaw,
         custRaw,
         modelRaw,
         pantoneRaw,
-        sepRaw,
-        sIdxPayment >= 0 ? values[sIdxPayment] : ''
+        sepRaw
       );
 
       const orderRec = ordersMap.get(oKey) || matchOrders[0];
