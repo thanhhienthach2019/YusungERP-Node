@@ -1348,8 +1348,9 @@ function getSupabaseMappingAllData(sessionToken) {
     }
   }
 
-  const res = supabaseFetch_("/rest/v1/" + SUPABASE_MAPPING_TABLE + "?select=*&order=sort_order.asc,id.asc&limit=10000");
-  const records = res.json || [];
+  const records = (typeof fetchAllSupabaseRows_ === 'function')
+    ? fetchAllSupabaseRows_(SUPABASE_MAPPING_TABLE, "*", "sort_order.asc,id.asc")
+    : (supabaseFetch_("/rest/v1/" + SUPABASE_MAPPING_TABLE + "?select=*&order=sort_order.asc,id.asc&limit=1000").json || []);
 
   const result = {
     pantone: [],
