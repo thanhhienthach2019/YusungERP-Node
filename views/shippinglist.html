@@ -230,20 +230,14 @@
 }
 
 .shipping-list-page .ol-remove-draft {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: 1px solid #fecaca;
-  background: #fff;
-  color: #ef4444;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #dc2626;
   cursor: pointer;
 }
 
 .shipping-list-page .ol-remove-draft:hover {
-  background: #fee2e2;
+  color: #991b1b;
 }
 
 /* Pagination */
@@ -1031,6 +1025,7 @@ function openShippingList(event) {
   renderShippingListPage();
   loadShippingList();
   loadShippingListMapping();
+  initShippingListMappingRealtime();
 }
 window.openShippingListDirect = openShippingList;
 window._openShippingListDirect = openShippingList;
@@ -1566,7 +1561,9 @@ function bindShippingTableEvents() {
     // Combo
     var combo = event.target.closest('.ol-combo');
     if (combo) {
-      validateShippingComboInput(combo);
+      if (validateShippingComboInput(combo)) {
+        validateShippingRequiredCell(combo.closest('.ol-cell'));
+      }
       var sheetRow = combo.dataset.sheetRow;
       var newRow = combo.dataset.newRow;
       var col = Number(combo.dataset.col);
@@ -2354,10 +2351,15 @@ function formatShippingValidationError(err) {
       return t('msg_model_mismatch', 'Model Code "{model}" không khớp với PO "{po}" trong Order List!', params);
     case 'PANTONE_MISMATCH':
       return t('msg_pantone_mismatch', 'Pantone Code "{pantone}" không khớp với PO "{po}" và Model "{model}" trong Order List!', params);
+    case 'SEPARATOR_MISMATCH':
+      return t('msg_separator_mismatch', 'Separator "{separator}" không khớp với PO "{po}" trong Order List!', params);
     case 'ORDER_SPEC_NOT_FOUND':
       return t('msg_order_spec_not_found', 'Không tìm thấy đơn hàng kết hợp (PO: {po}, Khách: {customer}, Model: {model}, Pantone: {pantone}) trong Order List!', params);
     case 'QTY_EXCEEDED':
     case 'SIZE_EXCEEDED':
+      if (params && params.remaining !== undefined) {
+        return t('msg_balance_exceeded_detail', 'Số lượng xuất cho Size {size} ({shipQty}) vượt quá số lượng còn lại ({remaining})!', params);
+      }
       return t('msg_qty_exceeded_detail', 'Số lượng xuất cho Size {size} ({qty}) vượt quá số lượng đặt ({orderQty})!', params);
     default:
       return err.message || t('msg_val_failed_summary', 'Dữ liệu không hợp lệ!');
@@ -2595,6 +2597,113 @@ function loadShippingListMapping() {
     .getShippingListMapping(token);
 }
 
+function updateShippingDatalistsInPlace() {
+  var container = document.getElementById('shippingTableContainer');
+  if (!container) return;
+  var mapping = shippingListState.mapping || {};
+  Object.keys(mapping).forEach(function(key) {
+    var values = mapping[key];
+    if (!Array.isArray(values)) return;
+    var datalistId = getShippingDatalistId(key);
+    var dl = document.getElementById(datalistId);
+    if (!dl) {
+      dl = document.createElement('datalist');
+      dl.id = datalistId;
+      container.appendChild(dl);
+    }
+    var optsHtml = '';
+    values.forEach(function(value) {
+      optsHtml += '<option value="' + escapeHtml(value) + '">';
+    });
+    dl.innerHTML = optsHtml;
+  });
+}
+
+function revalidateShippingComboCells() {
+  var table = document.getElementById('shippingTable');
+  if (!table) return;
+  table.querySelectorAll('tbody .ol-combo').forEach(function(combo) {
+    var val = String(combo.value || '').trim();
+    if (!val) return;
+    var cell = combo.closest('.ol-combo-cell');
+    var isInvalid = cell && cell.classList.contains('ol-invalid');
+    var isNewOrDirty = combo.dataset.newRow !== undefined || (combo.dataset.sheetRow && shippingListState.dirtyRows && shippingListState.dirtyRows.has(Number(combo.dataset.sheetRow)));
+    if (isInvalid || isNewOrDirty) {
+      validateShippingComboInput(combo);
+    }
+  });
+}
+
+var _shippingMappingSyncInFlight = false;
+function syncShippingListMappingRealtime() {
+  if (!document.getElementById('shippingTable')) return;
+  if (_shippingMappingSyncInFlight) return;
+  var token = typeof getSessionToken === 'function' ? getSessionToken() : (localStorage.getItem('erp_session_token') || '');
+  if (!token) return;
+
+  _shippingMappingSyncInFlight = true;
+  google.script.run
+    .withSuccessHandler(function(result) {
+      _shippingMappingSyncInFlight = false;
+      if (!result || result.status === false || !result.data) return;
+      shippingListState.mapping = result.data;
+      if (shippingListState.mapping.stage && shippingListState.mapping.stage.indexOf('SHIP') === -1) {
+        shippingListState.mapping.stage.push('SHIP');
+      }
+      if (shippingListState.mapping.division && shippingListState.mapping.division.indexOf('IP') === -1) {
+        shippingListState.mapping.division.push('IP');
+      }
+      if (shippingListState.mapping.orderType && shippingListState.mapping.orderType.indexOf('NRM') === -1) {
+        shippingListState.mapping.orderType.push('NRM');
+      }
+      updateShippingDatalistsInPlace();
+      populateShippingFilterDropdowns();
+      revalidateShippingComboCells();
+    })
+    .withFailureHandler(function() {
+      _shippingMappingSyncInFlight = false;
+    })
+    .getShippingListMapping(token);
+}
+
+function initShippingListMappingRealtime() {
+  if (typeof EventSource !== 'undefined') {
+    if (!window._shippingListMappingSse || window._shippingListMappingSse.readyState === 2) {
+      var hasOpenedOnce = false;
+      var es = new EventSource('/api/events/mapping');
+      es.onopen = function() {
+        if (hasOpenedOnce) {
+          syncShippingListMappingRealtime();
+        }
+        hasOpenedOnce = true;
+      };
+      es.onmessage = function(ev) {
+        try {
+          var msg = JSON.parse(ev.data || '{}');
+          if (msg && msg.type === 'mapping_updated') {
+            syncShippingListMappingRealtime();
+          }
+        } catch (_) {}
+      };
+      window._shippingListMappingSse = es;
+    }
+  }
+
+  if (!window._shippingListMappingFocusBound) {
+    window._shippingListMappingFocusBound = true;
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden && document.getElementById('shippingTable')) {
+        syncShippingListMappingRealtime();
+      }
+    });
+    window.addEventListener('focus', function() {
+      if (document.getElementById('shippingTable')) {
+        syncShippingListMappingRealtime();
+      }
+    });
+  }
+}
+
 /* ============================================================
    PAGINATION
    ============================================================ */
@@ -2743,6 +2852,8 @@ function handleShippingExcelPaste(event) {
       shippingListState.newRows.push(emptyRow);
     }
 
+    var pastedNewCoords = [];
+
     matrix.forEach(function(sourceRow, r) {
       var newRowIndex = firstNewRowIndex + r;
       var targetRow = shippingListState.newRows[newRowIndex];
@@ -2754,6 +2865,7 @@ function handleShippingExcelPaste(event) {
         if (targetCol === 0) return;
         var header = shippingListState.headers[targetCol];
         if (isShippingReadonlyColumn(header)) return;
+        pastedNewCoords.push({ row: newRowIndex, col: targetCol });
         if (isShippingSizeColumn(header, targetCol)) {
           var cleanV = String(value || '').replace(/,/g, '').trim();
           targetRow[targetCol] = cleanV === '' || cleanV === '0' || cleanV === '-' ? '-' : cleanV;
@@ -2769,6 +2881,10 @@ function handleShippingExcelPaste(event) {
     });
 
     renderShippingTable();
+    pastedNewCoords.forEach(function(coord) {
+      var pastedCell = document.querySelector('.ol-cell[data-new-row="' + coord.row + '"][data-col="' + coord.col + '"]');
+      if (pastedCell) validateShippingPastedCell(pastedCell);
+    });
     setTimeout(function() {
       var newRowIndex2 = firstNewRowIndex + matrix.length - 1;
       var finalColIndex = Math.min(startColIndex + matrix[matrix.length - 1].length - 1, shippingListState.headers.length - 1);
@@ -2785,6 +2901,8 @@ function handleShippingExcelPaste(event) {
     }, 50);
     return;
   }
+
+  var pastedCellsCoords = [];
 
   matrix.forEach(function(sourceRow, r) {
     var targetRowIndex = startRowIndex + r;
@@ -2827,6 +2945,12 @@ function handleShippingExcelPaste(event) {
       var readonlyCell = targetCell.querySelector('.ol-readonly-cell');
       if (readonlyCell) return;
       if (targetCell.contentEditable === 'false') return;
+
+      pastedCellsCoords.push({
+        sheetRow: targetCell.dataset.sheetRow,
+        newRow: targetCell.dataset.newRow,
+        col: Number(targetCell.dataset.col)
+      });
 
       var combo = targetCell.querySelector('.ol-combo');
       if (combo) {
@@ -2899,6 +3023,49 @@ function handleShippingExcelPaste(event) {
 
   if (shippingListState.newRows.length) {
     renderShippingTable();
+  }
+  pastedCellsCoords.forEach(function(coord) {
+    var selector = coord.newRow !== undefined
+      ? '.ol-cell[data-new-row="' + coord.newRow + '"][data-col="' + coord.col + '"]'
+      : '.ol-cell[data-sheet-row="' + coord.sheetRow + '"][data-col="' + coord.col + '"]';
+    var pastedCell = document.querySelector(selector);
+    if (pastedCell) validateShippingPastedCell(pastedCell);
+  });
+}
+
+function validateShippingPastedCell(cell) {
+  if (!cell) return;
+  var col = Number(cell.dataset.col);
+  var header = shippingListState.headers[col] || '';
+
+  var combo = cell.querySelector('.ol-combo');
+  if (combo) {
+    if (validateShippingComboInput(combo)) {
+      validateShippingRequiredCell(cell);
+    }
+    return;
+  }
+
+  var dateInput = cell.querySelector('.ol-date');
+  if (dateInput) {
+    var dateOk = true;
+    if (dateInput.type === 'text' && dateInput.dataset.validateDate) {
+      dateOk = validateShippingDateTextInput(dateInput);
+    }
+    if (dateOk) {
+      validateShippingRequiredCell(cell);
+    }
+    return;
+  }
+
+  var numberInput = cell.querySelector('.ol-number');
+  if (numberInput) {
+    validateShippingNumberInput(numberInput);
+    return;
+  }
+
+  if (!isShippingSizeColumn(header, col)) {
+    validateShippingRequiredCell(cell);
   }
 }
 

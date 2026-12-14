@@ -1416,7 +1416,30 @@ function validateShippingAgainstOrders(sessionToken, payload) {
       rowHasMismatch = true;
     }
 
-    // D. Kiểm tra kết hợp đầy đủ nếu cả 3 trường đơn lẻ đều khớp
+    // D. Kiểm tra Separator
+    const hasSeparator = poOrders.some(function(o) {
+      if (custNorm && o.customer !== custNorm) return false;
+      if (modelNorm && o.model !== modelNorm) return false;
+      if (pantoneNorm && o.pantone !== pantoneNorm) return false;
+      return !sepNorm || o.separator === sepNorm;
+    });
+    if (!hasSeparator && sIdxSeparator >= 0) {
+      errors.push({
+        rowId: rowId,
+        sheetRow: sheetRow,
+        newRowIndex: newRowIndex,
+        isNew: isNew,
+        colIndex: sIdxSeparator,
+        header: 'SEPARATOR',
+        code: 'SEPARATOR_MISMATCH',
+        type: 'SEPARATOR_MISMATCH',
+        params: { separator: sepRaw || '-', po: poRaw },
+        message: 'Separator "' + (sepRaw || '-') + '" không khớp với PO "' + poRaw + '" trong Order List!'
+      });
+      rowHasMismatch = true;
+    }
+
+    // E. Kiểm tra kết hợp đầy đủ nếu cả 4 trường đơn lẻ đều khớp
     if (!rowHasMismatch) {
       const matchOrders = poOrders.filter(function(o) {
         if (custNorm && o.customer !== custNorm) return false;
@@ -1491,6 +1514,7 @@ function validateShippingAgainstOrders(sessionToken, payload) {
 
         if (totalShipped > orderQty) {
           const sizeName = shippingHeaders[colIdx] || sNorm;
+          const remainingBalance = Math.max(0, orderQty - alreadyShipped - priorBatchShipped);
           errors.push({
             rowId: rowId,
             sheetRow: sheetRow,
@@ -1502,9 +1526,10 @@ function validateShippingAgainstOrders(sessionToken, payload) {
             type: 'SIZE_EXCEEDED',
             size: sNorm,
             shipQty: shipQty,
+            remaining: remainingBalance,
             orderQty: orderQty,
-            params: { size: sizeName, qty: totalShipped, orderQty: orderQty },
-            message: 'Số lượng xuất cho Size ' + sizeName + ' (' + totalShipped + ') vượt quá số lượng đặt (' + orderQty + ')!'
+            params: { size: sizeName, shipQty: shipQty, remaining: remainingBalance, qty: totalShipped, orderQty: orderQty },
+            message: 'Số lượng xuất cho Size ' + sizeName + ' (' + shipQty + ') vượt quá số lượng còn lại (' + remainingBalance + ')!'
           });
         } else {
           bRec[sNorm] = priorBatchShipped + shipQty;
