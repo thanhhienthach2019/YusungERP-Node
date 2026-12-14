@@ -143,6 +143,7 @@ function getShippingListData(
   const customerName = String(filters.customerName || "").trim();
   const modelCode = String(filters.modelCode || "").trim();
   const pantoneCode = String(filters.pantoneCode || "").trim();
+  const separator = String(filters.separator || "").trim();
   const shipDateFromNum = toShippingDateNumber_(filters.shipDateFrom);
   const shipDateToNum = toShippingDateNumber_(filters.shipDateTo);
 
@@ -179,6 +180,7 @@ function getShippingListData(
   const idxCustomerName = getShippingColumnIndex_(headers, 'CUSTOMER NAME');
   const idxModelCode = getShippingColumnIndex_(headers, 'MODEL CODE');
   const idxPantoneCode = getShippingColumnIndex_(headers, 'PANTONE CODE');
+  const idxSeparator = getShippingColumnIndex_(headers, 'SEPARATOR');
   const idxShipDate = getShippingColumnIndex_(headers, 'SHIP DATE');
 
   const matchedRows = [];
@@ -210,6 +212,10 @@ function getShippingListData(
     if (pantoneCode && idxPantoneCode >= 0) {
       const val = String(row[idxPantoneCode] || "").trim();
       if (val.toLowerCase() !== pantoneCode.toLowerCase()) continue;
+    }
+    if (separator && idxSeparator >= 0) {
+      const val = String(row[idxSeparator] || "").trim();
+      if (val.toLowerCase() !== separator.toLowerCase()) continue;
     }
 
     // Filter Ship Date (range) - so sánh dạng số nguyên YYYYMMDD chính xác
@@ -736,8 +742,8 @@ function toShippingDateNumber_(val) {
   const s = String(val).trim();
   if (!s) return null;
 
-  // 1. YYYY-MM-DD hoặc YYYY/MM/DD
-  let match = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  // 1. YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD
+  let match = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
   if (match) {
     const y = Number(match[1]);
     const m = Number(match[2]);
@@ -745,12 +751,17 @@ function toShippingDateNumber_(val) {
     return y * 10000 + m * 100 + d;
   }
 
-  // 2. DD/MM/YYYY hoặc DD-MM-YYYY
-  match = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  // 2. DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (hoặc MM/DD/YYYY nếu part2 > 12)
+  match = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
   if (match) {
-    const d = Number(match[1]);
-    const m = Number(match[2]);
+    let d = Number(match[1]);
+    let m = Number(match[2]);
     const y = Number(match[3]);
+    if (m > 12 && d <= 12) {
+      const tmp = d;
+      d = m;
+      m = tmp;
+    }
     return y * 10000 + m * 100 + d;
   }
 

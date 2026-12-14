@@ -1524,7 +1524,7 @@ function toOrderDateNumber_(val) {
   const s = String(val).trim();
   if (!s) return null;
 
-  let match = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  let match = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
   if (match) {
     const y = Number(match[1]);
     const m = Number(match[2]);
@@ -1532,11 +1532,16 @@ function toOrderDateNumber_(val) {
     return y * 10000 + m * 100 + d;
   }
 
-  match = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  match = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
   if (match) {
-    const d = Number(match[1]);
-    const m = Number(match[2]);
+    let d = Number(match[1]);
+    let m = Number(match[2]);
     const y = Number(match[3]);
+    if (m > 12 && d <= 12) {
+      const tmp = d;
+      d = m;
+      m = tmp;
+    }
     return y * 10000 + m * 100 + d;
   }
 

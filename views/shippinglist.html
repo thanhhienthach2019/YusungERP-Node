@@ -1098,6 +1098,11 @@ function renderShippingListPage() {
             <input type="text" id="filterShippingPantoneCode" class="ol-filter-input" list="filterShippingPantoneCodeList" data-i18n-placeholder="lbl_choose_or_type" placeholder="Search...">
             <datalist id="filterShippingPantoneCodeList"></datalist>
           </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_separator">Separator</label>
+            <input type="text" id="filterShippingSeparator" class="ol-filter-input" list="filterShippingSeparatorList" data-i18n-placeholder="lbl_choose_or_type" placeholder="Search...">
+            <datalist id="filterShippingSeparatorList"></datalist>
+          </div>
         </div>
         <div class="ol-filter-row">
           <div class="ol-filter-group">
@@ -1107,6 +1112,18 @@ function renderShippingListPage() {
           <div class="ol-filter-group">
             <label data-i18n="lbl_ship_date_to">Ship Date To</label>
             <input type="date" id="filterShippingShipDateTo" class="ol-filter-input">
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_fixed_etd_from">Fixed ETD From</label>
+            <input type="date" id="filterShippingETDFrom" class="ol-filter-input">
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_fixed_etd_to">Fixed ETD To</label>
+            <input type="date" id="filterShippingETDTo" class="ol-filter-input">
+          </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_period">Period</label>
+            <input type="month" id="filterShippingPeriod" class="ol-filter-input">
           </div>
         </div>
         <div class="ol-filter-actions">
@@ -2254,8 +2271,12 @@ function getShippingFilterValues() {
     customerName: document.getElementById('filterShippingCustomerName') ? document.getElementById('filterShippingCustomerName').value : '',
     modelCode: document.getElementById('filterShippingModelCode') ? document.getElementById('filterShippingModelCode').value : '',
     pantoneCode: document.getElementById('filterShippingPantoneCode') ? document.getElementById('filterShippingPantoneCode').value : '',
+    separator: document.getElementById('filterShippingSeparator') ? document.getElementById('filterShippingSeparator').value : '',
     shipDateFrom: document.getElementById('filterShippingShipDateFrom') ? document.getElementById('filterShippingShipDateFrom').value : '',
-    shipDateTo: document.getElementById('filterShippingShipDateTo') ? document.getElementById('filterShippingShipDateTo').value : ''
+    shipDateTo: document.getElementById('filterShippingShipDateTo') ? document.getElementById('filterShippingShipDateTo').value : '',
+    etdFrom: document.getElementById('filterShippingETDFrom') ? document.getElementById('filterShippingETDFrom').value : '',
+    etdTo: document.getElementById('filterShippingETDTo') ? document.getElementById('filterShippingETDTo').value : '',
+    period: document.getElementById('filterShippingPeriod') ? document.getElementById('filterShippingPeriod').value : ''
   };
 }
 
@@ -2277,6 +2298,7 @@ function populateShippingFilterDropdowns() {
   var datalistCustomer = document.getElementById('filterShippingCustomerNameList');
   var datalistModel = document.getElementById('filterShippingModelCodeList');
   var datalistPantone = document.getElementById('filterShippingPantoneCodeList');
+  var datalistSeparator = document.getElementById('filterShippingSeparatorList');
 
   if (datalistOrderType) {
     datalistOrderType.innerHTML = '';
@@ -2300,6 +2322,12 @@ function populateShippingFilterDropdowns() {
     datalistPantone.innerHTML = '';
     (shippingListState.mapping.pantoneCode || []).forEach(function(val) {
       if (val) datalistPantone.innerHTML += '<option value="' + escapeHtml(val) + '">';
+    });
+  }
+  if (datalistSeparator) {
+    datalistSeparator.innerHTML = '';
+    (shippingListState.mapping.separator || []).forEach(function(val) {
+      if (val) datalistSeparator.innerHTML += '<option value="' + escapeHtml(val) + '">';
     });
   }
 }

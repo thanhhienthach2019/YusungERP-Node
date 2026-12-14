@@ -81,6 +81,7 @@ function getOrderListData(
   const customerName = String(filters.customerName || "").trim();
   const modelCode = String(filters.modelCode || "").trim();
   const pantoneCode = String(filters.pantoneCode || "").trim();
+  const separator = String(filters.separator || "").trim();
   const fixedETDFromNum = toOrderDateNumber_(filters.fixedETDFrom);
   const fixedETDToNum = toOrderDateNumber_(filters.fixedETDTo);
   const period = String(filters.period || "").trim();
@@ -121,6 +122,7 @@ function getOrderListData(
   const idxCustomerName = getColumnIndex(headers, 'CUSTOMER NAME');
   const idxModelCode = getColumnIndex(headers, 'MODEL CODE');
   const idxPantoneCode = getColumnIndex(headers, 'PANTONE CODE');
+  const idxSeparator = getColumnIndex(headers, 'SEPARATOR');
   const idxFixedETD = getColumnIndex(headers, 'FIXED ETD');
   const idxPeriod = getColumnIndex(headers, 'PERIOD');
   const idxOrderDate = getColumnIndex(headers, 'ORDER DATE');
@@ -154,6 +156,10 @@ function getOrderListData(
     if (pantoneCode && idxPantoneCode >= 0) {
       const val = String(row[idxPantoneCode] || "").trim();
       if (val.toLowerCase() !== pantoneCode.toLowerCase()) continue;
+    }
+    if (separator && idxSeparator >= 0) {
+      const val = String(row[idxSeparator] || "").trim();
+      if (val.toLowerCase() !== separator.toLowerCase()) continue;
     }
     if (period && idxPeriod >= 0) {
       const val = String(row[idxPeriod] || "").trim();
@@ -1106,8 +1112,8 @@ function toOrderDateNumber_(val) {
   const s = String(val).trim();
   if (!s) return null;
 
-  // 1. YYYY-MM-DD hoặc YYYY/MM/DD
-  let match = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  // 1. YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD
+  let match = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
   if (match) {
     const y = Number(match[1]);
     const m = Number(match[2]);
@@ -1115,12 +1121,17 @@ function toOrderDateNumber_(val) {
     return y * 10000 + m * 100 + d;
   }
 
-  // 2. DD/MM/YYYY hoặc DD-MM-YYYY
-  match = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  // 2. DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (hoặc MM/DD/YYYY nếu part2 > 12)
+  match = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
   if (match) {
-    const d = Number(match[1]);
-    const m = Number(match[2]);
+    let d = Number(match[1]);
+    let m = Number(match[2]);
     const y = Number(match[3]);
+    if (m > 12 && d <= 12) {
+      const tmp = d;
+      d = m;
+      m = tmp;
+    }
     return y * 10000 + m * 100 + d;
   }
 

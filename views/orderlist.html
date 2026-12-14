@@ -1165,6 +1165,11 @@ function renderOrderListPage() {
             <input type="text" id="filterPantoneCode" class="ol-filter-input" list="filterPantoneCodeList" data-i18n-placeholder="lbl_choose_or_type" placeholder="Search...">
             <datalist id="filterPantoneCodeList"></datalist>
           </div>
+          <div class="ol-filter-group">
+            <label data-i18n="lbl_separator">Separator</label>
+            <input type="text" id="filterSeparator" class="ol-filter-input" list="filterSeparatorList" data-i18n-placeholder="lbl_choose_or_type" placeholder="Search...">
+            <datalist id="filterSeparatorList"></datalist>
+          </div>
         </div>
         <div class="ol-filter-row">
           <div class="ol-filter-group">
@@ -2614,6 +2619,7 @@ function getFilterValues() {
     customerName: document.getElementById('filterCustomerName') ? document.getElementById('filterCustomerName').value : '',
     modelCode: document.getElementById('filterModelCode') ? document.getElementById('filterModelCode').value : '',
     pantoneCode: document.getElementById('filterPantoneCode') ? document.getElementById('filterPantoneCode').value : '',
+    separator: document.getElementById('filterSeparator') ? document.getElementById('filterSeparator').value : '',
     fixedETDFrom: document.getElementById('filterFixedETDFrom') ? document.getElementById('filterFixedETDFrom').value : '',
     fixedETDTo: document.getElementById('filterFixedETDTo') ? document.getElementById('filterFixedETDTo').value : '',
     period: document.getElementById('filterPeriod') ? document.getElementById('filterPeriod').value : '',
@@ -2647,6 +2653,7 @@ function populateFilterDropdowns() {
   var datalistCustomer = document.getElementById('filterCustomerNameList');
   var datalistModel = document.getElementById('filterModelCodeList');
   var datalistPantone = document.getElementById('filterPantoneCodeList');
+  var datalistSeparator = document.getElementById('filterSeparatorList');
 
   if (datalistOrderType) {
     datalistOrderType.innerHTML = '';
@@ -2670,6 +2677,12 @@ function populateFilterDropdowns() {
     datalistPantone.innerHTML = '';
     (orderListState.mapping.pantoneCode || []).forEach(function(val) {
       if (val) datalistPantone.innerHTML += '<option value="' + escapeHtml(val) + '">';
+    });
+  }
+  if (datalistSeparator) {
+    datalistSeparator.innerHTML = '';
+    (orderListState.mapping.separator || []).forEach(function(val) {
+      if (val) datalistSeparator.innerHTML += '<option value="' + escapeHtml(val) + '">';
     });
   }
 }

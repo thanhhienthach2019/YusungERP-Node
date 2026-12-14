@@ -287,6 +287,37 @@ function orderRowToSupabaseRecord_(headers, row, existingId) {
  * GET ORDER LIST DATA TỪ SUPABASE
  * ============================================================
  */
+function toSupabaseDateNumber_(val) {
+  if (!val) return null;
+  if (val instanceof Date) {
+    if (isNaN(val.getTime())) return null;
+    return val.getFullYear() * 10000 + (val.getMonth() + 1) * 100 + val.getDate();
+  }
+  const s = String(val).trim();
+  if (!s) return null;
+  let match = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+  if (match) {
+    return Number(match[1]) * 10000 + Number(match[2]) * 100 + Number(match[3]);
+  }
+  match = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+  if (match) {
+    let d = Number(match[1]);
+    let m = Number(match[2]);
+    const y = Number(match[3]);
+    if (m > 12 && d <= 12) {
+      const tmp = d;
+      d = m;
+      m = tmp;
+    }
+    return y * 10000 + m * 100 + d;
+  }
+  const parsed = new Date(s);
+  if (!isNaN(parsed.getTime())) {
+    return parsed.getFullYear() * 10000 + (parsed.getMonth() + 1) * 100 + parsed.getDate();
+  }
+  return null;
+}
+
 function getSupabaseOrderListData(sessionToken, page, pageSize, search, filters) {
   const session = validateSession(sessionToken);
   if (!session || session.status !== true) {
@@ -314,55 +345,74 @@ function getSupabaseOrderListData(sessionToken, page, pageSize, search, filters)
     queryParts.push("limit=" + pageSize);
     queryParts.push("offset=" + offset);
 
-    // Filters
+    // Filters (không phụ thuộc format ngày)
+    const filterParts = [];
     if (filters.orderType) {
-      queryParts.push("order_type=eq." + encodeURIComponent(filters.orderType.trim()));
+      filterParts.push("order_type=eq." + encodeURIComponent(filters.orderType.trim()));
     }
     if (filters.customerName) {
-      queryParts.push("customer_name=ilike." + encodeURIComponent("%" + filters.customerName.trim() + "%"));
+      filterParts.push("customer_name=ilike." + encodeURIComponent("%" + filters.customerName.trim() + "%"));
     }
     if (filters.modelCode) {
-      queryParts.push("model_code=ilike." + encodeURIComponent("%" + filters.modelCode.trim() + "%"));
+      filterParts.push("model_code=ilike." + encodeURIComponent("%" + filters.modelCode.trim() + "%"));
     }
     if (filters.pantoneCode) {
-      queryParts.push("pantone_code=ilike." + encodeURIComponent("%" + filters.pantoneCode.trim() + "%"));
+      filterParts.push("pantone_code=ilike." + encodeURIComponent("%" + filters.pantoneCode.trim() + "%"));
+    }
+    if (filters.separator) {
+      filterParts.push("separator=ilike." + encodeURIComponent("%" + filters.separator.trim() + "%"));
     }
     if (filters.period) {
-      queryParts.push("period=ilike." + encodeURIComponent("%" + filters.period.trim() + "%"));
-    }
-    if (filters.fixedETDFrom) {
-      queryParts.push("fixed_etd=gte." + encodeURIComponent(filters.fixedETDFrom.trim()));
-    }
-    if (filters.fixedETDTo) {
-      queryParts.push("fixed_etd=lte." + encodeURIComponent(filters.fixedETDTo.trim()));
-    }
-    if (filters.orderDateFrom) {
-      queryParts.push("order_date=gte." + encodeURIComponent(filters.orderDateFrom.trim()));
-    }
-    if (filters.orderDateTo) {
-      queryParts.push("order_date=lte." + encodeURIComponent(filters.orderDateTo.trim()));
+      filterParts.push("period=ilike." + encodeURIComponent("%" + filters.period.trim() + "%"));
     }
 
     // Search full-text across multiple columns
     if (search) {
       const s = encodeURIComponent("%" + search + "%");
-      queryParts.push("or=(customer_name.ilike." + s + ",model_code.ilike." + s + ",customer_po.ilike." + s + ",planning_code.ilike." + s + ",pantone_code.ilike." + s + ")");
+      filterParts.push("or=(customer_name.ilike." + s + ",model_code.ilike." + s + ",customer_po.ilike." + s + ",planning_code.ilike." + s + ",pantone_code.ilike." + s + ")");
     }
 
-    const path = "/rest/v1/order_list?" + queryParts.join("&");
-    const res = supabaseFetch_(path, {
-      prefer: "count=exact"
-    });
+    const fixedETDFromNum = toSupabaseDateNumber_(filters.fixedETDFrom);
+    const fixedETDToNum = toSupabaseDateNumber_(filters.fixedETDTo);
+    const orderDateFromNum = toSupabaseDateNumber_(filters.orderDateFrom);
+    const orderDateToNum = toSupabaseDateNumber_(filters.orderDateTo);
+    const hasDateFilter = Boolean(fixedETDFromNum || fixedETDToNum || orderDateFromNum || orderDateToNum);
 
-    const records = res.json || [];
+    let records = [];
+    let totalRows = 0;
 
-    // Đọc Content-Range để tính totalRows
-    let totalRows = records.length;
-    const contentRange = res.headers["Content-Range"] || res.headers["content-range"];
-    if (contentRange) {
-      const parts = String(contentRange).split("/");
-      if (parts.length === 2 && !isNaN(Number(parts[1]))) {
-        totalRows = Number(parts[1]);
+    if (hasDateFilter) {
+      const allMatched = fetchAllSupabaseRows_("order_list", "*", "no.asc,id.asc", filterParts.join("&"));
+      const filteredRecords = allMatched.filter(function(rec) {
+        if (fixedETDFromNum || fixedETDToNum) {
+          const etdNum = toSupabaseDateNumber_(rec.fixed_etd);
+          if (fixedETDFromNum && (!etdNum || etdNum < fixedETDFromNum)) return false;
+          if (fixedETDToNum && (!etdNum || etdNum > fixedETDToNum)) return false;
+        }
+        if (orderDateFromNum || orderDateToNum) {
+          const odNum = toSupabaseDateNumber_(rec.order_date);
+          if (orderDateFromNum && (!odNum || odNum < orderDateFromNum)) return false;
+          if (orderDateToNum && (!odNum || odNum > orderDateToNum)) return false;
+        }
+        return true;
+      });
+      totalRows = filteredRecords.length;
+      records = filteredRecords.slice(offset, offset + pageSize);
+    } else {
+      filterParts.forEach(function(p) { queryParts.push(p); });
+      const path = "/rest/v1/order_list?" + queryParts.join("&");
+      const res = supabaseFetch_(path, {
+        prefer: "count=exact"
+      });
+
+      records = res.json || [];
+      totalRows = records.length;
+      const contentRange = res.headers["Content-Range"] || res.headers["content-range"];
+      if (contentRange) {
+        const parts = String(contentRange).split("/");
+        if (parts.length === 2 && !isNaN(Number(parts[1]))) {
+          totalRows = Number(parts[1]);
+        }
       }
     }
 
@@ -783,43 +833,113 @@ function getSupabaseShippingListData(sessionToken, page, pageSize, search, filte
     queryParts.push("limit=" + pageSize);
     queryParts.push("offset=" + offset);
 
+    const filterParts = [];
     if (filters.orderType) {
-      queryParts.push("order_type=eq." + encodeURIComponent(filters.orderType.trim()));
+      filterParts.push("order_type=eq." + encodeURIComponent(filters.orderType.trim()));
     }
     if (filters.customerName) {
-      queryParts.push("customer_name=ilike." + encodeURIComponent("%" + filters.customerName.trim() + "%"));
+      filterParts.push("customer_name=ilike." + encodeURIComponent("%" + filters.customerName.trim() + "%"));
     }
     if (filters.modelCode) {
-      queryParts.push("model_code=ilike." + encodeURIComponent("%" + filters.modelCode.trim() + "%"));
+      filterParts.push("model_code=ilike." + encodeURIComponent("%" + filters.modelCode.trim() + "%"));
     }
     if (filters.pantoneCode) {
-      queryParts.push("pantone_code=ilike." + encodeURIComponent("%" + filters.pantoneCode.trim() + "%"));
+      filterParts.push("pantone_code=ilike." + encodeURIComponent("%" + filters.pantoneCode.trim() + "%"));
     }
-    if (filters.shipDateFrom) {
-      queryParts.push("ship_date=gte." + encodeURIComponent(filters.shipDateFrom.trim()));
-    }
-    if (filters.shipDateTo) {
-      queryParts.push("ship_date=lte." + encodeURIComponent(filters.shipDateTo.trim()));
+    if (filters.separator) {
+      filterParts.push("separator=ilike." + encodeURIComponent("%" + filters.separator.trim() + "%"));
     }
 
     if (search) {
       const s = encodeURIComponent("%" + search + "%");
-      queryParts.push("or=(customer_name.ilike." + s + ",model_code.ilike." + s + ",customer_po.ilike." + s + ",pantone_code.ilike." + s + ")");
+      filterParts.push("or=(customer_name.ilike." + s + ",model_code.ilike." + s + ",customer_po.ilike." + s + ",pantone_code.ilike." + s + ")");
     }
 
-    const path = "/rest/v1/shipped_list?" + queryParts.join("&");
-    const res = supabaseFetch_(path, {
-      prefer: "count=exact"
-    });
+    const shipDateFromNum = toSupabaseDateNumber_(filters.shipDateFrom);
+    const shipDateToNum = toSupabaseDateNumber_(filters.shipDateTo);
+    const etdFromNum = toSupabaseDateNumber_(filters.etdFrom);
+    const etdToNum = toSupabaseDateNumber_(filters.etdTo);
+    const periodFilter = String(filters.period || "").trim().toLowerCase();
+    const needsOrderJoin = Boolean(etdFromNum || etdToNum || periodFilter);
+    const hasCustomFilter = Boolean(shipDateFromNum || shipDateToNum || needsOrderJoin);
 
-    const records = res.json || [];
+    let records = [];
+    let totalRows = 0;
 
-    let totalRows = records.length;
-    const contentRange = res.headers["Content-Range"] || res.headers["content-range"];
-    if (contentRange) {
-      const parts = String(contentRange).split("/");
-      if (parts.length === 2 && !isNaN(Number(parts[1]))) {
-        totalRows = Number(parts[1]);
+    if (hasCustomFilter) {
+      const allMatched = fetchAllSupabaseRows_("shipped_list", "*", "no.asc,id.asc", filterParts.join("&"));
+      let orderSpecMap = null;
+      let orderPoMap = null;
+      if (needsOrderJoin) {
+        orderSpecMap = new Map();
+        orderPoMap = new Map();
+        const orderRows = fetchAllSupabaseRows_("order_list", "customer_po,customer_name,model_code,pantone_code,separator,fixed_etd,period", "id.asc");
+        const normPart = function(v) { return String(v || "").replace(/\s+/g, " ").trim().toUpperCase(); };
+        const normSep = function(v) {
+          const s = normPart(v);
+          return (s === "-" || s === "--" || s === "NONE" || s === "N/A" || s === "NA") ? "" : s;
+        };
+        orderRows.forEach(function(o) {
+          const po = normPart(o.customer_po);
+          if (!po) return;
+          const specKey = [po, normPart(o.customer_name), normPart(o.model_code), normPart(o.pantone_code), normSep(o.separator)].join("__||__");
+          if (!orderSpecMap.has(specKey)) orderSpecMap.set(specKey, []);
+          orderSpecMap.get(specKey).push(o);
+          if (!orderPoMap.has(po)) orderPoMap.set(po, []);
+          orderPoMap.get(po).push(o);
+        });
+      }
+
+      const filteredRecords = allMatched.filter(function(rec) {
+        if (shipDateFromNum || shipDateToNum) {
+          const sdNum = toSupabaseDateNumber_(rec.ship_date);
+          if (shipDateFromNum && (!sdNum || sdNum < shipDateFromNum)) return false;
+          if (shipDateToNum && (!sdNum || sdNum > shipDateToNum)) return false;
+        }
+        if (needsOrderJoin) {
+          const normPart = function(v) { return String(v || "").replace(/\s+/g, " ").trim().toUpperCase(); };
+          const normSep = function(v) {
+            const s = normPart(v);
+            return (s === "-" || s === "--" || s === "NONE" || s === "N/A" || s === "NA") ? "" : s;
+          };
+          const po = normPart(rec.customer_po);
+          const specKey = [po, normPart(rec.customer_name), normPart(rec.model_code), normPart(rec.pantone_code), normSep(rec.separator)].join("__||__");
+          const linkedOrders = (orderSpecMap && orderSpecMap.get(specKey)) || (orderPoMap && orderPoMap.get(po)) || [];
+          if (!linkedOrders.length) return false;
+          const matchesOrder = linkedOrders.some(function(o) {
+            if (etdFromNum || etdToNum) {
+              const etdNum = toSupabaseDateNumber_(o.fixed_etd);
+              if (etdFromNum && (!etdNum || etdNum < etdFromNum)) return false;
+              if (etdToNum && (!etdNum || etdNum > etdToNum)) return false;
+            }
+            if (periodFilter) {
+              const pStr = String(o.period || "").trim().toLowerCase();
+              const periodNorm = periodFilter.replace(/-/g, "/");
+              if (pStr.indexOf(periodFilter) === -1 && pStr.indexOf(periodNorm) === -1) return false;
+            }
+            return true;
+          });
+          if (!matchesOrder) return false;
+        }
+        return true;
+      });
+      totalRows = filteredRecords.length;
+      records = filteredRecords.slice(offset, offset + pageSize);
+    } else {
+      filterParts.forEach(function(p) { queryParts.push(p); });
+      const path = "/rest/v1/shipped_list?" + queryParts.join("&");
+      const res = supabaseFetch_(path, {
+        prefer: "count=exact"
+      });
+
+      records = res.json || [];
+      totalRows = records.length;
+      const contentRange = res.headers["Content-Range"] || res.headers["content-range"];
+      if (contentRange) {
+        const parts = String(contentRange).split("/");
+        if (parts.length === 2 && !isNaN(Number(parts[1]))) {
+          totalRows = Number(parts[1]);
+        }
       }
     }
 
