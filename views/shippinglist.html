@@ -2216,7 +2216,7 @@ function addShippingListRow() {
   var divisionCol = getShippingColumnIndex('DIVISION');
   var stageCol = getShippingColumnIndex('STAGE');
   var totalCol = getShippingColumnIndex('TOTAL');
-  if (orderTypeCol >= 0) row[orderTypeCol] = 'NRM';
+  if (orderTypeCol >= 0) row[orderTypeCol] = 'Normal';
   if (divisionCol >= 0) row[divisionCol] = 'IP';
   if (stageCol >= 0) row[stageCol] = 'SHIP'; // Default Stage is SHIP
   if (totalCol >= 0) row[totalCol] = '-';
@@ -2585,8 +2585,8 @@ function loadShippingListMapping() {
       if (shippingListState.mapping.division && shippingListState.mapping.division.indexOf('IP') === -1) {
         shippingListState.mapping.division.push('IP');
       }
-      if (shippingListState.mapping.orderType && shippingListState.mapping.orderType.indexOf('NRM') === -1) {
-        shippingListState.mapping.orderType.push('NRM');
+      if (shippingListState.mapping.orderType && shippingListState.mapping.orderType.indexOf('Normal') === -1) {
+        shippingListState.mapping.orderType.push('Normal');
       }
       renderShippingTable();
       populateShippingFilterDropdowns();
@@ -2653,8 +2653,8 @@ function syncShippingListMappingRealtime() {
       if (shippingListState.mapping.division && shippingListState.mapping.division.indexOf('IP') === -1) {
         shippingListState.mapping.division.push('IP');
       }
-      if (shippingListState.mapping.orderType && shippingListState.mapping.orderType.indexOf('NRM') === -1) {
-        shippingListState.mapping.orderType.push('NRM');
+      if (shippingListState.mapping.orderType && shippingListState.mapping.orderType.indexOf('Normal') === -1) {
+        shippingListState.mapping.orderType.push('Normal');
       }
       updateShippingDatalistsInPlace();
       populateShippingFilterDropdowns();
@@ -2783,7 +2783,7 @@ function applyFirstShippingRowToAll() {
     if (paymentCol >= 0) row[paymentCol] = firstRow[paymentCol] || '';
     if (shipDateCol >= 0) row[shipDateCol] = firstRow[shipDateCol] || '';
 
-    if (orderTypeCol >= 0) row[orderTypeCol] = firstRow[orderTypeCol] || 'NRM';
+    if (orderTypeCol >= 0) row[orderTypeCol] = firstRow[orderTypeCol] || 'Normal';
     if (divisionCol >= 0) row[divisionCol] = firstRow[divisionCol] || 'IP';
     if (stageCol >= 0) row[stageCol] = firstRow[stageCol] || 'SHIP'; // Default Stage is SHIP
 
@@ -2841,7 +2841,7 @@ function handleShippingExcelPaste(event) {
     while (shippingListState.newRows.length < requiredRows) {
       var emptyRow = new Array(shippingListState.headers.length).fill('');
       emptyRow[0] = "";
-      if (orderTypeCol >= 0) emptyRow[orderTypeCol] = 'NRM';
+      if (orderTypeCol >= 0) emptyRow[orderTypeCol] = 'Normal';
       if (divisionCol >= 0) emptyRow[divisionCol] = 'IP';
       if (stageCol >= 0) emptyRow[stageCol] = 'SHIP';
       var totalCol2 = getShippingColumnIndex('TOTAL');
@@ -2915,7 +2915,7 @@ function handleShippingExcelPaste(event) {
       var orderTypeCol2 = getShippingColumnIndex('ORDER TYPE');
       var divisionCol2 = getShippingColumnIndex('DIVISION');
       var totalCol3 = getShippingColumnIndex('TOTAL');
-      if (orderTypeCol2 >= 0) newRow2[orderTypeCol2] = 'NRM';
+      if (orderTypeCol2 >= 0) newRow2[orderTypeCol2] = 'Normal';
       if (divisionCol2 >= 0) newRow2[divisionCol2] = 'IP';
       if (stageCol2 >= 0) newRow2[stageCol2] = 'SHIP';
       if (totalCol3 >= 0) newRow2[totalCol3] = '-';

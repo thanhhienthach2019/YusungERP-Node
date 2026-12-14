@@ -405,11 +405,11 @@ function addShippingListRows(sessionToken, rows) {
         }
       }
 
-      // Default ORDER TYPE to NRM if empty
+      // Default ORDER TYPE to Normal if empty
       if (orderTypeIdx >= 0) {
         const curType = String(normalized[orderTypeIdx] || '').trim();
         if (!curType) {
-          normalized[orderTypeIdx] = 'NRM';
+          normalized[orderTypeIdx] = 'Normal';
         }
       }
 
@@ -964,7 +964,7 @@ function getShippingListMapping(sessionToken) {
 
   addUniqueMappingValue_(mapping.stage, 'SHIP');
   addUniqueMappingValue_(mapping.division, 'IP');
-  addUniqueMappingValue_(mapping.orderType, 'NRM');
+  addUniqueMappingValue_(mapping.orderType, 'Normal');
 
   return {
     status: true,
