@@ -1417,6 +1417,105 @@
 
     renderCompoundOrderPage();
     ensureCompoundMappingLoaded();
+    initCompoundOrderMappingRealtime();
+  }
+
+  function revalidateCpdMappingComboCells() {
+    var fields = ['modelCode', 'pantoneCode', 'separator'];
+    var orderTable = document.getElementById('cpdoOrderTable');
+    if (orderTable) {
+      orderTable.querySelectorAll('input.cpdo-combo[data-field]').forEach(function(inp) {
+        if (fields.indexOf(inp.dataset.field) === -1) return;
+        var val = String(inp.value || '').trim();
+        if (!val) return;
+        var td = inp.closest('td');
+        var isInvalid = inp.classList.contains('cpdo-invalid') || (td && td.classList.contains('cpdo-invalid'));
+        var idx = Number(inp.dataset.idx);
+        var rowObj = (!isNaN(idx) && compoundOrderState.orders) ? compoundOrderState.orders[idx] : null;
+        var isNewOrDirty = rowObj && (rowObj.isNew || !rowObj.id || rowObj._dirty);
+        if (isInvalid || isNewOrDirty) {
+          validateCpdOrderInput(inp, true);
+        }
+      });
+    }
+    var stockTable = document.getElementById('cpdoStockTable');
+    if (stockTable) {
+      stockTable.querySelectorAll('input.cpdo-combo[data-field]').forEach(function(inp) {
+        if (fields.indexOf(inp.dataset.field) === -1) return;
+        var val = String(inp.value || '').trim();
+        if (!val) return;
+        var td = inp.closest('td');
+        var isInvalid = inp.classList.contains('cpdo-invalid') || (td && td.classList.contains('cpdo-invalid'));
+        var idx = Number(inp.dataset.idx);
+        var rowObj = (!isNaN(idx) && compoundOrderState.stock) ? compoundOrderState.stock[idx] : null;
+        var isNewOrDirty = rowObj && (rowObj.isNew || !rowObj.id || rowObj._dirty);
+        if (isInvalid || isNewOrDirty) {
+          validateCpdStockInput(inp, true);
+        }
+      });
+    }
+  }
+
+  var _cpdOrderMappingSyncInFlight = false;
+  function syncCompoundOrderMappingRealtime() {
+    if (!document.getElementById('cpdoTabPaneOrder') && !document.getElementById('cpdoTabPaneStock')) return;
+    if (_cpdOrderMappingSyncInFlight) return;
+    var token = typeof getSessionToken === 'function' ? getSessionToken() : (localStorage.getItem('erp_session_token') || '');
+    if (!token) return;
+
+    _cpdOrderMappingSyncInFlight = true;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        _cpdOrderMappingSyncInFlight = false;
+        if (!res || !res.status || !res.data) return;
+        compoundOrderState.mapping = res.data;
+        updateOrderDatalists();
+        revalidateCpdMappingComboCells();
+      })
+      .withFailureHandler(function() {
+        _cpdOrderMappingSyncInFlight = false;
+      })
+      .getCompoundMappingData(token);
+  }
+
+  function initCompoundOrderMappingRealtime() {
+    if (typeof EventSource !== 'undefined') {
+      if (window._cpdOrderMappingSse) {
+        try { window._cpdOrderMappingSse.close(); } catch (_) {}
+        window._cpdOrderMappingSse = null;
+      }
+      var hasOpenedOnce = false;
+      var es = new EventSource('/api/events/mapping');
+      es.onopen = function() {
+        if (hasOpenedOnce) {
+          syncCompoundOrderMappingRealtime();
+        }
+        hasOpenedOnce = true;
+      };
+      es.onmessage = function(ev) {
+        try {
+          var msg = JSON.parse(ev.data || '{}');
+          if (msg && msg.type === 'mapping_updated') {
+            syncCompoundOrderMappingRealtime();
+          }
+        } catch (_) {}
+      };
+      window._cpdOrderMappingSse = es;
+    }
+
+    if (!window._cpdOrderMappingFocusBound) {
+      window._cpdOrderMappingFocusBound = true;
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden && (document.getElementById('cpdoTabPaneOrder') || document.getElementById('cpdoTabPaneStock'))) {
+          syncCompoundOrderMappingRealtime();
+        }
+      });
+      window.addEventListener('focus', function() {
+        if (document.getElementById('cpdoTabPaneOrder') || document.getElementById('cpdoTabPaneStock')) {
+          syncCompoundOrderMappingRealtime();
+        }
+      });
+    }
   }
 
   /* Render Full Frame */
