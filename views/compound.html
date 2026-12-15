@@ -2828,9 +2828,6 @@
     var mVal = elModel ? elModel.value.trim() : '';
     compoundState.filterBomM.modelCode = (!mVal || mVal.toUpperCase() === 'ALL') ? 'ALL' : mVal;
     if (elSep) compoundState.filterBomM.separator = elSep.value || 'ALL';
-    if (compoundState.filterBomM.hasSearched) {
-      filterAndRenderBomMList();
-    }
   }
 
   function searchBomM() {
