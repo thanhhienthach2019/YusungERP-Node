@@ -1278,7 +1278,7 @@
     // Filters for BOM S & BOM L
     filterBomS: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
     filterBomL: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
-    filterBomM: { modelCode: 'ALL', separator: 'ALL', status: 'ACTIVE' },
+    filterBomM: { modelCode: 'ALL', separator: 'ALL', status: 'ACTIVE', hasSearched: false },
     filterMaterial: { page: 1, pageSize: 20 },
     filterPrice: { search: '', month: 'ALL', status: 'ACTIVE', page: 1, pageSize: 15 },
     mapping: { models: [], separators: [], pantones: [], divides: [] },
@@ -2716,6 +2716,9 @@
                 <option value="ALL">${escapeHtml(typeof t === 'function' ? t('bom_all_sep', 'Tất Cả Sep') : 'Tất Cả Sep')}</option>
               </select>
             </div>
+            <button type="button" class="cpd-btn cpd-btn-primary" style="height:36px; padding:0 16px;" onclick="searchBomM()">
+              <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search">${typeof t === 'function' ? t('btn_search', 'Tìm kiếm') : 'Tìm kiếm'}</span>
+            </button>
             <!-- Lọc Trạng Thái: Tất Cả / Active / Không Active -->
             <div class="cpd-status-filter" id="cpdStatusFilter_M">
               <button type="button" class="cpd-status-pill ${compoundState.filterBomM.status === 'ALL' ? 'active' : ''}" onclick="selectBomMStatus('ALL')">
@@ -2825,12 +2828,26 @@
     var mVal = elModel ? elModel.value.trim() : '';
     compoundState.filterBomM.modelCode = (!mVal || mVal.toUpperCase() === 'ALL') ? 'ALL' : mVal;
     if (elSep) compoundState.filterBomM.separator = elSep.value || 'ALL';
+    if (compoundState.filterBomM.hasSearched) {
+      filterAndRenderBomMList();
+    }
+  }
+
+  function searchBomM() {
+    var elModel = document.getElementById('cpdFilterModel_M');
+    var elSep = document.getElementById('cpdFilterSep_M');
+    var mVal = elModel ? elModel.value.trim() : '';
+    compoundState.filterBomM.modelCode = (!mVal || mVal.toUpperCase() === 'ALL') ? 'ALL' : mVal;
+    if (elSep) compoundState.filterBomM.separator = elSep.value || 'ALL';
+    compoundState.filterBomM.hasSearched = true;
     filterAndRenderBomMList();
   }
 
   function selectBomMModelTab(modelCode) {
     compoundState.filterBomM.modelCode = modelCode || 'ALL';
-    filterAndRenderBomMList();
+    if (compoundState.filterBomM.hasSearched) {
+      filterAndRenderBomMList();
+    }
   }
 
   function selectBomMStatus(status) {
@@ -2848,10 +2865,25 @@
         container.children[2].classList.add('active', 'pill-inactive-gray');
       }
     }
-    filterAndRenderBomMList();
+    if (compoundState.filterBomM.hasSearched) {
+      filterAndRenderBomMList();
+    }
   }
 
   function filterAndRenderBomMList() {
+    if (!compoundState.filterBomM.hasSearched) {
+      var container = document.getElementById('cpdBomMListContainer');
+      if (container) {
+        var pTitle = typeof t === 'function' ? t('bom_search_prompt_title', 'Chọn Model Code hoặc Pantone Code và nhấn Tìm kiếm') : 'Chọn Model Code hoặc Pantone Code và nhấn Tìm kiếm';
+        var pSub = typeof t === 'function' ? t('bom_search_prompt_sub', 'Vui lòng chọn Model Code / Pantone Code (hoặc để All) rồi nhấn Search để hiển thị công thức.') : 'Vui lòng chọn Model Code / Pantone Code (hoặc để All) rồi nhấn Search để hiển thị công thức.';
+        container.innerHTML = '<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:56px 24px; color:#64748b;">' +
+          '<div style="font-size:30px; color:#3b82f6; margin-bottom:12px;"><i class="fa-solid fa-magnifying-glass"></i></div>' +
+          '<div style="font-size:15px; font-weight:700; margin-bottom:6px;">' + escapeHtml(pTitle) + '</div>' +
+          '<div style="font-size:12.5px; max-width:520px; margin:0 auto;">' + escapeHtml(pSub) + '</div>' +
+        '</div>';
+      }
+      return;
+    }
     var allBoms = compoundState.bomsM || [];
     var targetModel = compoundState.filterBomM.modelCode || 'ALL';
     var targetSep = compoundState.filterBomM.separator || 'ALL';
