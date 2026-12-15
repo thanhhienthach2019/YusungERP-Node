@@ -2160,3 +2160,285 @@ function recalculateAndFixMaterialRequirementReqCount(sessionToken) {
     return { status: false, message: "Lỗi chuẩn hóa: " + err.message };
   }
 }
+
+/* ============================================================
+   RAW MATERIAL ORDER & REQUIREMENT (FROM BOM_M + BOM_S/L + RAW_PRICE)
+   - Lấy phiên bản mới nhất đang ACTIVE của Size BOM (BOM_M), Batch S, Batch L, Monthly Price
+   - Cho phép lấy dữ liệu từ Order List gộp theo Model Code + Separator + Pantone Code
+   ============================================================ */
+function parseBomVersionNum_(verStr) {
+  const m = String(verStr || '').match(/(\d+(?:\.\d+)?)/);
+  return m ? parseFloat(m[1]) : 0;
+}
+
+function normRmoKey_(v) {
+  return String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim().toUpperCase();
+}
+
+function normRmoSep_(v) {
+  const s = normRmoKey_(v);
+  if (s === '-' || s === '--' || s === 'NONE' || s === 'N/A' || s === 'NA') return '';
+  return s;
+}
+
+function getRawMaterialOrderBundle(sessionToken) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
+  }
+
+  try {
+    const mapping = getCompoundMappingOptions_(sessionToken);
+    const bomMRes = getBomMData(sessionToken, '');
+    const bomSRes = getBomBatchData(sessionToken, 'S', '');
+    const bomLRes = getBomBatchData(sessionToken, 'L', '');
+    const priceRes = getRawPrices(sessionToken, '', 'ALL', 'ALL');
+    const matRes = getRawMaterials(sessionToken, '', 'ALL');
+
+    // 1. Latest ACTIVE Size BOM (BOM_M) per (modelCode, separator)
+    const latestBomMMap = {};
+    const allBomM = (bomMRes && bomMRes.status && bomMRes.data && bomMRes.data.boms) ? bomMRes.data.boms : [];
+    allBomM.forEach(function(b) {
+      if (!b || !b.isActive) return;
+      const key = normRmoKey_(b.modelCode) + '__||__' + normRmoSep_(b.separator);
+      const cur = latestBomMMap[key];
+      if (!cur || parseBomVersionNum_(b.version) > parseBomVersionNum_(cur.version)) {
+        latestBomMMap[key] = b;
+      }
+    });
+
+    // 2. Latest ACTIVE Batch S & Batch L per (modelCode, pantoneCode, separator)
+    const buildBatchMap = function(list) {
+      const map = {};
+      (list || []).forEach(function(b) {
+        if (!b || !b.isActive) return;
+        const key = normRmoKey_(b.modelCode) + '__||__' + normRmoKey_(b.pantoneCode) + '__||__' + normRmoSep_(b.separator);
+        const cur = map[key];
+        if (!cur || parseBomVersionNum_(b.version) > parseBomVersionNum_(cur.version)) {
+          map[key] = b;
+        }
+      });
+      return map;
+    };
+    const latestBomSMap = buildBatchMap((bomSRes && bomSRes.status && bomSRes.data) ? bomSRes.data.boms : []);
+    const latestBomLMap = buildBatchMap((bomLRes && bomLRes.status && bomLRes.data) ? bomLRes.data.boms : []);
+
+    // 3. Latest ACTIVE Monthly Price per materialCode (highest effectiveMonth)
+    const latestPriceMap = {};
+    const allPrices = (priceRes && priceRes.status && priceRes.data && priceRes.data.items) ? priceRes.data.items : [];
+    allPrices.forEach(function(p) {
+      if (!p) return;
+      const isAct = (p.isActive === true || String(p.status || '').toUpperCase() === 'ACTIVE');
+      if (!isAct) return;
+      const code = normRmoKey_(p.materialCode);
+      if (!code) return;
+      const cur = latestPriceMap[code];
+      const pMonth = String(p.effectiveMonth || '');
+      const cMonth = cur ? String(cur.effectiveMonth || '') : '';
+      if (!cur || pMonth > cMonth) {
+        latestPriceMap[code] = {
+          materialCode: p.materialCode,
+          materialName: p.materialName || '',
+          unitPrice: Number(p.unitPrice) || 0,
+          currency: p.currency || 'VND',
+          effectiveMonth: pMonth,
+          supplier: p.supplier || ''
+        };
+      }
+    });
+
+    // 4. Raw Materials metadata map
+    const materialMetaMap = {};
+    const allMats = (matRes && matRes.status && matRes.data && matRes.data.items) ? matRes.data.items : [];
+    allMats.forEach(function(m) {
+      if (!m || !m.materialCode) return;
+      materialMetaMap[normRmoKey_(m.materialCode)] = {
+        materialCode: m.materialCode,
+        materialName: m.materialName || '',
+        category: m.category || '',
+        unit: m.unit || 'KG',
+        specification: m.specification || '',
+        supplier: m.supplier || ''
+      };
+    });
+
+    const today = new Date();
+    const ymd = today.getFullYear() +
+      String(today.getMonth() + 1).padStart(2, '0') +
+      String(today.getDate()).padStart(2, '0');
+    const slipSeq = String(today.getTime()).slice(-3);
+
+    return {
+      status: true,
+      data: {
+        mapping: mapping,
+        standardSizes: (bomMRes && bomMRes.data && bomMRes.data.standardSizes) || [],
+        standardSizeMm: (bomMRes && bomMRes.data && bomMRes.data.standardSizeMm) || {},
+        latestBomMMap: latestBomMMap,
+        latestBomSMap: latestBomSMap,
+        latestBomLMap: latestBomLMap,
+        latestPriceMap: latestPriceMap,
+        materialMetaMap: materialMetaMap,
+        suggestedSlipNo: 'PO-RM-' + ymd + '-' + slipSeq
+      }
+    };
+  } catch (err) {
+    Logger.log("getRawMaterialOrderBundle error: " + err.message);
+    return { status: false, message: "Lỗi nạp dữ liệu BOM & Giá: " + err.message };
+  }
+}
+
+function pullOrderListGroupedForRawMaterialOrder(sessionToken, filters) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
+  }
+
+  try {
+    filters = filters || {};
+    let orderRows = null;
+    if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled()) {
+      try {
+        orderRows = getAllSupabaseOrderRows();
+      } catch (e) {
+        orderRows = null;
+      }
+    }
+    if (!orderRows) {
+      const sheet = getDataSheet("ERP_MASTER", "ORDER_LIST");
+      orderRows = sheet ? sheet.getDataRange().getDisplayValues() : [];
+    }
+
+    if (!orderRows || orderRows.length < 2) {
+      return { status: true, data: { items: [], matchedOrderRows: 0 } };
+    }
+
+    const headers = orderRows[0];
+    const findIdx = function(name) {
+      const target = name.toUpperCase();
+      for (let i = 0; i < headers.length; i++) {
+        if (String(headers[i] || '').trim().toUpperCase() === target) return i;
+      }
+      return -1;
+    };
+
+    const idxOrderType = findIdx('ORDER TYPE');
+    const idxCustomer = findIdx('CUSTOMER NAME');
+    const idxModel = findIdx('MODEL CODE');
+    const idxPantone = findIdx('PANTONE CODE');
+    const idxSep = findIdx('SEPARATOR');
+    const idxPO = findIdx('CUSTOMER PO NUMBER');
+    const idxFixedETD = findIdx('FIXED ETD');
+    const idxPeriod = findIdx('PERIOD');
+    const idxOrderDate = findIdx('ORDER DATE');
+
+    const STANDARD_SIZES = [];
+    for (let s = 1; s <= 15; s += 0.5) STANDARD_SIZES.push(String(s));
+    const sizeColMap = {};
+    for (let c = 0; c < headers.length; c++) {
+      const h = String(headers[c] || '').trim();
+      const num = parseFloat(h);
+      if (!isNaN(num) && num >= 1 && num <= 15 && (num * 10) % 5 === 0 && String(num) === h) {
+        sizeColMap[String(num)] = c;
+      }
+    }
+
+    const fOrderType = String(filters.orderType || '').trim().toLowerCase();
+    const fCustomer = String(filters.customerName || '').trim().toLowerCase();
+    const fModel = String(filters.modelCode || '').trim().toLowerCase();
+    const fPantone = String(filters.pantoneCode || '').trim().toLowerCase();
+    const fSep = String(filters.separator || '').trim().toLowerCase();
+    const fPO = String(filters.customerPO || '').trim().toLowerCase();
+    const fPeriod = String(filters.period || '').trim().toLowerCase();
+    const fPeriodNorm = fPeriod.replace(/-/g, '/');
+
+    const dateNumFn = (typeof toOrderDateNumber_ === 'function') ? toOrderDateNumber_ : function() { return null; };
+    const fEtdFrom = dateNumFn(filters.fixedETDFrom);
+    const fEtdTo = dateNumFn(filters.fixedETDTo);
+    const fOdFrom = dateNumFn(filters.orderDateFrom);
+    const fOdTo = dateNumFn(filters.orderDateTo);
+
+    const groupedMap = {};
+    let matchedOrderRows = 0;
+
+    for (let r = 1; r < orderRows.length; r++) {
+      const row = orderRows[r];
+      const ot = idxOrderType >= 0 ? String(row[idxOrderType] || '').trim() : '';
+      const cust = idxCustomer >= 0 ? String(row[idxCustomer] || '').trim() : '';
+      const model = idxModel >= 0 ? String(row[idxModel] || '').trim() : '';
+      const pantone = idxPantone >= 0 ? String(row[idxPantone] || '').trim() : '';
+      const sep = idxSep >= 0 ? String(row[idxSep] || '').trim() : '';
+      const po = idxPO >= 0 ? String(row[idxPO] || '').trim() : '';
+      const period = idxPeriod >= 0 ? String(row[idxPeriod] || '').trim() : '';
+
+      if (!model && !pantone) continue;
+
+      if (fOrderType && ot.toLowerCase() !== fOrderType) continue;
+      if (fCustomer && cust.toLowerCase().indexOf(fCustomer) === -1) continue;
+      if (fModel && model.toLowerCase().indexOf(fModel) === -1) continue;
+      if (fPantone && pantone.toLowerCase().indexOf(fPantone) === -1) continue;
+      if (fSep && sep.toLowerCase().indexOf(fSep) === -1) continue;
+      if (fPO && po.toLowerCase().indexOf(fPO) === -1) continue;
+      if (fPeriod && period.toLowerCase().indexOf(fPeriod) === -1 && period.toLowerCase().indexOf(fPeriodNorm) === -1) continue;
+
+      if (fEtdFrom || fEtdTo) {
+        const etdNum = dateNumFn(idxFixedETD >= 0 ? row[idxFixedETD] : '');
+        if (fEtdFrom && (!etdNum || etdNum < fEtdFrom)) continue;
+        if (fEtdTo && (!etdNum || etdNum > fEtdTo)) continue;
+      }
+      if (fOdFrom || fOdTo) {
+        const odNum = dateNumFn(idxOrderDate >= 0 ? row[idxOrderDate] : '');
+        if (fOdFrom && (!odNum || odNum < fOdFrom)) continue;
+        if (fOdTo && (!odNum || odNum > fOdTo)) continue;
+      }
+
+      matchedOrderRows++;
+      const gKey = normRmoKey_(model) + '__||__' + normRmoSep_(sep) + '__||__' + normRmoKey_(pantone);
+      if (!groupedMap[gKey]) {
+        const szObj = {};
+        STANDARD_SIZES.forEach(function(sz) { szObj[sz] = 0; });
+        groupedMap[gKey] = {
+          modelCode: model,
+          separator: sep || '-',
+          pantoneCode: pantone,
+          ratioL: 1,
+          ratioS: 1,
+          lossRate: 0,
+          totalPairs: 0,
+          orderCount: 0,
+          sizes: szObj
+        };
+      }
+      const grp = groupedMap[gKey];
+      grp.orderCount++;
+      STANDARD_SIZES.forEach(function(sz) {
+        const cIdx = sizeColMap[sz];
+        if (cIdx !== undefined) {
+          const valStr = String(row[cIdx] ?? '').replace(/,/g, '').trim();
+          const qty = (valStr === '-' || valStr === '') ? 0 : (Number(valStr) || 0);
+          if (qty > 0) {
+            grp.sizes[sz] = (grp.sizes[sz] || 0) + qty;
+            grp.totalPairs += qty;
+          }
+        }
+      });
+    }
+
+    const items = Object.keys(groupedMap).map(function(k) { return groupedMap[k]; }).sort(function(a, b) {
+      return String(a.modelCode).localeCompare(String(b.modelCode)) ||
+        String(a.separator).localeCompare(String(b.separator)) ||
+        String(a.pantoneCode).localeCompare(String(b.pantoneCode));
+    });
+
+    return {
+      status: true,
+      data: {
+        items: items,
+        matchedOrderRows: matchedOrderRows
+      }
+    };
+  } catch (err) {
+    Logger.log("pullOrderListGroupedForRawMaterialOrder error: " + err.message);
+    return { status: false, message: "Lỗi lấy dữ liệu Order List: " + err.message };
+  }
+}

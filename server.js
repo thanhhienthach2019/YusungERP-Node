@@ -125,6 +125,7 @@ const SPA_ROUTES = [
   '/compound',
   '/compound-order',
   '/compound-report',
+  '/raw-material-order',
   '/cp-planning',
   '/cp-production',
   '/cp-outbound',

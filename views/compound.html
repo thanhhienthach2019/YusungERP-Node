@@ -1473,53 +1473,6 @@
         </div>
 
         <!-- 2. KPI Cards -->
-        <div class="cpd-kpi-grid">
-          <div class="cpd-kpi-card cpd-kpi-blue">
-            <div class="cpd-kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
-            <div class="cpd-kpi-content">
-              <div class="cpd-kpi-label" data-i18n="kpi_total_materials">Tổng Nguyên Liệu</div>
-              <div class="cpd-kpi-val" id="cpdKpiMaterials">0</div>
-              <div class="cpd-kpi-sub" data-i18n="kpi_sub_materials">Bảng RAW_MATERIAL</div>
-            </div>
-          </div>
-
-          <div class="cpd-kpi-card cpd-kpi-amber">
-            <div class="cpd-kpi-icon"><i class="fa-solid fa-calendar-check"></i></div>
-            <div class="cpd-kpi-content">
-              <div class="cpd-kpi-label" data-i18n="kpi_active_price_month">Giá Tháng Active</div>
-              <div class="cpd-kpi-val" id="cpdKpiActiveMonth">--</div>
-              <div class="cpd-kpi-sub" data-i18n="kpi_sub_highest_month">Tháng cao nhất tính giá</div>
-            </div>
-          </div>
-
-          <div class="cpd-kpi-card cpd-kpi-emerald">
-            <div class="cpd-kpi-icon"><i class="fa-solid fa-mortar-pestle"></i></div>
-            <div class="cpd-kpi-content">
-              <div class="cpd-kpi-label" data-i18n="kpi_bom_s_count">Công Thức Mẻ S</div>
-              <div class="cpd-kpi-val" id="cpdKpiBomS">0</div>
-              <div class="cpd-kpi-sub" data-i18n="kpi_sub_kneader_s">Cối nhỏ 35L / mẻ</div>
-            </div>
-          </div>
-
-          <div class="cpd-kpi-card cpd-kpi-purple">
-            <div class="cpd-kpi-icon"><i class="fa-solid fa-weight-hanging"></i></div>
-            <div class="cpd-kpi-content">
-              <div class="cpd-kpi-label" data-i18n="kpi_bom_l_count">Công Thức Mẻ L</div>
-              <div class="cpd-kpi-val" id="cpdKpiBomL">0</div>
-              <div class="cpd-kpi-sub" data-i18n="kpi_sub_kneader_l">Cối lớn 75L / mẻ</div>
-            </div>
-          </div>
-
-          <div class="cpd-kpi-card cpd-kpi-cyan">
-            <div class="cpd-kpi-icon"><i class="fa-solid fa-shoe-prints"></i></div>
-            <div class="cpd-kpi-content">
-              <div class="cpd-kpi-label" data-i18n="kpi_bom_m_count">Định Lượng Size M</div>
-              <div class="cpd-kpi-val" id="cpdKpiBomM">0</div>
-              <div class="cpd-kpi-sub" data-i18n="kpi_sub_product_overflow">Product / Overflow / Runner</div>
-            </div>
-          </div>
-        </div>
-
         <!-- 3. Navigation Tabs -->
         <div class="cpd-nav-tabs">
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'materials' ? 'active' : ''}" onclick="switchCompoundTab('materials')">
