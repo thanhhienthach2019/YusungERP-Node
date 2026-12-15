@@ -135,9 +135,36 @@
     gap: 10px;
     margin-bottom: 10px;
   }
+  .rmo-slip-meta-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.1fr) minmax(160px, 0.9fr) minmax(220px, 1.6fr) auto;
+    gap: 14px;
+    align-items: end;
+  }
+  .rmo-slip-check-box {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+  body.theme-dark .rmo-slip-check-box {
+    background: #0b1220;
+    border-color: #334155;
+    color: #f8fafc;
+  }
   @media (max-width: 1100px) {
-    .rmo-filter-grid-row1, .rmo-filter-grid-row2 {
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    .rmo-filter-grid-row1, .rmo-filter-grid-row2, .rmo-slip-meta-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     }
   }
   .rmo-filter-group {
@@ -317,7 +344,7 @@
         rmo_stock_title: 'Nhập Tồn Kho Hiện Tại Của Nguyên Liệu Thô (Mặc định 0)',
         rmo_slip_no: 'Số Phiếu Order',
         rmo_slip_date: 'Ngày Yêu Cầu',
-        rmo_show_estimated_price: 'Hiển thị bảng giá dự kiến (Monthly Price)',
+        rmo_show_estimated_price: 'Hiển thị bảng giá dự kiến',
         rmo_lbl_total_materials: 'Tổng nguyên liệu',
         rmo_lbl_total_required: 'Nhu cầu',
         rmo_lbl_total_stock: 'Tồn kho',
@@ -395,7 +422,7 @@
         rmo_stock_title: 'Enter Current Raw Material Stock (Default 0)',
         rmo_slip_no: 'Order Slip No.',
         rmo_slip_date: 'Request Date',
-        rmo_show_estimated_price: 'Show Estimated Price Table (Monthly Price)',
+        rmo_show_estimated_price: 'Show Estimated Price Table',
         rmo_lbl_total_materials: 'Materials',
         rmo_lbl_total_required: 'Required',
         rmo_lbl_total_stock: 'Stock',
@@ -473,7 +500,7 @@
         rmo_stock_title: '현재 원자재 재고 입력 (기본값 0)',
         rmo_slip_no: '발주 번호',
         rmo_slip_date: '요청 일자',
-        rmo_show_estimated_price: '예상 단가표 표시 (월별 단가)',
+        rmo_show_estimated_price: '예상 단가표 표시',
         rmo_lbl_total_materials: '원자재 수',
         rmo_lbl_total_required: '필요량',
         rmo_lbl_total_stock: '재고',
@@ -551,7 +578,7 @@
         rmo_stock_title: '录入当前原材料库存（默认为 0）',
         rmo_slip_no: '订购单号',
         rmo_slip_date: '需求日期',
-        rmo_show_estimated_price: '显示预估单价表（月度价格）',
+        rmo_show_estimated_price: '显示预估单价表',
         rmo_lbl_total_materials: '原材料数',
         rmo_lbl_total_required: '需求量',
         rmo_lbl_total_stock: '库存',
@@ -1567,23 +1594,24 @@
     body.innerHTML = `
       <div class="rmo-card">
         <div class="rmo-filter-panel" style="margin-bottom:14px;">
-          <div class="rmo-filter-grid">
+          <div class="rmo-slip-meta-grid">
             <div class="rmo-filter-group">
-              <label data-i18n="rmo_slip_no">Số Phiếu Order</label>
+              <label data-i18n="rmo_slip_no">${escapeHtml(t('rmo_slip_no', 'Order Slip No.'))}</label>
               <input type="text" id="rmoSlipNoInput" class="rmo-filter-input" value="${escapeHtml(rawMaterialOrderState.slipNo)}" oninput="rawMaterialOrderState.slipNo = this.value">
             </div>
             <div class="rmo-filter-group">
-              <label data-i18n="rmo_slip_date">Ngày Yêu Cầu</label>
+              <label data-i18n="rmo_slip_date">${escapeHtml(t('rmo_slip_date', 'Request Date'))}</label>
               <input type="date" id="rmoSlipDateInput" class="rmo-filter-input" value="${escapeHtml(rawMaterialOrderState.slipDate)}" onchange="rawMaterialOrderState.slipDate = this.value">
             </div>
             <div class="rmo-filter-group">
-              <label data-i18n="col_note">Ghi Chú</label>
+              <label data-i18n="col_note">${escapeHtml(t('col_note', 'Note'))}</label>
               <input type="text" id="rmoSlipNoteInput" class="rmo-filter-input" value="${escapeHtml(rawMaterialOrderState.slipNote)}" oninput="rawMaterialOrderState.slipNote = this.value" placeholder="...">
             </div>
-            <div class="rmo-filter-group" style="justify-content:flex-end;">
-              <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; text-transform:none; color:inherit;">
-                <input type="checkbox" ${showPrice ? 'checked' : ''} onchange="toggleRmoShowPrice(this.checked)" style="width:16px; height:16px;">
-                <span data-i18n="rmo_show_estimated_price">Hiển thị bảng giá dự kiến (Monthly Price)</span>
+            <div class="rmo-filter-group">
+              <label style="visibility:hidden; height:14px;">&nbsp;</label>
+              <label class="rmo-slip-check-box" style="text-transform:none;">
+                <input type="checkbox" ${showPrice ? 'checked' : ''} onchange="toggleRmoShowPrice(this.checked)" style="width:16px; height:16px; margin:0; accent-color:#2563eb;">
+                <span data-i18n="rmo_show_estimated_price">${escapeHtml(t('rmo_show_estimated_price', 'Show Estimated Price Table'))}</span>
               </label>
             </div>
           </div>
