@@ -1322,6 +1322,9 @@
     if (typeof applyTranslations === 'function') {
       applyTranslations(cpdContainer);
     }
+    if (typeof cleanCompoundTabTitles_ === 'function') {
+      cleanCompoundTabTitles_(cpdContainer);
+    }
   });
 
   /* Open Module from Sidebar */
@@ -1547,9 +1550,29 @@
     if (typeof applyTranslations === 'function') {
       applyTranslations(container);
     }
-    container.querySelectorAll('.cpd-tab-btn span[data-i18n]').forEach(function(sp) {
-      sp.textContent = sp.textContent.replace(/\s*\((RAW_MATERIAL|RAW_PRICE|BOM_S|BOM_L|BOM_M)\)\s*/gi, '').trim();
-    });
+    cleanCompoundTabTitles_(container);
+    setTimeout(function() { cleanCompoundTabTitles_(document.querySelector('.cpd-page')); }, 150);
+  }
+
+  function cleanCompoundTabTitles_(container) {
+    if (window.ERP_I18N && window.ERP_I18N.dictionaries) {
+      var keys = ['tab_raw_material', 'tab_raw_price', 'tab_bom_s', 'tab_bom_l', 'tab_bom_m'];
+      Object.keys(window.ERP_I18N.dictionaries).forEach(function(lang) {
+        var dict = window.ERP_I18N.dictionaries[lang];
+        if (!dict) return;
+        keys.forEach(function(k) {
+          if (typeof dict[k] === 'string') {
+            dict[k] = dict[k].replace(/\s*\((RAW_MATERIAL|RAW_PRICE|BOM_S|BOM_L|BOM_M)\)\s*/gi, '').trim();
+          }
+        });
+      });
+    }
+    var root = container || document.querySelector('.cpd-page');
+    if (root) {
+      root.querySelectorAll('.cpd-tab-btn span[data-i18n]').forEach(function(sp) {
+        sp.textContent = sp.textContent.replace(/\s*\((RAW_MATERIAL|RAW_PRICE|BOM_S|BOM_L|BOM_M)\)\s*/gi, '').trim();
+      });
+    }
   }
 
   
