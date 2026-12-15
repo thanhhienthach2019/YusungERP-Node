@@ -1477,7 +1477,8 @@ var salesOrderReportState = {
     separator: '',
     customerPO: '',
     division: '',
-    period: '',
+    periodFrom: '',
+    periodTo: '',
     fixedETDFrom: '',
     fixedETDTo: '',
     orderDateFrom: '',
@@ -1782,49 +1783,34 @@ function renderSalesOrderReportPage() {
             <datalist id="orDatalistModelCode"></datalist>
           </div>
           <div class="or-filter-group">
-            <label data-i18n="lbl_pantone_code">Pantone Code</label>
-            <input type="text" id="orFilterPantoneCode" class="or-filter-input" list="orDatalistPantoneCode" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
-            <datalist id="orDatalistPantoneCode"></datalist>
-          </div>
-          <div class="or-filter-group">
             <label data-i18n="lbl_separator">Phân Cách (Separator)</label>
             <input type="text" id="orFilterSeparator" class="or-filter-input" list="orDatalistSeparator" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
             <datalist id="orDatalistSeparator"></datalist>
           </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_pantone_code">Pantone Code</label>
+            <input type="text" id="orFilterPantoneCode" class="or-filter-input" list="orDatalistPantoneCode" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="orDatalistPantoneCode"></datalist>
+          </div>
         </div>
 
         <div class="or-filter-row">
-          <div class="or-filter-group">
-            <label data-i18n="lbl_customer_po">Customer PO</label>
-            <input type="text" id="orFilterCustomerPO" class="or-filter-input" data-i18n-placeholder="lbl_enter_customer_po" placeholder="Nhập Customer PO...">
-          </div>
           <div class="or-filter-group">
             <label data-i18n="col_division">Bộ Phận (Division)</label>
             <input type="text" id="orFilterDivision" class="or-filter-input" list="orDatalistDivision" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
             <datalist id="orDatalistDivision"></datalist>
           </div>
           <div class="or-filter-group">
-            <label data-i18n="lbl_period">Period (Tháng)</label>
-            <input type="month" id="orFilterPeriod" class="or-filter-input">
+            <label data-i18n="lbl_customer_po">Customer PO</label>
+            <input type="text" id="orFilterCustomerPO" class="or-filter-input" data-i18n-placeholder="lbl_enter_customer_po" placeholder="Nhập Customer PO...">
           </div>
           <div class="or-filter-group">
-            <label data-i18n="lbl_fixed_etd_from">Fixed ETD Từ</label>
-            <input type="date" id="orFilterFixedETDFrom" class="or-filter-input">
+            <label data-i18n="lbl_period_from">Period Từ</label>
+            <input type="month" id="orFilterPeriodFrom" class="or-filter-input">
           </div>
           <div class="or-filter-group">
-            <label data-i18n="lbl_fixed_etd_to">Fixed ETD Đến</label>
-            <input type="date" id="orFilterFixedETDTo" class="or-filter-input">
-          </div>
-        </div>
-
-        <div class="or-filter-row">
-          <div class="or-filter-group">
-            <label data-i18n="lbl_order_date_from">Order Date Từ</label>
-            <input type="date" id="orFilterOrderDateFrom" class="or-filter-input">
-          </div>
-          <div class="or-filter-group">
-            <label data-i18n="lbl_order_date_to">Order Date Đến</label>
-            <input type="date" id="orFilterOrderDateTo" class="or-filter-input">
+            <label data-i18n="lbl_period_to">Period Đến</label>
+            <input type="month" id="orFilterPeriodTo" class="or-filter-input">
           </div>
           <div class="or-filter-group">
             <label data-i18n="or_lbl_sort_by">Sắp Xếp Theo</label>
@@ -1835,6 +1821,25 @@ function renderSalesOrderReportPage() {
               <option value="etd_asc" data-i18n="or_sort_etd_asc">Fixed ETD (Sớm nhất)</option>
               <option value="customer_asc" data-i18n="or_sort_customer_asc">Khách hàng (A → Z)</option>
             </select>
+          </div>
+        </div>
+
+        <div class="or-filter-row">
+          <div class="or-filter-group">
+            <label data-i18n="lbl_fixed_etd_from">Fixed ETD Từ</label>
+            <input type="date" id="orFilterFixedETDFrom" class="or-filter-input">
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_fixed_etd_to">Fixed ETD Đến</label>
+            <input type="date" id="orFilterFixedETDTo" class="or-filter-input">
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_order_date_from">Order Date Từ</label>
+            <input type="date" id="orFilterOrderDateFrom" class="or-filter-input">
+          </div>
+          <div class="or-filter-group">
+            <label data-i18n="lbl_order_date_to">Order Date Đến</label>
+            <input type="date" id="orFilterOrderDateTo" class="or-filter-input">
           </div>
         </div>
 
@@ -1951,7 +1956,8 @@ function syncSalesOrderFiltersFromInputs_() {
   f.separator = getVal('orFilterSeparator');
   f.customerPO = getVal('orFilterCustomerPO');
   f.division = getVal('orFilterDivision');
-  f.period = getVal('orFilterPeriod');
+  f.periodFrom = getVal('orFilterPeriodFrom');
+  f.periodTo = getVal('orFilterPeriodTo');
   f.fixedETDFrom = getVal('orFilterFixedETDFrom');
   f.fixedETDTo = getVal('orFilterFixedETDTo');
   f.orderDateFrom = getVal('orFilterOrderDateFrom');
@@ -3313,7 +3319,7 @@ function applySalesOrderFilters() {
 
 function resetSalesOrderFilters() {
   ['orFilterOrderType','orFilterCustomerName','orFilterModelCode','orFilterPantoneCode','orFilterSeparator',
-   'orFilterCustomerPO','orFilterDivision','orFilterPeriod','orFilterFixedETDFrom','orFilterFixedETDTo',
+   'orFilterCustomerPO','orFilterDivision','orFilterPeriodFrom','orFilterPeriodTo','orFilterFixedETDFrom','orFilterFixedETDTo',
    'orFilterOrderDateFrom','orFilterOrderDateTo'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.value = '';
@@ -3340,7 +3346,8 @@ function resetSalesOrderFilters() {
     separator: '',
     customerPO: '',
     division: '',
-    period: '',
+    periodFrom: '',
+    periodTo: '',
     fixedETDFrom: '',
     fixedETDTo: '',
     orderDateFrom: '',

@@ -1788,6 +1788,22 @@ function getSalesOrderReportData(sessionToken, options) {
     if (filters.customerPO && String(item.poNumber || '').toUpperCase().indexOf(String(filters.customerPO).trim().toUpperCase()) === -1) return false;
     if (filters.division && String(item.division || '').toUpperCase().indexOf(String(filters.division).trim().toUpperCase()) === -1) return false;
     if (filters.period && String(item.period || '').toUpperCase().indexOf(String(filters.period).trim().toUpperCase()) === -1) return false;
+    if (filters.periodFrom || filters.periodTo) {
+      const parsePeriodNum = function(val) {
+        const s = String(val || '').trim();
+        if (!s) return null;
+        let m = s.match(/^(\d{4})[\/\-\.](\d{1,2})/);
+        if (m) return Number(m[1]) * 100 + Number(m[2]);
+        m = s.match(/^(\d{1,2})[\/\-\.](\d{4})/);
+        if (m) return Number(m[2]) * 100 + Number(m[1]);
+        return null;
+      };
+      const pNum = parsePeriodNum(item.period);
+      const fromP = parsePeriodNum(filters.periodFrom);
+      const toP = parsePeriodNum(filters.periodTo);
+      if (fromP && (!pNum || pNum < fromP)) return false;
+      if (toP && (!pNum || pNum > toP)) return false;
+    }
 
     if (filters.fixedETDFrom || filters.fixedETDTo) {
       const etdNum = toOrderDateNumber_(item.fixedETD);
