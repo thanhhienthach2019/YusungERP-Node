@@ -21,3 +21,8 @@ CREATE TABLE IF NOT EXISTS public.raw_material_orders (
 
 CREATE INDEX IF NOT EXISTS idx_raw_material_orders_slip_no ON public.raw_material_orders (slip_no);
 CREATE INDEX IF NOT EXISTS idx_raw_material_orders_slip_date ON public.raw_material_orders (slip_date);
+
+-- Disable RLS & grant permissions for Supabase REST API (anon / authenticated / service_role)
+ALTER TABLE public.raw_material_orders DISABLE ROW LEVEL SECURITY;
+GRANT ALL ON TABLE public.raw_material_orders TO anon, authenticated, service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.raw_material_orders_id_seq TO anon, authenticated, service_role;

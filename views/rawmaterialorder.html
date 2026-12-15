@@ -306,7 +306,18 @@
     calcRows: [],
     orderItems: [],
     stockMap: {}, // { [normMaterialCode]: number }
-    savedSlips: []
+    savedSlips: [],
+    savedSlipsFilter: {
+      slipNo: '',
+      dateFrom: '',
+      dateTo: '',
+      createdBy: '',
+      search: '',
+      page: 1,
+      pageSize: 15,
+      totalCount: 0,
+      totalPages: 1
+    }
   };
 
   function getRmoSizes_() {
@@ -1502,21 +1513,104 @@
   }
 
   function renderRmoSavedSlipsTab(body) {
-    body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:36px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> ' + escapeHtml(t('msg_loading_data', 'Đang tải danh sách phiếu đã lưu...')) + '</div>';
+    var flt = rawMaterialOrderState.savedSlipsFilter || (rawMaterialOrderState.savedSlipsFilter = {
+      slipNo: '', dateFrom: '', dateTo: '', createdBy: '', search: '', page: 1, pageSize: 15, totalCount: 0, totalPages: 1
+    });
+
+    body.innerHTML =
+      '<div class="rmo-card" style="margin-bottom:12px;">' +
+        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; align-items:end;">' +
+          '<div>' +
+            '<label class="rmo-lbl">' + escapeHtml(t('rmo_slip_no', 'Slip No.')) + '</label>' +
+            '<input id="rmoSavedFltSlipNo" class="rmo-input" style="width:100%;" placeholder="PO-RM-..." value="' + escapeHtml(flt.slipNo || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="rmo-lbl">' + escapeHtml(t('rmo_flt_date_from', 'Date From')) + '</label>' +
+            '<input id="rmoSavedFltDateFrom" type="date" class="rmo-input" style="width:100%;" value="' + escapeHtml(flt.dateFrom || '') + '" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="rmo-lbl">' + escapeHtml(t('rmo_flt_date_to', 'Date To')) + '</label>' +
+            '<input id="rmoSavedFltDateTo" type="date" class="rmo-input" style="width:100%;" value="' + escapeHtml(flt.dateTo || '') + '" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="rmo-lbl">' + escapeHtml(t('rmo_created_by', 'Prepared By')) + '</label>' +
+            '<input id="rmoSavedFltCreatedBy" class="rmo-input" style="width:100%;" placeholder="' + escapeHtml(t('rmo_created_by', 'Prepared By')) + '..." value="' + escapeHtml(flt.createdBy || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="rmo-lbl">' + escapeHtml(t('btn_search', 'Keyword')) + '</label>' +
+            '<input id="rmoSavedFltSearch" class="rmo-input" style="width:100%;" placeholder="' + escapeHtml(t('rmo_flt_keyword', 'Slip / Note / User...')) + '" value="' + escapeHtml(flt.search || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
+          '</div>' +
+          '<div style="display:flex; gap:8px; justify-content:flex-end;">' +
+            '<button type="button" class="rmo-btn" onclick="resetRmoSavedSlipsFilter()"><i class="fa-solid fa-rotate-left"></i> ' + escapeHtml(t('btn_reset', 'Reset')) + '</button>' +
+            '<button type="button" class="rmo-btn rmo-btn-primary" onclick="searchRmoSavedSlips(1)"><i class="fa-solid fa-magnifying-glass"></i> ' + escapeHtml(t('btn_search', 'Search')) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="rmoSavedSlipsTableWrap"></div>' +
+      '<div id="rmoDetailModalWrap"></div>';
+
+    loadRmoSavedSlipsPage_(flt.page || 1);
+  }
+
+  function searchRmoSavedSlips(page) {
+    var flt = rawMaterialOrderState.savedSlipsFilter;
+    var elSlip = document.getElementById('rmoSavedFltSlipNo');
+    var elFrom = document.getElementById('rmoSavedFltDateFrom');
+    var elTo = document.getElementById('rmoSavedFltDateTo');
+    var elBy = document.getElementById('rmoSavedFltCreatedBy');
+    var elSearch = document.getElementById('rmoSavedFltSearch');
+    if (elSlip) flt.slipNo = elSlip.value.trim();
+    if (elFrom) flt.dateFrom = elFrom.value.trim();
+    if (elTo) flt.dateTo = elTo.value.trim();
+    if (elBy) flt.createdBy = elBy.value.trim();
+    if (elSearch) flt.search = elSearch.value.trim();
+    loadRmoSavedSlipsPage_(page || 1);
+  }
+
+  function resetRmoSavedSlipsFilter() {
+    var ps = (rawMaterialOrderState.savedSlipsFilter && rawMaterialOrderState.savedSlipsFilter.pageSize) || 15;
+    rawMaterialOrderState.savedSlipsFilter = {
+      slipNo: '', dateFrom: '', dateTo: '', createdBy: '', search: '', page: 1, pageSize: ps, totalCount: 0, totalPages: 1
+    };
+    var tabBody = document.getElementById('rmoTabBody');
+    if (tabBody) renderRmoSavedSlipsTab(tabBody);
+  }
+
+  function changeRmoSavedSlipsPageSize(newSize) {
+    rawMaterialOrderState.savedSlipsFilter.pageSize = Number(newSize) || 15;
+    loadRmoSavedSlipsPage_(1);
+  }
+
+  function loadRmoSavedSlipsPage_(page) {
+    var wrap = document.getElementById('rmoSavedSlipsTableWrap');
+    if (!wrap) return;
+    var flt = rawMaterialOrderState.savedSlipsFilter;
+    flt.page = Math.max(1, Number(page) || 1);
+
+    wrap.innerHTML = '<div class="rmo-card" style="text-align:center; padding:36px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> ' + escapeHtml(t('msg_loading_data', 'Đang tải danh sách phiếu đã lưu...')) + '</div>';
     var token = requireSession();
     if (!token) return;
+
     google.script.run
       .withSuccessHandler(function(res) {
         if (!res || !res.status) {
-          body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:36px; color:#ef4444;">' + escapeHtml((res && res.message) || t('rmo_err_load', 'Lỗi tải dữ liệu')) + '</div>';
+          wrap.innerHTML = '<div class="rmo-card" style="text-align:center; padding:36px; color:#ef4444;">' + escapeHtml((res && res.message) || t('rmo_err_load', 'Lỗi tải dữ liệu')) + '</div>';
           return;
         }
         var slips = res.data || [];
+        var pg = res.pagination || { page: flt.page, pageSize: flt.pageSize, totalCount: slips.length, totalPages: 1 };
+        flt.page = Number(pg.page) || 1;
+        flt.pageSize = Number(pg.pageSize) || flt.pageSize;
+        flt.totalCount = Number(pg.totalCount) || 0;
+        flt.totalPages = Math.max(1, Number(pg.totalPages) || 1);
         rawMaterialOrderState.savedSlips = slips;
+
         if (!slips.length) {
-          body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">' + escapeHtml(t('rmo_saved_empty', 'Chưa có phiếu đặt nguyên liệu nào được lưu.')) + '</div>';
+          wrap.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">' + escapeHtml(t('rmo_saved_empty', 'Không có phiếu đặt nguyên liệu nào phù hợp.')) + '</div>';
           return;
         }
+
+        var rowOffset = (flt.page - 1) * flt.pageSize;
         var trs = slips.map(function(s, idx) {
           var totalNet = Number(s.totalOrderKg) || 0;
           if (!totalNet && Array.isArray(s.orderItems)) {
@@ -1524,9 +1618,10 @@
           }
           var updAt = s.updatedAt ? String(s.updatedAt).slice(0, 16).replace('T', ' ') : '-';
           return '<tr>' +
-            '<td style="text-align:center; padding:6px;">' + (idx + 1) + '</td>' +
+            '<td style="text-align:center; padding:6px;">' + (rowOffset + idx + 1) + '</td>' +
             '<td style="padding:6px 10px; font-weight:800; color:#2563eb;">' + escapeHtml(s.slipNo || '') + '</td>' +
             '<td style="text-align:center; padding:6px;">' + escapeHtml(s.slipDate || '') + '</td>' +
+            '<td style="padding:6px 10px; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + escapeHtml(s.slipNote || '') + '">' + escapeHtml(s.slipNote || '-') + '</td>' +
             '<td style="text-align:right; padding:6px 10px;">' + (s.orderItems ? s.orderItems.length : 0) + '</td>' +
             '<td style="text-align:right; padding:6px 10px; font-weight:700; color:#059669;">' + (Math.round(totalNet * 100) / 100).toLocaleString() + ' kg</td>' +
             '<td style="padding:6px 10px;">' + escapeHtml(s.createdBy || s.updatedBy || '-') + '</td>' +
@@ -1538,9 +1633,38 @@
             '</td>' +
           '</tr>';
         }).join('');
-        body.innerHTML = '<div class="rmo-card"><div class="rmo-table-wrap"><table class="rmo-table" style="min-width:850px;"><thead><tr><th>NO.</th><th>' + escapeHtml(t('rmo_slip_no', 'SLIP NO.')) + '</th><th>' + escapeHtml(t('rmo_slip_date', 'DATE')) + '</th><th>' + escapeHtml(t('rmo_lbl_total_materials', 'MATERIALS')) + '</th><th>' + escapeHtml(t('rmo_lbl_total_order', 'ORDER QTY (KG)')) + '</th><th>' + escapeHtml(t('rmo_created_by', 'CREATED BY')) + '</th><th>' + escapeHtml(t('rmo_updated_at', 'UPDATED AT')) + '</th><th>' + escapeHtml(t('col_actions', 'ACTIONS')) + '</th></tr></thead><tbody>' + trs + '</tbody></table></div></div><div id="rmoDetailModalWrap"></div>';
+
+        var pagerHtml =
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.2);">' +
+            '<div style="font-size:12px; color:#64748b;">' +
+              escapeHtml(t('rmo_pg_showing', 'Trang')) + ' <b>' + flt.page + ' / ' + flt.totalPages + '</b> (' + escapeHtml(t('lbl_total', 'Tổng')) + ': <b>' + flt.totalCount + '</b>)' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; gap:8px;">' +
+              '<select class="rmo-select" style="height:30px; padding:0 8px;" onchange="changeRmoSavedSlipsPageSize(this.value)">' +
+                [15, 30, 50].map(function(sz) { return '<option value="' + sz + '"' + (flt.pageSize === sz ? ' selected' : '') + '>' + sz + ' / page</option>'; }).join('') +
+              '</select>' +
+              '<button type="button" class="rmo-btn" style="height:30px; padding:0 12px;" ' + (flt.page <= 1 ? 'disabled' : '') + ' onclick="loadRmoSavedSlipsPage_(' + (flt.page - 1) + ')"><i class="fa-solid fa-chevron-left"></i> ' + escapeHtml(t('rmo_pg_prev', 'Prev')) + '</button>' +
+              '<button type="button" class="rmo-btn" style="height:30px; padding:0 12px;" ' + (flt.page >= flt.totalPages ? 'disabled' : '') + ' onclick="loadRmoSavedSlipsPage_(' + (flt.page + 1) + ')">' + escapeHtml(t('rmo_pg_next', 'Next')) + ' <i class="fa-solid fa-chevron-right"></i></button>' +
+            '</div>' +
+          '</div>';
+
+        wrap.innerHTML =
+          '<div class="rmo-card">' +
+            '<div class="rmo-table-wrap">' +
+              '<table class="rmo-table" style="min-width:960px;"><thead><tr><th>NO.</th><th>' + escapeHtml(t('rmo_slip_no', 'SLIP NO.')) + '</th><th>' + escapeHtml(t('rmo_slip_date', 'DATE')) + '</th><th>' + escapeHtml(t('col_note', 'NOTE')) + '</th><th>' + escapeHtml(t('rmo_lbl_total_materials', 'MATERIALS')) + '</th><th>' + escapeHtml(t('rmo_lbl_total_order', 'ORDER QTY (KG)')) + '</th><th>' + escapeHtml(t('rmo_created_by', 'CREATED BY')) + '</th><th>' + escapeHtml(t('rmo_updated_at', 'UPDATED AT')) + '</th><th>' + escapeHtml(t('col_actions', 'ACTIONS')) + '</th></tr></thead><tbody>' + trs + '</tbody></table>' +
+            '</div>' +
+            pagerHtml +
+          '</div>';
       })
-      .getRawMaterialOrderSlips(token);
+      .getRawMaterialOrderSlips(token, {
+        page: flt.page,
+        pageSize: flt.pageSize,
+        slipNo: flt.slipNo,
+        dateFrom: flt.dateFrom,
+        dateTo: flt.dateTo,
+        createdBy: flt.createdBy,
+        search: flt.search
+      });
   }
 
   function viewRmoSlipDetail(idx) {

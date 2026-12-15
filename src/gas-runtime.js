@@ -243,6 +243,17 @@ function createGasContext() {
       openById: function () {
         throw new Error('Google Sheets fallback is disabled in Node.js mode (Supabase-only).');
       }
+    },
+    getLocalImageBase64_: function (relPath) {
+      try {
+        const clean = String(relPath || '').replace(/^[/\\]+/, '');
+        const target = path.resolve(ROOT_DIR, clean);
+        if (!target.startsWith(ROOT_DIR)) return '';
+        if (fs.existsSync(target)) {
+          return fs.readFileSync(target).toString('base64');
+        }
+      } catch (_e) {}
+      return '';
     }
   };
 

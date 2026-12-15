@@ -2278,7 +2278,10 @@ function getRawMaterialOrderBundle(sessionToken) {
 
     let logoBase64 = '';
     try {
-      if (typeof getCompoundLogo === 'function') {
+      if (typeof getLocalImageBase64_ === 'function') {
+        logoBase64 = getLocalImageBase64_('src/image/logo.jpeg') || '';
+      }
+      if (!logoBase64 && typeof getCompoundLogo === 'function') {
         const logoRes = getCompoundLogo();
         if (logoRes && logoRes.status && logoRes.data) logoBase64 = logoRes.data;
         else if (typeof logoRes === 'string') logoBase64 = logoRes;
@@ -2510,44 +2513,52 @@ function saveRawMaterialOrderSlip(sessionToken, payload) {
 
     // Ưu tiên lưu vào bảng riêng raw_material_orders trên Supabase
     let savedToDedicatedTable = false;
+    let tableMissing = false;
+    let checkTbl = null;
     try {
-      const checkTbl = supabaseFetch_("/rest/v1/raw_material_orders?slip_no=eq." + encodeURIComponent(slipNo) + "&select=id,created_by");
-      if (checkTbl && Array.isArray(checkTbl.json)) {
-        const sbPayload = {
-          slip_no: slipNo,
-          slip_date: slipDate,
-          slip_note: slipNote,
-          show_price: showPrice,
-          demand_rows: rows,
-          stock_map: stockMap,
-          calc_rows: calcRows,
-          order_items: orderItems,
-          total_required_kg: recordObj.totalRequiredKg,
-          total_stock_kg: recordObj.totalStockKg,
-          total_order_kg: recordObj.totalOrderKg,
-          total_estimated_amount: recordObj.totalEstimatedAmount,
-          updated_by: userName,
-          updated_at: new Date().toISOString()
-        };
-        if (checkTbl.json.length > 0) {
-          supabaseFetch_("/rest/v1/raw_material_orders?id=eq." + checkTbl.json[0].id, {
-            method: "patch",
-            payload: sbPayload
-          });
-        } else {
-          sbPayload.created_by = userName;
-          supabaseFetch_("/rest/v1/raw_material_orders", {
-            method: "post",
-            payload: [sbPayload]
-          });
-        }
-        savedToDedicatedTable = true;
+      checkTbl = supabaseFetch_("/rest/v1/raw_material_orders?slip_no=eq." + encodeURIComponent(slipNo) + "&select=id,created_by");
+    } catch (eCheck) {
+      const msg = String(eCheck && eCheck.message || '');
+      if (msg.indexOf('42P01') !== -1 || msg.indexOf('does not exist') !== -1 || msg.indexOf('(404)') !== -1) {
+        tableMissing = true;
+      } else {
+        throw eCheck;
       }
-    } catch (eTbl) {
-      Logger.log("raw_material_orders table fallback note: " + eTbl.message);
     }
 
-    if (!savedToDedicatedTable) {
+    if (!tableMissing && checkTbl && Array.isArray(checkTbl.json)) {
+      const sbPayload = {
+        slip_no: slipNo,
+        slip_date: slipDate,
+        slip_note: slipNote,
+        show_price: showPrice,
+        demand_rows: rows,
+        stock_map: stockMap,
+        calc_rows: calcRows,
+        order_items: orderItems,
+        total_required_kg: recordObj.totalRequiredKg,
+        total_stock_kg: recordObj.totalStockKg,
+        total_order_kg: recordObj.totalOrderKg,
+        total_estimated_amount: recordObj.totalEstimatedAmount,
+        updated_by: userName,
+        updated_at: new Date().toISOString()
+      };
+      if (checkTbl.json.length > 0) {
+        supabaseFetch_("/rest/v1/raw_material_orders?id=eq." + checkTbl.json[0].id, {
+          method: "patch",
+          payload: sbPayload
+        });
+      } else {
+        sbPayload.created_by = userName;
+        supabaseFetch_("/rest/v1/raw_material_orders", {
+          method: "post",
+          payload: [sbPayload]
+        });
+      }
+      savedToDedicatedTable = true;
+    }
+
+    if (!savedToDedicatedTable && tableMissing) {
       const jsonDesc = JSON.stringify(recordObj);
       const existing = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&code=eq." + encodeURIComponent(slipNo));
       if (existing && existing.json && existing.json.length > 0) {
@@ -2569,15 +2580,46 @@ function saveRawMaterialOrderSlip(sessionToken, payload) {
   }
 }
 
-function getRawMaterialOrderSlips(sessionToken) {
+function getRawMaterialOrderSlips(sessionToken, filters) {
   const session = validateSession(sessionToken);
   if (!session || session.status !== true) {
     return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
   }
   try {
+    filters = filters || {};
+    const page = Math.max(1, Number(filters.page) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(filters.pageSize) || 15));
+    const offset = (page - 1) * pageSize;
+
+    const slipNo = String(filters.slipNo || '').trim();
+    const dateFrom = String(filters.dateFrom || '').trim();
+    const dateTo = String(filters.dateTo || '').trim();
+    const createdBy = String(filters.createdBy || '').trim();
+    const search = String(filters.search || '').trim();
+
+    let tableMissing = false;
     try {
-      const resTbl = supabaseFetch_("/rest/v1/raw_material_orders?select=*&order=id.desc&limit=200");
+      let queryParts = ["select=*", "order=id.desc", "limit=" + pageSize, "offset=" + offset];
+      if (slipNo) queryParts.push("slip_no=ilike.*" + encodeURIComponent(slipNo) + "*");
+      if (dateFrom) queryParts.push("slip_date=gte." + encodeURIComponent(dateFrom));
+      if (dateTo) queryParts.push("slip_date=lte." + encodeURIComponent(dateTo));
+      if (createdBy) queryParts.push("created_by=ilike.*" + encodeURIComponent(createdBy) + "*");
+      if (search) {
+        const q = encodeURIComponent(search);
+        queryParts.push("or=(slip_no.ilike.*" + q + "*,slip_note.ilike.*" + q + "*,created_by.ilike.*" + q + "*)");
+      }
+
+      const resTbl = supabaseFetch_("/rest/v1/raw_material_orders?" + queryParts.join("&"), {
+        prefer: "count=exact"
+      });
       if (resTbl && Array.isArray(resTbl.json)) {
+        const hdrs = resTbl.headers || {};
+        const contentRange = String(hdrs['content-range'] || hdrs['Content-Range'] || '');
+        let totalCount = resTbl.json.length;
+        const mRange = contentRange.match(/\/(\d+)$/);
+        if (mRange) totalCount = Number(mRange[1]) || 0;
+        const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
         const slipsTbl = resTbl.json.map(function(r) {
           return {
             id: r.id,
@@ -2598,9 +2640,29 @@ function getRawMaterialOrderSlips(sessionToken) {
             updatedAt: r.updated_at || r.created_at || ''
           };
         });
-        return { status: true, data: slipsTbl };
+        return {
+          status: true,
+          data: slipsTbl,
+          pagination: {
+            page: page,
+            pageSize: pageSize,
+            totalCount: totalCount,
+            totalPages: totalPages
+          }
+        };
       }
-    } catch (_) {}
+    } catch (eTbl) {
+      const msg = String(eTbl && eTbl.message || '');
+      if (msg.indexOf('42P01') !== -1 || msg.indexOf('does not exist') !== -1 || msg.indexOf('(404)') !== -1) {
+        tableMissing = true;
+      } else {
+        throw eTbl;
+      }
+    }
+
+    if (!tableMissing) {
+      return { status: true, data: [], pagination: { page: page, pageSize: pageSize, totalCount: 0, totalPages: 1 } };
+    }
 
     const res = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&select=id,code,name,short_name,description&order=id.desc&limit=200");
     const rows = (res && res.json) ? res.json : [];
@@ -2609,10 +2671,25 @@ function getRawMaterialOrderSlips(sessionToken) {
       try {
         const parsed = JSON.parse(r.description || '{}');
         parsed.id = r.id;
+        if (slipNo && String(parsed.slipNo || '').toLowerCase().indexOf(slipNo.toLowerCase()) === -1) return;
+        if (dateFrom && String(parsed.slipDate || '') < dateFrom) return;
+        if (dateTo && String(parsed.slipDate || '') > dateTo) return;
+        if (createdBy && String(parsed.createdBy || parsed.updatedBy || '').toLowerCase().indexOf(createdBy.toLowerCase()) === -1) return;
+        if (search) {
+          const sq = search.toLowerCase();
+          const hay = (String(parsed.slipNo || '') + ' ' + String(parsed.slipNote || '') + ' ' + String(parsed.createdBy || '')).toLowerCase();
+          if (hay.indexOf(sq) === -1) return;
+        }
         slips.push(parsed);
       } catch (_) {}
     });
-    return { status: true, data: slips };
+    const totalCount = slips.length;
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    return {
+      status: true,
+      data: slips.slice(offset, offset + pageSize),
+      pagination: { page: page, pageSize: pageSize, totalCount: totalCount, totalPages: totalPages }
+    };
   } catch (err) {
     Logger.log("getRawMaterialOrderSlips error: " + err.message);
     return { status: false, message: "Lỗi tải danh sách phiếu: " + err.message };
