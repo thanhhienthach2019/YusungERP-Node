@@ -1278,7 +1278,7 @@
     // Filters for BOM S & BOM L
     filterBomS: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
     filterBomL: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
-    filterBomM: { modelCode: 'ALL', status: 'ACTIVE' },
+    filterBomM: { modelCode: 'ALL', separator: 'ALL', status: 'ACTIVE' },
     filterMaterial: { page: 1, pageSize: 20 },
     filterPrice: { search: '', month: 'ALL', status: 'ACTIVE', page: 1, pageSize: 15 },
     mapping: { models: [], separators: [], pantones: [], divides: [] },
@@ -2248,18 +2248,11 @@
     var area = document.getElementById('cpdTabContentArea');
     if (!area) return;
 
-    var isSmall = (batchType === 'S');
-    var title = isSmall
-      ? (typeof t === 'function' ? t('bom_s_title', 'Định Lượng Mẻ Nhỏ S (Kneader 35L / mẻ)') : 'Định Lượng Mẻ Nhỏ S (Kneader 35L / mẻ)')
-      : (typeof t === 'function' ? t('bom_l_title', 'Định Lượng Mẻ Lớn L (Kneader 75L / mẻ)') : 'Định Lượng Mẻ Lớn L (Kneader 75L / mẻ)');
-
     var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
     var statusAllText = typeof t === 'function' ? t('status_all', 'Tất Cả') : 'Tất Cả';
     var statusActiveText = typeof t === 'function' ? t('status_active', 'Active') : 'Active';
     var statusInactiveText = typeof t === 'function' ? t('status_inactive', 'Không Active') : 'Không Active';
-    var createBatchBtnText = isSmall
-      ? (typeof t === 'function' ? t('btn_create_bom_batch_s', 'Tạo Công Thức Mẻ S Mới') : 'Tạo Công Thức Mẻ S Mới')
-      : (typeof t === 'function' ? t('btn_create_bom_batch_l', 'Tạo Công Thức Mẻ L Mới') : 'Tạo Công Thức Mẻ L Mới');
+    var createBtnText = typeof t === 'function' ? t('btn_create_new', 'Tạo Mới') : 'Tạo Mới';
     var loadingText = typeof t === 'function' ? t('msg_loading_data', 'Đang tải dữ liệu...') : 'Đang tải dữ liệu...';
     var allSepLabel = typeof t === 'function' ? t('bom_all_sep', 'Tất Cả Sep') : 'Tất Cả Sep';
     var allColorLabel = typeof t === 'function' ? t('bom_all_color', 'Tất Cả Màu') : 'Tất Cả Màu';
@@ -2270,33 +2263,38 @@
 
     area.innerHTML = `
       <!-- Toolbar với các bộ lọc và nút thêm -->
-      <div class="cpd-toolbar" style="flex-wrap:wrap; gap:12px; margin-bottom:12px;">
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <span style="font-weight:800; color:#1e40af; font-size:14px;"><i class="fa-solid fa-mortar-pestle"></i> ${title}</span>
-
+      <div class="cpd-toolbar" style="flex-direction:column; align-items:stretch; gap:12px; margin-bottom:14px;">
+        <!-- Hàng 1: Searchable Filters -->
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
           <!-- Lọc Model Code (Searchable Dropdown) -->
           <div style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-shoe-prints"></i> <span data-i18n="lbl_model_code_colon">Model Code:</span></span>
-            <input type="text" id="cpdFilterModel_${batchType}" class="cpd-input-search" list="cpdModelList_${batchType}" value="${escapeHtml(curModelInputVal)}" placeholder="${escapeHtml(allModelsLabel)} (All)" oninput="onBatchModelOrPantoneInput('${batchType}', 'model')" style="width:155px; padding:6px 10px; height:34px;">
+            <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-shoe-prints"></i> <span data-i18n="lbl_model_code_colon">Model Code:</span></span>
+            <input type="text" id="cpdFilterModel_${batchType}" class="cpd-input-search" list="cpdModelList_${batchType}" value="${escapeHtml(curModelInputVal)}" placeholder="${escapeHtml(allModelsLabel)} (All)" oninput="onBatchModelOrPantoneInput('${batchType}', 'model')" style="width:170px; padding:6px 12px; height:36px;">
             <datalist id="cpdModelList_${batchType}"></datalist>
           </div>
 
           <!-- Lọc Pantone Code (Searchable Dropdown) -->
           <div style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-palette"></i> <span data-i18n="lbl_filter_pantone">Pantone:</span></span>
-            <input type="text" id="cpdFilterPantone_${batchType}" class="cpd-input-search" list="cpdPantoneList_${batchType}" value="${escapeHtml(curPantoneInputVal)}" placeholder="${escapeHtml(allColorLabel)} (All)" oninput="onBatchModelOrPantoneInput('${batchType}', 'pantone')" style="width:170px; padding:6px 10px; height:34px;">
+            <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-palette"></i> <span data-i18n="lbl_filter_pantone">Pantone:</span></span>
+            <input type="text" id="cpdFilterPantone_${batchType}" class="cpd-input-search" list="cpdPantoneList_${batchType}" value="${escapeHtml(curPantoneInputVal)}" placeholder="${escapeHtml(allColorLabel)} (All)" oninput="onBatchModelOrPantoneInput('${batchType}', 'pantone')" style="width:185px; padding:6px 12px; height:36px;">
             <datalist id="cpdPantoneList_${batchType}"></datalist>
           </div>
           
           <!-- Lọc Separator -->
           <div style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-layer-group"></i> <span data-i18n="lbl_filter_separator">Separator:</span></span>
-            <select id="cpdFilterSep_${batchType}" class="cpd-select-filter" onchange="onBatchFilterChange('${batchType}')" style="min-width:110px;">
+            <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-layer-group"></i> <span data-i18n="lbl_filter_separator">Separator:</span></span>
+            <select id="cpdFilterSep_${batchType}" class="cpd-select-filter" onchange="onBatchFilterChange('${batchType}')" style="min-width:120px; height:36px;">
               <option value="ALL">${allSepLabel}</option>
             </select>
           </div>
 
-          <!-- Lọc Trạng Thái: Tất Cả / Active / Không Active -->
+          <button type="button" class="cpd-btn cpd-btn-primary" style="height:36px; padding:0 16px;" onclick="searchBomBatch('${batchType}')">
+            <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search">${searchBtnText}</span>
+          </button>
+        </div>
+
+        <!-- Hàng 2: Status Pills + Print Report & Create New -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.18);">
           <div class="cpd-status-filter" id="cpdStatusFilter_${batchType}">
             <button type="button" class="cpd-status-pill ${filterObj.status === 'ALL' ? 'active' : ''}" onclick="selectBomBatchStatus('${batchType}', 'ALL')">
               <span data-i18n="status_all">${statusAllText}</span>
@@ -2309,18 +2307,14 @@
             </button>
           </div>
 
-          <button type="button" class="cpd-btn cpd-btn-primary" onclick="searchBomBatch('${batchType}')">
-            <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search">${searchBtnText}</span>
-          </button>
-        </div>
-
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" class="cpd-btn" style="background:#0f172a; color:#ffffff; border:1px solid #334155; font-weight:700;" onclick="printBomBatchReport('${batchType}')">
-            <i class="fa-solid fa-print"></i> <span>${typeof t === 'function' ? t('btn_print_report', 'In Báo Cáo') : 'In Báo Cáo'}</span>
-          </button>
-          <button type="button" class="cpd-btn ${batchType === 'S' ? 'cpd-btn-success' : 'cpd-btn-purple'}" onclick="openCreateBomBatchModal('${batchType}')">
-            <i class="fa-solid fa-plus"></i> <span>${createBatchBtnText}</span>
-          </button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="cpd-btn" style="height:34px; padding:0 14px; background:#0f172a; color:#ffffff; border:1px solid #334155; font-weight:700;" onclick="printBomBatchReport('${batchType}')">
+              <i class="fa-solid fa-print"></i> <span data-i18n="btn_print_report">${typeof t === 'function' ? t('btn_print_report', 'In Báo Cáo') : 'In Báo Cáo'}</span>
+            </button>
+            <button type="button" class="cpd-btn ${batchType === 'S' ? 'cpd-btn-success' : 'cpd-btn-purple'}" style="height:34px; padding:0 16px;" onclick="openCreateBomBatchModal('${batchType}')">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="btn_create_new">${createBtnText}</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2397,8 +2391,8 @@
       if (container) {
         var pTitle = typeof t === 'function' ? t('bom_search_prompt_title', 'Chọn Model Code hoặc Pantone Code và nhấn Tìm kiếm') : 'Chọn Model Code hoặc Pantone Code và nhấn Tìm kiếm';
         var pSub = typeof t === 'function' ? t('bom_search_prompt_sub', 'Vui lòng chọn Model Code / Pantone Code (hoặc để All) rồi nhấn Search để hiển thị công thức.') : 'Vui lòng chọn Model Code / Pantone Code (hoặc để All) rồi nhấn Search để hiển thị công thức.';
-        container.innerHTML = '<div class="cpd-card text-center" style="padding:56px 24px; color:#64748b;">' +
-          '<div style="font-size:28px; color:#94a3b8; margin-bottom:10px;"><i class="fa-solid fa-magnifying-glass"></i></div>' +
+        container.innerHTML = '<div class="cpd-card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:56px 24px; color:#64748b;">' +
+          '<div style="font-size:30px; color:#3b82f6; margin-bottom:12px;"><i class="fa-solid fa-magnifying-glass"></i></div>' +
           '<div style="font-size:15px; font-weight:700; margin-bottom:6px;">' + escapeHtml(pTitle) + '</div>' +
           '<div style="font-size:12.5px; max-width:520px; margin:0 auto;">' + escapeHtml(pSub) + '</div>' +
         '</div>';
@@ -2708,9 +2702,14 @@
       <div class="cpd-toolbar" style="flex-wrap:wrap; gap:12px; margin-bottom:12px;">
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <div style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-shoe-prints"></i> <span data-i18n="lbl_model_code_colon">Model Code:</span></span>
-            <select id="cpdFilterModel_M" class="cpd-select-filter" onchange="selectBomMModelTab(this.value)" style="min-width:160px;">
-              <option value="ALL">${typeof t === 'function' ? t('bom_all_models', 'Tất Cả Model') : 'Tất Cả Model'}</option>
+            <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-shoe-prints"></i> <span data-i18n="lbl_model_code_colon">Model Code:</span></span>
+            <input type="text" id="cpdFilterModel_M" class="cpd-input-search" list="cpdModelList_M" value="${escapeHtml(compoundState.filterBomM.modelCode && compoundState.filterBomM.modelCode !== 'ALL' ? compoundState.filterBomM.modelCode : '')}" placeholder="${escapeHtml(typeof t === 'function' ? t('bom_all_models', 'Tất Cả Model') : 'Tất Cả Model')} (All)" oninput="onBomMFilterChange()" style="width:170px; padding:6px 12px; height:36px;">
+            <datalist id="cpdModelList_M"></datalist>
+          </div>
+          <div style="display:inline-flex; align-items:center; gap:6px;">
+            <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-layer-group"></i> <span data-i18n="lbl_filter_separator">Separator:</span></span>
+            <select id="cpdFilterSep_M" class="cpd-select-filter" onchange="onBomMFilterChange()" style="min-width:120px; height:36px;">
+              <option value="ALL">${escapeHtml(typeof t === 'function' ? t('bom_all_sep', 'Tất Cả Sep') : 'Tất Cả Sep')}</option>
             </select>
           </div>
           <!-- Lọc Trạng Thái: Tất Cả / Active / Không Active -->
@@ -2780,26 +2779,46 @@
   }
 
   function renderBomMModelTabs(boms) {
-    var sel = document.getElementById('cpdFilterModel_M');
-    if (!sel) return;
-
-    var currentModel = compoundState.filterBomM.modelCode || 'ALL';
     var modelsSet = {};
+    var sepsSet = {};
 
     (boms || []).forEach(function(b) {
       var m = String(b.modelCode || '').trim();
       if (m) modelsSet[m] = true;
+      var s = String(b.separator || '').trim();
+      if (s) sepsSet[s] = true;
     });
 
-    var sortedModels = Object.keys(modelsSet).sort();
-    var allModelsText = typeof t === 'function' ? t('bom_all_models', 'Tất Cả Model') : 'Tất Cả Model';
+    var dlModel = document.getElementById('cpdModelList_M');
+    if (dlModel) {
+      var mHtml = '<option value="ALL">';
+      Object.keys(modelsSet).sort().forEach(function(m) {
+        mHtml += '<option value="' + escapeHtml(m) + '">';
+      });
+      dlModel.innerHTML = mHtml;
+    }
 
-    var opts = '<option value="ALL"' + (currentModel === 'ALL' ? ' selected' : '') + '>' + escapeHtml(allModelsText) + ' (' + sortedModels.length + ')</option>';
-    sortedModels.forEach(function(m) {
-      var isSel = (m.toUpperCase() === currentModel.toUpperCase());
-      opts += '<option value="' + escapeHtml(m) + '"' + (isSel ? ' selected' : '') + '>' + escapeHtml(m) + '</option>';
-    });
-    sel.innerHTML = opts;
+    var selSep = document.getElementById('cpdFilterSep_M');
+    if (selSep) {
+      var currentSep = compoundState.filterBomM.separator || 'ALL';
+      var allSepText = typeof t === 'function' ? t('bom_all_sep', 'Tất Cả Sep') : 'Tất Cả Sep';
+      var sortedSeps = Object.keys(sepsSet).sort();
+      var sOpts = '<option value="ALL"' + (currentSep === 'ALL' ? ' selected' : '') + '>' + escapeHtml(allSepText) + ' (' + sortedSeps.length + ')</option>';
+      sortedSeps.forEach(function(s) {
+        var isSel = (s.toUpperCase() === currentSep.toUpperCase());
+        sOpts += '<option value="' + escapeHtml(s) + '"' + (isSel ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
+      });
+      selSep.innerHTML = sOpts;
+    }
+  }
+
+  function onBomMFilterChange() {
+    var elModel = document.getElementById('cpdFilterModel_M');
+    var elSep = document.getElementById('cpdFilterSep_M');
+    var mVal = elModel ? elModel.value.trim() : '';
+    compoundState.filterBomM.modelCode = (!mVal || mVal.toUpperCase() === 'ALL') ? 'ALL' : mVal;
+    if (elSep) compoundState.filterBomM.separator = elSep.value || 'ALL';
+    filterAndRenderBomMList();
   }
 
   function selectBomMModelTab(modelCode) {
@@ -2828,10 +2847,14 @@
   function filterAndRenderBomMList() {
     var allBoms = compoundState.bomsM || [];
     var targetModel = compoundState.filterBomM.modelCode || 'ALL';
+    var targetSep = compoundState.filterBomM.separator || 'ALL';
     var targetStatus = compoundState.filterBomM.status || 'ALL';
 
     var filtered = allBoms.filter(function(b) {
-      if (targetModel !== 'ALL' && String(b.modelCode || '').toUpperCase() !== targetModel.toUpperCase()) {
+      if (targetModel !== 'ALL' && String(b.modelCode || '').toUpperCase().indexOf(targetModel.toUpperCase()) === -1) {
+        return false;
+      }
+      if (targetSep !== 'ALL' && String(b.separator || '').toUpperCase() !== targetSep.toUpperCase()) {
         return false;
       }
       if (targetStatus === 'ACTIVE' && !b.isActive) {
