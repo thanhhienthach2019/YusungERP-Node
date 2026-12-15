@@ -614,13 +614,15 @@ function getBomBatchData_(sheetName, sessionToken, filterOptions) {
   const targetTable = (sheetName === "BOM_S") ? "bom_s" : "bom_l";
 
   try {
-    const res = supabaseFetch_("/rest/v1/" + targetTable + "?select=*&order=id.asc&limit=10000");
+    const rows = (typeof fetchAllSupabaseRows_ === 'function')
+      ? fetchAllSupabaseRows_(targetTable, "*", "id.asc")
+      : ((supabaseFetch_("/rest/v1/" + targetTable + "?select=*&order=id.asc&limit=1000").json) || []);
     const sbBomsMap = {};
     const sbModelSet = {};
     const sbSepSet = {};
     const sbPantoneSet = {};
 
-    (res.json || []).forEach(function(r) {
+    rows.forEach(function(r) {
       const bCode = String(r.bom_code || "").trim();
       if (!bCode) return;
       const mCode = String(r.model_code || "").trim().toUpperCase();
@@ -861,11 +863,13 @@ function getBomMData(sessionToken, filterModel, optSs) {
   }
 
   try {
-    const res = supabaseFetch_("/rest/v1/bom_m?select=*&order=id.asc&limit=10000");
+    const rowsM = (typeof fetchAllSupabaseRows_ === 'function')
+      ? fetchAllSupabaseRows_("bom_m", "*", "id.asc")
+      : ((supabaseFetch_("/rest/v1/bom_m?select=*&order=id.asc&limit=1000").json) || []);
     const sbModelSet = {};
     const sbGroupMap = {};
 
-    (res.json || []).forEach(function(r) {
+    rowsM.forEach(function(r) {
       const code = String(r.bom_m_code || "").trim();
       if (!code) return;
       const model = String(r.model_code || "").trim().toUpperCase();
