@@ -1276,9 +1276,10 @@
     searchKeyword: '',
     selectedCategory: 'ALL',
     // Filters for BOM S & BOM L
-    filterBomS: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '' },
-    filterBomL: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '' },
+    filterBomS: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
+    filterBomL: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
     filterBomM: { modelCode: 'ALL', status: 'ACTIVE' },
+    filterMaterial: { page: 1, pageSize: 20 },
     filterPrice: { search: '', month: 'ALL', status: 'ACTIVE', page: 1, pageSize: 15 },
     mapping: { models: [], separators: [], pantones: [], divides: [] },
     systemOptions: { models: [], separators: [], pantones: [] }
@@ -1515,19 +1516,19 @@
         <!-- 3. Navigation Tabs -->
         <div class="cpd-nav-tabs">
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'materials' ? 'active' : ''}" onclick="switchCompoundTab('materials')">
-            <i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="tab_raw_material">Nguyên Vật Liệu (RAW_MATERIAL)</span>
+            <i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="tab_raw_material">Nguyên Vật Liệu</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'prices' ? 'active' : ''}" onclick="switchCompoundTab('prices')">
-            <i class="fa-solid fa-tags"></i> <span data-i18n="tab_raw_price">Bảng Giá Theo Tháng (RAW_PRICE)</span>
+            <i class="fa-solid fa-tags"></i> <span data-i18n="tab_raw_price">Bảng Giá Theo Tháng</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_s' ? 'active' : ''}" onclick="switchCompoundTab('bom_s')">
-            <i class="fa-solid fa-mortar-pestle"></i> <span data-i18n="tab_bom_s">Định Lượng Mẻ S (BOM_S)</span>
+            <i class="fa-solid fa-mortar-pestle"></i> <span data-i18n="tab_bom_s">Định Lượng Mẻ S</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_l' ? 'active' : ''}" onclick="switchCompoundTab('bom_l')">
-            <i class="fa-solid fa-weight-hanging"></i> <span data-i18n="tab_bom_l">Định Lượng Mẻ L (BOM_L)</span>
+            <i class="fa-solid fa-weight-hanging"></i> <span data-i18n="tab_bom_l">Định Lượng Mẻ L</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_m' ? 'active' : ''}" onclick="switchCompoundTab('bom_m')">
-            <i class="fa-solid fa-shoe-prints"></i> <span data-i18n="tab_bom_m">Định Lượng Size (BOM_M)</span>
+            <i class="fa-solid fa-shoe-prints"></i> <span data-i18n="tab_bom_m">Định Lượng Size</span>
           </button>
         </div>
 
@@ -1770,6 +1771,7 @@
             </tbody>
           </table>
         </div>
+        <div id="cpdMaterialsPagination" style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-top:1px solid #e2e8f0; flex-wrap:wrap; gap:10px;"></div>
       </div>
     `;
 
@@ -1835,21 +1837,32 @@
     if (!items || items.length === 0) {
       var emptyText = typeof t === 'function' ? t('mat_empty', 'Không tìm thấy nguyên vật liệu nào.') : 'Không tìm thấy nguyên vật liệu nào.';
       tbody.innerHTML = '<tr><td colspan="9" class="text-center" style="padding:40px; color:#94a3b8;">' + emptyText + '</td></tr>';
+      var pagEmpty = document.getElementById('cpdMaterialsPagination');
+      if (pagEmpty) pagEmpty.innerHTML = '';
       return;
     }
+
+    if (!compoundState.filterMaterial) compoundState.filterMaterial = { page: 1, pageSize: 20 };
+    var pageSize = Number(compoundState.filterMaterial.pageSize) || 20;
+    var totalItems = items.length;
+    var totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+    var curPage = Math.min(Math.max(1, Number(compoundState.filterMaterial.page) || 1), totalPages);
+    compoundState.filterMaterial.page = curPage;
+    var startIdx = (curPage - 1) * pageSize;
+    var pageItems = items.slice(startIdx, startIdx + pageSize);
 
     var editTitle = typeof t === 'function' ? t('btn_edit', 'Sửa') : 'Sửa';
     var deleteTitle = typeof t === 'function' ? t('btn_delete', 'Xóa') : 'Xóa';
     var uncatText = typeof t === 'function' ? t('lbl_uncategorized', 'Chưa phân nhóm') : 'Chưa phân nhóm';
 
     var html = '';
-    items.forEach(function(it, idx) {
+    pageItems.forEach(function(it, idx) {
       var isAct = it.status === 'ACTIVE';
       var badgeText = isAct ? (typeof t === 'function' ? t('badge_active_normal', 'Hoạt động') : 'Hoạt động') : (typeof t === 'function' ? t('badge_inactive_locked', 'Tạm khóa') : 'Tạm khóa');
 
       html += `
         <tr>
-          <td class="text-center" style="color:#94a3b8; font-weight:600;">${idx + 1}</td>
+          <td class="text-center" style="color:#94a3b8; font-weight:600;">${startIdx + idx + 1}</td>
           <td><span style="font-weight:800; color:#1e293b; font-family:monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${escapeHtml(it.materialCode)}</span></td>
           <td style="font-weight:700; color:#0f172a;">${escapeHtml(it.materialName)}</td>
           <td><span class="cpd-badge cpd-badge-cat">${escapeHtml(it.category || uncatText)}</span></td>
@@ -1871,15 +1884,55 @@
       `;
     });
     tbody.innerHTML = html;
+
+    var pagEl = document.getElementById('cpdMaterialsPagination');
+    if (pagEl) {
+      var showingFrom = startIdx + 1;
+      var showingTo = Math.min(startIdx + pageItems.length, totalItems);
+      pagEl.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:#64748b;">
+          <span>${showingFrom} - ${showingTo} / <b>${totalItems}</b></span>
+          <select class="cpd-select-filter" style="height:28px; padding:0 8px; font-size:12px;" onchange="changeMaterialPageSize(this.value)">
+            <option value="20" ${pageSize === 20 ? 'selected' : ''}>20 / page</option>
+            <option value="40" ${pageSize === 40 ? 'selected' : ''}>40 / page</option>
+            <option value="100" ${pageSize === 100 ? 'selected' : ''}>100 / page</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="cpd-btn" style="height:28px; padding:0 10px;" ${curPage <= 1 ? 'disabled' : ''} onclick="changeMaterialPage(${curPage - 1})">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <span style="font-size:12px; font-weight:700; padding:0 6px;">${curPage} / ${totalPages}</span>
+          <button type="button" class="cpd-btn" style="height:28px; padding:0 10px;" ${curPage >= totalPages ? 'disabled' : ''} onclick="changeMaterialPage(${curPage + 1})">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  function changeMaterialPage(page) {
+    if (!compoundState.filterMaterial) compoundState.filterMaterial = { page: 1, pageSize: 20 };
+    compoundState.filterMaterial.page = Math.max(1, Number(page) || 1);
+    renderMaterialsRows(compoundState.rawMaterials || []);
+  }
+
+  function changeMaterialPageSize(size) {
+    if (!compoundState.filterMaterial) compoundState.filterMaterial = { page: 1, pageSize: 20 };
+    compoundState.filterMaterial.pageSize = Number(size) || 20;
+    compoundState.filterMaterial.page = 1;
+    renderMaterialsRows(compoundState.rawMaterials || []);
   }
 
   function onMaterialSearch(val) {
     compoundState.searchKeyword = val.trim();
+    if (compoundState.filterMaterial) compoundState.filterMaterial.page = 1;
     loadMaterialsData();
   }
 
   function onMaterialCategoryChange(val) {
     compoundState.selectedCategory = val;
+    if (compoundState.filterMaterial) compoundState.filterMaterial.page = 1;
     loadMaterialsData();
   }
 
@@ -2210,26 +2263,36 @@
     var loadingText = typeof t === 'function' ? t('msg_loading_data', 'Đang tải dữ liệu...') : 'Đang tải dữ liệu...';
     var allSepLabel = typeof t === 'function' ? t('bom_all_sep', 'Tất Cả Sep') : 'Tất Cả Sep';
     var allColorLabel = typeof t === 'function' ? t('bom_all_color', 'Tất Cả Màu') : 'Tất Cả Màu';
+    var allModelsLabel = typeof t === 'function' ? t('bom_all_models', 'Tất Cả Model') : 'Tất Cả Model';
+    var searchBtnText = typeof t === 'function' ? t('btn_search', 'Tìm kiếm') : 'Tìm kiếm';
+    var curModelInputVal = (filterObj.modelCode && filterObj.modelCode !== 'ALL') ? filterObj.modelCode : '';
+    var curPantoneInputVal = (filterObj.pantoneCode && filterObj.pantoneCode !== 'ALL') ? filterObj.pantoneCode : '';
 
     area.innerHTML = `
       <!-- Toolbar với các bộ lọc và nút thêm -->
       <div class="cpd-toolbar" style="flex-wrap:wrap; gap:12px; margin-bottom:12px;">
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <span style="font-weight:800; color:#1e40af; font-size:14px;"><i class="fa-solid fa-mortar-pestle"></i> ${title}</span>
+
+          <!-- Lọc Model Code (Searchable Dropdown) -->
+          <div style="display:inline-flex; align-items:center; gap:6px;">
+            <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-shoe-prints"></i> <span data-i18n="lbl_model_code_colon">Model Code:</span></span>
+            <input type="text" id="cpdFilterModel_${batchType}" class="cpd-input-search" list="cpdModelList_${batchType}" value="${escapeHtml(curModelInputVal)}" placeholder="${escapeHtml(allModelsLabel)} (All)" oninput="onBatchModelOrPantoneInput('${batchType}', 'model')" style="width:155px; padding:6px 10px; height:34px;">
+            <datalist id="cpdModelList_${batchType}"></datalist>
+          </div>
+
+          <!-- Lọc Pantone Code (Searchable Dropdown) -->
+          <div style="display:inline-flex; align-items:center; gap:6px;">
+            <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-palette"></i> <span data-i18n="lbl_filter_pantone">Pantone:</span></span>
+            <input type="text" id="cpdFilterPantone_${batchType}" class="cpd-input-search" list="cpdPantoneList_${batchType}" value="${escapeHtml(curPantoneInputVal)}" placeholder="${escapeHtml(allColorLabel)} (All)" oninput="onBatchModelOrPantoneInput('${batchType}', 'pantone')" style="width:170px; padding:6px 10px; height:34px;">
+            <datalist id="cpdPantoneList_${batchType}"></datalist>
+          </div>
           
           <!-- Lọc Separator -->
           <div style="display:inline-flex; align-items:center; gap:6px;">
             <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-layer-group"></i> <span data-i18n="lbl_filter_separator">Separator:</span></span>
             <select id="cpdFilterSep_${batchType}" class="cpd-select-filter" onchange="onBatchFilterChange('${batchType}')" style="min-width:110px;">
               <option value="ALL">${allSepLabel}</option>
-            </select>
-          </div>
-
-          <!-- Lọc Pantone Code -->
-          <div style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-palette"></i> <span data-i18n="lbl_filter_pantone">Pantone:</span></span>
-            <select id="cpdFilterPantone_${batchType}" class="cpd-select-filter" onchange="onBatchFilterChange('${batchType}')" style="min-width:130px;">
-              <option value="ALL">${allColorLabel}</option>
             </select>
           </div>
 
@@ -2245,6 +2308,10 @@
               <i class="fa-solid fa-circle" style="font-size:7px; color:#94a3b8;"></i> <span data-i18n="status_inactive">${statusInactiveText}</span>
             </button>
           </div>
+
+          <button type="button" class="cpd-btn cpd-btn-primary" onclick="searchBomBatch('${batchType}')">
+            <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search">${searchBtnText}</span>
+          </button>
         </div>
 
         <div style="display:flex; gap:8px; align-items:center;">
@@ -2257,11 +2324,6 @@
         </div>
       </div>
 
-      <!-- HORIZONTAL MODEL FILTER TABS (Mỗi Model là 1 Tab) -->
-      <div class="cpd-model-tabs-wrap" id="cpdModelTabs_${batchType}">
-        <div style="padding:6px 12px; color:#94a3b8; font-size:12px;"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</div>
-      </div>
-
       <!-- Cards Container -->
       <div id="cpdBomBatchCardsContainer">
         <div style="text-align:center; padding:50px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</div>
@@ -2271,32 +2333,38 @@
     loadBomBatchData(batchType, forceReload);
   }
 
-  function selectBomBatchModelTab(batchType, modelCode) {
+  function onBatchModelOrPantoneInput(batchType, changedField) {
     var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
-    filterObj.modelCode = modelCode;
+    var elModel = document.getElementById('cpdFilterModel_' + batchType);
+    var elPantone = document.getElementById('cpdFilterPantone_' + batchType);
+    var mVal = elModel ? elModel.value.trim() : '';
+    var pVal = elPantone ? elPantone.value.trim() : '';
+    filterObj.modelCode = (!mVal || mVal.toUpperCase() === 'ALL') ? 'ALL' : mVal;
+    filterObj.pantoneCode = (!pVal || pVal.toUpperCase() === 'ALL') ? 'ALL' : pVal;
+    updateBatchSearchDatalists(batchType);
+  }
 
-    // Cập nhật tab active
-    var container = document.getElementById('cpdModelTabs_' + batchType);
-    if (container) {
-      container.querySelectorAll('.cpd-model-tab').forEach(function(btn) {
-        var m = btn.getAttribute('data-model');
-        if (m === modelCode) btn.classList.add('active');
-        else btn.classList.remove('active');
-      });
-    }
-
+  function searchBomBatch(batchType) {
+    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    var elModel = document.getElementById('cpdFilterModel_' + batchType);
+    var elPantone = document.getElementById('cpdFilterPantone_' + batchType);
+    var elSep = document.getElementById('cpdFilterSep_' + batchType);
+    var mVal = elModel ? elModel.value.trim() : '';
+    var pVal = elPantone ? elPantone.value.trim() : '';
+    filterObj.modelCode = (!mVal || mVal.toUpperCase() === 'ALL') ? 'ALL' : mVal;
+    filterObj.pantoneCode = (!pVal || pVal.toUpperCase() === 'ALL') ? 'ALL' : pVal;
+    if (elSep) filterObj.separator = elSep.value;
+    filterObj.hasSearched = true;
     filterAndRenderBomBatchList(batchType);
   }
 
   function onBatchFilterChange(batchType) {
     var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
     var elSep = document.getElementById('cpdFilterSep_' + batchType);
-    var elPantone = document.getElementById('cpdFilterPantone_' + batchType);
-
     if (elSep) filterObj.separator = elSep.value;
-    if (elPantone) filterObj.pantoneCode = elPantone.value;
-
-    filterAndRenderBomBatchList(batchType);
+    if (filterObj.hasSearched) {
+      filterAndRenderBomBatchList(batchType);
+    }
   }
 
   function selectBomBatchStatus(batchType, status) {
@@ -2317,11 +2385,26 @@
       }
     }
 
-    filterAndRenderBomBatchList(batchType);
+    if (filterObj.hasSearched) {
+      filterAndRenderBomBatchList(batchType);
+    }
   }
 
   function filterAndRenderBomBatchList(batchType) {
     var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    if (!filterObj.hasSearched) {
+      var container = document.getElementById('cpdBomBatchCardsContainer');
+      if (container) {
+        var pTitle = typeof t === 'function' ? t('bom_search_prompt_title', 'Chọn Model Code hoặc Pantone Code và nhấn Tìm kiếm') : 'Chọn Model Code hoặc Pantone Code và nhấn Tìm kiếm';
+        var pSub = typeof t === 'function' ? t('bom_search_prompt_sub', 'Vui lòng chọn Model Code / Pantone Code (hoặc để All) rồi nhấn Search để hiển thị công thức.') : 'Vui lòng chọn Model Code / Pantone Code (hoặc để All) rồi nhấn Search để hiển thị công thức.';
+        container.innerHTML = '<div class="cpd-card text-center" style="padding:56px 24px; color:#64748b;">' +
+          '<div style="font-size:28px; color:#94a3b8; margin-bottom:10px;"><i class="fa-solid fa-magnifying-glass"></i></div>' +
+          '<div style="font-size:15px; font-weight:700; margin-bottom:6px;">' + escapeHtml(pTitle) + '</div>' +
+          '<div style="font-size:12.5px; max-width:520px; margin:0 auto;">' + escapeHtml(pSub) + '</div>' +
+        '</div>';
+      }
+      return;
+    }
     var allBoms = (batchType === 'S') ? (compoundState.bomsS || []) : (compoundState.bomsL || []);
 
     var targetModel = filterObj.modelCode || 'ALL';
@@ -2401,41 +2484,46 @@
       [fn](token, '');
   }
 
-  function renderBomBatchModelTabs(batchType, boms, data) {
-    var container = document.getElementById('cpdModelTabs_' + batchType);
-    if (!container) return;
-
+  function updateBatchSearchDatalists(batchType) {
     var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
-    var currentModel = filterObj.modelCode || 'ALL';
+    var boms = (batchType === 'S') ? (compoundState.bomsS || []) : (compoundState.bomsL || []);
+    var curModel = filterObj.modelCode || 'ALL';
+    var curPantone = filterObj.pantoneCode || 'ALL';
 
-    var counts = {};
     var modelsSet = {};
-
+    var pantonesSet = {};
     boms.forEach(function(b) {
       var m = String(b.modelCode || '').trim();
-      if (m) {
+      var p = String(b.pantoneCode || '').trim();
+      if (m && (curPantone === 'ALL' || p.toUpperCase() === curPantone.toUpperCase())) {
         modelsSet[m] = true;
-        counts[m] = (counts[m] || 0) + 1;
+      }
+      if (p && (curModel === 'ALL' || m.toUpperCase() === curModel.toUpperCase())) {
+        pantonesSet[p] = true;
       }
     });
 
-    var sortedModels = Object.keys(modelsSet).sort();
-    var allModelsText = typeof t === 'function' ? t('tab_all_models', 'Tất Cả Model') : 'Tất Cả Model';
+    var dlModel = document.getElementById('cpdModelList_' + batchType);
+    if (dlModel) {
+      var mHtml = '<option value="ALL">';
+      Object.keys(modelsSet).sort().forEach(function(m) {
+        mHtml += '<option value="' + escapeHtml(m) + '">';
+      });
+      dlModel.innerHTML = mHtml;
+    }
 
-    var html = '';
-    // Tab "Tất Cả Model" (không hiển thị số đếm)
-    html += `<button type="button" class="cpd-model-tab ${currentModel === 'ALL' ? 'active' : ''}" data-model="ALL" onclick="selectBomBatchModelTab('${batchType}', 'ALL')">
-      <i class="fa-solid fa-layer-group"></i> <span>${allModelsText}</span>
-    </button>`;
+    var dlPantone = document.getElementById('cpdPantoneList_' + batchType);
+    if (dlPantone) {
+      var pHtml = '<option value="ALL">';
+      Object.keys(pantonesSet).sort().forEach(function(p) {
+        pHtml += '<option value="' + escapeHtml(p) + '">';
+      });
+      dlPantone.innerHTML = pHtml;
+    }
+  }
 
-    sortedModels.forEach(function(m) {
-      var isActive = (m.toUpperCase() === currentModel.toUpperCase());
-      html += `<button type="button" class="cpd-model-tab ${isActive ? 'active' : ''}" data-model="${escapeHtml(m)}" onclick="selectBomBatchModelTab('${batchType}', '${escapeHtml(m)}')">
-        <i class="fa-solid fa-shoe-prints"></i> <span>${escapeHtml(m)}</span>
-      </button>`;
-    });
-
-    container.innerHTML = html;
+  function renderBomBatchModelTabs(batchType, boms, data) {
+    updateBatchSearchDatalists(batchType);
   }
 
   function updateBatchFilterDropdowns(batchType, data) {
@@ -2544,7 +2632,7 @@
             <div style="display:flex; gap:16px; align-items:center;">
               <div style="text-align:right;">
                 <div style="font-size:11px; color:#64748b; font-weight:700;">${lblTotalBatchWeight}</div>
-                <div style="font-size:18px; font-weight:800; color:#1e40af;">${formatNumber(b.batchTotalWeight)} <span style="font-size:12px;">KG</span></div>
+                <div style="font-size:18px; font-weight:800; color:#1e40af;">${formatNumber((b.batchTotalWeight !== undefined && b.batchTotalWeight !== null) ? b.batchTotalWeight : (b.totalWeight || 0))} <span style="font-size:12px;">KG</span></div>
               </div>
               <div style="border-left:1px solid #e2e8f0; padding-left:16px; display:flex; gap:8px;">
                 <button type="button" class="cpd-btn" style="height:32px; padding:0 12px; color:#2563eb; border:1px solid #bfdbfe; background:#eff6ff; font-weight:600;" onclick="openEditBomBatchModal('${batchType}', '${escapeHtml(b.bomCode)}')">
@@ -2589,7 +2677,7 @@
               <tfoot>
                 <tr style="background:#f8fafc; font-weight:800;">
                   <td colspan="3" class="text-right" style="padding:10px 14px; color:#0f172a;">${lblTotalSummary}</td>
-                  <td class="text-right" style="color:#1e40af; font-size:13px;">${formatNumber(b.batchTotalWeight)} kg</td>
+                  <td class="text-right" style="color:#1e40af; font-size:13px;">${formatNumber((b.batchTotalWeight !== undefined && b.batchTotalWeight !== null) ? b.batchTotalWeight : (b.totalWeight || 0))} kg</td>
                   <td class="text-right" style="color:#d97706; font-size:13px;">100.0%</td>
                 </tr>
               </tfoot>
@@ -2619,6 +2707,12 @@
     area.innerHTML = `
       <div class="cpd-toolbar" style="flex-wrap:wrap; gap:12px; margin-bottom:12px;">
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div style="display:inline-flex; align-items:center; gap:6px;">
+            <span style="font-size:11px; font-weight:700; color:#475569;"><i class="fa-solid fa-shoe-prints"></i> <span data-i18n="lbl_model_code_colon">Model Code:</span></span>
+            <select id="cpdFilterModel_M" class="cpd-select-filter" onchange="selectBomMModelTab(this.value)" style="min-width:160px;">
+              <option value="ALL">${typeof t === 'function' ? t('bom_all_models', 'Tất Cả Model') : 'Tất Cả Model'}</option>
+            </select>
+          </div>
           <!-- Lọc Trạng Thái: Tất Cả / Active / Không Active -->
           <div class="cpd-status-filter" id="cpdStatusFilter_M">
             <button type="button" class="cpd-status-pill ${compoundState.filterBomM.status === 'ALL' ? 'active' : ''}" onclick="selectBomMStatus('ALL')">
@@ -2641,11 +2735,6 @@
             <i class="fa-solid fa-plus"></i> <span data-i18n="btn_create_bom_m">${createBomMBtnText}</span>
           </button>
         </div>
-      </div>
-
-      <!-- HORIZONTAL MODEL FILTER TABS (Mỗi Model là 1 Tab, chỉ model có BOM M, wrap 2-3 dòng) -->
-      <div class="cpd-model-tabs-wrap" id="cpdModelTabs_M">
-        <div style="padding:6px 12px; color:#94a3b8; font-size:12px;"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</div>
       </div>
 
       <div class="cpd-card">
@@ -2691,50 +2780,30 @@
   }
 
   function renderBomMModelTabs(boms) {
-    var container = document.getElementById('cpdModelTabs_M');
-    if (!container) return;
+    var sel = document.getElementById('cpdFilterModel_M');
+    if (!sel) return;
 
     var currentModel = compoundState.filterBomM.modelCode || 'ALL';
-    var counts = {};
     var modelsSet = {};
 
     (boms || []).forEach(function(b) {
       var m = String(b.modelCode || '').trim();
-      if (m) {
-        modelsSet[m] = true;
-        counts[m] = (counts[m] || 0) + 1;
-      }
+      if (m) modelsSet[m] = true;
     });
 
     var sortedModels = Object.keys(modelsSet).sort();
-    var allModelsText = typeof t === 'function' ? t('tab_all_models', 'Tất Cả Model') : 'Tất Cả Model';
+    var allModelsText = typeof t === 'function' ? t('bom_all_models', 'Tất Cả Model') : 'Tất Cả Model';
 
-    var html = '';
-    // Tab "Tất Cả Model" (không hiển thị số đếm)
-    html += `<button type="button" class="cpd-model-tab ${currentModel === 'ALL' ? 'active' : ''}" data-model="ALL" onclick="selectBomMModelTab('ALL')">
-      <i class="fa-solid fa-layer-group"></i> <span>${allModelsText}</span>
-    </button>`;
-
+    var opts = '<option value="ALL"' + (currentModel === 'ALL' ? ' selected' : '') + '>' + escapeHtml(allModelsText) + ' (' + sortedModels.length + ')</option>';
     sortedModels.forEach(function(m) {
-      var isActive = (m.toUpperCase() === currentModel.toUpperCase());
-      html += `<button type="button" class="cpd-model-tab ${isActive ? 'active' : ''}" data-model="${escapeHtml(m)}" onclick="selectBomMModelTab('${escapeHtml(m)}')">
-        <i class="fa-solid fa-shoe-prints"></i> <span>${escapeHtml(m)}</span>
-      </button>`;
+      var isSel = (m.toUpperCase() === currentModel.toUpperCase());
+      opts += '<option value="' + escapeHtml(m) + '"' + (isSel ? ' selected' : '') + '>' + escapeHtml(m) + '</option>';
     });
-
-    container.innerHTML = html;
+    sel.innerHTML = opts;
   }
 
   function selectBomMModelTab(modelCode) {
-    compoundState.filterBomM.modelCode = modelCode;
-    var container = document.getElementById('cpdModelTabs_M');
-    if (container) {
-      container.querySelectorAll('.cpd-model-tab').forEach(function(btn) {
-        var m = btn.getAttribute('data-model');
-        if (m === modelCode) btn.classList.add('active');
-        else btn.classList.remove('active');
-      });
-    }
+    compoundState.filterBomM.modelCode = modelCode || 'ALL';
     filterAndRenderBomMList();
   }
 

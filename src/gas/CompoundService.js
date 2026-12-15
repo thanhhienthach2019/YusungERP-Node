@@ -679,6 +679,7 @@ function getBomBatchData_(sheetName, sessionToken, filterOptions) {
     Object.keys(sbBomsMap).forEach(function(code) {
       const b = sbBomsMap[code];
       b.totalWeight = roundUp1Decimal_(b.totalWeight);
+      b.batchTotalWeight = b.totalWeight;
       b.totalCost = Math.round(b.totalCost);
       b.unitCostKg = b.totalWeight > 0 ? Math.round(b.totalCost / b.totalWeight) : 0;
       b.items.forEach(function(it) {
