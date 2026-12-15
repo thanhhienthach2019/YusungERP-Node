@@ -2242,11 +2242,12 @@ function getRawMaterialOrderBundle(sessionToken) {
       const cur = latestPriceMap[code];
       const pMonth = String(p.effectiveMonth || '');
       const cMonth = cur ? String(cur.effectiveMonth || '') : '';
+      const pVal = Number(p.price !== undefined ? p.price : p.unitPrice) || 0;
       if (!cur || pMonth > cMonth) {
         latestPriceMap[code] = {
           materialCode: p.materialCode,
           materialName: p.materialName || '',
-          unitPrice: Number(p.unitPrice) || 0,
+          unitPrice: pVal,
           currency: p.currency || 'VND',
           effectiveMonth: pMonth,
           supplier: p.supplier || ''
@@ -2275,6 +2276,15 @@ function getRawMaterialOrderBundle(sessionToken) {
       String(today.getDate()).padStart(2, '0');
     const slipSeq = String(today.getTime()).slice(-3);
 
+    let logoBase64 = '';
+    try {
+      if (typeof getCompoundLogo === 'function') {
+        const logoRes = getCompoundLogo();
+        if (logoRes && logoRes.status && logoRes.data) logoBase64 = logoRes.data;
+        else if (typeof logoRes === 'string') logoBase64 = logoRes;
+      }
+    } catch (_) {}
+
     return {
       status: true,
       data: {
@@ -2286,7 +2296,9 @@ function getRawMaterialOrderBundle(sessionToken) {
         latestBomLMap: latestBomLMap,
         latestPriceMap: latestPriceMap,
         materialMetaMap: materialMetaMap,
-        suggestedSlipNo: 'PO-RM-' + ymd + '-' + slipSeq
+        suggestedSlipNo: 'PO-RM-' + ymd + '-' + slipSeq,
+        logoBase64: logoBase64,
+        currentUserName: (session.user && (session.user.fullName || session.user.username)) || ''
       }
     };
   } catch (err) {
@@ -2462,43 +2474,95 @@ function saveRawMaterialOrderSlip(sessionToken, payload) {
       return { status: false, message: "Vui lòng nhập Số Phiếu Order!" };
     }
     const slipDate = String(payload.slipDate || '').trim();
+    const slipNote = String(payload.slipNote || '').trim();
+    const showPrice = payload.showPrice !== false;
+    const rows = Array.isArray(payload.rows) ? payload.rows : [];
+    const stockMap = (payload.stockMap && typeof payload.stockMap === 'object') ? payload.stockMap : {};
+    const calcRows = Array.isArray(payload.calcRows) ? payload.calcRows : [];
+    const orderItems = Array.isArray(payload.orderItems) ? payload.orderItems : [];
+    const userName = (session.user && (session.user.fullName || session.user.username)) || '';
+
+    let totalReqKg = 0; let totalStockKg = 0; let totalNetKg = 0; let totalEstAmt = 0;
+    orderItems.forEach(function(it) {
+      totalReqKg += Number(it.requiredKg) || 0;
+      totalStockKg += Number(it.stockKg) || 0;
+      totalNetKg += Number(it.netOrderKg !== undefined ? it.netOrderKg : it.requiredKg) || 0;
+      totalEstAmt += Number(it.estimatedAmount) || 0;
+    });
+
     const recordObj = {
       slipNo: slipNo,
       slipDate: slipDate,
-      slipNote: String(payload.slipNote || '').trim(),
-      showPrice: payload.showPrice !== false,
-      rows: Array.isArray(payload.rows) ? payload.rows : [],
-      calcRows: Array.isArray(payload.calcRows) ? payload.calcRows : [],
-      orderItems: Array.isArray(payload.orderItems) ? payload.orderItems : [],
+      slipNote: slipNote,
+      showPrice: showPrice,
+      rows: rows,
+      stockMap: stockMap,
+      calcRows: calcRows,
+      orderItems: orderItems,
+      totalRequiredKg: Math.round(totalReqKg * 100) / 100,
+      totalStockKg: Math.round(totalStockKg * 100) / 100,
+      totalOrderKg: Math.round(totalNetKg * 100) / 100,
+      totalEstimatedAmount: Math.round(totalEstAmt),
       updatedAt: new Date().toISOString(),
-      updatedBy: (session.user && (session.user.fullName || session.user.username)) || ''
+      createdBy: payload.createdBy || userName,
+      updatedBy: userName
     };
-    const jsonDesc = JSON.stringify(recordObj);
 
-    const existing = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&code=eq." + encodeURIComponent(slipNo));
-    if (existing && existing.json && existing.json.length > 0) {
-      const targetId = existing.json[0].id;
-      supabaseFetch_("/rest/v1/master_mapping?id=eq." + targetId, {
-        method: "patch",
-        payload: {
-          name: slipDate,
-          short_name: recordObj.updatedBy,
-          description: jsonDesc
+    // Ưu tiên lưu vào bảng riêng raw_material_orders trên Supabase
+    let savedToDedicatedTable = false;
+    try {
+      const checkTbl = supabaseFetch_("/rest/v1/raw_material_orders?slip_no=eq." + encodeURIComponent(slipNo) + "&select=id,created_by");
+      if (checkTbl && Array.isArray(checkTbl.json)) {
+        const sbPayload = {
+          slip_no: slipNo,
+          slip_date: slipDate,
+          slip_note: slipNote,
+          show_price: showPrice,
+          demand_rows: rows,
+          stock_map: stockMap,
+          calc_rows: calcRows,
+          order_items: orderItems,
+          total_required_kg: recordObj.totalRequiredKg,
+          total_stock_kg: recordObj.totalStockKg,
+          total_order_kg: recordObj.totalOrderKg,
+          total_estimated_amount: recordObj.totalEstimatedAmount,
+          updated_by: userName,
+          updated_at: new Date().toISOString()
+        };
+        if (checkTbl.json.length > 0) {
+          supabaseFetch_("/rest/v1/raw_material_orders?id=eq." + checkTbl.json[0].id, {
+            method: "patch",
+            payload: sbPayload
+          });
+        } else {
+          sbPayload.created_by = userName;
+          supabaseFetch_("/rest/v1/raw_material_orders", {
+            method: "post",
+            payload: [sbPayload]
+          });
         }
-      });
-    } else {
-      supabaseFetch_("/rest/v1/master_mapping", {
-        method: "post",
-        payload: [{
-          category: "raw_material_order_slip",
-          code: slipNo,
-          name: slipDate,
-          short_name: recordObj.updatedBy,
-          description: jsonDesc
-        }]
-      });
+        savedToDedicatedTable = true;
+      }
+    } catch (eTbl) {
+      Logger.log("raw_material_orders table fallback note: " + eTbl.message);
     }
-    return { status: true, message: "Đã lưu phiếu " + slipNo + " thành công!", data: recordObj };
+
+    if (!savedToDedicatedTable) {
+      const jsonDesc = JSON.stringify(recordObj);
+      const existing = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&code=eq." + encodeURIComponent(slipNo));
+      if (existing && existing.json && existing.json.length > 0) {
+        supabaseFetch_("/rest/v1/master_mapping?id=eq." + existing.json[0].id, {
+          method: "patch",
+          payload: { name: slipDate, short_name: userName, description: jsonDesc }
+        });
+      } else {
+        supabaseFetch_("/rest/v1/master_mapping", {
+          method: "post",
+          payload: [{ category: "raw_material_order_slip", code: slipNo, name: slipDate, short_name: userName, description: jsonDesc }]
+        });
+      }
+    }
+    return { status: true, message: "Đã lưu phiếu " + slipNo + " thành công!", data: recordObj, dedicatedTable: savedToDedicatedTable };
   } catch (err) {
     Logger.log("saveRawMaterialOrderSlip error: " + err.message);
     return { status: false, message: "Lỗi lưu phiếu: " + err.message };
@@ -2511,6 +2575,33 @@ function getRawMaterialOrderSlips(sessionToken) {
     return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
   }
   try {
+    try {
+      const resTbl = supabaseFetch_("/rest/v1/raw_material_orders?select=*&order=id.desc&limit=200");
+      if (resTbl && Array.isArray(resTbl.json)) {
+        const slipsTbl = resTbl.json.map(function(r) {
+          return {
+            id: r.id,
+            slipNo: r.slip_no,
+            slipDate: r.slip_date || '',
+            slipNote: r.slip_note || '',
+            showPrice: r.show_price !== false,
+            rows: Array.isArray(r.demand_rows) ? r.demand_rows : [],
+            stockMap: (r.stock_map && typeof r.stock_map === 'object') ? r.stock_map : {},
+            calcRows: Array.isArray(r.calc_rows) ? r.calc_rows : [],
+            orderItems: Array.isArray(r.order_items) ? r.order_items : [],
+            totalRequiredKg: Number(r.total_required_kg) || 0,
+            totalStockKg: Number(r.total_stock_kg) || 0,
+            totalOrderKg: Number(r.total_order_kg) || 0,
+            totalEstimatedAmount: Number(r.total_estimated_amount) || 0,
+            createdBy: r.created_by || '',
+            updatedBy: r.updated_by || '',
+            updatedAt: r.updated_at || r.created_at || ''
+          };
+        });
+        return { status: true, data: slipsTbl };
+      }
+    } catch (_) {}
+
     const res = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&select=id,code,name,short_name,description&order=id.desc&limit=200");
     const rows = (res && res.json) ? res.json : [];
     const slips = [];
@@ -2534,9 +2625,13 @@ function deleteRawMaterialOrderSlip(sessionToken, slipNo) {
     return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
   }
   try {
-    supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&code=eq." + encodeURIComponent(String(slipNo || '').trim()), {
-      method: "delete"
-    });
+    const cleanNo = String(slipNo || '').trim();
+    try {
+      supabaseFetch_("/rest/v1/raw_material_orders?slip_no=eq." + encodeURIComponent(cleanNo), { method: "delete" });
+    } catch (_) {}
+    try {
+      supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&code=eq." + encodeURIComponent(cleanNo), { method: "delete" });
+    } catch (_) {}
     return { status: true, message: "Đã xóa phiếu " + slipNo };
   } catch (err) {
     return { status: false, message: "Lỗi xóa phiếu: " + err.message };

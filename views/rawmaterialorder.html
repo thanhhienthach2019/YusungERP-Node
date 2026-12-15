@@ -291,6 +291,8 @@
     slipNo: '',
     slipDate: new Date().toISOString().slice(0, 10),
     slipNote: '',
+    logoBase64: '',
+    currentUserName: '',
     bundleLoaded: false,
     mapping: { modelCode: [], pantoneCode: [], separator: ['-'], orderType: [], customerName: [] },
     standardSizes: [],
@@ -363,6 +365,8 @@
         rawMaterialOrderState.latestBomLMap = d.latestBomLMap || {};
         rawMaterialOrderState.latestPriceMap = d.latestPriceMap || {};
         rawMaterialOrderState.materialMetaMap = d.materialMetaMap || {};
+        if (d.logoBase64) rawMaterialOrderState.logoBase64 = d.logoBase64;
+        if (d.currentUserName) rawMaterialOrderState.currentUserName = d.currentUserName;
         if (!rawMaterialOrderState.slipNo && d.suggestedSlipNo) {
           rawMaterialOrderState.slipNo = d.suggestedSlipNo;
         }
@@ -1227,11 +1231,11 @@
 
         <div class="rmo-toolbar">
           <div style="font-size:13px; font-weight:700;">
-            Tổng nguyên liệu: <span style="color:#2563eb;">${items.length}</span> |
-            Nhu cầu: <span style="color:#64748b;">${(Math.round(totalReqKg * 100) / 100).toLocaleString()} kg</span> |
-            Tồn kho: <span style="color:#d97706;">${(Math.round(totalStockKg * 100) / 100).toLocaleString()} kg</span> |
-            Cần đặt: <span style="color:#2563eb;">${(Math.round(totalNetKg * 100) / 100).toLocaleString()} kg</span>
-            ${showPrice ? (' | Tiền dự kiến: <span style="color:#059669;">' + totalCost.toLocaleString() + '</span>') : ''}
+            <span data-i18n="rmo_lbl_total_materials">${t('rmo_lbl_total_materials', 'Tổng nguyên liệu')}</span>: <span style="color:#2563eb;">${items.length}</span> |
+            <span data-i18n="rmo_lbl_total_required">${t('rmo_lbl_total_required', 'Nhu cầu')}</span>: <span style="color:#64748b;">${(Math.round(totalReqKg * 100) / 100).toLocaleString()} kg</span> |
+            <span data-i18n="rmo_lbl_total_stock">${t('rmo_lbl_total_stock', 'Tồn kho')}</span>: <span style="color:#d97706;">${(Math.round(totalStockKg * 100) / 100).toLocaleString()} kg</span> |
+            <span data-i18n="rmo_lbl_total_order">${t('rmo_lbl_total_order', 'Cần đặt')}</span>: <span style="color:#2563eb;">${(Math.round(totalNetKg * 100) / 100).toLocaleString()} kg</span>
+            ${showPrice ? (' | <span data-i18n="rmo_lbl_total_est">' + t('rmo_lbl_total_est', 'Tiền dự kiến') + '</span>: <span style="color:#059669;">' + totalCost.toLocaleString() + '</span>') : ''}
           </div>
           <div style="display:flex; gap:8px;">
             <button type="button" class="rmo-btn rmo-btn-success" onclick="saveCurrentRmoSlip()"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">Save</span></button>
@@ -1264,12 +1268,26 @@
     if (typeof applyTranslations === 'function') applyTranslations(body);
   }
 
+  function getRmoCurrentUserName_() {
+    if (rawMaterialOrderState.currentUserName) return rawMaterialOrderState.currentUserName;
+    if (window.currentUser && (window.currentUser.fullName || window.currentUser.username)) {
+      return window.currentUser.fullName || window.currentUser.username;
+    }
+    var userEl = document.querySelector('.sidebar-user-name, #sidebarUserName');
+    return userEl ? userEl.textContent.trim() : '';
+  }
+
   function printRawMaterialOrderSlip() {
     var items = rawMaterialOrderState.orderItems || [];
-    if (!items.length) { showToast('Không có dữ liệu để in.', 'warning'); return; }
+    if (!items.length) { showToast(t('rmo_no_data_print', 'Không có dữ liệu để in.'), 'warning'); return; }
     var showPrice = !!rawMaterialOrderState.showPrice;
     var slipNo = rawMaterialOrderState.slipNo || 'PO-RM';
     var slipDate = rawMaterialOrderState.slipDate || '';
+    var creator = getRmoCurrentUserName_();
+    var logoHtml = rawMaterialOrderState.logoBase64
+      ? '<img src="' + rawMaterialOrderState.logoBase64 + '" style="height:48px;object-fit:contain;" />'
+      : '<div style="font-weight:900;font-size:15px;color:#1e3a8a;letter-spacing:0.5px;">YUSUNG ADVANCED TECH</div>';
+
     var totalKg = 0; var totalStock = 0; var totalNet = 0; var totalAmt = 0;
     var trs = items.map(function(it, idx) {
       var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
@@ -1280,50 +1298,100 @@
       totalAmt += (Number(it.estimatedAmount) || 0);
       return '<tr>' +
         '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-        '<td>' + escapeHtml(it.materialCode) + '</td>' +
+        '<td style="font-family:monospace;font-weight:600;">' + escapeHtml(it.materialCode) + '</td>' +
         '<td>' + escapeHtml(it.materialName) + '</td>' +
         '<td style="text-align:center;">' + escapeHtml(it.unit || 'KG') + '</td>' +
         '<td>' + escapeHtml(it.supplier || '-') + '</td>' +
         '<td style="text-align:right;">' + it.requiredKg.toLocaleString() + '</td>' +
         '<td style="text-align:right;">' + stockKg.toLocaleString() + '</td>' +
-        '<td style="text-align:right; font-weight:bold;">' + netKg.toLocaleString() + '</td>' +
-        (showPrice ? '<td style="text-align:right;">' + (it.unitPrice ? it.unitPrice.toLocaleString() : '-') + '</td><td style="text-align:center;">' + escapeHtml(it.currency || 'VND') + '</td><td style="text-align:right; font-weight:bold;">' + (it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-') + '</td>' : '') +
+        '<td style="text-align:right;font-weight:bold;color:#1e3a8a;">' + netKg.toLocaleString() + '</td>' +
+        (showPrice ? '<td style="text-align:right;">' + (it.unitPrice ? it.unitPrice.toLocaleString() : '-') + '</td><td style="text-align:center;">' + escapeHtml(it.currency || 'VND') + '</td><td style="text-align:right;font-weight:bold;">' + (it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-') + '</td>' : '') +
       '</tr>';
     }).join('');
 
     var win = window.open('', '_blank');
     if (!win) return;
-    win.document.write('<html><head><title>' + escapeHtml(slipNo) + '</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-top:14px;}th,td{border:1px solid #334155;padding:6px 8px;}th{background:#f1f5f9;}</style></head><body>' +
-      '<h2 style="margin:0 0 6px 0;">RAW MATERIAL ORDER SLIP / PHIẾU YÊU CẦU ĐẶT NGUYÊN LIỆU THÔ</h2>' +
-      '<div><b>Slip No:</b> ' + escapeHtml(slipNo) + ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>Date:</b> ' + escapeHtml(slipDate) + (rawMaterialOrderState.slipNote ? ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>Note:</b> ' + escapeHtml(rawMaterialOrderState.slipNote) : '') + '</div>' +
+    win.document.write('<html><head><title>' + escapeHtml(slipNo) + '</title><style>@page{size:A4;margin:12mm;}body{font-family:Arial,sans-serif;color:#0f172a;font-size:11.5px;margin:0;padding:16px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #475569;padding:6px 8px;}th{background:#1e3a8a;color:#fff;font-size:11px;}.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:12px;}.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px;margin-bottom:10px;}.signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:36px;text-align:center;}.sign-box{border-top:1px solid #64748b;margin-top:48px;padding-top:6px;font-weight:bold;}</style></head><body>' +
+      '<div class="hdr"><div><div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div><div style="font-size:11px;color:#475569;margin-top:2px;">Raw Material Procurement & Production System</div><div style="font-size:16px;font-weight:900;margin-top:8px;">' + escapeHtml(t('rmo_print_title', 'PHIẾU ĐẶT HÀNG NGUYÊN LIỆU THÔ (RAW MATERIAL ORDER SLIP)')) + '</div></div><div>' + logoHtml + '</div></div>' +
+      '<div class="meta"><div><b>' + escapeHtml(t('rmo_slip_no', 'Slip No.')) + ':</b> ' + escapeHtml(slipNo) + '</div><div><b>' + escapeHtml(t('rmo_slip_date', 'Request Date')) + ':</b> ' + escapeHtml(slipDate) + '</div><div><b>' + escapeHtml(t('rmo_created_by', 'Prepared By')) + ':</b> ' + escapeHtml(creator || '-') + '</div><div><b>' + escapeHtml(t('col_note', 'Note')) + ':</b> ' + escapeHtml(rawMaterialOrderState.slipNote || '-') + '</div></div>' +
       '<table><thead><tr><th>NO.</th><th>Material Code</th><th>Material Name</th><th>Unit</th><th>Supplier</th><th>Required (KG)</th><th>Stock (KG)</th><th>Order Qty (KG)</th>' + (showPrice ? '<th>Unit Price</th><th>Currency</th><th>Estimated Amount</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody>' +
-      '<tfoot><tr><td colspan="5" style="text-align:right;font-weight:bold;">TOTAL:</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalKg * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalStock * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalNet * 100) / 100).toLocaleString() + '</td>' + (showPrice ? '<td colspan="2"></td><td style="text-align:right;font-weight:bold;">' + totalAmt.toLocaleString() + '</td>' : '') + '</tr></tfoot></table></body></html>');
+      '<tfoot><tr style="background:#eff6ff;"><td colspan="5" style="text-align:right;font-weight:bold;">TOTAL:</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalKg * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalStock * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;color:#1e3a8a;">' + (Math.round(totalNet * 100) / 100).toLocaleString() + '</td>' + (showPrice ? '<td colspan="2"></td><td style="text-align:right;font-weight:bold;">' + totalAmt.toLocaleString() + '</td>' : '') + '</tr></tfoot></table>' +
+      '<div class="signs"><div><div><b>' + escapeHtml(t('rmo_sign_prepared', 'Prepared By')) + '</b></div><div style="margin-top:34px;font-weight:600;">' + escapeHtml(creator) + '</div><div class="sign-box" style="margin-top:8px;">(Signature)</div></div><div><div><b>' + escapeHtml(t('rmo_sign_checked', 'Checked By')) + '</b></div><div class="sign-box">(Signature)</div></div><div><div><b>' + escapeHtml(t('rmo_sign_approved', 'Approved By')) + '</b></div><div class="sign-box">(Signature)</div></div></div></body></html>');
     win.document.close();
     setTimeout(function() { win.print(); }, 250);
   }
 
   function exportRawMaterialOrderExcel() {
     var items = rawMaterialOrderState.orderItems || [];
-    if (!items.length) { showToast('Không có dữ liệu để xuất Excel.', 'warning'); return; }
+    if (!items.length) { showToast(t('rmo_no_data_export', 'Không có dữ liệu để xuất Excel.'), 'warning'); return; }
     var showPrice = !!rawMaterialOrderState.showPrice;
     var slipNo = rawMaterialOrderState.slipNo || 'PO-RM';
+    var creator = getRmoCurrentUserName_();
     if (typeof ExcelJS === 'undefined') {
       showToast('ExcelJS not loaded.', 'error');
       return;
     }
     var wb = new ExcelJS.Workbook();
     var ws = wb.addWorksheet('Raw Material Order');
-    ws.addRow(['RAW MATERIAL ORDER SLIP', slipNo, 'Date:', rawMaterialOrderState.slipDate || '']);
+    var colCount = showPrice ? 12 : 9;
+
+    ws.mergeCells(1, 1, 1, colCount);
+    var r1 = ws.getCell(1, 1);
+    r1.value = 'YUSUNG VINA TECH CO., LTD — RAW MATERIAL ORDER SLIP';
+    r1.font = { bold: true, size: 14, color: { argb: 'FF1E3A8A' } };
+    r1.alignment = { horizontal: 'center', vertical: 'middle' };
+    ws.getRow(1).height = 28;
+
+    ws.addRow(['Slip No.:', slipNo, 'Date:', rawMaterialOrderState.slipDate || '', 'Prepared By:', creator || '-', 'Note:', rawMaterialOrderState.slipNote || '-']);
+    ws.addRow([]);
+
     var headers = ['NO.', 'Material Code', 'Material Name', 'Category', 'Unit', 'Supplier', 'Required (KG)', 'Stock (KG)', 'Order Qty (KG)'];
     if (showPrice) headers.push('Unit Price', 'Currency', 'Estimated Amount');
-    ws.addRow(headers);
+    var hdrRow = ws.addRow(headers);
+    hdrRow.height = 24;
+    hdrRow.eachCell(function(cell) {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+      cell.alignment = { horizontal: 'center', vertical: 'middle' };
+      cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+    });
+
+    var sumReq = 0; var sumStock = 0; var sumNet = 0; var sumAmt = 0;
     items.forEach(function(it, idx) {
       var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
       var stockKg = Number(it.stockKg) || 0;
+      sumReq += Number(it.requiredKg) || 0;
+      sumStock += stockKg;
+      sumNet += Number(netKg) || 0;
+      sumAmt += Number(it.estimatedAmount) || 0;
       var r = [idx + 1, it.materialCode, it.materialName, it.category || '', it.unit || 'KG', it.supplier || '', it.requiredKg, stockKg, netKg];
       if (showPrice) r.push(it.unitPrice || 0, it.currency || 'VND', it.estimatedAmount || 0);
-      ws.addRow(r);
+      var dataRow = ws.addRow(r);
+      dataRow.eachCell(function(cell, colNumber) {
+        cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+        if (colNumber === 1 || colNumber === 5 || colNumber === 11) cell.alignment = { horizontal: 'center' };
+        if (colNumber >= 7 && colNumber <= 9) { cell.numFmt = '#,##0.00'; cell.alignment = { horizontal: 'right' }; }
+        if (showPrice && (colNumber === 10 || colNumber === 12)) { cell.numFmt = '#,##0'; cell.alignment = { horizontal: 'right' }; }
+      });
     });
+
+    var totVals = ['', '', '', '', '', 'TOTAL:', Math.round(sumReq * 100) / 100, Math.round(sumStock * 100) / 100, Math.round(sumNet * 100) / 100];
+    if (showPrice) totVals.push('', '', Math.round(sumAmt));
+    var totRow = ws.addRow(totVals);
+    totRow.eachCell(function(cell, colNumber) {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
+      cell.font = { bold: true };
+      cell.border = { top: { style: 'medium' }, left: { style: 'thin' }, bottom: { style: 'medium' }, right: { style: 'thin' } };
+      if (colNumber >= 7 && colNumber <= 9) { cell.numFmt = '#,##0.00'; cell.alignment = { horizontal: 'right' }; }
+      if (showPrice && colNumber === 12) { cell.numFmt = '#,##0'; cell.alignment = { horizontal: 'right' }; }
+    });
+
+    ws.addRow([]);
+    ws.addRow(['Prepared By: ' + (creator || ''), '', '', 'Checked By:', '', '', 'Approved By:']);
+
+    var widths = [7, 18, 32, 16, 8, 22, 15, 14, 16, 14, 10, 18];
+    for (var c = 1; c <= colCount; c++) ws.getColumn(c).width = widths[c - 1] || 14;
+
     wb.xlsx.writeBuffer().then(function(buf) {
       var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       var url = URL.createObjectURL(blob);
@@ -1366,42 +1434,64 @@
   }
 
   function renderRmoSavedSlipsTab(body) {
-    body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:36px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách phiếu đã lưu...</div>';
+    body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:36px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> ' + escapeHtml(t('msg_loading_data', 'Đang tải danh sách phiếu đã lưu...')) + '</div>';
     var token = requireSession();
     if (!token) return;
     google.script.run
       .withSuccessHandler(function(res) {
         if (!res || !res.status) {
-          body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:36px; color:#ef4444;">' + escapeHtml((res && res.message) || 'Lỗi tải dữ liệu') + '</div>';
+          body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:36px; color:#ef4444;">' + escapeHtml((res && res.message) || t('rmo_err_load', 'Lỗi tải dữ liệu')) + '</div>';
           return;
         }
         var slips = res.data || [];
         rawMaterialOrderState.savedSlips = slips;
         if (!slips.length) {
-          body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">Chưa có phiếu đặt nguyên liệu nào được lưu.</div>';
+          body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">' + escapeHtml(t('rmo_saved_empty', 'Chưa có phiếu đặt nguyên liệu nào được lưu.')) + '</div>';
           return;
         }
         var trs = slips.map(function(s, idx) {
-          var totalKg = 0;
-          (s.orderItems || []).forEach(function(it) { totalKg += (Number(it.requiredKg) || 0); });
+          var totalNet = Number(s.totalOrderKg) || 0;
+          if (!totalNet && Array.isArray(s.orderItems)) {
+            s.orderItems.forEach(function(it) { totalNet += Number(it.netOrderKg !== undefined ? it.netOrderKg : it.requiredKg) || 0; });
+          }
+          var updAt = s.updatedAt ? String(s.updatedAt).slice(0, 16).replace('T', ' ') : '-';
           return '<tr>' +
             '<td style="text-align:center; padding:6px;">' + (idx + 1) + '</td>' +
             '<td style="padding:6px 10px; font-weight:800; color:#2563eb;">' + escapeHtml(s.slipNo || '') + '</td>' +
             '<td style="text-align:center; padding:6px;">' + escapeHtml(s.slipDate || '') + '</td>' +
-            '<td style="text-align:right; padding:6px 10px;">' + (s.rows ? s.rows.length : 0) + '</td>' +
             '<td style="text-align:right; padding:6px 10px;">' + (s.orderItems ? s.orderItems.length : 0) + '</td>' +
-            '<td style="text-align:right; padding:6px 10px; font-weight:700;">' + (Math.round(totalKg * 100) / 100).toLocaleString() + ' kg</td>' +
-            '<td style="padding:6px 10px;">' + escapeHtml(s.slipNote || '-') + '</td>' +
-            '<td style="padding:6px 10px;">' + escapeHtml(s.updatedBy || '-') + '</td>' +
+            '<td style="text-align:right; padding:6px 10px; font-weight:700; color:#059669;">' + (Math.round(totalNet * 100) / 100).toLocaleString() + ' kg</td>' +
+            '<td style="padding:6px 10px;">' + escapeHtml(s.createdBy || s.updatedBy || '-') + '</td>' +
+            '<td style="text-align:center; padding:6px;">' + escapeHtml(updAt) + '</td>' +
             '<td style="text-align:center; padding:6px; white-space:nowrap;">' +
-              '<button type="button" class="rmo-btn rmo-btn-primary" style="height:28px; padding:0 10px; margin-right:6px;" onclick="loadSavedRmoSlip(' + idx + ')"><i class="fa-solid fa-pen-to-square"></i> Edit / Open</button>' +
+              '<button type="button" class="rmo-btn" style="height:28px; padding:0 10px; margin-right:5px;" onclick="viewRmoSlipDetail(' + idx + ')"><i class="fa-solid fa-eye"></i> ' + escapeHtml(t('btn_detail', 'Detail')) + '</button>' +
+              '<button type="button" class="rmo-btn rmo-btn-primary" style="height:28px; padding:0 10px; margin-right:5px;" onclick="loadSavedRmoSlip(' + idx + ')"><i class="fa-solid fa-pen-to-square"></i> ' + escapeHtml(t('btn_edit', 'Edit')) + '</button>' +
               '<button type="button" class="rmo-btn rmo-btn-danger" style="height:28px; padding:0 10px;" onclick="deleteSavedRmoSlip(\'' + escapeHtml(s.slipNo || '') + '\')"><i class="fa-solid fa-trash"></i></button>' +
             '</td>' +
           '</tr>';
         }).join('');
-        body.innerHTML = '<div class="rmo-card"><div class="rmo-table-wrap"><table class="rmo-table" style="min-width:900px;"><thead><tr><th>NO.</th><th>SLIP NO.</th><th>DATE</th><th>DEMAND ROWS</th><th>MATERIALS</th><th>TOTAL KG</th><th>NOTE</th><th>UPDATED BY</th><th>ACTIONS</th></tr></thead><tbody>' + trs + '</tbody></table></div></div>';
+        body.innerHTML = '<div class="rmo-card"><div class="rmo-table-wrap"><table class="rmo-table" style="min-width:850px;"><thead><tr><th>NO.</th><th>' + escapeHtml(t('rmo_slip_no', 'SLIP NO.')) + '</th><th>' + escapeHtml(t('rmo_slip_date', 'DATE')) + '</th><th>' + escapeHtml(t('rmo_lbl_total_materials', 'MATERIALS')) + '</th><th>' + escapeHtml(t('rmo_lbl_total_order', 'ORDER QTY (KG)')) + '</th><th>' + escapeHtml(t('rmo_created_by', 'CREATED BY')) + '</th><th>' + escapeHtml(t('rmo_updated_at', 'UPDATED AT')) + '</th><th>' + escapeHtml(t('col_actions', 'ACTIONS')) + '</th></tr></thead><tbody>' + trs + '</tbody></table></div></div><div id="rmoDetailModalWrap"></div>';
       })
       .getRawMaterialOrderSlips(token);
+  }
+
+  function viewRmoSlipDetail(idx) {
+    var s = (rawMaterialOrderState.savedSlips || [])[idx];
+    if (!s) return;
+    var wrap = document.getElementById('rmoDetailModalWrap');
+    if (!wrap) return;
+    var items = s.orderItems || [];
+    var showP = s.showPrice !== false;
+    var rows = items.map(function(it, i) {
+      var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
+      return '<tr><td style="text-align:center;padding:5px;">' + (i + 1) + '</td><td style="padding:5px 8px;font-family:monospace;">' + escapeHtml(it.materialCode) + '</td><td style="padding:5px 8px;">' + escapeHtml(it.materialName) + '</td><td style="text-align:right;padding:5px 8px;">' + (Number(it.requiredKg) || 0).toLocaleString() + '</td><td style="text-align:right;padding:5px 8px;">' + (Number(it.stockKg) || 0).toLocaleString() + '</td><td style="text-align:right;padding:5px 8px;font-weight:700;">' + (Number(netKg) || 0).toLocaleString() + '</td>' + (showP ? '<td style="text-align:right;padding:5px 8px;">' + (Number(it.unitPrice) || 0).toLocaleString() + '</td><td style="text-align:right;padding:5px 8px;font-weight:700;">' + (Number(it.estimatedAmount) || 0).toLocaleString() + '</td>' : '') + '</tr>';
+    }).join('');
+    wrap.innerHTML = '<div style="position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.remove()">' +
+      '<div class="rmo-card" style="width:min(960px,96vw);max-height:88vh;overflow:auto;">' +
+        '<div class="rmo-toolbar"><div style="font-size:15px;font-weight:800;">' + escapeHtml(s.slipNo || '') + ' (' + escapeHtml(s.slipDate || '') + ')</div><button type="button" class="rmo-btn" onclick="this.closest(\'[style*=fixed]\').remove()"><i class="fa-solid fa-xmark"></i></button></div>' +
+        '<div style="font-size:12px;margin-bottom:10px;color:#64748b;"><b>' + escapeHtml(t('rmo_created_by', 'Created By')) + ':</b> ' + escapeHtml(s.createdBy || s.updatedBy || '-') + ' | <b>' + escapeHtml(t('col_note', 'Note')) + ':</b> ' + escapeHtml(s.slipNote || '-') + '</div>' +
+        '<div class="rmo-table-wrap"><table class="rmo-table" style="min-width:700px;"><thead><tr><th>NO.</th><th>MATERIAL CODE</th><th>MATERIAL NAME</th><th>REQUIRED (KG)</th><th>STOCK (KG)</th><th>ORDER QTY (KG)</th>' + (showP ? '<th>UNIT PRICE</th><th>ESTIMATED AMOUNT</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</div></div>';
   }
 
   function loadSavedRmoSlip(idx) {
@@ -1416,8 +1506,12 @@
     computeRawMaterialOrder();
     var badge = document.getElementById('rmoDemandCountBadge');
     if (badge) badge.textContent = rawMaterialOrderState.rows.length;
-    switchRmoTab('demand');
-    showToast('Đã mở phiếu ' + rawMaterialOrderState.slipNo + ' để chỉnh sửa.', 'success');
+    rawMaterialOrderState.activeTab = 'slip';
+    document.querySelectorAll('.rmo-tab-btn').forEach(function(btn) { btn.classList.remove('active'); });
+    var activeBtn = document.querySelector('.rmo-tab-btn[onclick*="\'slip\'"]');
+    if (activeBtn) activeBtn.classList.add('active');
+    renderRawMaterialOrderTabContent();
+    showToast(t('rmo_loaded_for_edit', 'Đã mở phiếu {slip} lên Tab 4 để chỉnh sửa.').replace('{slip}', rawMaterialOrderState.slipNo), 'success');
   }
 
   function deleteSavedRmoSlip(slipNo) {
