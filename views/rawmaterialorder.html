@@ -382,7 +382,7 @@
     getRmoSizes_().forEach(function(sz) { sizes[sz] = 0; });
     return {
       modelCode: '',
-      separator: '-',
+      separator: '',
       pantoneCode: '',
       ratioL: 1,
       ratioS: 1,
@@ -449,6 +449,27 @@
     renderRawMaterialOrderTabContent();
   }
 
+  function getRmoBomMSizeGram_(bomM, sz) {
+    if (!bomM) return 0;
+    if (bomM.totalDivide && bomM.totalDivide.sizes && bomM.totalDivide.sizes[sz] !== undefined) {
+      return Number(bomM.totalDivide.sizes[sz]) || 0;
+    }
+    if (bomM.divides) {
+      var p = (bomM.divides.PRODUCT && bomM.divides.PRODUCT.sizes && Number(bomM.divides.PRODUCT.sizes[sz])) || 0;
+      var o = (bomM.divides.OVERFLOW && bomM.divides.OVERFLOW.sizes && Number(bomM.divides.OVERFLOW.sizes[sz])) || 0;
+      var r = (bomM.divides.RUNNER && bomM.divides.RUNNER.sizes && Number(bomM.divides.RUNNER.sizes[sz])) || 0;
+      if (p + o + r > 0) return p + o + r;
+    }
+    if (bomM.sizes && bomM.sizes[sz] !== undefined) {
+      var szObj = bomM.sizes[sz];
+      if (szObj && typeof szObj === 'object') {
+        return (Number(szObj.product) || 0) + (Number(szObj.overflow) || 0) + (Number(szObj.runner) || 0);
+      }
+      return Number(szObj) || 0;
+    }
+    return 0;
+  }
+
   function validateRmoBomMForDemand_() {
     var sizes = getRmoSizes_();
     var bomMMap = rawMaterialOrderState.latestBomMMap || {};
@@ -470,8 +491,8 @@
 
       var mKey = normRmoStr_(model) + '__||__' + normRmoSepStr_(sep);
       var bomM = bomMMap[mKey] || bomMMap[normRmoStr_(model) + '__||__'] || null;
-      if (!bomM || !bomM.sizes) {
-        issues.push(model + ' (Sep: ' + (sep || '-') + '): chưa có Size BOM (BOM_M) đang Active');
+      if (!bomM) {
+        issues.push(model + (sep ? (' (' + sep + ')') : '') + ': chưa có Size BOM (BOM_M) đang Active');
         return;
       }
 
@@ -479,17 +500,11 @@
       sizes.forEach(function(sz) {
         var pairs = Number(row.sizes[sz]) || 0;
         if (pairs <= 0) return;
-        var szObj = bomM.sizes[sz];
-        var gram = 0;
-        if (szObj && typeof szObj === 'object') {
-          gram = (Number(szObj.product) || 0) + (Number(szObj.overflow) || 0) + (Number(szObj.runner) || 0);
-        } else {
-          gram = Number(szObj) || 0;
-        }
+        var gram = getRmoBomMSizeGram_(bomM, sz);
         if (gram <= 0) missingSizes.push(sz);
       });
       if (missingSizes.length > 0) {
-        issues.push(model + ' (Sep: ' + (sep || '-') + '): thiếu trọng lượng Size ' + missingSizes.join(', ') + ' trong BOM_M');
+        issues.push(model + (sep ? (' (' + sep + ')') : '') + ': thiếu trọng lượng Size ' + missingSizes.join(', ') + ' trong BOM_M');
       }
     });
 
@@ -498,9 +513,8 @@
       return false;
     }
     if (issues.length > 0) {
-      var msg = 'Không thể tính do thiếu dữ liệu Size BOM (BOM_M):\n• ' + issues.slice(0, 6).join('\n• ') + (issues.length > 6 ? '\n• ... (+' + (issues.length - 6) + ' lỗi khác)' : '');
-      showToast(issues.slice(0, 2).join(' | '), 'error');
-      alert(msg);
+      var msg = 'Thiếu Size BOM (BOM_M): ' + issues.slice(0, 3).join(' | ') + (issues.length > 3 ? (' (+' + (issues.length - 3) + ' lỗi khác)') : '');
+      showToast(msg, 'error');
       return false;
     }
     return true;
@@ -518,13 +532,12 @@
       if (r.lPct > 0 && !r.bomL) missing.push('BOM L');
       if (r.sPct > 0 && !r.bomS) missing.push('BOM S');
       if (missing.length > 0) {
-        issues.push(r.modelCode + ' | ' + r.pantoneCode + ' | ' + (r.separator || '-') + ': thiếu ' + missing.join(' & '));
+        issues.push(r.modelCode + ' | ' + r.pantoneCode + (r.separator ? (' | ' + r.separator) : '') + ': thiếu ' + missing.join(' & '));
       }
     });
     if (issues.length > 0) {
-      var msg = 'Không thể chuyển sang nhập tồn kho do còn thiếu công thức Batch:\n• ' + issues.slice(0, 6).join('\n• ') + (issues.length > 6 ? '\n• ... (+' + (issues.length - 6) + ' dòng khác)' : '');
-      showToast(issues.slice(0, 2).join(' | '), 'error');
-      alert(msg);
+      var msg = 'Thiếu công thức Batch: ' + issues.slice(0, 3).join(' | ') + (issues.length > 3 ? (' (+' + (issues.length - 3) + ' dòng khác)') : '');
+      showToast(msg, 'error');
       return false;
     }
     return true;
@@ -926,17 +939,11 @@
       var bomS = bomSMap[bKey] || bomSMap[normRmoStr_(model) + '__||__' + normRmoStr_(pantone) + '__||__'] || null;
 
       var reqKg = 0;
-      if (bomM && bomM.sizes) {
+      if (bomM) {
         sizes.forEach(function(sz) {
           var pairs = Number(row.sizes[sz]) || 0;
           if (pairs <= 0) return;
-          var szObj = bomM.sizes[sz];
-          var gramPerPair = 0;
-          if (szObj && typeof szObj === 'object') {
-            gramPerPair = (Number(szObj.product) || 0) + (Number(szObj.overflow) || 0) + (Number(szObj.runner) || 0);
-          } else {
-            gramPerPair = Number(szObj) || 0;
-          }
+          var gramPerPair = getRmoBomMSizeGram_(bomM, sz);
           reqKg += (pairs * gramPerPair) / 1000;
         });
         var lossRate = Number(row.lossRate) || 0;
@@ -1007,7 +1014,7 @@
 
       calcRows.push({
         modelCode: model,
-        separator: sep || '-',
+        separator: sep,
         pantoneCode: pantone,
         totalPairs: totalPairs,
         bomM: bomM,

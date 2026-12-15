@@ -2402,7 +2402,7 @@ function pullOrderListGroupedForRawMaterialOrder(sessionToken, filters) {
         STANDARD_SIZES.forEach(function(sz) { szObj[sz] = 0; });
         groupedMap[gKey] = {
           modelCode: model,
-          separator: sep || '-',
+          separator: sep,
           pantoneCode: pantone,
           ratioL: 1,
           ratioS: 1,
