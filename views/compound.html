@@ -1547,6 +1547,9 @@
     if (typeof applyTranslations === 'function') {
       applyTranslations(container);
     }
+    container.querySelectorAll('.cpd-tab-btn span[data-i18n]').forEach(function(sp) {
+      sp.textContent = sp.textContent.replace(/\s*\((RAW_MATERIAL|RAW_PRICE|BOM_S|BOM_L|BOM_M)\)\s*/gi, '').trim();
+    });
   }
 
   
@@ -2695,44 +2698,48 @@
     var statusActiveText = typeof t === 'function' ? t('status_active', 'Active') : 'Active';
     var statusInactiveText = typeof t === 'function' ? t('status_inactive', 'Không Active') : 'Không Active';
     var subHintText = typeof t === 'function' ? t('bom_m_sub_hint', 'Mỗi BOM Size M gồm 3 thành phần: Product, Overflow, Runner và tự tính AVG') : 'Mỗi BOM Size M gồm 3 thành phần: Product, Overflow, Runner và tự tính AVG';
-    var createBomMBtnText = typeof t === 'function' ? t('btn_create_bom_m', 'Tạo BOM Size M Mới') : 'Tạo BOM Size M Mới';
+    var createBtnText = typeof t === 'function' ? t('btn_create_new', 'Tạo Mới') : 'Tạo Mới';
     var loadingText = typeof t === 'function' ? t('msg_loading_data', 'Đang tải dữ liệu...') : 'Đang tải dữ liệu...';
 
     area.innerHTML = `
-      <div class="cpd-toolbar" style="flex-wrap:wrap; gap:12px; margin-bottom:12px;">
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <div style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-shoe-prints"></i> <span data-i18n="lbl_model_code_colon">Model Code:</span></span>
-            <input type="text" id="cpdFilterModel_M" class="cpd-input-search" list="cpdModelList_M" value="${escapeHtml(compoundState.filterBomM.modelCode && compoundState.filterBomM.modelCode !== 'ALL' ? compoundState.filterBomM.modelCode : '')}" placeholder="${escapeHtml(typeof t === 'function' ? t('bom_all_models', 'Tất Cả Model') : 'Tất Cả Model')} (All)" oninput="onBomMFilterChange()" style="width:170px; padding:6px 12px; height:36px;">
-            <datalist id="cpdModelList_M"></datalist>
+      <div class="cpd-toolbar" style="flex-direction:column; align-items:stretch; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-shoe-prints"></i> <span data-i18n="lbl_model_code_colon">Model Code:</span></span>
+              <input type="text" id="cpdFilterModel_M" class="cpd-input-search" list="cpdModelList_M" value="${escapeHtml(compoundState.filterBomM.modelCode && compoundState.filterBomM.modelCode !== 'ALL' ? compoundState.filterBomM.modelCode : '')}" placeholder="${escapeHtml(typeof t === 'function' ? t('bom_all_models', 'Tất Cả Model') : 'Tất Cả Model')} (All)" oninput="onBomMFilterChange()" style="width:170px; padding:6px 12px; height:36px;">
+              <datalist id="cpdModelList_M"></datalist>
+            </div>
+            <div style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-layer-group"></i> <span data-i18n="lbl_filter_separator">Separator:</span></span>
+              <select id="cpdFilterSep_M" class="cpd-select-filter" onchange="onBomMFilterChange()" style="min-width:120px; height:36px;">
+                <option value="ALL">${escapeHtml(typeof t === 'function' ? t('bom_all_sep', 'Tất Cả Sep') : 'Tất Cả Sep')}</option>
+              </select>
+            </div>
+            <!-- Lọc Trạng Thái: Tất Cả / Active / Không Active -->
+            <div class="cpd-status-filter" id="cpdStatusFilter_M">
+              <button type="button" class="cpd-status-pill ${compoundState.filterBomM.status === 'ALL' ? 'active' : ''}" onclick="selectBomMStatus('ALL')">
+                <span data-i18n="status_all">${statusAllText}</span>
+              </button>
+              <button type="button" class="cpd-status-pill ${compoundState.filterBomM.status === 'ACTIVE' ? 'active pill-active-green' : ''}" onclick="selectBomMStatus('ACTIVE')">
+                <i class="fa-solid fa-circle" style="font-size:7px; color:#16a34a;"></i> <span data-i18n="status_active">${statusActiveText}</span>
+              </button>
+              <button type="button" class="cpd-status-pill ${compoundState.filterBomM.status === 'INACTIVE' ? 'active pill-inactive-gray' : ''}" onclick="selectBomMStatus('INACTIVE')">
+                <i class="fa-solid fa-circle" style="font-size:7px; color:#94a3b8;"></i> <span data-i18n="status_inactive">${statusInactiveText}</span>
+              </button>
+            </div>
           </div>
-          <div style="display:inline-flex; align-items:center; gap:6px;">
-            <span style="font-size:12px; font-weight:700; color:#64748b;"><i class="fa-solid fa-layer-group"></i> <span data-i18n="lbl_filter_separator">Separator:</span></span>
-            <select id="cpdFilterSep_M" class="cpd-select-filter" onchange="onBomMFilterChange()" style="min-width:120px; height:36px;">
-              <option value="ALL">${escapeHtml(typeof t === 'function' ? t('bom_all_sep', 'Tất Cả Sep') : 'Tất Cả Sep')}</option>
-            </select>
-          </div>
-          <!-- Lọc Trạng Thái: Tất Cả / Active / Không Active -->
-          <div class="cpd-status-filter" id="cpdStatusFilter_M">
-            <button type="button" class="cpd-status-pill ${compoundState.filterBomM.status === 'ALL' ? 'active' : ''}" onclick="selectBomMStatus('ALL')">
-              <span data-i18n="status_all">${statusAllText}</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="cpd-btn" style="height:34px; padding:0 14px; background:#0f172a; color:#ffffff; border:1px solid #334155; font-weight:700;" onclick="printBomMReport()">
+              <i class="fa-solid fa-print"></i> <span data-i18n="btn_print_report">${typeof t === 'function' ? t('btn_print_report', 'In Báo Cáo') : 'In Báo Cáo'}</span>
             </button>
-            <button type="button" class="cpd-status-pill ${compoundState.filterBomM.status === 'ACTIVE' ? 'active pill-active-green' : ''}" onclick="selectBomMStatus('ACTIVE')">
-              <i class="fa-solid fa-circle" style="font-size:7px; color:#16a34a;"></i> <span data-i18n="status_active">${statusActiveText}</span>
-            </button>
-            <button type="button" class="cpd-status-pill ${compoundState.filterBomM.status === 'INACTIVE' ? 'active pill-inactive-gray' : ''}" onclick="selectBomMStatus('INACTIVE')">
-              <i class="fa-solid fa-circle" style="font-size:7px; color:#94a3b8;"></i> <span data-i18n="status_inactive">${statusInactiveText}</span>
+            <button type="button" class="cpd-btn cpd-btn-primary" style="height:34px; padding:0 16px;" onclick="openCreateBomMModal()">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="btn_create_new">${createBtnText}</span>
             </button>
           </div>
-          <span class="cpd-badge cpd-badge-cat"><i class="fa-solid fa-shoe-prints"></i> ${subHintText}</span>
         </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" class="cpd-btn" style="background:#0f172a; color:#ffffff; border:1px solid #334155; font-weight:700;" onclick="printBomMReport()">
-            <i class="fa-solid fa-print"></i> <span>${typeof t === 'function' ? t('btn_print_report', 'In Báo Cáo') : 'In Báo Cáo'}</span>
-          </button>
-          <button type="button" class="cpd-btn cpd-btn-primary" onclick="openCreateBomMModal()">
-            <i class="fa-solid fa-plus"></i> <span data-i18n="btn_create_bom_m">${createBomMBtnText}</span>
-          </button>
+        <div style="padding-top:8px; border-top:1px solid rgba(148,163,184,0.18);">
+          <span class="cpd-badge cpd-badge-cat"><i class="fa-solid fa-shoe-prints"></i> ${subHintText}</span>
         </div>
       </div>
 
