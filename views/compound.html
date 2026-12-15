@@ -758,32 +758,36 @@
     align-items: center;
     background: #ffffff;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 0 6px 0 8px;
-    height: 32px;
+    border-radius: 8px;
+    padding: 0 8px 0 10px;
+    height: 36px;
     box-sizing: border-box;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .cpd-mat-picker-wrap.is-open .cpd-mat-input-box,
   .cpd-mat-input-box:focus-within {
-    border-color: #2563eb !important;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15) !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
   }
   .cpd-mat-search-icon {
-    font-size: 11px;
+    font-size: 12px;
     color: #94a3b8;
-    margin-right: 6px;
+    margin-right: 8px;
     flex-shrink: 0;
   }
-  .cpd-mat-search-input {
+  .cpd-mat-search-input,
+  .cpd-mat-search-input:focus,
+  body.theme-dark .cpd-mat-search-input,
+  body.theme-dark .cpd-mat-search-input:focus {
     flex: 1;
     min-width: 0;
-    border: none !important;
+    border: 0 !important;
     outline: none !important;
     background: transparent !important;
-    font-size: 12px;
+    font-size: 12.5px;
     color: #0f172a;
     padding: 0 !important;
+    margin: 0 !important;
     height: 100% !important;
     box-shadow: none !important;
   }
@@ -3626,7 +3630,8 @@
 
     var isEdit = !!editTarget;
     var isSmall = (batchType === 'S');
-    var title = isSmall ? t('title_kneader_35l', 'Thiết Lập Công Thức Mẻ Nhỏ S (Kneader 35L)') : t('title_kneader_75l', 'Thiết Lập Công Thức Mẻ Lớn L (Kneader 75L)');
+    var title = isSmall ? t('title_kneader_35l', 'Thiết Lập Công Thức Mẻ Nhỏ S') : t('title_kneader_75l', 'Thiết Lập Công Thức Mẻ Lớn L');
+    title = String(title || '').replace(/\s*\((Kneader\s*35L|Kneader\s*75L|니더\s*35L|니더\s*75L|捏炼机\s*35L|捏炼机\s*75L)\)\s*/gi, '').trim();
     var defCode = 'BOM-' + batchType + '-CPD-' + new Date().getTime().toString().slice(-4);
 
     var modelCode = isEdit ? (editTarget.modelCode || '') : '';
@@ -3677,10 +3682,11 @@
       ? (editTarget.bomName || defaultBomName)
       : defaultBomName;
 
-    // Chuẩn bị danh sách gợi ý Model, Separator, Pantone
-    var models = (compoundState.systemOptions && compoundState.systemOptions.models) || [];
-    var seps = (compoundState.systemOptions && compoundState.systemOptions.separators) || [];
-    var pantones = (compoundState.systemOptions && compoundState.systemOptions.pantones) || [];
+    // Chuẩn bị danh sách gợi ý Model, Separator, Pantone từ Master Data mapping
+    var mapObj = compoundState.mapping || compoundState.systemOptions || {};
+    var models = (mapObj.modelCode || mapObj.models || []).slice().sort();
+    var seps = (mapObj.separator || mapObj.separators || []).slice().sort();
+    var pantones = (mapObj.pantoneCode || mapObj.pantones || []).slice().sort();
 
     var modelOptionsHtml = '';
     models.forEach(function(m) { modelOptionsHtml += '<option value="' + escapeHtml(m) + '">'; });
@@ -3729,12 +3735,12 @@
           </div>
           <div class="cpd-modal-body">
             ${editBannerHtml}
-            <!-- Datalists for autocompletion -->
-            <datalist id="cpdModelDatalist">${modelOptionsHtml}</datalist>
-            <datalist id="cpdSepDatalist">${sepOptionsHtml}</datalist>
-            <datalist id="cpdPantoneDatalist">${pantoneOptionsHtml}</datalist>
+            <!-- Datalists for autocompletion (Master Data Mapping) -->
+            <datalist id="cpdBatchModalModelList">${modelOptionsHtml}</datalist>
+            <datalist id="cpdBatchModalSepList">${sepOptionsHtml}</datalist>
+            <datalist id="cpdBatchModalPantoneList">${pantoneOptionsHtml}</datalist>
 
-            <div class="cpd-form-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:16px;">
+            <div class="cpd-form-grid" style="grid-template-columns: repeat(4, 1fr); gap:14px; margin-bottom:18px; padding:14px; border-radius:10px; border:1px solid rgba(148,163,184,0.2); background:rgba(148,163,184,0.04);">
               <div class="cpd-form-group">
                 <label class="cpd-form-label">${t('lbl_bom_code', 'Mã BOM')} *</label>
                 <input type="text" id="inpBatchBomCode" class="cpd-form-control" value="${bomCode}">
@@ -3743,19 +3749,19 @@
               <!-- MODEL CODE (BẮT BUỘC) -->
               <div class="cpd-form-group">
                 <label class="cpd-form-label">${t('lbl_model_code', 'Model Code (Hình thể)')} *</label>
-                <input type="text" id="inpBatchModelCode" class="cpd-form-control" list="cpdModelDatalist" value="${escapeHtml(modelCode)}" placeholder="VD: ON093" oninput="autoGenerateBomBatchCodes('${batchType}')" onchange="autoGenerateBomBatchCodes('${batchType}')" style="font-weight:700; color:#1e40af;">
+                <input type="text" id="inpBatchModelCode" class="cpd-form-control" list="cpdBatchModalModelList" value="${escapeHtml(modelCode)}" placeholder="VD: ON093" oninput="autoGenerateBomBatchCodes('${batchType}')" onchange="autoGenerateBomBatchCodes('${batchType}')" style="font-weight:700;">
               </div>
 
               <!-- SEPARATOR -->
               <div class="cpd-form-group">
                 <label class="cpd-form-label">${t('lbl_separator', 'Separator (Bộ phận)')}</label>
-                <input type="text" id="inpBatchSeparator" class="cpd-form-control" list="cpdSepDatalist" value="${escapeHtml(separator)}" placeholder="VD: #1" oninput="autoGenerateBomBatchCodes('${batchType}')" onchange="autoGenerateBomBatchCodes('${batchType}')">
+                <input type="text" id="inpBatchSeparator" class="cpd-form-control" list="cpdBatchModalSepList" value="${escapeHtml(separator)}" placeholder="VD: #1" oninput="autoGenerateBomBatchCodes('${batchType}')" onchange="autoGenerateBomBatchCodes('${batchType}')">
               </div>
 
               <!-- PANTONE CODE -->
               <div class="cpd-form-group">
                 <label class="cpd-form-label">${t('lbl_pantone_code', 'Pantone Code (Màu sắc)')}</label>
-                <input type="text" id="inpBatchPantoneCode" class="cpd-form-control" list="cpdPantoneDatalist" value="${escapeHtml(pantoneCode)}" placeholder="VD: BLK (BLACK)" oninput="autoGenerateBomBatchCodes('${batchType}')" onchange="autoGenerateBomBatchCodes('${batchType}')">
+                <input type="text" id="inpBatchPantoneCode" class="cpd-form-control" list="cpdBatchModalPantoneList" value="${escapeHtml(pantoneCode)}" placeholder="VD: BLK (BLACK)" oninput="autoGenerateBomBatchCodes('${batchType}')" onchange="autoGenerateBomBatchCodes('${batchType}')">
               </div>
 
               <div class="cpd-form-group">
@@ -3781,9 +3787,9 @@
             </div>
 
             <!-- Bảng danh sách nguyên liệu thêm vào mẻ -->
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-weight:700; font-size:12px; color:#1e293b;"><i class="fa-solid fa-list-check"></i> ${t('lbl_batch_materials_list', 'Danh Sách Nguyên Vật Liệu Trong 1 Mẻ:')}</span>
-              <button type="button" class="cpd-btn" style="height:30px;" onclick="addBatchMaterialRow()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-weight:700; font-size:13px;"><i class="fa-solid fa-list-check" style="color:#3b82f6; margin-right:6px;"></i> ${t('lbl_batch_materials_list', 'Danh Sách Nguyên Vật Liệu Trong 1 Mẻ:')}</span>
+              <button type="button" class="cpd-btn" style="height:32px; padding:0 12px;" onclick="addBatchMaterialRow()">
                 <i class="fa-solid fa-plus"></i> ${t('btn_add_material_row', 'Thêm Dòng Nguyên Liệu')}
               </button>
             </div>
@@ -3829,6 +3835,21 @@
       addBatchMaterialRow();
       addBatchMaterialRow();
       addBatchMaterialRow();
+    }
+
+    if ((models.length === 0 || pantones.length === 0) && typeof loadCompoundMapping === 'function') {
+      loadCompoundMapping(function(d) {
+        if (!d) return;
+        var mList = (d.modelCode || d.models || []).slice().sort();
+        var sList = (d.separator || d.separators || []).slice().sort();
+        var pList = (d.pantoneCode || d.pantones || []).slice().sort();
+        var dlM = document.getElementById('cpdBatchModalModelList');
+        if (dlM) dlM.innerHTML = mList.map(function(x) { return '<option value="' + escapeHtml(x) + '">'; }).join('');
+        var dlS = document.getElementById('cpdBatchModalSepList');
+        if (dlS) dlS.innerHTML = sList.map(function(x) { return '<option value="' + escapeHtml(x) + '">'; }).join('');
+        var dlP = document.getElementById('cpdBatchModalPantoneList');
+        if (dlP) dlP.innerHTML = pList.map(function(x) { return '<option value="' + escapeHtml(x) + '">'; }).join('');
+      });
     }
   }
 
