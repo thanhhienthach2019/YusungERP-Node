@@ -284,6 +284,297 @@
 </style>
 
 <script>
+  (function registerRmoI18n_() {
+    if (!window.ERP_I18N || !window.ERP_I18N.dictionaries) return;
+    var rmoDict = {
+      vi: {
+        nav_raw_material_order: 'Đặt Nguyên Liệu Thô',
+        rmo_subtitle: 'Quy đổi Size BOM (BOM_M) → Batch L/S (1:1) & lập phiếu đặt nguyên liệu thô',
+        rmo_tab_demand: '1. Nhập Nhu Cầu / Lấy Order List',
+        rmo_tab_calc: '2. Quy Đổi BOM & Mẻ L / S',
+        rmo_tab_stock: '3. Nhập Tồn Kho Nguyên Liệu',
+        rmo_tab_slip: '4. Phiếu Đặt Nguyên Liệu Thô',
+        rmo_tab_saved: '5. Phiếu Đã Lưu',
+        rmo_btn_from_order_list: 'Lấy từ Order List',
+        rmo_btn_pull_orders: 'Lấy & Gộp Dữ Liệu Order List',
+        rmo_btn_calculate: 'Tính Toán',
+        rmo_btn_enter_stock: 'Nhập Tồn Kho Nguyên Liệu',
+        rmo_btn_view_slip: 'Xem Phiếu Đặt Nguyên Liệu',
+        rmo_calc_title: 'Chi Tiết Quy Đổi Size BOM (BOM_M) → Batch L & Batch S',
+        rmo_stock_title: 'Nhập Tồn Kho Hiện Tại Của Nguyên Liệu Thô (Mặc định 0)',
+        rmo_slip_no: 'Số Phiếu Order',
+        rmo_slip_date: 'Ngày Yêu Cầu',
+        rmo_show_estimated_price: 'Hiển thị bảng giá dự kiến (Monthly Price)',
+        rmo_lbl_total_materials: 'Tổng nguyên liệu',
+        rmo_lbl_total_required: 'Nhu cầu',
+        rmo_lbl_total_stock: 'Tồn kho',
+        rmo_lbl_total_order: 'Cần đặt',
+        rmo_lbl_total_est: 'Tiền dự kiến',
+        rmo_print_title: 'PHIẾU ĐẶT HÀNG NGUYÊN LIỆU THÔ (RAW MATERIAL ORDER SLIP)',
+        rmo_created_by: 'Người lập phiếu',
+        rmo_updated_at: 'Cập nhật lúc',
+        rmo_sign_prepared: 'Người Lập Phiếu',
+        rmo_sign_checked: 'Kiểm Tra',
+        rmo_sign_approved: 'Phê Duyệt',
+        rmo_no_data_print: 'Không có dữ liệu để in.',
+        rmo_no_data_export: 'Không có dữ liệu để xuất Excel.',
+        rmo_saved_empty: 'Không có phiếu đặt nguyên liệu nào phù hợp.',
+        rmo_err_load: 'Lỗi tải dữ liệu',
+        rmo_loaded_for_edit: 'Đã mở phiếu {slip} lên Tab 4 để chỉnh sửa.',
+        rmo_confirm_delete: 'Xóa phiếu {slip}?',
+        rmo_flt_date_from: 'Từ Ngày',
+        rmo_flt_date_to: 'Đến Ngày',
+        rmo_flt_keyword: 'Số phiếu / Ghi chú / Người tạo...',
+        rmo_pg_showing: 'Trang',
+        rmo_pg_per_page: '/ trang',
+        rmo_pg_prev: 'Trước',
+        rmo_pg_next: 'Sau',
+        rmo_err_enter_qty: 'Vui lòng nhập số lượng size trước khi Calculate.',
+        rmo_err_missing_bom_m: 'Thiếu Size BOM (BOM_M)',
+        rmo_err_no_calc: 'Chưa có dữ liệu quy đổi BOM.',
+        rmo_err_missing_batch: 'Thiếu công thức Batch',
+        rmo_err_no_demand: 'Chưa có dữ liệu nhu cầu (vui lòng nhập số lượng size ở Tab 1).',
+        rmo_err_no_materials: 'Chưa có dữ liệu nguyên liệu thô.',
+        rmo_err_no_slip_items: 'Chưa có nguyên liệu nào được tính. Hãy nhập số lượng ở Tab 1.',
+        rmo_col_mat_code: 'MÃ NGUYÊN LIỆU',
+        rmo_col_mat_name: 'TÊN NGUYÊN LIỆU',
+        rmo_col_category: 'NHÓM',
+        rmo_col_unit: 'ĐVT',
+        rmo_col_supplier: 'NHÀ CUNG CẤP',
+        rmo_col_req_kg: 'NHU CẦU (KG)',
+        rmo_col_stock_kg: 'TỒN KHO (KG)',
+        rmo_col_cur_stock_kg: 'TỒN KHO HIỆN TẠI (KG)',
+        rmo_col_order_qty_kg: 'CẦN ĐẶT (KG)',
+        rmo_col_unit_price: 'ĐƠN GIÁ',
+        rmo_col_currency: 'TIỀN TỆ',
+        rmo_col_est_amount: 'THÀNH TIỀN DỰ KIẾN',
+        rmo_col_size_bom: 'SIZE BOM',
+        rmo_col_compound_kg: 'COMPOUND (KG)',
+        rmo_col_ratio_ls: 'TỶ LỆ L / S',
+        rmo_col_batch_l_req: 'YÊU CẦU BATCH L',
+        rmo_col_batch_s_req: 'YÊU CẦU BATCH S',
+        rmo_col_total_prs: 'TỔNG (ĐÔI)'
+      },
+      en: {
+        nav_raw_material_order: 'Raw Material Order',
+        rmo_subtitle: 'Convert Size BOM (BOM_M) → Batch L/S (1:1) & generate Raw Material Order Slip',
+        rmo_tab_demand: '1. Demand Input / Pull Order List',
+        rmo_tab_calc: '2. BOM & Batch L/S Conversion',
+        rmo_tab_stock: '3. Raw Material Stock Entry',
+        rmo_tab_slip: '4. Raw Material Order Slip',
+        rmo_tab_saved: '5. Saved Order Slips',
+        rmo_btn_from_order_list: 'Pull from Order List',
+        rmo_btn_pull_orders: 'Load & Group Orders',
+        rmo_btn_calculate: 'Calculate',
+        rmo_btn_enter_stock: 'Enter Raw Material Stock',
+        rmo_btn_view_slip: 'View Raw Material Order Slip',
+        rmo_calc_title: 'Size BOM (BOM_M) → Batch L & Batch S Conversion',
+        rmo_stock_title: 'Enter Current Raw Material Stock (Default 0)',
+        rmo_slip_no: 'Order Slip No.',
+        rmo_slip_date: 'Request Date',
+        rmo_show_estimated_price: 'Show Estimated Price Table (Monthly Price)',
+        rmo_lbl_total_materials: 'Materials',
+        rmo_lbl_total_required: 'Required',
+        rmo_lbl_total_stock: 'Stock',
+        rmo_lbl_total_order: 'Order Qty',
+        rmo_lbl_total_est: 'Est. Amount',
+        rmo_print_title: 'RAW MATERIAL ORDER SLIP',
+        rmo_created_by: 'Prepared By',
+        rmo_updated_at: 'Updated At',
+        rmo_sign_prepared: 'Prepared By',
+        rmo_sign_checked: 'Checked By',
+        rmo_sign_approved: 'Approved By',
+        rmo_no_data_print: 'No data to print.',
+        rmo_no_data_export: 'No data to export.',
+        rmo_saved_empty: 'No matching raw material order slips found.',
+        rmo_err_load: 'Failed to load data',
+        rmo_loaded_for_edit: 'Loaded slip {slip} into Tab 4 for editing.',
+        rmo_confirm_delete: 'Delete slip {slip}?',
+        rmo_flt_date_from: 'Date From',
+        rmo_flt_date_to: 'Date To',
+        rmo_flt_keyword: 'Slip / Note / User...',
+        rmo_pg_showing: 'Page',
+        rmo_pg_per_page: '/ page',
+        rmo_pg_prev: 'Prev',
+        rmo_pg_next: 'Next',
+        rmo_err_enter_qty: 'Please enter size quantities before Calculate.',
+        rmo_err_missing_bom_m: 'Missing Size BOM (BOM_M)',
+        rmo_err_no_calc: 'No BOM conversion data available.',
+        rmo_err_missing_batch: 'Missing Batch formula',
+        rmo_err_no_demand: 'No demand data (please enter size quantities in Tab 1).',
+        rmo_err_no_materials: 'No raw material data available.',
+        rmo_err_no_slip_items: 'No materials calculated yet. Please enter demand in Tab 1.',
+        rmo_col_mat_code: 'MATERIAL CODE',
+        rmo_col_mat_name: 'MATERIAL NAME',
+        rmo_col_category: 'CATEGORY',
+        rmo_col_unit: 'UNIT',
+        rmo_col_supplier: 'SUPPLIER',
+        rmo_col_req_kg: 'REQUIRED (KG)',
+        rmo_col_stock_kg: 'STOCK (KG)',
+        rmo_col_cur_stock_kg: 'CURRENT STOCK (KG)',
+        rmo_col_order_qty_kg: 'ORDER QTY (KG)',
+        rmo_col_unit_price: 'UNIT PRICE',
+        rmo_col_currency: 'CURRENCY',
+        rmo_col_est_amount: 'ESTIMATED AMOUNT',
+        rmo_col_size_bom: 'SIZE BOM',
+        rmo_col_compound_kg: 'COMPOUND (KG)',
+        rmo_col_ratio_ls: 'RATIO L / S',
+        rmo_col_batch_l_req: 'BATCH L REQUIRED',
+        rmo_col_batch_s_req: 'BATCH S REQUIRED',
+        rmo_col_total_prs: 'TOTAL (PRS)'
+      },
+      ko: {
+        nav_raw_material_order: '원자재 발주',
+        rmo_subtitle: 'Size BOM (BOM_M) → Batch L/S (1:1) 환산 및 원자재 발주서 작성',
+        rmo_tab_demand: '1. 수요 입력 / 주문 불러오기',
+        rmo_tab_calc: '2. BOM 및 배치 L/S 환산',
+        rmo_tab_stock: '3. 원자재 재고 입력',
+        rmo_tab_slip: '4. 원자재 발주서',
+        rmo_tab_saved: '5. 저장된 발주서',
+        rmo_btn_from_order_list: '주문 목록에서 가져오기',
+        rmo_btn_pull_orders: '주문 데이터 불러오기 & 합산',
+        rmo_btn_calculate: '계산하기',
+        rmo_btn_enter_stock: '원자재 재고 입력',
+        rmo_btn_view_slip: '원자재 발주서 보기',
+        rmo_calc_title: 'Size BOM (BOM_M) → Batch L & Batch S 환산 상세',
+        rmo_stock_title: '현재 원자재 재고 입력 (기본값 0)',
+        rmo_slip_no: '발주 번호',
+        rmo_slip_date: '요청 일자',
+        rmo_show_estimated_price: '예상 단가표 표시 (월별 단가)',
+        rmo_lbl_total_materials: '원자재 수',
+        rmo_lbl_total_required: '필요량',
+        rmo_lbl_total_stock: '재고',
+        rmo_lbl_total_order: '발주 수량',
+        rmo_lbl_total_est: '예상 금액',
+        rmo_print_title: '원자재 발주서 (RAW MATERIAL ORDER SLIP)',
+        rmo_created_by: '작성자',
+        rmo_updated_at: '수정 일시',
+        rmo_sign_prepared: '작성자',
+        rmo_sign_checked: '검토자',
+        rmo_sign_approved: '승인자',
+        rmo_no_data_print: '인쇄할 데이터가 없습니다.',
+        rmo_no_data_export: 'Excel로 내보낼 데이터가 없습니다.',
+        rmo_saved_empty: '조건에 맞는 저장된 발주서가 없습니다.',
+        rmo_err_load: '데이터 로드 오류',
+        rmo_loaded_for_edit: '발주서 {slip}을(를) Tab 4로 불러왔습니다.',
+        rmo_confirm_delete: '발주서 {slip}을(를) 삭제하시겠습니까?',
+        rmo_flt_date_from: '시작일',
+        rmo_flt_date_to: '종료일',
+        rmo_flt_keyword: '발주번호 / 비고 / 작성자...',
+        rmo_pg_showing: '페이지',
+        rmo_pg_per_page: '/ 페이지',
+        rmo_pg_prev: '이전',
+        rmo_pg_next: '다음',
+        rmo_err_enter_qty: '계산 전에 사이즈 수량을 입력하세요.',
+        rmo_err_missing_bom_m: 'Size BOM (BOM_M) 누락',
+        rmo_err_no_calc: 'BOM 환산 데이터가 없습니다.',
+        rmo_err_missing_batch: '배치 배합표 누락',
+        rmo_err_no_demand: '수요 데이터가 없습니다 (Tab 1에서 수량을 입력하세요).',
+        rmo_err_no_materials: '원자재 데이터가 없습니다.',
+        rmo_err_no_slip_items: '계산된 원자재가 없습니다. Tab 1에서 수량을 입력하세요.',
+        rmo_col_mat_code: '원자재 코드',
+        rmo_col_mat_name: '원자재명',
+        rmo_col_category: '분류',
+        rmo_col_unit: '단위',
+        rmo_col_supplier: '공급업체',
+        rmo_col_req_kg: '필요량 (KG)',
+        rmo_col_stock_kg: '재고 (KG)',
+        rmo_col_cur_stock_kg: '현재 재고 (KG)',
+        rmo_col_order_qty_kg: '발주 수량 (KG)',
+        rmo_col_unit_price: '단가',
+        rmo_col_currency: '통화',
+        rmo_col_est_amount: '예상 금액',
+        rmo_col_size_bom: 'SIZE BOM',
+        rmo_col_compound_kg: '컴파운드 (KG)',
+        rmo_col_ratio_ls: '비율 L / S',
+        rmo_col_batch_l_req: '필요 BATCH L',
+        rmo_col_batch_s_req: '필요 BATCH S',
+        rmo_col_total_prs: '합계 (PRS)'
+      },
+      zh: {
+        nav_raw_material_order: '原材料订购',
+        rmo_subtitle: 'Size BOM (BOM_M) → Batch L/S (1:1) 换算并生成原材料订购单',
+        rmo_tab_demand: '1. 需求输入 / 提取订单',
+        rmo_tab_calc: '2. BOM 与 Batch L/S 换算',
+        rmo_tab_stock: '3. 原材料库存录入',
+        rmo_tab_slip: '4. 原材料订购单',
+        rmo_tab_saved: '5. 已保存订购单',
+        rmo_btn_from_order_list: '从订单列表提取',
+        rmo_btn_pull_orders: '加载并汇总订单数据',
+        rmo_btn_calculate: '计算',
+        rmo_btn_enter_stock: '录入原材料库存',
+        rmo_btn_view_slip: '查看原材料订购单',
+        rmo_calc_title: 'Size BOM (BOM_M) → Batch L & Batch S 换算明细',
+        rmo_stock_title: '录入当前原材料库存（默认为 0）',
+        rmo_slip_no: '订购单号',
+        rmo_slip_date: '需求日期',
+        rmo_show_estimated_price: '显示预估单价表（月度价格）',
+        rmo_lbl_total_materials: '原材料数',
+        rmo_lbl_total_required: '需求量',
+        rmo_lbl_total_stock: '库存',
+        rmo_lbl_total_order: '需订购',
+        rmo_lbl_total_est: '预估金额',
+        rmo_print_title: '原材料订购单 (RAW MATERIAL ORDER SLIP)',
+        rmo_created_by: '制单人',
+        rmo_updated_at: '更新时间',
+        rmo_sign_prepared: '制单人',
+        rmo_sign_checked: '审核',
+        rmo_sign_approved: '批准',
+        rmo_no_data_print: '没有可打印的数据。',
+        rmo_no_data_export: '没有可导出的数据。',
+        rmo_saved_empty: '未找到符合条件的原材料订购单。',
+        rmo_err_load: '加载数据失败',
+        rmo_loaded_for_edit: '已将单据 {slip} 加载到 Tab 4 进行编辑。',
+        rmo_confirm_delete: '确认删除单据 {slip}？',
+        rmo_flt_date_from: '开始日期',
+        rmo_flt_date_to: '结束日期',
+        rmo_flt_keyword: '单号 / 备注 / 制单人...',
+        rmo_pg_showing: '第',
+        rmo_pg_per_page: '/ 页',
+        rmo_pg_prev: '上一页',
+        rmo_pg_next: '下一页',
+        rmo_err_enter_qty: '计算前请先输入尺码数量。',
+        rmo_err_missing_bom_m: '缺少 Size BOM (BOM_M)',
+        rmo_err_no_calc: '暂无 BOM 换算数据。',
+        rmo_err_missing_batch: '缺少 Batch 配方',
+        rmo_err_no_demand: '暂无需求数据（请在 Tab 1 输入尺码数量）。',
+        rmo_err_no_materials: '暂无原材料数据。',
+        rmo_err_no_slip_items: '尚未计算原材料，请在 Tab 1 输入数量。',
+        rmo_col_mat_code: '原料编码',
+        rmo_col_mat_name: '原料名称',
+        rmo_col_category: '类别',
+        rmo_col_unit: '单位',
+        rmo_col_supplier: '供应商',
+        rmo_col_req_kg: '需求量 (KG)',
+        rmo_col_stock_kg: '库存 (KG)',
+        rmo_col_cur_stock_kg: '当前库存 (KG)',
+        rmo_col_order_qty_kg: '订购量 (KG)',
+        rmo_col_unit_price: '单价',
+        rmo_col_currency: '币种',
+        rmo_col_est_amount: '预估金额',
+        rmo_col_size_bom: 'SIZE BOM',
+        rmo_col_compound_kg: '混炼胶 (KG)',
+        rmo_col_ratio_ls: '比例 L / S',
+        rmo_col_batch_l_req: '所需 BATCH L',
+        rmo_col_batch_s_req: '所需 BATCH S',
+        rmo_col_total_prs: '合计 (双)'
+      }
+    };
+    ['vi', 'en', 'ko', 'zh'].forEach(function(lang) {
+      if (!window.ERP_I18N.dictionaries[lang]) window.ERP_I18N.dictionaries[lang] = {};
+      Object.assign(window.ERP_I18N.dictionaries[lang], rmoDict[lang]);
+    });
+    if (!window._rmoLangChangeBound) {
+      window._rmoLangChangeBound = true;
+      window.addEventListener('erpLanguageChanged', function() {
+        if (document.getElementById('rmoTabBody')) {
+          if (typeof setText === 'function') setText('pageTitle', t('nav_raw_material_order', 'Raw Material Order'));
+          renderRawMaterialOrderPage();
+        }
+      });
+    }
+  })();
+
   var rawMaterialOrderState = {
     activeTab: 'demand', // 'demand' | 'calc' | 'slip'
     showOrderFilterPanel: false,
@@ -524,11 +815,11 @@
     });
 
     if (!hasAnyQty) {
-      showToast('Vui lòng nhập số lượng size trước khi Calculate.', 'warning');
+      showToast(t('rmo_err_enter_qty', 'Please enter size quantities before Calculate.'), 'warning');
       return false;
     }
     if (issues.length > 0) {
-      var msg = 'Thiếu Size BOM (BOM_M): ' + issues.slice(0, 3).join(' | ') + (issues.length > 3 ? (' (+' + (issues.length - 3) + ' lỗi khác)') : '');
+      var msg = t('rmo_err_missing_bom_m', 'Missing Size BOM (BOM_M)') + ': ' + issues.slice(0, 3).join(' | ') + (issues.length > 3 ? (' (+' + (issues.length - 3) + ')') : '');
       showToast(msg, 'error');
       return false;
     }
@@ -538,7 +829,7 @@
   function validateRmoBatchBomForStock_() {
     var rows = rawMaterialOrderState.calcRows || [];
     if (!rows.length) {
-      showToast('Chưa có dữ liệu quy đổi BOM.', 'warning');
+      showToast(t('rmo_err_no_calc', 'No BOM conversion data available.'), 'warning');
       return false;
     }
     var issues = [];
@@ -547,11 +838,11 @@
       if (r.lPct > 0 && !r.bomL) missing.push('BOM L');
       if (r.sPct > 0 && !r.bomS) missing.push('BOM S');
       if (missing.length > 0) {
-        issues.push(r.modelCode + ' | ' + r.pantoneCode + (r.separator ? (' | ' + r.separator) : '') + ': thiếu ' + missing.join(' & '));
+        issues.push(r.modelCode + ' | ' + r.pantoneCode + (r.separator ? (' | ' + r.separator) : '') + ': ' + missing.join(' & '));
       }
     });
     if (issues.length > 0) {
-      var msg = 'Thiếu công thức Batch: ' + issues.slice(0, 3).join(' | ') + (issues.length > 3 ? (' (+' + (issues.length - 3) + ' dòng khác)') : '');
+      var msg = t('rmo_err_missing_batch', 'Missing Batch formula') + ': ' + issues.slice(0, 3).join(' | ') + (issues.length > 3 ? (' (+' + (issues.length - 3) + ')') : '');
       showToast(msg, 'error');
       return false;
     }
@@ -1066,7 +1357,7 @@
   function renderRmoCalcTab(body) {
     var rows = rawMaterialOrderState.calcRows || [];
     if (!rows.length) {
-      body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">Chưa có dữ liệu nhu cầu (vui lòng nhập số lượng size ở Tab 1).</div>';
+      body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">' + escapeHtml(t('rmo_err_no_demand', 'No demand data (please enter size quantities in Tab 1).')) + '</div>';
       return;
     }
     var trs = rows.map(function(r, idx) {
@@ -1090,16 +1381,16 @@
     body.innerHTML = `
       <div class="rmo-card">
         <div class="rmo-toolbar">
-          <div style="font-weight:700; font-size:13.5px;">Chi Tiết Quy Đổi Size BOM (BOM_M) → Batch L & Batch S</div>
-          <button type="button" class="rmo-btn rmo-btn-success" onclick="switchRmoTab('stock')"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="rmo_btn_enter_stock">Nhập Tồn Kho Nguyên Liệu</span></button>
+          <div style="font-weight:700; font-size:13.5px;" data-i18n="rmo_calc_title">${escapeHtml(t('rmo_calc_title', 'Size BOM (BOM_M) → Batch L & Batch S Conversion'))}</div>
+          <button type="button" class="rmo-btn rmo-btn-success" onclick="switchRmoTab('stock')"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="rmo_btn_enter_stock">${escapeHtml(t('rmo_btn_enter_stock', 'Enter Raw Material Stock'))}</span></button>
         </div>
         <div class="rmo-table-wrap">
           <table class="rmo-table" style="min-width:1100px;">
             <thead>
               <tr>
                 <th>NO.</th><th>MODEL CODE</th><th>PANTONE CODE</th><th>SEPARATOR</th>
-                <th>TOTAL (PRS)</th><th>SIZE BOM</th><th>COMPOUND (KG)</th>
-                <th>RATIO L / S</th><th>BATCH L REQUIRED</th><th>BATCH S REQUIRED</th>
+                <th>${escapeHtml(t('rmo_col_total_prs', 'TOTAL (PRS)'))}</th><th>${escapeHtml(t('rmo_col_size_bom', 'SIZE BOM'))}</th><th>${escapeHtml(t('rmo_col_compound_kg', 'COMPOUND (KG)'))}</th>
+                <th>${escapeHtml(t('rmo_col_ratio_ls', 'RATIO L / S'))}</th><th>${escapeHtml(t('rmo_col_batch_l_req', 'BATCH L REQUIRED'))}</th><th>${escapeHtml(t('rmo_col_batch_s_req', 'BATCH S REQUIRED'))}</th>
               </tr>
             </thead>
             <tbody>${trs}</tbody>
@@ -1128,7 +1419,7 @@
   function renderRmoStockTab(body) {
     var items = rawMaterialOrderState.orderItems || [];
     if (!items.length) {
-      body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">Chưa có dữ liệu nguyên liệu thô.</div>';
+      body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">' + escapeHtml(t('rmo_err_no_materials', 'No raw material data available.')) + '</div>';
       return;
     }
     var trs = items.map(function(it, idx) {
@@ -1158,12 +1449,12 @@
             <thead>
               <tr>
                 <th style="width:45px;">NO.</th>
-                <th>MATERIAL CODE</th>
-                <th>MATERIAL NAME</th>
-                <th>UNIT</th>
-                <th>REQUIRED QTY (KG)</th>
-                <th style="width:160px;">CURRENT STOCK (KG)</th>
-                <th>NET ORDER QTY (KG)</th>
+                <th>${escapeHtml(t('rmo_col_mat_code', 'MATERIAL CODE'))}</th>
+                <th>${escapeHtml(t('rmo_col_mat_name', 'MATERIAL NAME'))}</th>
+                <th>${escapeHtml(t('rmo_col_unit', 'UNIT'))}</th>
+                <th>${escapeHtml(t('rmo_col_req_kg', 'REQUIRED (KG)'))}</th>
+                <th style="width:160px;">${escapeHtml(t('rmo_col_cur_stock_kg', 'CURRENT STOCK (KG)'))}</th>
+                <th>${escapeHtml(t('rmo_col_order_qty_kg', 'ORDER QTY (KG)'))}</th>
               </tr>
             </thead>
             <tbody>${trs}</tbody>
@@ -1213,7 +1504,7 @@
         '<td style="text-align:right; padding:6px 10px; font-weight:800; color:#2563eb;">' + netKg.toLocaleString() + '</td>' +
         priceCols +
       '</tr>';
-    }).join('') : '<tr><td colspan="' + (showPrice ? 12 : 9) + '" style="text-align:center; padding:40px; color:#64748b;">Chưa có nguyên liệu nào được tính. Hãy nhập số lượng ở Tab 1.</td></tr>';
+    }).join('') : '<tr><td colspan="' + (showPrice ? 12 : 9) + '" style="text-align:center; padding:40px; color:#64748b;">' + escapeHtml(t('rmo_err_no_slip_items', 'No materials calculated yet. Please enter demand in Tab 1.')) + '</td></tr>';
 
     body.innerHTML = `
       <div class="rmo-card">
@@ -1260,14 +1551,14 @@
             <thead>
               <tr>
                 <th style="width:45px;">NO.</th>
-                <th>MATERIAL CODE</th>
-                <th>MATERIAL NAME</th>
-                <th>CATEGORY</th>
-                <th>UNIT</th>
-                <th>SUPPLIER</th>
-                <th>REQUIRED (KG)</th>
-                <th>STOCK (KG)</th>
-                <th>ORDER QTY (KG)</th>
+                <th>${escapeHtml(t('rmo_col_mat_code', 'MATERIAL CODE'))}</th>
+                <th>${escapeHtml(t('rmo_col_mat_name', 'MATERIAL NAME'))}</th>
+                <th>${escapeHtml(t('rmo_col_category', 'CATEGORY'))}</th>
+                <th>${escapeHtml(t('rmo_col_unit', 'UNIT'))}</th>
+                <th>${escapeHtml(t('rmo_col_supplier', 'SUPPLIER'))}</th>
+                <th>${escapeHtml(t('rmo_col_req_kg', 'REQUIRED (KG)'))}</th>
+                <th>${escapeHtml(t('rmo_col_stock_kg', 'STOCK (KG)'))}</th>
+                <th>${escapeHtml(t('rmo_col_order_qty_kg', 'ORDER QTY (KG)'))}</th>
                 ${showPrice ? '<th>UNIT PRICE</th><th>CURRENCY</th><th>ESTIMATED AMOUNT</th>' : ''}
               </tr>
             </thead>
@@ -1519,30 +1810,32 @@
 
     body.innerHTML =
       '<div class="rmo-card" style="margin-bottom:12px;">' +
-        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; align-items:end;">' +
-          '<div>' +
-            '<label class="rmo-lbl">' + escapeHtml(t('rmo_slip_no', 'Slip No.')) + '</label>' +
-            '<input id="rmoSavedFltSlipNo" class="rmo-input" style="width:100%;" placeholder="PO-RM-..." value="' + escapeHtml(flt.slipNo || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
-          '</div>' +
-          '<div>' +
-            '<label class="rmo-lbl">' + escapeHtml(t('rmo_flt_date_from', 'Date From')) + '</label>' +
-            '<input id="rmoSavedFltDateFrom" type="date" class="rmo-input" style="width:100%;" value="' + escapeHtml(flt.dateFrom || '') + '" />' +
-          '</div>' +
-          '<div>' +
-            '<label class="rmo-lbl">' + escapeHtml(t('rmo_flt_date_to', 'Date To')) + '</label>' +
-            '<input id="rmoSavedFltDateTo" type="date" class="rmo-input" style="width:100%;" value="' + escapeHtml(flt.dateTo || '') + '" />' +
-          '</div>' +
-          '<div>' +
-            '<label class="rmo-lbl">' + escapeHtml(t('rmo_created_by', 'Prepared By')) + '</label>' +
-            '<input id="rmoSavedFltCreatedBy" class="rmo-input" style="width:100%;" placeholder="' + escapeHtml(t('rmo_created_by', 'Prepared By')) + '..." value="' + escapeHtml(flt.createdBy || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
-          '</div>' +
-          '<div>' +
-            '<label class="rmo-lbl">' + escapeHtml(t('btn_search', 'Keyword')) + '</label>' +
-            '<input id="rmoSavedFltSearch" class="rmo-input" style="width:100%;" placeholder="' + escapeHtml(t('rmo_flt_keyword', 'Slip / Note / User...')) + '" value="' + escapeHtml(flt.search || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
-          '</div>' +
-          '<div style="display:flex; gap:8px; justify-content:flex-end;">' +
-            '<button type="button" class="rmo-btn" onclick="resetRmoSavedSlipsFilter()"><i class="fa-solid fa-rotate-left"></i> ' + escapeHtml(t('btn_reset', 'Reset')) + '</button>' +
-            '<button type="button" class="rmo-btn rmo-btn-primary" onclick="searchRmoSavedSlips(1)"><i class="fa-solid fa-magnifying-glass"></i> ' + escapeHtml(t('btn_search', 'Search')) + '</button>' +
+        '<div class="rmo-filter-panel" style="margin-bottom:0;">' +
+          '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:10px; align-items:end;">' +
+            '<div class="rmo-filter-group">' +
+              '<label>' + escapeHtml(t('rmo_slip_no', 'Order Slip No.')) + '</label>' +
+              '<input id="rmoSavedFltSlipNo" class="rmo-filter-input" placeholder="PO-RM-..." value="' + escapeHtml(flt.slipNo || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
+            '</div>' +
+            '<div class="rmo-filter-group">' +
+              '<label>' + escapeHtml(t('rmo_flt_date_from', 'Date From')) + '</label>' +
+              '<input id="rmoSavedFltDateFrom" type="date" class="rmo-filter-input" value="' + escapeHtml(flt.dateFrom || '') + '" />' +
+            '</div>' +
+            '<div class="rmo-filter-group">' +
+              '<label>' + escapeHtml(t('rmo_flt_date_to', 'Date To')) + '</label>' +
+              '<input id="rmoSavedFltDateTo" type="date" class="rmo-filter-input" value="' + escapeHtml(flt.dateTo || '') + '" />' +
+            '</div>' +
+            '<div class="rmo-filter-group">' +
+              '<label>' + escapeHtml(t('rmo_created_by', 'Prepared By')) + '</label>' +
+              '<input id="rmoSavedFltCreatedBy" class="rmo-filter-input" placeholder="' + escapeHtml(t('rmo_created_by', 'Prepared By')) + '..." value="' + escapeHtml(flt.createdBy || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
+            '</div>' +
+            '<div class="rmo-filter-group">' +
+              '<label>' + escapeHtml(t('btn_search', 'Search')) + '</label>' +
+              '<input id="rmoSavedFltSearch" class="rmo-filter-input" placeholder="' + escapeHtml(t('rmo_flt_keyword', 'Slip / Note / User...')) + '" value="' + escapeHtml(flt.search || '') + '" onkeydown="if(event.key===\'Enter\')searchRmoSavedSlips(1)" />' +
+            '</div>' +
+            '<div style="display:flex; gap:8px; justify-content:flex-end; height:34px;">' +
+              '<button type="button" class="rmo-btn" onclick="resetRmoSavedSlipsFilter()"><i class="fa-solid fa-rotate-left"></i> ' + escapeHtml(t('btn_reset', 'Reset')) + '</button>' +
+              '<button type="button" class="rmo-btn rmo-btn-primary" onclick="searchRmoSavedSlips(1)"><i class="fa-solid fa-magnifying-glass"></i> ' + escapeHtml(t('btn_search', 'Search')) + '</button>' +
+            '</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -1637,11 +1930,11 @@
         var pagerHtml =
           '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.2);">' +
             '<div style="font-size:12px; color:#64748b;">' +
-              escapeHtml(t('rmo_pg_showing', 'Trang')) + ' <b>' + flt.page + ' / ' + flt.totalPages + '</b> (' + escapeHtml(t('lbl_total', 'Tổng')) + ': <b>' + flt.totalCount + '</b>)' +
+              escapeHtml(t('rmo_pg_showing', 'Page')) + ' <b>' + flt.page + ' / ' + flt.totalPages + '</b> (' + escapeHtml(t('lbl_total', 'Total')) + ': <b>' + flt.totalCount + '</b>)' +
             '</div>' +
             '<div style="display:flex; align-items:center; gap:8px;">' +
-              '<select class="rmo-select" style="height:30px; padding:0 8px;" onchange="changeRmoSavedSlipsPageSize(this.value)">' +
-                [15, 30, 50].map(function(sz) { return '<option value="' + sz + '"' + (flt.pageSize === sz ? ' selected' : '') + '>' + sz + ' / page</option>'; }).join('') +
+              '<select class="rmo-filter-input" style="height:30px; padding:0 8px;" onchange="changeRmoSavedSlipsPageSize(this.value)">' +
+                [15, 30, 50].map(function(sz) { return '<option value="' + sz + '"' + (flt.pageSize === sz ? ' selected' : '') + '>' + sz + ' ' + escapeHtml(t('rmo_pg_per_page', '/ page')) + '</option>'; }).join('') +
               '</select>' +
               '<button type="button" class="rmo-btn" style="height:30px; padding:0 12px;" ' + (flt.page <= 1 ? 'disabled' : '') + ' onclick="loadRmoSavedSlipsPage_(' + (flt.page - 1) + ')"><i class="fa-solid fa-chevron-left"></i> ' + escapeHtml(t('rmo_pg_prev', 'Prev')) + '</button>' +
               '<button type="button" class="rmo-btn" style="height:30px; padding:0 12px;" ' + (flt.page >= flt.totalPages ? 'disabled' : '') + ' onclick="loadRmoSavedSlipsPage_(' + (flt.page + 1) + ')">' + escapeHtml(t('rmo_pg_next', 'Next')) + ' <i class="fa-solid fa-chevron-right"></i></button>' +
@@ -1674,15 +1967,39 @@
     if (!wrap) return;
     var items = s.orderItems || [];
     var showP = s.showPrice !== false;
+    var totReq = 0; var totStock = 0; var totNet = 0; var totAmt = 0;
     var rows = items.map(function(it, i) {
-      var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
-      return '<tr><td style="text-align:center;padding:5px;">' + (i + 1) + '</td><td style="padding:5px 8px;font-family:monospace;">' + escapeHtml(it.materialCode) + '</td><td style="padding:5px 8px;">' + escapeHtml(it.materialName) + '</td><td style="text-align:right;padding:5px 8px;">' + (Number(it.requiredKg) || 0).toLocaleString() + '</td><td style="text-align:right;padding:5px 8px;">' + (Number(it.stockKg) || 0).toLocaleString() + '</td><td style="text-align:right;padding:5px 8px;font-weight:700;">' + (Number(netKg) || 0).toLocaleString() + '</td>' + (showP ? '<td style="text-align:right;padding:5px 8px;">' + (Number(it.unitPrice) || 0).toLocaleString() + '</td><td style="text-align:right;padding:5px 8px;font-weight:700;">' + (Number(it.estimatedAmount) || 0).toLocaleString() + '</td>' : '') + '</tr>';
+      var reqKg = Number(it.requiredKg) || 0;
+      var stockKg = Number(it.stockKg) || 0;
+      var netKg = Number(it.netOrderKg !== undefined ? it.netOrderKg : it.requiredKg) || 0;
+      var estAmt = Number(it.estimatedAmount) || 0;
+      totReq += reqKg; totStock += stockKg; totNet += netKg; totAmt += estAmt;
+      return '<tr>' +
+        '<td style="text-align:center;padding:6px;">' + (i + 1) + '</td>' +
+        '<td style="padding:6px 8px;font-family:monospace;font-weight:700;">' + escapeHtml(it.materialCode || '') + '</td>' +
+        '<td style="padding:6px 8px;">' + escapeHtml(it.materialName || '') + '</td>' +
+        '<td style="text-align:center;padding:6px;">' + escapeHtml(it.unit || 'KG') + '</td>' +
+        '<td style="padding:6px 8px;">' + escapeHtml(it.supplier || '-') + '</td>' +
+        '<td style="text-align:right;padding:6px 8px;">' + reqKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right;padding:6px 8px;color:#d97706;">' + stockKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right;padding:6px 8px;font-weight:800;color:#2563eb;">' + netKg.toLocaleString() + '</td>' +
+        (showP ? '<td style="text-align:right;padding:6px 8px;">' + (it.unitPrice ? Number(it.unitPrice).toLocaleString() : '-') + '</td><td style="text-align:center;padding:6px;">' + escapeHtml(it.currency || 'VND') + '</td><td style="text-align:right;padding:6px 8px;font-weight:700;color:#059669;">' + (estAmt ? estAmt.toLocaleString() : '-') + '</td>' : '') +
+      '</tr>';
     }).join('');
+
+    var tfootHtml = '<tfoot class="rmo-tfoot"><tr>' +
+      '<td colspan="5" style="text-align:right;font-weight:800;padding:7px 10px;">' + escapeHtml(t('lbl_total', 'TOTAL')) + ':</td>' +
+      '<td style="text-align:right;font-weight:800;padding:7px 8px;">' + (Math.round(totReq * 100) / 100).toLocaleString() + '</td>' +
+      '<td style="text-align:right;font-weight:800;padding:7px 8px;color:#d97706;">' + (Math.round(totStock * 100) / 100).toLocaleString() + '</td>' +
+      '<td style="text-align:right;font-weight:800;padding:7px 8px;color:#2563eb;">' + (Math.round(totNet * 100) / 100).toLocaleString() + '</td>' +
+      (showP ? '<td colspan="2"></td><td style="text-align:right;font-weight:800;padding:7px 8px;color:#059669;">' + Math.round(totAmt).toLocaleString() + '</td>' : '') +
+    '</tr></tfoot>';
+
     wrap.innerHTML = '<div style="position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.remove()">' +
-      '<div class="rmo-card" style="width:min(960px,96vw);max-height:88vh;overflow:auto;">' +
+      '<div class="rmo-card" style="width:min(1060px,96vw);max-height:88vh;overflow:auto;">' +
         '<div class="rmo-toolbar"><div style="font-size:15px;font-weight:800;">' + escapeHtml(s.slipNo || '') + ' (' + escapeHtml(s.slipDate || '') + ')</div><button type="button" class="rmo-btn" onclick="this.closest(\'[style*=fixed]\').remove()"><i class="fa-solid fa-xmark"></i></button></div>' +
-        '<div style="font-size:12px;margin-bottom:10px;color:#64748b;"><b>' + escapeHtml(t('rmo_created_by', 'Created By')) + ':</b> ' + escapeHtml(s.createdBy || s.updatedBy || '-') + ' | <b>' + escapeHtml(t('col_note', 'Note')) + ':</b> ' + escapeHtml(s.slipNote || '-') + '</div>' +
-        '<div class="rmo-table-wrap"><table class="rmo-table" style="min-width:700px;"><thead><tr><th>NO.</th><th>MATERIAL CODE</th><th>MATERIAL NAME</th><th>REQUIRED (KG)</th><th>STOCK (KG)</th><th>ORDER QTY (KG)</th>' + (showP ? '<th>UNIT PRICE</th><th>ESTIMATED AMOUNT</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div style="font-size:12px;margin-bottom:10px;color:#64748b;"><b>' + escapeHtml(t('rmo_created_by', 'Prepared By')) + ':</b> ' + escapeHtml(s.createdBy || s.updatedBy || '-') + ' | <b>' + escapeHtml(t('col_note', 'Note')) + ':</b> ' + escapeHtml(s.slipNote || '-') + '</div>' +
+        '<div class="rmo-table-wrap"><table class="rmo-table" style="min-width:850px;"><thead><tr><th>NO.</th><th>' + escapeHtml(t('rmo_col_mat_code', 'MATERIAL CODE')) + '</th><th>' + escapeHtml(t('rmo_col_mat_name', 'MATERIAL NAME')) + '</th><th>' + escapeHtml(t('rmo_col_unit', 'UNIT')) + '</th><th>' + escapeHtml(t('rmo_col_supplier', 'SUPPLIER')) + '</th><th>' + escapeHtml(t('rmo_col_req_kg', 'REQUIRED (KG)')) + '</th><th>' + escapeHtml(t('rmo_col_stock_kg', 'STOCK (KG)')) + '</th><th>' + escapeHtml(t('rmo_col_order_qty_kg', 'ORDER QTY (KG)')) + '</th>' + (showP ? '<th>' + escapeHtml(t('rmo_col_unit_price', 'UNIT PRICE')) + '</th><th>' + escapeHtml(t('rmo_col_currency', 'CURRENCY')) + '</th><th>' + escapeHtml(t('rmo_col_est_amount', 'ESTIMATED AMOUNT')) + '</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody>' + tfootHtml + '</table></div>' +
       '</div></div>';
   }
 
@@ -1707,7 +2024,7 @@
   }
 
   function deleteSavedRmoSlip(slipNo) {
-    if (!slipNo || !confirm('Xóa phiếu ' + slipNo + '?')) return;
+    if (!slipNo || !confirm(t('rmo_confirm_delete', 'Delete slip {slip}?').replace('{slip}', slipNo))) return;
     var token = requireSession();
     if (!token) return;
     google.script.run
