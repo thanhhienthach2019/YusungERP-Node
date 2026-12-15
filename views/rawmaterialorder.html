@@ -303,6 +303,7 @@
     rows: [], // { modelCode, pantoneCode, separator, ratioL, ratioS, lossRate, totalPairs, sizes: {} }
     calcRows: [],
     orderItems: [],
+    stockMap: {}, // { [normMaterialCode]: number }
     savedSlips: []
   };
 
@@ -425,14 +426,18 @@
             <i class="fa-solid fa-calculator"></i>
             <span data-i18n="rmo_tab_calc">2. Quy Đổi BOM & Mẻ L / S</span>
           </button>
+          <button type="button" class="rmo-tab-btn ${rawMaterialOrderState.activeTab === 'stock' ? 'active' : ''}" onclick="switchRmoTab('stock')">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span data-i18n="rmo_tab_stock">3. Nhập Tồn Kho Nguyên Liệu</span>
+          </button>
           <button type="button" class="rmo-tab-btn ${rawMaterialOrderState.activeTab === 'slip' ? 'active' : ''}" onclick="switchRmoTab('slip')">
             <i class="fa-solid fa-file-invoice"></i>
-            <span data-i18n="rmo_tab_slip">3. Phiếu Đặt Nguyên Liệu Thô</span>
+            <span data-i18n="rmo_tab_slip">4. Phiếu Đặt Nguyên Liệu Thô</span>
             <span class="rmo-tab-badge" id="rmoMatCountBadge">${rawMaterialOrderState.orderItems.length}</span>
           </button>
           <button type="button" class="rmo-tab-btn ${rawMaterialOrderState.activeTab === 'saved' ? 'active' : ''}" onclick="switchRmoTab('saved')">
             <i class="fa-solid fa-folder-open"></i>
-            <span data-i18n="rmo_tab_saved">4. Phiếu Đã Lưu</span>
+            <span data-i18n="rmo_tab_saved">5. Phiếu Đã Lưu</span>
           </button>
         </div>
 
@@ -444,11 +449,96 @@
     renderRawMaterialOrderTabContent();
   }
 
+  function validateRmoBomMForDemand_() {
+    var sizes = getRmoSizes_();
+    var bomMMap = rawMaterialOrderState.latestBomMMap || {};
+    var issues = [];
+    var hasAnyQty = false;
+
+    rawMaterialOrderState.rows.forEach(function(row, idx) {
+      var model = String(row.modelCode || '').trim();
+      var sep = String(row.separator || '').trim();
+      var rowPairs = 0;
+      sizes.forEach(function(sz) { rowPairs += (Number(row.sizes[sz]) || 0); });
+      if (rowPairs <= 0) return;
+      hasAnyQty = true;
+
+      if (!model) {
+        issues.push('Dòng ' + (idx + 1) + ': chưa nhập Model Code');
+        return;
+      }
+
+      var mKey = normRmoStr_(model) + '__||__' + normRmoSepStr_(sep);
+      var bomM = bomMMap[mKey] || bomMMap[normRmoStr_(model) + '__||__'] || null;
+      if (!bomM || !bomM.sizes) {
+        issues.push(model + ' (Sep: ' + (sep || '-') + '): chưa có Size BOM (BOM_M) đang Active');
+        return;
+      }
+
+      var missingSizes = [];
+      sizes.forEach(function(sz) {
+        var pairs = Number(row.sizes[sz]) || 0;
+        if (pairs <= 0) return;
+        var szObj = bomM.sizes[sz];
+        var gram = 0;
+        if (szObj && typeof szObj === 'object') {
+          gram = (Number(szObj.product) || 0) + (Number(szObj.overflow) || 0) + (Number(szObj.runner) || 0);
+        } else {
+          gram = Number(szObj) || 0;
+        }
+        if (gram <= 0) missingSizes.push(sz);
+      });
+      if (missingSizes.length > 0) {
+        issues.push(model + ' (Sep: ' + (sep || '-') + '): thiếu trọng lượng Size ' + missingSizes.join(', ') + ' trong BOM_M');
+      }
+    });
+
+    if (!hasAnyQty) {
+      showToast('Vui lòng nhập số lượng size trước khi Calculate.', 'warning');
+      return false;
+    }
+    if (issues.length > 0) {
+      var msg = 'Không thể tính do thiếu dữ liệu Size BOM (BOM_M):\n• ' + issues.slice(0, 6).join('\n• ') + (issues.length > 6 ? '\n• ... (+' + (issues.length - 6) + ' lỗi khác)' : '');
+      showToast(issues.slice(0, 2).join(' | '), 'error');
+      alert(msg);
+      return false;
+    }
+    return true;
+  }
+
+  function validateRmoBatchBomForStock_() {
+    var rows = rawMaterialOrderState.calcRows || [];
+    if (!rows.length) {
+      showToast('Chưa có dữ liệu quy đổi BOM.', 'warning');
+      return false;
+    }
+    var issues = [];
+    rows.forEach(function(r) {
+      var missing = [];
+      if (r.lPct > 0 && !r.bomL) missing.push('BOM L');
+      if (r.sPct > 0 && !r.bomS) missing.push('BOM S');
+      if (missing.length > 0) {
+        issues.push(r.modelCode + ' | ' + r.pantoneCode + ' | ' + (r.separator || '-') + ': thiếu ' + missing.join(' & '));
+      }
+    });
+    if (issues.length > 0) {
+      var msg = 'Không thể chuyển sang nhập tồn kho do còn thiếu công thức Batch:\n• ' + issues.slice(0, 6).join('\n• ') + (issues.length > 6 ? '\n• ... (+' + (issues.length - 6) + ' dòng khác)' : '');
+      showToast(issues.slice(0, 2).join(' | '), 'error');
+      alert(msg);
+      return false;
+    }
+    return true;
+  }
+
   function switchRmoTab(tab) {
-    rawMaterialOrderState.activeTab = tab;
-    if (tab === 'calc' || tab === 'slip') {
+    if (tab === 'calc' || tab === 'stock' || tab === 'slip') {
+      if (!validateRmoBomMForDemand_()) return;
       computeRawMaterialOrder();
     }
+    if (tab === 'stock' || tab === 'slip') {
+      if (!validateRmoBatchBomForStock_()) return;
+    }
+    rawMaterialOrderState.activeTab = tab;
     document.querySelectorAll('.rmo-tab-btn').forEach(function(btn) {
       btn.classList.remove('active');
     });
@@ -462,6 +552,7 @@
     if (!body) return;
     if (rawMaterialOrderState.activeTab === 'demand') renderRmoDemandTab(body);
     else if (rawMaterialOrderState.activeTab === 'calc') renderRmoCalcTab(body);
+    else if (rawMaterialOrderState.activeTab === 'stock') renderRmoStockTab(body);
     else if (rawMaterialOrderState.activeTab === 'slip') renderRmoSlipTab(body);
     else renderRmoSavedSlipsTab(body);
   }
@@ -559,7 +650,7 @@
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <span style="font-size:11.5px; color:#64748b;"><i class="fa-solid fa-circle-info"></i> <span data-i18n="ol_hint_cell">Click a cell to edit • Ctrl + V supports Excel paste</span></span>
-            <button type="button" class="rmo-btn rmo-btn-success" onclick="switchRmoTab('slip')"><i class="fa-solid fa-calculator"></i> <span data-i18n="rmo_btn_calculate">Tính & Lập Phiếu Order</span></button>
+            <button type="button" class="rmo-btn rmo-btn-success" onclick="switchRmoTab('calc')"><i class="fa-solid fa-calculator"></i> <span data-i18n="rmo_btn_calculate">Calculate</span></button>
           </div>
         </div>
 
@@ -935,7 +1026,10 @@
     var orderItems = Object.keys(matAgg).map(function(k) {
       var m = matAgg[k];
       m.requiredKg = Math.round(m.requiredKg * 100) / 100;
-      m.estimatedAmount = Math.round(m.requiredKg * m.unitPrice);
+      var stockKg = Math.max(0, Number(rawMaterialOrderState.stockMap[k]) || 0);
+      m.stockKg = Math.round(stockKg * 100) / 100;
+      m.netOrderKg = Math.max(0, Math.round((m.requiredKg - m.stockKg) * 100) / 100);
+      m.estimatedAmount = Math.round(m.netOrderKg * m.unitPrice);
       return m;
     }).sort(function(a, b) {
       return String(a.materialCode).localeCompare(String(b.materialCode));
@@ -960,8 +1054,8 @@
       return '<tr>' +
         '<td style="text-align:center; padding:6px;">' + (idx + 1) + '</td>' +
         '<td style="padding:6px 10px; font-weight:700;">' + escapeHtml(r.modelCode) + '</td>' +
-        '<td style="text-align:center; padding:6px;">' + escapeHtml(r.separator) + '</td>' +
         '<td style="padding:6px 10px;">' + escapeHtml(r.pantoneCode) + '</td>' +
+        '<td style="text-align:center; padding:6px;">' + escapeHtml(r.separator) + '</td>' +
         '<td style="text-align:right; padding:6px 10px; font-weight:700;">' + r.totalPairs.toLocaleString() + '</td>' +
         '<td style="text-align:center; padding:6px;">' + bomMInfo + '</td>' +
         '<td style="text-align:right; padding:6px 10px; font-weight:800; color:#2563eb;">' + r.reqKg.toLocaleString() + ' kg</td>' +
@@ -975,13 +1069,13 @@
       <div class="rmo-card">
         <div class="rmo-toolbar">
           <div style="font-weight:700; font-size:13.5px;">Chi Tiết Quy Đổi Size BOM (BOM_M) → Batch L & Batch S</div>
-          <button type="button" class="rmo-btn rmo-btn-success" onclick="switchRmoTab('slip')"><i class="fa-solid fa-file-invoice"></i> Xem Phiếu Đặt Nguyên Liệu</button>
+          <button type="button" class="rmo-btn rmo-btn-success" onclick="switchRmoTab('stock')"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="rmo_btn_enter_stock">Nhập Tồn Kho Nguyên Liệu</span></button>
         </div>
         <div class="rmo-table-wrap">
           <table class="rmo-table" style="min-width:1100px;">
             <thead>
               <tr>
-                <th>NO.</th><th>MODEL CODE</th><th>SEPARATOR</th><th>PANTONE CODE</th>
+                <th>NO.</th><th>MODEL CODE</th><th>PANTONE CODE</th><th>SEPARATOR</th>
                 <th>TOTAL (PRS)</th><th>SIZE BOM</th><th>COMPOUND (KG)</th>
                 <th>RATIO L / S</th><th>BATCH L REQUIRED</th><th>BATCH S REQUIRED</th>
               </tr>
@@ -991,6 +1085,71 @@
         </div>
       </div>
     `;
+    if (typeof applyTranslations === 'function') applyTranslations(body);
+  }
+
+  function onRmoStockInput(matKey, inp) {
+    var val = Math.max(0, Number(inp.value) || 0);
+    rawMaterialOrderState.stockMap[matKey] = val;
+    var item = (rawMaterialOrderState.orderItems || []).find(function(it) {
+      return normRmoStr_(it.materialCode) === matKey;
+    });
+    if (item) {
+      item.stockKg = Math.round(val * 100) / 100;
+      item.netOrderKg = Math.max(0, Math.round((item.requiredKg - item.stockKg) * 100) / 100);
+      item.estimatedAmount = Math.round(item.netOrderKg * item.unitPrice);
+      var netCell = document.getElementById('rmoStockNet_' + matKey.replace(/[^a-zA-Z0-9_-]/g, '_'));
+      if (netCell) netCell.textContent = item.netOrderKg.toLocaleString();
+    }
+  }
+
+  function renderRmoStockTab(body) {
+    var items = rawMaterialOrderState.orderItems || [];
+    if (!items.length) {
+      body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">Chưa có dữ liệu nguyên liệu thô.</div>';
+      return;
+    }
+    var trs = items.map(function(it, idx) {
+      var mKey = normRmoStr_(it.materialCode);
+      var safeId = mKey.replace(/[^a-zA-Z0-9_-]/g, '_');
+      var stockVal = Number(rawMaterialOrderState.stockMap[mKey]) || 0;
+      var netVal = Math.max(0, Math.round((it.requiredKg - stockVal) * 100) / 100);
+      return '<tr>' +
+        '<td style="text-align:center; padding:6px;">' + (idx + 1) + '</td>' +
+        '<td style="padding:6px 10px; font-family:monospace; font-weight:700;">' + escapeHtml(it.materialCode) + '</td>' +
+        '<td style="padding:6px 10px; font-weight:600;">' + escapeHtml(it.materialName) + '</td>' +
+        '<td style="text-align:center; padding:6px;">' + escapeHtml(it.unit || 'KG') + '</td>' +
+        '<td style="text-align:right; padding:6px 10px; font-weight:700; color:#2563eb;">' + it.requiredKg.toLocaleString() + '</td>' +
+        '<td style="padding:0 6px; width:150px;"><input type="number" min="0" step="0.01" class="rmo-cell-input rmo-cell-num" value="' + stockVal + '" oninput="onRmoStockInput(\'' + escapeHtml(mKey) + '\', this)" style="border:1px solid #cbd5e1; border-radius:6px; height:28px;"></td>' +
+        '<td style="text-align:right; padding:6px 10px; font-weight:800; color:#059669;" id="rmoStockNet_' + safeId + '">' + netVal.toLocaleString() + '</td>' +
+      '</tr>';
+    }).join('');
+
+    body.innerHTML = `
+      <div class="rmo-card">
+        <div class="rmo-toolbar">
+          <div style="font-weight:700; font-size:13.5px;" data-i18n="rmo_stock_title">Nhập Tồn Kho Hiện Tại Của Nguyên Liệu Thô (Mặc định 0)</div>
+          <button type="button" class="rmo-btn rmo-btn-success" onclick="switchRmoTab('slip')"><i class="fa-solid fa-file-invoice"></i> <span data-i18n="rmo_btn_view_slip">Xem Phiếu Đặt Nguyên Liệu</span></button>
+        </div>
+        <div class="rmo-table-wrap">
+          <table class="rmo-table" style="min-width:850px;">
+            <thead>
+              <tr>
+                <th style="width:45px;">NO.</th>
+                <th>MATERIAL CODE</th>
+                <th>MATERIAL NAME</th>
+                <th>UNIT</th>
+                <th>REQUIRED QTY (KG)</th>
+                <th style="width:160px;">CURRENT STOCK (KG)</th>
+                <th>NET ORDER QTY (KG)</th>
+              </tr>
+            </thead>
+            <tbody>${trs}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    if (typeof applyTranslations === 'function') applyTranslations(body);
   }
 
   function toggleRmoShowPrice(checked) {
@@ -1001,14 +1160,20 @@
   function renderRmoSlipTab(body) {
     var items = rawMaterialOrderState.orderItems || [];
     var showPrice = !!rawMaterialOrderState.showPrice;
-    var totalKg = 0;
+    var totalReqKg = 0;
+    var totalStockKg = 0;
+    var totalNetKg = 0;
     var totalCost = 0;
     items.forEach(function(it) {
-      totalKg += (Number(it.requiredKg) || 0);
+      totalReqKg += (Number(it.requiredKg) || 0);
+      totalStockKg += (Number(it.stockKg) || 0);
+      totalNetKg += (Number(it.netOrderKg !== undefined ? it.netOrderKg : it.requiredKg) || 0);
       totalCost += (Number(it.estimatedAmount) || 0);
     });
 
     var rowsHtml = items.length ? items.map(function(it, idx) {
+      var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
+      var stockKg = Number(it.stockKg) || 0;
       var priceCols = showPrice ? (
         '<td style="text-align:right; padding:6px 10px;">' + (it.unitPrice ? it.unitPrice.toLocaleString() : '-') + '</td>' +
         '<td style="text-align:center; padding:6px;">' + escapeHtml(it.currency || 'VND') + '</td>' +
@@ -1021,10 +1186,12 @@
         '<td style="padding:6px 10px;">' + escapeHtml(it.category || '-') + '</td>' +
         '<td style="text-align:center; padding:6px;">' + escapeHtml(it.unit || 'KG') + '</td>' +
         '<td style="padding:6px 10px;">' + escapeHtml(it.supplier || '-') + '</td>' +
-        '<td style="text-align:right; padding:6px 10px; font-weight:800; color:#2563eb;">' + it.requiredKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right; padding:6px 10px;">' + it.requiredKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right; padding:6px 10px; color:#d97706;">' + stockKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right; padding:6px 10px; font-weight:800; color:#2563eb;">' + netKg.toLocaleString() + '</td>' +
         priceCols +
       '</tr>';
-    }).join('') : '<tr><td colspan="' + (showPrice ? 10 : 7) + '" style="text-align:center; padding:40px; color:#64748b;">Chưa có nguyên liệu nào được tính. Hãy nhập số lượng ở Tab 1.</td></tr>';
+    }).join('') : '<tr><td colspan="' + (showPrice ? 12 : 9) + '" style="text-align:center; padding:40px; color:#64748b;">Chưa có nguyên liệu nào được tính. Hãy nhập số lượng ở Tab 1.</td></tr>';
 
     body.innerHTML = `
       <div class="rmo-card">
@@ -1053,9 +1220,11 @@
 
         <div class="rmo-toolbar">
           <div style="font-size:13px; font-weight:700;">
-            Tổng số nguyên liệu: <span style="color:#2563eb;">${items.length}</span> |
-            Tổng khối lượng: <span style="color:#2563eb;">${(Math.round(totalKg * 100) / 100).toLocaleString()} kg</span>
-            ${showPrice ? (' | Tổng tiền dự kiến: <span style="color:#059669;">' + totalCost.toLocaleString() + '</span>') : ''}
+            Tổng nguyên liệu: <span style="color:#2563eb;">${items.length}</span> |
+            Nhu cầu: <span style="color:#64748b;">${(Math.round(totalReqKg * 100) / 100).toLocaleString()} kg</span> |
+            Tồn kho: <span style="color:#d97706;">${(Math.round(totalStockKg * 100) / 100).toLocaleString()} kg</span> |
+            Cần đặt: <span style="color:#2563eb;">${(Math.round(totalNetKg * 100) / 100).toLocaleString()} kg</span>
+            ${showPrice ? (' | Tiền dự kiến: <span style="color:#059669;">' + totalCost.toLocaleString() + '</span>') : ''}
           </div>
           <div style="display:flex; gap:8px;">
             <button type="button" class="rmo-btn rmo-btn-success" onclick="saveCurrentRmoSlip()"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">Save</span></button>
@@ -1074,7 +1243,9 @@
                 <th>CATEGORY</th>
                 <th>UNIT</th>
                 <th>SUPPLIER</th>
-                <th>REQUIRED QTY (KG)</th>
+                <th>REQUIRED (KG)</th>
+                <th>STOCK (KG)</th>
+                <th>ORDER QTY (KG)</th>
                 ${showPrice ? '<th>UNIT PRICE</th><th>CURRENCY</th><th>ESTIMATED AMOUNT</th>' : ''}
               </tr>
             </thead>
@@ -1092,9 +1263,13 @@
     var showPrice = !!rawMaterialOrderState.showPrice;
     var slipNo = rawMaterialOrderState.slipNo || 'PO-RM';
     var slipDate = rawMaterialOrderState.slipDate || '';
-    var totalKg = 0; var totalAmt = 0;
+    var totalKg = 0; var totalStock = 0; var totalNet = 0; var totalAmt = 0;
     var trs = items.map(function(it, idx) {
+      var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
+      var stockKg = Number(it.stockKg) || 0;
       totalKg += (Number(it.requiredKg) || 0);
+      totalStock += stockKg;
+      totalNet += (Number(netKg) || 0);
       totalAmt += (Number(it.estimatedAmount) || 0);
       return '<tr>' +
         '<td style="text-align:center;">' + (idx + 1) + '</td>' +
@@ -1102,7 +1277,9 @@
         '<td>' + escapeHtml(it.materialName) + '</td>' +
         '<td style="text-align:center;">' + escapeHtml(it.unit || 'KG') + '</td>' +
         '<td>' + escapeHtml(it.supplier || '-') + '</td>' +
-        '<td style="text-align:right; font-weight:bold;">' + it.requiredKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right;">' + it.requiredKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right;">' + stockKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right; font-weight:bold;">' + netKg.toLocaleString() + '</td>' +
         (showPrice ? '<td style="text-align:right;">' + (it.unitPrice ? it.unitPrice.toLocaleString() : '-') + '</td><td style="text-align:center;">' + escapeHtml(it.currency || 'VND') + '</td><td style="text-align:right; font-weight:bold;">' + (it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-') + '</td>' : '') +
       '</tr>';
     }).join('');
@@ -1112,8 +1289,8 @@
     win.document.write('<html><head><title>' + escapeHtml(slipNo) + '</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-top:14px;}th,td{border:1px solid #334155;padding:6px 8px;}th{background:#f1f5f9;}</style></head><body>' +
       '<h2 style="margin:0 0 6px 0;">RAW MATERIAL ORDER SLIP / PHIẾU YÊU CẦU ĐẶT NGUYÊN LIỆU THÔ</h2>' +
       '<div><b>Slip No:</b> ' + escapeHtml(slipNo) + ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>Date:</b> ' + escapeHtml(slipDate) + (rawMaterialOrderState.slipNote ? ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>Note:</b> ' + escapeHtml(rawMaterialOrderState.slipNote) : '') + '</div>' +
-      '<table><thead><tr><th>NO.</th><th>Material Code</th><th>Material Name</th><th>Unit</th><th>Supplier</th><th>Required Qty (KG)</th>' + (showPrice ? '<th>Unit Price</th><th>Currency</th><th>Estimated Amount</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody>' +
-      '<tfoot><tr><td colspan="5" style="text-align:right;font-weight:bold;">TOTAL:</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalKg * 100) / 100).toLocaleString() + '</td>' + (showPrice ? '<td colspan="2"></td><td style="text-align:right;font-weight:bold;">' + totalAmt.toLocaleString() + '</td>' : '') + '</tr></tfoot></table></body></html>');
+      '<table><thead><tr><th>NO.</th><th>Material Code</th><th>Material Name</th><th>Unit</th><th>Supplier</th><th>Required (KG)</th><th>Stock (KG)</th><th>Order Qty (KG)</th>' + (showPrice ? '<th>Unit Price</th><th>Currency</th><th>Estimated Amount</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody>' +
+      '<tfoot><tr><td colspan="5" style="text-align:right;font-weight:bold;">TOTAL:</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalKg * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalStock * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalNet * 100) / 100).toLocaleString() + '</td>' + (showPrice ? '<td colspan="2"></td><td style="text-align:right;font-weight:bold;">' + totalAmt.toLocaleString() + '</td>' : '') + '</tr></tfoot></table></body></html>');
     win.document.close();
     setTimeout(function() { win.print(); }, 250);
   }
@@ -1130,11 +1307,13 @@
     var wb = new ExcelJS.Workbook();
     var ws = wb.addWorksheet('Raw Material Order');
     ws.addRow(['RAW MATERIAL ORDER SLIP', slipNo, 'Date:', rawMaterialOrderState.slipDate || '']);
-    var headers = ['NO.', 'Material Code', 'Material Name', 'Category', 'Unit', 'Supplier', 'Required Qty (KG)'];
+    var headers = ['NO.', 'Material Code', 'Material Name', 'Category', 'Unit', 'Supplier', 'Required (KG)', 'Stock (KG)', 'Order Qty (KG)'];
     if (showPrice) headers.push('Unit Price', 'Currency', 'Estimated Amount');
     ws.addRow(headers);
     items.forEach(function(it, idx) {
-      var r = [idx + 1, it.materialCode, it.materialName, it.category || '', it.unit || 'KG', it.supplier || '', it.requiredKg];
+      var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
+      var stockKg = Number(it.stockKg) || 0;
+      var r = [idx + 1, it.materialCode, it.materialName, it.category || '', it.unit || 'KG', it.supplier || '', it.requiredKg, stockKg, netKg];
       if (showPrice) r.push(it.unitPrice || 0, it.currency || 'VND', it.estimatedAmount || 0);
       ws.addRow(r);
     });
@@ -1160,6 +1339,7 @@
       slipNote: rawMaterialOrderState.slipNote,
       showPrice: rawMaterialOrderState.showPrice,
       rows: rawMaterialOrderState.rows,
+      stockMap: rawMaterialOrderState.stockMap,
       calcRows: rawMaterialOrderState.calcRows,
       orderItems: rawMaterialOrderState.orderItems
     };
@@ -1224,6 +1404,7 @@
     rawMaterialOrderState.slipDate = s.slipDate || new Date().toISOString().slice(0, 10);
     rawMaterialOrderState.slipNote = s.slipNote || '';
     rawMaterialOrderState.showPrice = s.showPrice !== false;
+    rawMaterialOrderState.stockMap = (s.stockMap && typeof s.stockMap === 'object') ? JSON.parse(JSON.stringify(s.stockMap)) : {};
     rawMaterialOrderState.rows = Array.isArray(s.rows) && s.rows.length ? JSON.parse(JSON.stringify(s.rows)) : [createEmptyRmoRow_()];
     computeRawMaterialOrder();
     var badge = document.getElementById('rmoDemandCountBadge');
