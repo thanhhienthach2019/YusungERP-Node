@@ -1479,6 +1479,14 @@
               </tr>
             </thead>
             <tbody>${trs}</tbody>
+            <tfoot class="rmo-tfoot">
+              <tr>
+                <td colspan="4" style="text-align:right; font-weight:800; padding:7px 10px;">${escapeHtml(t('lbl_total', 'TOTAL'))}:</td>
+                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#2563eb;">${(Math.round(sumReq * 100) / 100).toLocaleString()}</td>
+                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#d97706;" id="rmoStockTotalStock">${(Math.round(sumStock * 100) / 100).toLocaleString()}</td>
+                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#059669;" id="rmoStockTotalNet">${(Math.round(sumNet * 100) / 100).toLocaleString()}</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>
@@ -1499,6 +1507,15 @@
       var netCell = document.getElementById('rmoStockNet_' + matKey.replace(/[^a-zA-Z0-9_-]/g, '_'));
       if (netCell) netCell.textContent = item.netOrderKg.toLocaleString();
     }
+    var sumStock = 0; var sumNet = 0;
+    (rawMaterialOrderState.orderItems || []).forEach(function(it) {
+      sumStock += Number(it.stockKg) || 0;
+      sumNet += Number(it.netOrderKg !== undefined ? it.netOrderKg : it.requiredKg) || 0;
+    });
+    var elTotStock = document.getElementById('rmoStockTotalStock');
+    var elTotNet = document.getElementById('rmoStockTotalNet');
+    if (elTotStock) elTotStock.textContent = (Math.round(sumStock * 100) / 100).toLocaleString();
+    if (elTotNet) elTotNet.textContent = (Math.round(sumNet * 100) / 100).toLocaleString();
   }
 
   function renderRmoStockTab(body) {
@@ -1507,11 +1524,15 @@
       body.innerHTML = '<div class="rmo-card" style="text-align:center; padding:48px; color:#64748b;">' + escapeHtml(t('rmo_err_no_materials', 'No raw material data available.')) + '</div>';
       return;
     }
+    var sumReq = 0; var sumStock = 0; var sumNet = 0;
     var trs = items.map(function(it, idx) {
       var mKey = normRmoStr_(it.materialCode);
       var safeId = mKey.replace(/[^a-zA-Z0-9_-]/g, '_');
       var stockVal = Number(rawMaterialOrderState.stockMap[mKey]) || 0;
       var netVal = Math.max(0, Math.round((it.requiredKg - stockVal) * 100) / 100);
+      sumReq += Number(it.requiredKg) || 0;
+      sumStock += stockVal;
+      sumNet += netVal;
       return '<tr>' +
         '<td style="text-align:center; padding:6px;">' + (idx + 1) + '</td>' +
         '<td style="padding:6px 10px; font-family:monospace; font-weight:700;">' + escapeHtml(it.materialCode) + '</td>' +
@@ -1543,6 +1564,14 @@
               </tr>
             </thead>
             <tbody>${trs}</tbody>
+            <tfoot class="rmo-tfoot">
+              <tr>
+                <td colspan="4" style="text-align:right; font-weight:800; padding:7px 10px;">${escapeHtml(t('lbl_total', 'TOTAL'))}:</td>
+                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#2563eb;">${(Math.round(sumReq * 100) / 100).toLocaleString()}</td>
+                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#d97706;" id="rmoStockTotalStock">${(Math.round(sumStock * 100) / 100).toLocaleString()}</td>
+                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#059669;" id="rmoStockTotalNet">${(Math.round(sumNet * 100) / 100).toLocaleString()}</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>
