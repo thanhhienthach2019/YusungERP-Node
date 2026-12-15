@@ -2189,9 +2189,12 @@ function getRawMaterialOrderBundle(sessionToken) {
 
   try {
     const mapping = getCompoundMappingOptions_(sessionToken);
+    if (mapping && !mapping.customerName) {
+      mapping.customerName = mapping.customers || mapping.customer || [];
+    }
     const bomMRes = getBomMData(sessionToken, '');
-    const bomSRes = getBomBatchData(sessionToken, 'S', '');
-    const bomLRes = getBomBatchData(sessionToken, 'L', '');
+    const bomSRes = getBomSData(sessionToken, '');
+    const bomLRes = getBomLData(sessionToken, '');
     const priceRes = getRawPrices(sessionToken, '', 'ALL', 'ALL');
     const matRes = getRawMaterials(sessionToken, '', 'ALL');
 
@@ -2440,5 +2443,98 @@ function pullOrderListGroupedForRawMaterialOrder(sessionToken, filters) {
   } catch (err) {
     Logger.log("pullOrderListGroupedForRawMaterialOrder error: " + err.message);
     return { status: false, message: "Lỗi lấy dữ liệu Order List: " + err.message };
+  }
+}
+
+function saveRawMaterialOrderSlip(sessionToken, payload) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
+  }
+  try {
+    payload = payload || {};
+    const slipNo = String(payload.slipNo || '').trim();
+    if (!slipNo) {
+      return { status: false, message: "Vui lòng nhập Số Phiếu Order!" };
+    }
+    const slipDate = String(payload.slipDate || '').trim();
+    const recordObj = {
+      slipNo: slipNo,
+      slipDate: slipDate,
+      slipNote: String(payload.slipNote || '').trim(),
+      showPrice: payload.showPrice !== false,
+      rows: Array.isArray(payload.rows) ? payload.rows : [],
+      calcRows: Array.isArray(payload.calcRows) ? payload.calcRows : [],
+      orderItems: Array.isArray(payload.orderItems) ? payload.orderItems : [],
+      updatedAt: new Date().toISOString(),
+      updatedBy: (session.user && (session.user.fullName || session.user.username)) || ''
+    };
+    const jsonDesc = JSON.stringify(recordObj);
+
+    const existing = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&code=eq." + encodeURIComponent(slipNo));
+    if (existing && existing.json && existing.json.length > 0) {
+      const targetId = existing.json[0].id;
+      supabaseFetch_("/rest/v1/master_mapping?id=eq." + targetId, {
+        method: "patch",
+        payload: {
+          name: slipDate,
+          short_name: recordObj.updatedBy,
+          description: jsonDesc
+        }
+      });
+    } else {
+      supabaseFetch_("/rest/v1/master_mapping", {
+        method: "post",
+        payload: [{
+          category: "raw_material_order_slip",
+          code: slipNo,
+          name: slipDate,
+          short_name: recordObj.updatedBy,
+          description: jsonDesc
+        }]
+      });
+    }
+    return { status: true, message: "Đã lưu phiếu " + slipNo + " thành công!", data: recordObj };
+  } catch (err) {
+    Logger.log("saveRawMaterialOrderSlip error: " + err.message);
+    return { status: false, message: "Lỗi lưu phiếu: " + err.message };
+  }
+}
+
+function getRawMaterialOrderSlips(sessionToken) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
+  }
+  try {
+    const res = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&select=id,code,name,short_name,description&order=id.desc&limit=200");
+    const rows = (res && res.json) ? res.json : [];
+    const slips = [];
+    rows.forEach(function(r) {
+      try {
+        const parsed = JSON.parse(r.description || '{}');
+        parsed.id = r.id;
+        slips.push(parsed);
+      } catch (_) {}
+    });
+    return { status: true, data: slips };
+  } catch (err) {
+    Logger.log("getRawMaterialOrderSlips error: " + err.message);
+    return { status: false, message: "Lỗi tải danh sách phiếu: " + err.message };
+  }
+}
+
+function deleteRawMaterialOrderSlip(sessionToken, slipNo) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
+  }
+  try {
+    supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&code=eq." + encodeURIComponent(String(slipNo || '').trim()), {
+      method: "delete"
+    });
+    return { status: true, message: "Đã xóa phiếu " + slipNo };
+  } catch (err) {
+    return { status: false, message: "Lỗi xóa phiếu: " + err.message };
   }
 }
