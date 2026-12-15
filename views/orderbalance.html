@@ -1296,6 +1296,7 @@ var orderBalanceState = {
     pantoneCode: '',
     separator: '',
     customerPO: '',
+    planningCode: '',
     fixedETDFrom: '',
     fixedETDTo: '',
     period: '',
@@ -1504,9 +1505,8 @@ function renderOrderBalancePage() {
             <datalist id="obDatalistOrderType"></datalist>
           </div>
           <div class="ob-filter-group">
-            <label data-i18n="lbl_customer_name">Khách Hàng (Customer)</label>
-            <input type="text" id="obFilterCustomerName" class="ob-filter-input" list="obDatalistCustomerName" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
-            <datalist id="obDatalistCustomerName"></datalist>
+            <label data-i18n="lbl_customer_po">Customer PO</label>
+            <input type="text" id="obFilterCustomerPO" class="ob-filter-input" data-i18n-placeholder="lbl_enter_customer_po" placeholder="Nhập Customer PO...">
           </div>
           <div class="ob-filter-group">
             <label data-i18n="lbl_model_code">Model Code</label>
@@ -1514,18 +1514,31 @@ function renderOrderBalancePage() {
             <datalist id="obDatalistModelCode"></datalist>
           </div>
           <div class="ob-filter-group">
+            <label data-i18n="lbl_separator">Phân Cách (Separator)</label>
+            <input type="text" id="obFilterSeparator" class="ob-filter-input" list="obDatalistSeparator" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="obDatalistSeparator"></datalist>
+          </div>
+          <div class="ob-filter-group">
             <label data-i18n="lbl_pantone_code">Pantone Code</label>
             <input type="text" id="obFilterPantoneCode" class="ob-filter-input" list="obDatalistPantoneCode" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
             <datalist id="obDatalistPantoneCode"></datalist>
           </div>
           <div class="ob-filter-group">
-            <label data-i18n="lbl_separator">Phân Cách (Separator)</label>
-            <input type="text" id="obFilterSeparator" class="ob-filter-input" list="obDatalistSeparator" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
-            <datalist id="obDatalistSeparator"></datalist>
+            <label data-i18n="lbl_customer_name">Khách Hàng (Customer)</label>
+            <input type="text" id="obFilterCustomerName" class="ob-filter-input" list="obDatalistCustomerName" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="obDatalistCustomerName"></datalist>
           </div>
         </div>
 
         <div class="ob-filter-row">
+          <div class="ob-filter-group">
+            <label data-i18n="lbl_period">Period (Tháng)</label>
+            <input type="month" id="obFilterPeriod" class="ob-filter-input">
+          </div>
+          <div class="ob-filter-group">
+            <label data-i18n="lbl_planning_code">Planning Code</label>
+            <input type="text" id="obFilterPlanningCode" class="ob-filter-input" data-i18n-placeholder="lbl_enter_planning_code" placeholder="Nhập Planning Code...">
+          </div>
           <div class="ob-filter-group">
             <label data-i18n="lbl_fixed_etd_from">Fixed ETD Từ</label>
             <input type="date" id="obFilterFixedETDFrom" class="ob-filter-input">
@@ -1535,20 +1548,12 @@ function renderOrderBalancePage() {
             <input type="date" id="obFilterFixedETDTo" class="ob-filter-input">
           </div>
           <div class="ob-filter-group">
-            <label data-i18n="lbl_period">Period (Tháng)</label>
-            <input type="month" id="obFilterPeriod" class="ob-filter-input">
-          </div>
-          <div class="ob-filter-group">
             <label data-i18n="lbl_order_date_from">Order Date Từ</label>
             <input type="date" id="obFilterOrderDateFrom" class="ob-filter-input">
           </div>
           <div class="ob-filter-group">
             <label data-i18n="lbl_order_date_to">Order Date Đến</label>
             <input type="date" id="obFilterOrderDateTo" class="ob-filter-input">
-          </div>
-          <div class="ob-filter-group">
-            <label data-i18n="lbl_customer_po">Customer PO</label>
-            <input type="text" id="obFilterCustomerPO" class="ob-filter-input" data-i18n-placeholder="lbl_enter_customer_po" placeholder="Nhập Customer PO...">
           </div>
         </div>
 
@@ -1681,6 +1686,7 @@ function syncOrderBalanceFiltersFromInputs_() {
   orderBalanceState.filters.pantoneCode = (document.getElementById('obFilterPantoneCode')?.value || '').trim();
   orderBalanceState.filters.separator = (document.getElementById('obFilterSeparator')?.value || '').trim();
   orderBalanceState.filters.customerPO = (document.getElementById('obFilterCustomerPO')?.value || '').trim();
+  orderBalanceState.filters.planningCode = (document.getElementById('obFilterPlanningCode')?.value || '').trim();
   orderBalanceState.filters.fixedETDFrom = document.getElementById('obFilterFixedETDFrom')?.value || '';
   orderBalanceState.filters.fixedETDTo = document.getElementById('obFilterFixedETDTo')?.value || '';
   orderBalanceState.filters.period = document.getElementById('obFilterPeriod')?.value || '';
@@ -2403,7 +2409,7 @@ function applyOrderBalanceFilters() {
 
 function resetOrderBalanceFilters() {
   ['obFilterCustomerName', 'obFilterModelCode', 'obFilterPantoneCode',
-   'obFilterSeparator', 'obFilterCustomerPO', 'obFilterFixedETDFrom', 'obFilterFixedETDTo', 'obFilterPeriod',
+   'obFilterSeparator', 'obFilterCustomerPO', 'obFilterPlanningCode', 'obFilterFixedETDFrom', 'obFilterFixedETDTo', 'obFilterPeriod',
    'obFilterOrderDateFrom', 'obFilterOrderDateTo'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.value = '';
@@ -2429,6 +2435,7 @@ function resetOrderBalanceFilters() {
     pantoneCode: '',
     separator: '',
     customerPO: '',
+    planningCode: '',
     fixedETDFrom: '',
     fixedETDTo: '',
     period: '',

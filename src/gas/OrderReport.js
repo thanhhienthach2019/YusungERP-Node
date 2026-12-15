@@ -471,7 +471,7 @@ function getOrderBalanceReportData(sessionToken, options) {
     if (filters.pantoneCode && item.pantoneCode.toUpperCase() !== String(filters.pantoneCode).trim().toUpperCase()) {
       return false;
     }
-    if (filters.planningCode && item.planningCode.toUpperCase() !== String(filters.planningCode).trim().toUpperCase()) {
+    if (filters.planningCode && String(item.planningCode || '').toUpperCase().indexOf(String(filters.planningCode).trim().toUpperCase()) === -1) {
       return false;
     }
     if (filters.customerPO && String(item.poNumber || '').toUpperCase().indexOf(String(filters.customerPO).trim().toUpperCase()) === -1) {
