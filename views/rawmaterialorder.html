@@ -6,8 +6,8 @@
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   }
   .rmo-header-card {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: #fff;
+    background: #ffffff;
+    color: #0f172a;
     border-radius: 14px;
     padding: 16px 20px;
     display: flex;
@@ -15,7 +15,12 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .rmo-header-sub {
+    font-size: 12px;
+    color: #64748b;
   }
   .rmo-header-title {
     display: flex;
@@ -236,6 +241,14 @@
   .rmo-badge-warn { background: rgba(245, 158, 11, 0.16); color: #d97706; }
 
   /* Dark theme support */
+  body.theme-dark .rmo-header-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    border-color: rgba(148, 163, 184, 0.2);
+  }
+  body.theme-dark .rmo-header-sub {
+    color: #94a3b8;
+  }
   body.theme-dark .rmo-card {
     background: #0f172a;
     border-color: #1e293b;
@@ -320,7 +333,17 @@
         rmo_no_data_export: 'Không có dữ liệu để xuất Excel.',
         rmo_saved_empty: 'Không có phiếu đặt nguyên liệu nào phù hợp.',
         rmo_err_load: 'Lỗi tải dữ liệu',
-        rmo_loaded_for_edit: 'Đã mở phiếu {slip} lên Tab 4 để chỉnh sửa.',
+        rmo_loaded_for_edit: 'Đã mở phiếu {slip} để chỉnh sửa.',
+        rmo_msg_saving: 'Đang lưu phiếu...',
+        rmo_msg_saved: 'Đã lưu phiếu {slip} thành công!',
+        rmo_msg_save_fail: 'Lưu phiếu thất bại.',
+        rmo_msg_enter_slip_no: 'Vui lòng nhập Số Phiếu Order!',
+        rmo_msg_pulling: 'Đang tải và gộp dữ liệu từ Order List...',
+        rmo_msg_pull_empty: 'Không tìm thấy đơn hàng phù hợp bộ lọc.',
+        rmo_msg_pulled: 'Đã nạp {groups} nhóm (từ {rows} dòng Order List).',
+        rmo_msg_pull_fail: 'Không lấy được dữ liệu Order List.',
+        rmo_msg_bundle_fail: 'Lỗi nạp dữ liệu BOM & Giá.',
+        rmo_msg_err_prefix: 'Lỗi',
         rmo_confirm_delete: 'Xóa phiếu {slip}?',
         rmo_flt_date_from: 'Từ Ngày',
         rmo_flt_date_to: 'Đến Ngày',
@@ -388,7 +411,17 @@
         rmo_no_data_export: 'No data to export.',
         rmo_saved_empty: 'No matching raw material order slips found.',
         rmo_err_load: 'Failed to load data',
-        rmo_loaded_for_edit: 'Loaded slip {slip} into Tab 4 for editing.',
+        rmo_loaded_for_edit: 'Slip {slip} has been opened for editing.',
+        rmo_msg_saving: 'Saving order slip...',
+        rmo_msg_saved: 'Slip {slip} saved successfully!',
+        rmo_msg_save_fail: 'Failed to save slip.',
+        rmo_msg_enter_slip_no: 'Please enter Order Slip No.!',
+        rmo_msg_pulling: 'Loading and grouping data from Order List...',
+        rmo_msg_pull_empty: 'No matching orders found.',
+        rmo_msg_pulled: 'Loaded {groups} groups (from {rows} Order List rows).',
+        rmo_msg_pull_fail: 'Failed to load Order List data.',
+        rmo_msg_bundle_fail: 'Failed to load BOM & Price bundle.',
+        rmo_msg_err_prefix: 'Error',
         rmo_confirm_delete: 'Delete slip {slip}?',
         rmo_flt_date_from: 'Date From',
         rmo_flt_date_to: 'Date To',
@@ -456,7 +489,17 @@
         rmo_no_data_export: 'Excel로 내보낼 데이터가 없습니다.',
         rmo_saved_empty: '조건에 맞는 저장된 발주서가 없습니다.',
         rmo_err_load: '데이터 로드 오류',
-        rmo_loaded_for_edit: '발주서 {slip}을(를) Tab 4로 불러왔습니다.',
+        rmo_loaded_for_edit: '발주서 {slip}을(를) 편집 모드로 불러왔습니다.',
+        rmo_msg_saving: '발주서를 저장하는 중...',
+        rmo_msg_saved: '발주서 {slip}이(가) 저장되었습니다!',
+        rmo_msg_save_fail: '발주서 저장에 실패했습니다.',
+        rmo_msg_enter_slip_no: '발주 번호를 입력하세요!',
+        rmo_msg_pulling: '주문 목록에서 데이터를 불러와 집계하는 중...',
+        rmo_msg_pull_empty: '조건에 맞는 주문이 없습니다.',
+        rmo_msg_pulled: '{groups}개 그룹을 불러왔습니다 (주문 {rows}행).',
+        rmo_msg_pull_fail: '주문 목록 데이터를 불러오지 못했습니다.',
+        rmo_msg_bundle_fail: 'BOM 및 단가 데이터를 불러오지 못했습니다.',
+        rmo_msg_err_prefix: '오류',
         rmo_confirm_delete: '발주서 {slip}을(를) 삭제하시겠습니까?',
         rmo_flt_date_from: '시작일',
         rmo_flt_date_to: '종료일',
@@ -524,7 +567,17 @@
         rmo_no_data_export: '没有可导出的数据。',
         rmo_saved_empty: '未找到符合条件的原材料订购单。',
         rmo_err_load: '加载数据失败',
-        rmo_loaded_for_edit: '已将单据 {slip} 加载到 Tab 4 进行编辑。',
+        rmo_loaded_for_edit: '已打开单据 {slip} 进行编辑。',
+        rmo_msg_saving: '正在保存订购单...',
+        rmo_msg_saved: '单据 {slip} 保存成功！',
+        rmo_msg_save_fail: '保存单据失败。',
+        rmo_msg_enter_slip_no: '请输入订购单号！',
+        rmo_msg_pulling: '正在从订单列表加载并汇总数据...',
+        rmo_msg_pull_empty: '未找到符合筛选条件的订单。',
+        rmo_msg_pulled: '已加载 {groups} 组（共 {rows} 条订单数据）。',
+        rmo_msg_pull_fail: '获取订单列表数据失败。',
+        rmo_msg_bundle_fail: '加载 BOM 与价格数据失败。',
+        rmo_msg_err_prefix: '错误',
         rmo_confirm_delete: '确认删除单据 {slip}？',
         rmo_flt_date_from: '开始日期',
         rmo_flt_date_to: '结束日期',
@@ -654,7 +707,7 @@
     google.script.run
       .withSuccessHandler(function(res) {
         if (!res || !res.status || !res.data) {
-          showToast((res && res.message) || 'Failed to load BOM & Price bundle', 'error');
+          showToast((res && res.message) || t('rmo_msg_bundle_fail', 'Failed to load BOM & Price bundle.'), 'error');
           return;
         }
         var d = res.data;
@@ -678,7 +731,7 @@
         renderRawMaterialOrderTabContent();
       })
       .withFailureHandler(function(err) {
-        showToast('Error: ' + (err && err.message ? err.message : err), 'error');
+        showToast(t('rmo_msg_err_prefix', 'Error') + ': ' + (err && err.message ? err.message : err), 'error');
       })
       .getRawMaterialOrderBundle(token);
   }
@@ -712,7 +765,7 @@
             <div class="rmo-header-icon"><i class="fa-solid fa-flask-vial"></i></div>
             <div>
               <div style="font-size:17px; font-weight:800;" data-i18n="nav_raw_material_order">${escapeHtml(title)}</div>
-              <div style="font-size:12px; color:#94a3b8;" data-i18n="rmo_subtitle">${escapeHtml(subtitle)}</div>
+              <div class="rmo-header-sub" data-i18n="rmo_subtitle">${escapeHtml(subtitle)}</div>
             </div>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
@@ -1060,26 +1113,31 @@
       orderDateTo: g('rmoOrdFilterOdTo')
     };
 
-    showToast('Đang tải và gộp dữ liệu từ Order List...', 'info');
+    showToast(t('rmo_msg_pulling', 'Loading and grouping data from Order List...'), 'info');
     google.script.run
       .withSuccessHandler(function(res) {
         if (!res || !res.status || !res.data) {
-          showToast((res && res.message) || 'Không lấy được dữ liệu Order List', 'error');
+          showToast((res && res.message) || t('rmo_msg_pull_fail', 'Failed to load Order List data.'), 'error');
           return;
         }
         var items = res.data.items || [];
         if (items.length === 0) {
-          showToast('Không tìm thấy đơn hàng phù hợp bộ lọc.', 'warning');
+          showToast(t('rmo_msg_pull_empty', 'No matching orders found.'), 'warning');
           return;
         }
         rawMaterialOrderState.rows = items;
         var badge = document.getElementById('rmoDemandCountBadge');
         if (badge) badge.textContent = items.length;
         renderRmoDemandTab(document.getElementById('rmoTabBody'));
-        showToast('Đã nạp ' + items.length + ' nhóm (từ ' + res.data.matchedOrderRows + ' dòng Order List).', 'success');
+        showToast(
+          t('rmo_msg_pulled', 'Loaded {groups} groups (from {rows} Order List rows).')
+            .replace('{groups}', items.length)
+            .replace('{rows}', res.data.matchedOrderRows || 0),
+          'success'
+        );
       })
       .withFailureHandler(function(err) {
-        showToast('Lỗi: ' + (err && err.message ? err.message : err), 'error');
+        showToast(t('rmo_msg_err_prefix', 'Error') + ': ' + (err && err.message ? err.message : err), 'error');
       })
       .pullOrderListGroupedForRawMaterialOrder(token, filters);
   }
@@ -1777,6 +1835,10 @@
   function saveCurrentRmoSlip() {
     var token = requireSession();
     if (!token) return;
+    if (!String(rawMaterialOrderState.slipNo || '').trim()) {
+      showToast(t('rmo_msg_enter_slip_no', 'Please enter Order Slip No.!'), 'warning');
+      return;
+    }
     computeRawMaterialOrder();
     var payload = {
       slipNo: rawMaterialOrderState.slipNo,
@@ -1788,17 +1850,17 @@
       calcRows: rawMaterialOrderState.calcRows,
       orderItems: rawMaterialOrderState.orderItems
     };
-    showToast('Đang lưu phiếu...', 'info');
+    showToast(t('rmo_msg_saving', 'Saving order slip...'), 'info');
     google.script.run
       .withSuccessHandler(function(res) {
         if (!res || !res.status) {
-          showToast((res && res.message) || 'Lưu thất bại', 'error');
+          showToast((res && res.message) || t('rmo_msg_save_fail', 'Failed to save slip.'), 'error');
           return;
         }
-        showToast(res.message || 'Lưu thành công!', 'success');
+        showToast(t('rmo_msg_saved', 'Slip {slip} saved successfully!').replace('{slip}', payload.slipNo), 'success');
       })
       .withFailureHandler(function(err) {
-        showToast('Lỗi: ' + (err && err.message ? err.message : err), 'error');
+        showToast(t('rmo_msg_err_prefix', 'Error') + ': ' + (err && err.message ? err.message : err), 'error');
       })
       .saveRawMaterialOrderSlip(token, payload);
   }
@@ -1903,13 +1965,37 @@
           return;
         }
 
+        var formatRmoUtc7_ = function(isoStr) {
+          if (!isoStr) return '-';
+          var d = new Date(isoStr);
+          if (isNaN(d.getTime())) return String(isoStr).slice(0, 16).replace('T', ' ');
+          try {
+            var parts = new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'Asia/Ho_Chi_Minh',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false
+            }).formatToParts(d);
+            var m = {};
+            parts.forEach(function(p) { m[p.type] = p.value; });
+            var hh = m.hour === '24' ? '00' : m.hour;
+            return m.year + '-' + m.month + '-' + m.day + ' ' + hh + ':' + m.minute;
+          } catch (_) {
+            var vn = new Date(d.getTime() + 7 * 3600000);
+            return vn.toISOString().slice(0, 16).replace('T', ' ');
+          }
+        };
+
         var rowOffset = (flt.page - 1) * flt.pageSize;
         var trs = slips.map(function(s, idx) {
           var totalNet = Number(s.totalOrderKg) || 0;
           if (!totalNet && Array.isArray(s.orderItems)) {
             s.orderItems.forEach(function(it) { totalNet += Number(it.netOrderKg !== undefined ? it.netOrderKg : it.requiredKg) || 0; });
           }
-          var updAt = s.updatedAt ? String(s.updatedAt).slice(0, 16).replace('T', ' ') : '-';
+          var updAt = formatRmoUtc7_(s.updatedAt);
           return '<tr>' +
             '<td style="text-align:center; padding:6px;">' + (rowOffset + idx + 1) + '</td>' +
             '<td style="padding:6px 10px; font-weight:800; color:#2563eb;">' + escapeHtml(s.slipNo || '') + '</td>' +
@@ -1921,8 +2007,7 @@
             '<td style="text-align:center; padding:6px;">' + escapeHtml(updAt) + '</td>' +
             '<td style="text-align:center; padding:6px; white-space:nowrap;">' +
               '<button type="button" class="rmo-btn" style="height:28px; padding:0 10px; margin-right:5px;" onclick="viewRmoSlipDetail(' + idx + ')"><i class="fa-solid fa-eye"></i> ' + escapeHtml(t('btn_detail', 'Detail')) + '</button>' +
-              '<button type="button" class="rmo-btn rmo-btn-primary" style="height:28px; padding:0 10px; margin-right:5px;" onclick="loadSavedRmoSlip(' + idx + ')"><i class="fa-solid fa-pen-to-square"></i> ' + escapeHtml(t('btn_edit', 'Edit')) + '</button>' +
-              '<button type="button" class="rmo-btn rmo-btn-danger" style="height:28px; padding:0 10px;" onclick="deleteSavedRmoSlip(\'' + escapeHtml(s.slipNo || '') + '\')"><i class="fa-solid fa-trash"></i></button>' +
+              '<button type="button" class="rmo-btn rmo-btn-primary" style="height:28px; padding:0 10px;" onclick="loadSavedRmoSlip(' + idx + ')"><i class="fa-solid fa-pen-to-square"></i> ' + escapeHtml(t('btn_edit', 'Edit')) + '</button>' +
             '</td>' +
           '</tr>';
         }).join('');
