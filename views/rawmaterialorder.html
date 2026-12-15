@@ -1645,10 +1645,21 @@
                 <th>${escapeHtml(t('rmo_col_req_kg', 'REQUIRED (KG)'))}</th>
                 <th>${escapeHtml(t('rmo_col_stock_kg', 'STOCK (KG)'))}</th>
                 <th>${escapeHtml(t('rmo_col_order_qty_kg', 'ORDER QTY (KG)'))}</th>
-                ${showPrice ? '<th>UNIT PRICE</th><th>CURRENCY</th><th>ESTIMATED AMOUNT</th>' : ''}
+                ${showPrice ? ('<th>' + escapeHtml(t('rmo_col_unit_price', 'UNIT PRICE')) + '</th><th>' + escapeHtml(t('rmo_col_currency', 'CURRENCY')) + '</th><th>' + escapeHtml(t('rmo_col_est_amount', 'ESTIMATED AMOUNT')) + '</th>') : ''}
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
+            ${items.length ? (`
+              <tfoot class="rmo-tfoot">
+                <tr>
+                  <td colspan="6" style="text-align:right; font-weight:800; padding:7px 10px;">${escapeHtml(t('lbl_total', 'TOTAL'))}:</td>
+                  <td style="text-align:right; font-weight:800; padding:7px 10px;">${(Math.round(totalReqKg * 100) / 100).toLocaleString()}</td>
+                  <td style="text-align:right; font-weight:800; padding:7px 10px; color:#d97706;">${(Math.round(totalStockKg * 100) / 100).toLocaleString()}</td>
+                  <td style="text-align:right; font-weight:800; padding:7px 10px; color:#2563eb;">${(Math.round(totalNetKg * 100) / 100).toLocaleString()}</td>
+                  ${showPrice ? (`<td colspan="2"></td><td style="text-align:right; font-weight:800; padding:7px 10px; color:#059669;">${Math.round(totalCost).toLocaleString()}</td>`) : ''}
+                </tr>
+              </tfoot>
+            `) : ''}
           </table>
         </div>
       </div>
