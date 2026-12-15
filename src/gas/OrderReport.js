@@ -190,6 +190,8 @@ function getOrderBalanceReportData(sessionToken, options) {
 
   // 2. Nhận diện tiêu đề & chỉ mục cột của SHIPPED_LIST
   const sHeaders = shippedData.length > 0 ? shippedData[0] : [];
+  const sIdxOrderType = findColumnIndex_(sHeaders, ['ORDER TYPE', 'ORDER_TYPE']);
+  const sIdxDivision = findColumnIndex_(sHeaders, ['DIVISION', 'IP']);
   const sIdxPO = findColumnIndex_(sHeaders, ['CUSTOMER PO NUMBER', 'PO NUMBER', 'PO']);
   const sIdxCustomer = findColumnIndex_(sHeaders, ['CUSTOMER NAME', 'CUSTOMER']);
   const sIdxModel = findColumnIndex_(sHeaders, ['MODEL CODE', 'MODEL']);
@@ -210,8 +212,8 @@ function getOrderBalanceReportData(sessionToken, options) {
     STANDARD_SIZES.push(String(s));
   }
 
-  // 4. Tập hợp dữ liệu Đặt hàng (ORDER_LIST) theo quy cách 5 trường
-  // Key: PO__||__Customer__||__Model__||__Pantone__||__Separator
+  // 4. Tập hợp dữ liệu Đặt hàng (ORDER_LIST) theo quy cách 6 trường (gồm Order Type)
+  // Key: PO__||__Customer__||__Model__||__Pantone__||__Separator__||__OrderType
   const itemsMap = new Map();
   const lossItemKeys = new Set();
   const filterMappings = {
@@ -247,21 +249,12 @@ function getOrderBalanceReportData(sessionToken, options) {
     const model = oIdxModel >= 0 ? String(row[oIdxModel] || '').trim() : '';
     const pantone = oIdxPantone >= 0 ? String(row[oIdxPantone] || '').trim() : '';
     const separator = oIdxSeparator >= 0 ? String(row[oIdxSeparator] || '').trim() : '';
-    const orderType = oIdxOrderType >= 0 ? String(row[oIdxOrderType] || '').trim() : '';
+    const orderType = (oIdxOrderType >= 0 ? String(row[oIdxOrderType] || '').trim() : '') || 'Normal';
     const planningCode = oIdxPlanning >= 0 ? String(row[oIdxPlanning] || '').trim() : '';
 
     if (!po && !customer && !model) continue; // dòng rỗng
 
-    // Loại trừ đơn hàng LOSS theo yêu cầu nghiệp vụ
-    const isLoss = (orderType && /loss/i.test(orderType)) ||
-                   (planningCode && /\/loss/i.test(planningCode)) ||
-                   (po && /loss/i.test(po));
-    if (isLoss) {
-      lossItemKeys.add(buildBalanceKey_(po, customer, model, pantone, separator));
-      continue;
-    }
-
-    const itemKey = buildBalanceKey_(po, customer, model, pantone, separator);
+    const itemKey = buildBalanceKey_(po, customer, model, pantone, separator, orderType);
 
     if (!itemsMap.has(itemKey)) {
       const emptyOrderedSizes = {};
@@ -327,10 +320,12 @@ function getOrderBalanceReportData(sessionToken, options) {
     itemRec.orderTotal += (rowTotal > 0 ? rowTotal : rowSizeSum);
   }
 
-  // 5. Tập hợp số lượng Xuất hàng (SHIPPED_LIST) theo quy cách 5 trường
+  // 5. Tập hợp số lượng Xuất hàng (SHIPPED_LIST) theo quy cách 6 trường (gồm Order Type)
   if (shippedData.length > 1) {
     for (let r = 1; r < shippedData.length; r++) {
       const row = shippedData[r];
+      const shipOrderType = (sIdxOrderType >= 0 ? String(row[sIdxOrderType] || '').trim() : '') || 'Normal';
+      const shipDivision = (sIdxDivision >= 0 ? String(row[sIdxDivision] || '').trim() : '') || 'IP';
       const po = sIdxPO >= 0 ? String(row[sIdxPO] || '').trim() : '';
       const customer = sIdxCustomer >= 0 ? String(row[sIdxCustomer] || '').trim() : '';
       const model = sIdxModel >= 0 ? String(row[sIdxModel] || '').trim() : '';
@@ -339,10 +334,7 @@ function getOrderBalanceReportData(sessionToken, options) {
 
       if (!po && !customer && !model) continue;
 
-      const itemKey = buildBalanceKey_(po, customer, model, pantone, separator);
-
-      // Bỏ qua xuất hàng của đơn hàng LOSS
-      if (lossItemKeys.has(itemKey) || (po && /loss/i.test(po))) continue;
+      const itemKey = buildBalanceKey_(po, customer, model, pantone, separator, shipOrderType);
 
       // Nếu đơn chưa có trong Order List (xuất ngoài order), vẫn tạo bản ghi để theo dõi
       if (!itemsMap.has(itemKey)) {
@@ -360,8 +352,8 @@ function getOrderBalanceReportData(sessionToken, options) {
           modelCode: model,
           pantoneCode: pantone,
           separator: separator,
-          orderType: 'NRM',
-          division: 'IP',
+          orderType: shipOrderType,
+          division: shipDivision,
           stage: 'SHIP',
           planningCode: '',
           fixedETD: '',
@@ -1428,7 +1420,7 @@ function getShippingReportData(sessionToken, options) {
  * Xây dựng khóa định danh 1 đơn hàng theo quy cách 5 trường:
  * Customer PO Number - Customer Name - Model Code - Pantone Code - Separator
  */
-function buildBalanceKey_(po, customer, model, pantone, separator) {
+function buildBalanceKey_(po, customer, model, pantone, separator, orderType) {
   const norm = function(val) {
     return String(val ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
   };
@@ -1437,7 +1429,8 @@ function buildBalanceKey_(po, customer, model, pantone, separator) {
     norm(customer),
     norm(model),
     norm(pantone),
-    norm(separator)
+    norm(separator),
+    norm(orderType || 'Normal')
   ].join('__||__');
 }
 

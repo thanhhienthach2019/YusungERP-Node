@@ -1290,7 +1290,7 @@ var orderBalanceState = {
   search: '',
   filters: {
     status: 'ALL',
-    orderType: '',
+    orderType: 'Normal',
     customerName: '',
     modelCode: '',
     pantoneCode: '',
@@ -1500,7 +1500,7 @@ function renderOrderBalancePage() {
         <div class="ob-filter-row">
           <div class="ob-filter-group">
             <label data-i18n="lbl_order_type">Loại Đơn (Order Type)</label>
-            <input type="text" id="obFilterOrderType" class="ob-filter-input" list="obDatalistOrderType" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <input type="text" id="obFilterOrderType" class="ob-filter-input" list="obDatalistOrderType" value="Normal" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
             <datalist id="obDatalistOrderType"></datalist>
           </div>
           <div class="ob-filter-group">
@@ -1702,7 +1702,27 @@ function syncOrderBalanceFiltersFromInputs_() {
   }
 }
 
+function validateOrderBalanceOrderTypeFilter_() {
+  var el = document.getElementById('obFilterOrderType');
+  var val = el ? el.value.trim() : (orderBalanceState.filters.orderType || '').trim();
+  if (!val) {
+    if (el) {
+      el.focus();
+      el.style.borderColor = '#ef4444';
+      setTimeout(function() { if (el) el.style.borderColor = ''; }, 2500);
+    }
+    var msg = typeof t === 'function'
+      ? t('msg_order_type_required_filter', 'Vui lòng chọn Order Type trước khi lọc dữ liệu!')
+      : 'Vui lòng chọn Order Type trước khi lọc dữ liệu!';
+    if (typeof showToast === 'function') showToast(msg, 'warning');
+    else alert(msg);
+    return false;
+  }
+  return true;
+}
+
 function triggerOrderBalanceSearch() {
+  if (!validateOrderBalanceOrderTypeFilter_()) return;
   var searchInput = document.getElementById('obSearchInput');
   orderBalanceState.search = searchInput ? searchInput.value.trim() : '';
   syncOrderBalanceFiltersFromInputs_();
@@ -2373,6 +2393,7 @@ function quickFilterOrderBalanceStatus(status) {
 }
 
 function applyOrderBalanceFilters() {
+  if (!validateOrderBalanceOrderTypeFilter_()) return;
   syncOrderBalanceFiltersFromInputs_();
   orderBalanceState.lastAllModelTabs = null;
   orderBalanceState.page = 1;
@@ -2381,15 +2402,20 @@ function applyOrderBalanceFilters() {
 }
 
 function resetOrderBalanceFilters() {
-  ['obFilterOrderType', 'obFilterCustomerName', 'obFilterModelCode', 'obFilterPantoneCode',
+  ['obFilterCustomerName', 'obFilterModelCode', 'obFilterPantoneCode',
    'obFilterSeparator', 'obFilterCustomerPO', 'obFilterFixedETDFrom', 'obFilterFixedETDTo', 'obFilterPeriod',
    'obFilterOrderDateFrom', 'obFilterOrderDateTo'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.value = '';
   });
+  var otEl = document.getElementById('obFilterOrderType');
+  if (otEl) otEl.value = 'Normal';
 
   var badge = document.getElementById('obFilterCountBadge');
-  if (badge) badge.style.display = 'none';
+  if (badge) {
+    badge.textContent = '1';
+    badge.style.display = 'inline-block';
+  }
 
   orderBalanceState.search = '';
   orderBalanceState.hasLoadedData = false;
@@ -2397,7 +2423,7 @@ function resetOrderBalanceFilters() {
   orderBalanceState.data = null;
   orderBalanceState.filters = {
     status: 'ALL',
-    orderType: '',
+    orderType: 'Normal',
     customerName: '',
     modelCode: '',
     pantoneCode: '',
