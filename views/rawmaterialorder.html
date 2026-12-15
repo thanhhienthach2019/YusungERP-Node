@@ -1479,14 +1479,6 @@
               </tr>
             </thead>
             <tbody>${trs}</tbody>
-            <tfoot class="rmo-tfoot">
-              <tr>
-                <td colspan="4" style="text-align:right; font-weight:800; padding:7px 10px;">${escapeHtml(t('lbl_total', 'TOTAL'))}:</td>
-                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#2563eb;">${(Math.round(sumReq * 100) / 100).toLocaleString()}</td>
-                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#d97706;" id="rmoStockTotalStock">${(Math.round(sumStock * 100) / 100).toLocaleString()}</td>
-                <td style="text-align:right; font-weight:800; padding:7px 10px; color:#059669;" id="rmoStockTotalNet">${(Math.round(sumNet * 100) / 100).toLocaleString()}</td>
-              </tr>
-            </tfoot>
           </table>
         </div>
       </div>
