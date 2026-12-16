@@ -372,6 +372,7 @@
         rmo_msg_pull_fail: 'Không lấy được dữ liệu Order List.',
         rmo_msg_bundle_fail: 'Lỗi nạp dữ liệu BOM & Giá.',
         rmo_msg_err_prefix: 'Lỗi',
+        rmo_msg_save_before_output: 'Phiếu {slip} chưa được lưu vào hệ thống. Vui lòng nhấn Save trước khi In hoặc Xuất Excel!',
         rmo_confirm_delete: 'Xóa phiếu {slip}?',
         rmo_flt_date_from: 'Từ Ngày',
         rmo_flt_date_to: 'Đến Ngày',
@@ -451,6 +452,7 @@
         rmo_msg_pull_fail: 'Failed to load Order List data.',
         rmo_msg_bundle_fail: 'Failed to load BOM & Price bundle.',
         rmo_msg_err_prefix: 'Error',
+        rmo_msg_save_before_output: 'Slip {slip} has not been saved yet. Please click Save before Printing or Exporting Excel!',
         rmo_confirm_delete: 'Delete slip {slip}?',
         rmo_flt_date_from: 'Date From',
         rmo_flt_date_to: 'Date To',
@@ -530,6 +532,7 @@
         rmo_msg_pull_fail: '주문 목록 데이터를 불러오지 못했습니다.',
         rmo_msg_bundle_fail: 'BOM 및 단가 데이터를 불러오지 못했습니다.',
         rmo_msg_err_prefix: '오류',
+        rmo_msg_save_before_output: '발주서 {slip}이(가) 아직 저장되지 않았습니다. 인쇄 또는 Excel 내보내기 전에 먼저 Save를 누르세요!',
         rmo_confirm_delete: '발주서 {slip}을(를) 삭제하시겠습니까?',
         rmo_flt_date_from: '시작일',
         rmo_flt_date_to: '종료일',
@@ -609,6 +612,7 @@
         rmo_msg_pull_fail: '获取订单列表数据失败。',
         rmo_msg_bundle_fail: '加载 BOM 与价格数据失败。',
         rmo_msg_err_prefix: '错误',
+        rmo_msg_save_before_output: '单据 {slip} 尚未保存到数据库。请先点击 Save 保存后再打印或导出 Excel！',
         rmo_confirm_delete: '确认删除单据 {slip}？',
         rmo_flt_date_from: '开始日期',
         rmo_flt_date_to: '结束日期',
@@ -934,13 +938,28 @@
     return true;
   }
 
+  function generateRmoSlipNo_() {
+    var now = new Date();
+    var ymd = now.getFullYear() +
+      String(now.getMonth() + 1).padStart(2, '0') +
+      String(now.getDate()).padStart(2, '0');
+    var seq = String(Math.floor(100 + Math.random() * 900));
+    return 'PO-RM-' + ymd + '-' + seq;
+  }
+
   function switchRmoTab(tab) {
-    if (tab === 'calc' || tab === 'stock' || tab === 'slip') {
+    if (tab === 'calc' || tab === 'stock') {
       if (!validateRmoBomMForDemand_()) return;
       computeRawMaterialOrder();
     }
-    if (tab === 'stock' || tab === 'slip') {
+    if (tab === 'stock') {
       if (!validateRmoBatchBomForStock_()) return;
+    }
+    if (tab === 'slip') {
+      if (!String(rawMaterialOrderState.slipNo || '').trim()) {
+        rawMaterialOrderState.slipNo = generateRmoSlipNo_();
+      }
+      computeRawMaterialOrder();
     }
     rawMaterialOrderState.activeTab = tab;
     document.querySelectorAll('.rmo-tab-btn').forEach(function(btn) {
@@ -1878,13 +1897,42 @@
     return raw ? { base64: raw, extension: ext } : null;
   }
 
+  function fetchSavedRmoSlipForOutput_(callback) {
+    var token = requireSession();
+    if (!token) return;
+    var slipNo = String(rawMaterialOrderState.slipNo || '').trim();
+    if (!slipNo) {
+      showToast(t('rmo_msg_enter_slip_no', 'Please enter Order Slip No.!'), 'warning');
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.status || !res.data || !Array.isArray(res.data.orderItems) || !res.data.orderItems.length) {
+          showToast(t('rmo_msg_save_before_output', 'Slip {slip} has not been saved yet. Please click Save before Printing or Exporting Excel!').replace('{slip}', slipNo), 'warning');
+          return;
+        }
+        callback(res.data);
+      })
+      .withFailureHandler(function(err) {
+        showToast(t('rmo_msg_err_prefix', 'Error') + ': ' + (err && err.message ? err.message : err), 'error');
+      })
+      .getRawMaterialOrderSlipByNo(token, slipNo);
+  }
+
   function printRawMaterialOrderSlip() {
-    var items = rawMaterialOrderState.orderItems || [];
-    if (!items.length) { showToast(t('rmo_no_data_print', 'Không có dữ liệu để in.'), 'warning'); return; }
-    var showPrice = !!rawMaterialOrderState.showPrice;
-    var slipNo = rawMaterialOrderState.slipNo || 'PO-RM';
-    var slipDate = rawMaterialOrderState.slipDate || '';
-    var creator = getRmoCurrentUserName_();
+    fetchSavedRmoSlipForOutput_(function(slip) {
+      renderRmoPrintFromSavedSlip_(slip);
+    });
+  }
+
+  function renderRmoPrintFromSavedSlip_(slip) {
+    var items = slip.orderItems || [];
+    if (!items.length) { showToast(t('rmo_no_data_print', 'No data to print.'), 'warning'); return; }
+    var showPrice = slip.showPrice !== false;
+    var slipNo = slip.slipNo || 'PO-RM';
+    var slipDate = slip.slipDate || '';
+    var slipNote = slip.slipNote || '-';
+    var creator = slip.createdBy || slip.updatedBy || getRmoCurrentUserName_();
     var logoDataUrl = getRmoLogoDataUrl_();
     var logoHtml = logoDataUrl
       ? '<img src="' + logoDataUrl + '" alt="YUSUNG ADVANCED TECH" style="height:46px;max-width:210px;object-fit:contain;display:block;" />'
@@ -1892,22 +1940,25 @@
 
     var totalKg = 0; var totalStock = 0; var totalNet = 0; var totalAmt = 0;
     var trs = items.map(function(it, idx) {
-      var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
+      var reqKg = Number(it.requiredKg) || 0;
+      var netKg = Number(it.netOrderKg !== undefined ? it.netOrderKg : reqKg) || 0;
       var stockKg = Number(it.stockKg) || 0;
-      totalKg += (Number(it.requiredKg) || 0);
+      var unitPrice = Number(it.unitPrice) || 0;
+      var estAmt = Number(it.estimatedAmount) || 0;
+      totalKg += reqKg;
       totalStock += stockKg;
-      totalNet += (Number(netKg) || 0);
-      totalAmt += (Number(it.estimatedAmount) || 0);
+      totalNet += netKg;
+      totalAmt += estAmt;
       return '<tr>' +
         '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-        '<td style="font-family:monospace;font-weight:600;">' + escapeHtml(it.materialCode) + '</td>' +
-        '<td>' + escapeHtml(it.materialName) + '</td>' +
+        '<td style="font-family:monospace;font-weight:600;">' + escapeHtml(it.materialCode || '') + '</td>' +
+        '<td>' + escapeHtml(it.materialName || '') + '</td>' +
         '<td style="text-align:center;">' + escapeHtml(it.unit || 'KG') + '</td>' +
         '<td>' + escapeHtml(it.supplier || '-') + '</td>' +
-        '<td style="text-align:right;">' + it.requiredKg.toLocaleString() + '</td>' +
+        '<td style="text-align:right;">' + reqKg.toLocaleString() + '</td>' +
         '<td style="text-align:right;">' + stockKg.toLocaleString() + '</td>' +
         '<td style="text-align:right;font-weight:bold;color:#1e3a8a;">' + netKg.toLocaleString() + '</td>' +
-        (showPrice ? '<td style="text-align:right;">' + (it.unitPrice ? it.unitPrice.toLocaleString() : '-') + '</td><td style="text-align:center;">' + escapeHtml(it.currency || 'VND') + '</td><td style="text-align:right;font-weight:bold;">' + (it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-') + '</td>' : '') +
+        (showPrice ? '<td style="text-align:right;">' + (unitPrice ? unitPrice.toLocaleString() : '-') + '</td><td style="text-align:center;">' + escapeHtml(it.currency || 'VND') + '</td><td style="text-align:right;font-weight:bold;">' + (estAmt ? estAmt.toLocaleString() : '-') + '</td>' : '') +
       '</tr>';
     }).join('');
 
@@ -1922,8 +1973,8 @@
       '.signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:26px;text-align:center;page-break-inside:avoid;}' +
       '.sign-box{border-top:1px solid #64748b;margin-top:42px;padding-top:5px;font-weight:bold;}' +
       '</style></head><body>' +
-      '<div class="hdr"><div><div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div><div style="font-size:10.5px;color:#475569;margin-top:2px;">Raw Material Procurement & Production System</div><div style="font-size:15px;font-weight:900;margin-top:6px;">' + escapeHtml(t('rmo_print_title', 'PHIẾU ĐẶT HÀNG NGUYÊN LIỆU THÔ (RAW MATERIAL ORDER SLIP)')) + '</div></div><div style="text-align:right;">' + logoHtml + '</div></div>' +
-      '<div class="meta"><div><b>' + escapeHtml(t('rmo_slip_no', 'Slip No.')) + ':</b> ' + escapeHtml(slipNo) + '</div><div><b>' + escapeHtml(t('rmo_slip_date', 'Request Date')) + ':</b> ' + escapeHtml(slipDate) + '</div><div><b>' + escapeHtml(t('rmo_created_by', 'Prepared By')) + ':</b> ' + escapeHtml(creator || '-') + '</div><div><b>' + escapeHtml(t('col_note', 'Note')) + ':</b> ' + escapeHtml(rawMaterialOrderState.slipNote || '-') + '</div></div>' +
+      '<div class="hdr"><div><div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div><div style="font-size:10.5px;color:#475569;margin-top:2px;">Raw Material Procurement & Production System</div><div style="font-size:15px;font-weight:900;margin-top:6px;">' + escapeHtml(t('rmo_print_title', 'RAW MATERIAL ORDER SLIP')) + '</div></div><div style="text-align:right;">' + logoHtml + '</div></div>' +
+      '<div class="meta"><div><b>' + escapeHtml(t('rmo_slip_no', 'Order Slip No.')) + ':</b> ' + escapeHtml(slipNo) + '</div><div><b>' + escapeHtml(t('rmo_slip_date', 'Request Date')) + ':</b> ' + escapeHtml(slipDate) + '</div><div><b>' + escapeHtml(t('rmo_created_by', 'Prepared By')) + ':</b> ' + escapeHtml(creator || '-') + '</div><div><b>' + escapeHtml(t('col_note', 'Note')) + ':</b> ' + escapeHtml(slipNote) + '</div></div>' +
       '<table><thead><tr><th>NO.</th><th>Material Code</th><th>Material Name</th><th>Unit</th><th>Supplier</th><th>Required (KG)</th><th>Stock (KG)</th><th>Order Qty (KG)</th>' + (showPrice ? '<th>Unit Price</th><th>Currency</th><th>Estimated Amount</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody>' +
       '<tfoot><tr style="background:#eff6ff;"><td colspan="5" style="text-align:right;font-weight:bold;">TOTAL:</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalKg * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalStock * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;color:#1e3a8a;">' + (Math.round(totalNet * 100) / 100).toLocaleString() + '</td>' + (showPrice ? '<td colspan="2"></td><td style="text-align:right;font-weight:bold;">' + totalAmt.toLocaleString() + '</td>' : '') + '</tr></tfoot></table>' +
       '<div class="signs"><div><div><b>' + escapeHtml(t('rmo_sign_prepared', 'Prepared By')) + '</b></div><div style="margin-top:28px;font-weight:600;">' + escapeHtml(creator) + '</div><div class="sign-box" style="margin-top:6px;">(Signature)</div></div><div><div><b>' + escapeHtml(t('rmo_sign_checked', 'Checked By')) + '</b></div><div class="sign-box">(Signature)</div></div><div><div><b>' + escapeHtml(t('rmo_sign_approved', 'Approved By')) + '</b></div><div class="sign-box">(Signature)</div></div></div></body></html>';
@@ -1956,15 +2007,23 @@
   }
 
   function exportRawMaterialOrderExcel() {
-    var items = rawMaterialOrderState.orderItems || [];
-    if (!items.length) { showToast(t('rmo_no_data_export', 'Không có dữ liệu để xuất Excel.'), 'warning'); return; }
-    var showPrice = !!rawMaterialOrderState.showPrice;
-    var slipNo = rawMaterialOrderState.slipNo || 'PO-RM';
-    var creator = getRmoCurrentUserName_();
     if (typeof ExcelJS === 'undefined') {
       showToast('ExcelJS not loaded.', 'error');
       return;
     }
+    fetchSavedRmoSlipForOutput_(function(slip) {
+      generateRmoExcelFromSavedSlip_(slip);
+    });
+  }
+
+  function generateRmoExcelFromSavedSlip_(slip) {
+    var items = slip.orderItems || [];
+    if (!items.length) { showToast(t('rmo_no_data_export', 'No data to export.'), 'warning'); return; }
+    var showPrice = slip.showPrice !== false;
+    var slipNo = slip.slipNo || 'PO-RM';
+    var slipDate = slip.slipDate || '';
+    var slipNote = slip.slipNote || '-';
+    var creator = slip.createdBy || slip.updatedBy || getRmoCurrentUserName_();
     var wb = new ExcelJS.Workbook();
     var ws = wb.addWorksheet('Raw Material Order', {
       pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
@@ -1990,7 +2049,7 @@
       } catch (e) {}
     }
 
-    ws.addRow(['Slip No.:', slipNo, 'Date:', rawMaterialOrderState.slipDate || '', 'Prepared By:', creator || '-', 'Note:', rawMaterialOrderState.slipNote || '-']);
+    ws.addRow(['Slip No.:', slipNo, 'Date:', slipDate, 'Prepared By:', creator || '-', 'Note:', slipNote]);
     ws.addRow([]);
 
     var headers = ['NO.', 'Material Code', 'Material Name', 'Category', 'Unit', 'Supplier', 'Required (KG)', 'Stock (KG)', 'Order Qty (KG)'];
@@ -2006,14 +2065,17 @@
 
     var sumReq = 0; var sumStock = 0; var sumNet = 0; var sumAmt = 0;
     items.forEach(function(it, idx) {
-      var netKg = (it.netOrderKg !== undefined) ? it.netOrderKg : it.requiredKg;
+      var reqKg = Number(it.requiredKg) || 0;
+      var netKg = Number(it.netOrderKg !== undefined ? it.netOrderKg : reqKg) || 0;
       var stockKg = Number(it.stockKg) || 0;
-      sumReq += Number(it.requiredKg) || 0;
+      var unitPrice = Number(it.unitPrice) || 0;
+      var estAmt = Number(it.estimatedAmount) || 0;
+      sumReq += reqKg;
       sumStock += stockKg;
-      sumNet += Number(netKg) || 0;
-      sumAmt += Number(it.estimatedAmount) || 0;
-      var r = [idx + 1, it.materialCode, it.materialName, it.category || '', it.unit || 'KG', it.supplier || '', it.requiredKg, stockKg, netKg];
-      if (showPrice) r.push(it.unitPrice || 0, it.currency || 'VND', it.estimatedAmount || 0);
+      sumNet += netKg;
+      sumAmt += estAmt;
+      var r = [idx + 1, it.materialCode || '', it.materialName || '', it.category || '', it.unit || 'KG', it.supplier || '', reqKg, stockKg, netKg];
+      if (showPrice) r.push(unitPrice, it.currency || 'VND', estAmt);
       var dataRow = ws.addRow(r);
       dataRow.eachCell(function(cell, colNumber) {
         cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
