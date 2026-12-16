@@ -69,13 +69,13 @@ var ERP_SYSTEM_MENUS = [
   },
   {
     key: "compound-order",
-    title: { vi: "Yêu Cầu & Đặt Hàng Liệu (Material Order)", en: "Material Request & Order", ko: "자재 요청 & 발주", zh: "原料申请与订购" },
+    title: { vi: "Yêu Cầu & Đặt Trộn Keo (S/L)", en: "Compound Batch Order", ko: "내부 배합(S/L) 발주", zh: "内部混炼(S/L)订购" },
     icon: "fa-cart-flatbed",
     group: "compound"
   },
   {
     key: "compound-report",
-    title: { vi: "Báo Cáo Đặt Hàng Liệu (Material Report)", en: "Material Order Report", ko: "자재 발주 보고서", zh: "原料订购报表" },
+    title: { vi: "Báo Cáo Đặt Trộn Keo", en: "Compound Order Report", ko: "내부 배합 발주 보고서", zh: "内部混炼订购报表" },
     icon: "fa-chart-pie",
     group: "compound"
   },

@@ -1401,7 +1401,7 @@
     if (targetNav) targetNav.classList.add('active');
 
     if (typeof setText === 'function') {
-      setText('pageTitle', typeof t === 'function' ? t('nav_compound_order', 'Yêu Cầu & Order Liệu (Material Order)') : 'Yêu Cầu & Order Liệu (Material Order)');
+      setText('pageTitle', typeof t === 'function' ? t('nav_compound_order', 'Compound Batch Order') : 'Compound Batch Order');
     }
 
     if (tab) compoundOrderState.activeTab = tab;
@@ -1523,7 +1523,7 @@
     var container = document.getElementById('mainContent');
     if (!container) return;
 
-    var title = typeof t === 'function' ? t('nav_compound_order', 'Yêu Cầu & Order Liệu') : 'Yêu Cầu & Order Liệu';
+    var title = typeof t === 'function' ? t('nav_compound_order', 'Compound Batch Order') : 'Compound Batch Order';
     var subtitle = typeof t === 'function' ? t('cpdo_subtitle', 'Đăng ký số lượng yêu cầu liệu, kiểm kê tồn kho liệu (IP/CMP/Backlog) và tính toán định lượng mẻ S/L theo BOM chuẩn') : 'Đăng ký số lượng yêu cầu liệu, kiểm kê tồn kho liệu (IP/CMP/Backlog) và tính toán định lượng mẻ S/L theo BOM chuẩn';
     var commonDateVal = compoundOrderState.commonDate || compoundOrderState.topDate || getCpdOrderTodayStr();
     var commonBatchVal = compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1';

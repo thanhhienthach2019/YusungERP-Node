@@ -1490,7 +1490,7 @@
 
     // Update Topbar Title
     if (typeof setText === 'function') {
-      setText('pageTitle', typeof t === 'function' ? t('nav_compound_report', 'Báo Cáo Order Liệu (Material Order Report)') : 'Báo Cáo Order Liệu (Material Order Report)');
+      setText('pageTitle', typeof t === 'function' ? t('nav_compound_report', 'Compound Order Report') : 'Compound Order Report');
     }
 
     if (tab) compoundReportState.activeTab = tab;
@@ -1511,7 +1511,7 @@
     var container = document.getElementById('mainContent');
     if (!container) return;
 
-    var title = typeof t === 'function' ? t('cpdr_title', 'Báo Cáo Order Nguyên Liệu (Material Order Report)') : 'Báo Cáo Order Nguyên Liệu (Material Order Report)';
+    var title = typeof t === 'function' ? t('cpdr_title', 'Compound Order Report (Batch S/L)') : 'Compound Order Report (Batch S/L)';
     var subtitle = typeof t === 'function' ? t('cpdr_subtitle', 'Theo dõi tổng hợp & chi tiết nhu cầu NVL, tồn kho thực tế, thiếu hụt và tổng mẻ order (L/S)') : 'Theo dõi tổng hợp & chi tiết nhu cầu NVL, tồn kho thực tế, thiếu hụt và tổng mẻ order (L/S)';
 
     container.innerHTML = `
