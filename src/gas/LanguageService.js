@@ -1299,7 +1299,7 @@ function getDefaultTranslationDictionary_() {
     { key: "msg_loading_report", vi: "Đang nạp dữ liệu báo cáo Đặt Trộn Keo...", ko: "내부 배합 발주 보고서 데이터를 불러오는 중...", zh: "正在加载内部混炼订购报表数据...", en: "Loading Compound Order Report data..." },
     { key: "cpdo_subtitle", vi: "Đăng ký số lượng yêu cầu liệu, kiểm kê tồn kho liệu (IP/CMP/Backlog) và tính toán định lượng mẻ S/L theo BOM chuẩn", ko: "배합 자재 요청 등록, 재고 실사(IP/CMP/백로그) 및 표준 BOM 기준 S/L 배치 계산", zh: "登记配方材料需求，盘点材料库存（IP/CMP/待料）并按标准BOM计算S/L配料", en: "Register material requests, check inventory (IP/CMP/Backlog), and calculate S/L batches via standard BOM" },
     { key: "btn_view_bom_m", vi: "Xem BOM Size M", ko: "BOM Size M 보기", zh: "查看 BOM Size M", en: "View BOM Size M" },
-    { key: "btn_export_excel_request", vi: "In Phiếu Yêu Cầu Liệu (.xlsx)", ko: "배합 요청서 인쇄 (.xlsx)", zh: "打印材料申请单 (.xlsx)", en: "Print Material Request (.xlsx)" },
+    { key: "btn_export_excel_request", vi: "Xuất Excel", ko: "Excel 내보내기", zh: "导出 Excel", en: "Export Excel" },
     { key: "btn_calc_req", vi: "Tính Nhu Cầu Liệu", ko: "소요량 산출", zh: "计算材料需求", en: "Calculate Requirements" },
     { key: "lbl_new_date", vi: "New Date:", ko: "등록일자:", zh: "登记日期:", en: "New Date:" },
     { key: "lbl_order_round", vi: "Đợt Y/C:", ko: "요청 차수:", zh: "申请批次:", en: "Order Round:" },

@@ -4480,7 +4480,10 @@
 
         <div class="cpdo-control-group">
           <button type="button" class="cpdo-btn cpdo-btn-primary" onclick="exportRequirementReportToExcel()">
-            <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel_request">In Phiếu Yêu Cầu Liệu (.xlsx)</span>
+            <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel_request">Export Excel</span>
+          </button>
+          <button type="button" class="cpdo-btn" onclick="printRequirementReportFromDb()">
+            <i class="fa-solid fa-print"></i> <span data-i18n="btn_print_report">Print Report</span>
           </button>
           <button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundRequirementRows()">
             <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_requirement">Lưu Phiếu Yêu Cầu</span>
@@ -5491,12 +5494,143 @@
     }
   }
 
-  function exportRequirementReportToExcel() {
+  function getCpdoReqFilterDateAndBatch_() {
     var dateInput = document.getElementById('cpdoReqFilterDateInput') || document.getElementById('cpdoCommonDateInput') || document.getElementById('cpdoPrintRegDateInput');
     var batchSelect = document.getElementById('cpdoReqFilterBatchSelect') || document.getElementById('cpdoCommonBatchSelect') || document.getElementById('cpdoPrintBatchSelect');
     var d = (dateInput && dateInput.value ? fromDateInputValue(dateInput.value) : '') || compoundOrderState.commonDate || compoundOrderState.reqFilterDate || compoundOrderState.topDate || getCpdOrderTodayStr();
     var b = (batchSelect && batchSelect.value ? batchSelect.value : '') || compoundOrderState.commonBatch || compoundOrderState.reqFilterBatch || compoundOrderState.topBatch || 'LAN 1';
-    exportCompoundRequirementExcel(null, d, b);
+    return { date: d, batch: b };
+  }
+
+  function fetchSavedCompoundRequirements_(filterDate, filterBatch, callback) {
+    var token = requireSession();
+    if (!token) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        var items = (res && res.status && res.data && Array.isArray(res.data.items)) ? res.data.items : [];
+        if (!items.length) {
+          var lang = (typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'vi') || 'vi';
+          var fallbackMap = {
+            vi: 'Chưa có dữ liệu đã lưu cho ngày {date} ({batch}). Vui lòng nhấn Save Requirement trước khi Xuất Excel / In báo cáo!',
+            en: 'No saved requirement data for {date} ({batch}). Please click Save Requirement before Exporting Excel / Printing Report!',
+            ko: '{date} ({batch})에 저장된 소요량 데이터가 없습니다. Excel 내보내기 / 인쇄 전에 먼저 Save Requirement를 클릭하세요!',
+            zh: '{date} ({batch}) 暂无已保存的需求数据。请先点击 Save Requirement 保存后再导出 Excel / 打印报表！'
+          };
+          var msg = (fallbackMap[lang] || fallbackMap.en).replace('{date}', filterDate).replace('{batch}', filterBatch);
+          showToast(msg, 'warning');
+          return;
+        }
+        callback(items);
+      })
+      .withFailureHandler(function(err) {
+        showToast((err && err.message) ? err.message : String(err), 'error');
+      })
+      .getMaterialRequirementHistory(token, filterDate, filterBatch);
+  }
+
+  function exportRequirementReportToExcel() {
+    var flt = getCpdoReqFilterDateAndBatch_();
+    fetchSavedCompoundRequirements_(flt.date, flt.batch, function(savedReqs) {
+      exportCompoundRequirementExcel(savedReqs, flt.date, flt.batch);
+    });
+  }
+
+  function printRequirementReportFromDb() {
+    var flt = getCpdoReqFilterDateAndBatch_();
+    fetchSavedCompoundRequirements_(flt.date, flt.batch, function(savedReqs) {
+      renderCompoundRequirementPrint_(savedReqs, flt.date, flt.batch);
+    });
+  }
+
+  function renderCompoundRequirementPrint_(reqs, filterDate, filterBatch) {
+    if (!reqs || !reqs.length) return;
+    var docNo = (reqs[0] && reqs[0].slipNo) || compoundOrderState.currentSlipDocNo || generateSlipNo(filterDate, filterBatch);
+    var orderRoundNum = String(filterBatch || 'LAN 1').replace(/[^0-9]/g, '') || '1';
+    var requesterName = (window.currentUser && (window.currentUser.fullName || window.currentUser.username)) || 'ADMIN';
+
+    ensureCompoundLogoLoaded(function(loadedLogoB64) {
+      var logoB64 = loadedLogoB64 || compoundOrderState.logoBase64 || (typeof CPD_COMPOUND_LOGO_BASE64 === 'string' ? CPD_COMPOUND_LOGO_BASE64 : '');
+      var logoSrc = '';
+      if (logoB64 && logoB64.length > 20) {
+        logoSrc = logoB64.indexOf('data:image/') === 0 ? logoB64 : ('data:' + (logoB64.indexOf('iVBOR') === 0 ? 'image/png' : 'image/jpeg') + ';base64,' + logoB64);
+      }
+      var logoHtml = logoSrc
+        ? '<img src="' + logoSrc + '" alt="YUSUNG" style="height:44px;max-width:190px;object-fit:contain;display:block;" />'
+        : '<div style="font-weight:900;font-size:14px;color:#1e3a8a;">YUSUNG ADVANCED TECH</div>';
+
+      var sumPrs = 0, sumReqKg = 0, sumInvM = 0, sumInvL = 0, sumInvS = 0, sumShL = 0, sumShS = 0, sumNetTot = 0, sumNetL = 0, sumNetS = 0;
+      var trs = reqs.map(function(r, idx) {
+        var prs = Number(r.totalPrs) || 0;
+        var reqKg = Number(r.reqMaterialKg) || 0;
+        var invM = Number(r.invM) || 0;
+        var invL = Number(r.invL) || 0;
+        var invS = Number(r.invS) || 0;
+        var shL = Number(r.shortageL) || 0;
+        var shS = Number(r.shortageS) || 0;
+        var netTot = Number(r.netTotalKg) || 0;
+        var netL = Number(r.netLKg) || 0;
+        var netS = Number(r.netSKg) || 0;
+        sumPrs += prs; sumReqKg += reqKg; sumInvM += invM; sumInvL += invL; sumInvS += invS;
+        sumShL += shL; sumShS += shS; sumNetTot += netTot; sumNetL += netL; sumNetS += netS;
+        return '<tr>' +
+          '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+          '<td style="font-family:monospace;font-weight:600;">' + escapeHtml(r.slipNo || docNo) + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(r.regDate || filterDate) + '</td>' +
+          '<td style="font-weight:700;">' + escapeHtml(r.modelCode || '') + '</td>' +
+          '<td>' + escapeHtml(r.pantoneCode || '') + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(r.separator || '-') + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(r.fixedEtd || '-') + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(r.cpEtd || '-') + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(r.orderType || 'Normal') + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(r.reqCount || '1st') + '</td>' +
+          '<td style="text-align:right;font-weight:600;">' + prs.toLocaleString() + '</td>' +
+          '<td style="text-align:right;">' + Math.round(reqKg).toLocaleString() + '</td>' +
+          '<td style="text-align:right;">' + (Number(r.usageGPair) || 0) + '</td>' +
+          '<td style="text-align:center;">' + (r.blendL || 1) + ' / ' + (r.blendS || 1) + '</td>' +
+          '<td style="text-align:right;">' + Math.round(invM).toLocaleString() + '</td>' +
+          '<td style="text-align:right;">' + Math.round(invL).toLocaleString() + '</td>' +
+          '<td style="text-align:right;">' + Math.round(invS).toLocaleString() + '</td>' +
+          '<td style="text-align:right;">' + Math.round(shL).toLocaleString() + '</td>' +
+          '<td style="text-align:right;">' + Math.round(shS).toLocaleString() + '</td>' +
+          '<td style="text-align:center;">' + (r.lossRate !== undefined ? r.lossRate : 15) + '%</td>' +
+          '<td style="text-align:right;font-weight:bold;color:#1e3a8a;">' + Math.round(netTot).toLocaleString() + '</td>' +
+          '<td style="text-align:right;font-weight:bold;">' + Math.round(netL).toLocaleString() + '</td>' +
+          '<td style="text-align:right;font-weight:bold;">' + Math.round(netS).toLocaleString() + '</td>' +
+          '<td>' + escapeHtml(r.description || '') + '</td>' +
+        '</tr>';
+      }).join('');
+
+      var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(docNo) + '</title><style>' +
+        '@page{size:A4 landscape;margin:8mm;}' +
+        'body{font-family:Arial,sans-serif;color:#0f172a;font-size:9.5px;margin:0;padding:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+        'table{width:100%;border-collapse:collapse;margin-top:8px;}' +
+        'th,td{border:1px solid #475569;padding:3px 4px;}' +
+        'th{background:#1e3a8a;color:#fff;font-size:8.5px;text-align:center;}' +
+        '.hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:6px;}' +
+        '.meta{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:5px 10px;font-size:10px;}' +
+        '.signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:20px;text-align:center;page-break-inside:avoid;}' +
+        '.sign-box{border-top:1px solid #64748b;margin-top:34px;padding-top:4px;font-weight:bold;}' +
+        '</style></head><body>' +
+        '<div class="hdr"><div><div style="font-size:11px;font-weight:800;color:#1e3a8a;">Document No. | ' + escapeHtml(docNo) + '</div><div style="font-size:15px;font-weight:900;margin-top:2px;">Material Request Report / 자재 요청서</div></div><div>' + logoHtml + '</div></div>' +
+        '<div class="meta"><div><b>Reg. Date:</b> ' + escapeHtml(filterDate) + '</div><div><b>Order Round:</b> ' + escapeHtml(filterBatch + ' (Round ' + orderRoundNum + ')') + '</div><div><b>Prepared By:</b> ' + escapeHtml(requesterName) + '</div></div>' +
+        '<table><thead><tr><th>No.</th><th>Slip No.</th><th>Reg. Date</th><th>Model</th><th>Pantone</th><th>Sep.</th><th>Fixed ETD</th><th>CP ETD</th><th>Divide</th><th>Count</th><th>Qty (PRS)</th><th>Req (KG)</th><th>Usage</th><th>L/S</th><th>Inv M</th><th>Inv L</th><th>Inv S</th><th>Short L</th><th>Short S</th><th>Loss</th><th>Net Total</th><th>Net L</th><th>Net S</th><th>Note</th></tr></thead>' +
+        '<tbody>' + trs + '</tbody>' +
+        '<tfoot><tr style="background:#eff6ff;font-weight:bold;"><td colspan="10" style="text-align:right;">TOTAL:</td><td style="text-align:right;">' + sumPrs.toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumReqKg).toLocaleString() + '</td><td colspan="2"></td><td style="text-align:right;">' + Math.round(sumInvM).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumInvL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumInvS).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumShL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumShS).toLocaleString() + '</td><td></td><td style="text-align:right;color:#1e3a8a;">' + Math.round(sumNetTot).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumNetL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumNetS).toLocaleString() + '</td><td></td></tr></tfoot></table>' +
+        '<div class="signs"><div><div><b>Prepared By</b></div><div style="margin-top:20px;font-weight:600;">' + escapeHtml(requesterName) + '</div><div class="sign-box" style="margin-top:6px;">(Signature)</div></div><div><div><b>Checked By</b></div><div class="sign-box">(Signature)</div></div><div><div><b>Approved By</b></div><div class="sign-box">(Signature)</div></div></div></body></html>';
+
+      var frame = document.getElementById('cpdoPrintFrame');
+      if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+      frame = document.createElement('iframe');
+      frame.id = 'cpdoPrintFrame';
+      frame.style.position = 'fixed'; frame.style.right = '0'; frame.style.bottom = '0';
+      frame.style.width = '0'; frame.style.height = '0'; frame.style.border = '0'; frame.style.visibility = 'hidden';
+      document.body.appendChild(frame);
+      var doc = frame.contentWindow.document;
+      doc.open(); doc.write(htmlDoc); doc.close();
+      setTimeout(function() {
+        try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {}
+      }, 200);
+    });
   }
 
   function exportCompoundRequirementExcel(customReqs, customDate, customBatch) {
