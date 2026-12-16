@@ -1296,7 +1296,7 @@ function getDefaultTranslationDictionary_() {
     { key: "badge_need_prod", vi: "CẦN SẢN XUẤT", ko: "배합 필요", zh: "需要生产", en: "NEED PRODUCTION" },
     { key: "lbl_showing_paging", vi: "Hiển thị {start} - {end} trong tổng số {total} phiếu", ko: "총 {total}개 중 {start} - {end} 표시 중", zh: "显示第 {start} 至 {end} 条，共 {total} 条", en: "Showing {start} - {end} of {total} slips" },
     { key: "lbl_page_x_of_y", vi: "Trang {curr} / {total}", ko: "{curr} / {total} 페이지", zh: "第 {curr} / {total} 页", en: "Page {curr} of {total}" },
-    { key: "msg_loading_report", vi: "Đang nạp dữ liệu báo cáo Order Nguyên Liệu...", ko: "원자재 오더 보고서 데이터를 불러오는 중...", zh: "正在加载原料订料报表数据...", en: "Loading Material Order Report data..." },
+    { key: "msg_loading_report", vi: "Đang nạp dữ liệu báo cáo Đặt Trộn Keo...", ko: "내부 배합 발주 보고서 데이터를 불러오는 중...", zh: "正在加载内部混炼订购报表数据...", en: "Loading Compound Order Report data..." },
     { key: "cpdo_subtitle", vi: "Đăng ký số lượng yêu cầu liệu, kiểm kê tồn kho liệu (IP/CMP/Backlog) và tính toán định lượng mẻ S/L theo BOM chuẩn", ko: "배합 자재 요청 등록, 재고 실사(IP/CMP/백로그) 및 표준 BOM 기준 S/L 배치 계산", zh: "登记配方材料需求，盘点材料库存（IP/CMP/待料）并按标准BOM计算S/L配料", en: "Register material requests, check inventory (IP/CMP/Backlog), and calculate S/L batches via standard BOM" },
     { key: "btn_view_bom_m", vi: "Xem BOM Size M", ko: "BOM Size M 보기", zh: "查看 BOM Size M", en: "View BOM Size M" },
     { key: "btn_export_excel_request", vi: "In Phiếu Yêu Cầu Liệu (.xlsx)", ko: "배합 요청서 인쇄 (.xlsx)", zh: "打印材料申请单 (.xlsx)", en: "Print Material Request (.xlsx)" },
