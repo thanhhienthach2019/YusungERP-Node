@@ -69,13 +69,13 @@ var ERP_SYSTEM_MENUS = [
   },
   {
     key: "compound-order",
-    title: { vi: "Yêu Cầu & Đặt Trộn Keo (S/L)", en: "Compound Batch Order", ko: "내부 배합(S/L) 발주", zh: "内部混炼(S/L)订购" },
+    title: { vi: "Yêu Cầu & Đặt Trộn Liệu (S/L)", en: "Compound Batch Order", ko: "원료 배합(S/L) 요청 & 발주", zh: "混炼料(S/L)申请与订购" },
     icon: "fa-cart-flatbed",
     group: "compound"
   },
   {
     key: "compound-report",
-    title: { vi: "Báo Cáo Đặt Trộn Keo", en: "Compound Order Report", ko: "내부 배합 발주 보고서", zh: "内部混炼订购报表" },
+    title: { vi: "Báo Cáo Đặt Trộn Liệu", en: "Compound Order Report", ko: "원료 배합 발주 보고서", zh: "混炼料订购报表" },
     icon: "fa-chart-pie",
     group: "compound"
   },
