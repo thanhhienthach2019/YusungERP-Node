@@ -1257,6 +1257,14 @@ function getCompoundOrderInitialData(sessionToken, filterDate, filterBatch, targ
 function getCompoundLogoBase64_() {
   const fileId = "1d7IJwULlKEVvqJK93Po1WAWK6ynfXI8x";
 
+  // 0. Ưu tiên đọc logo cục bộ từ src/image/logo.jpeg
+  try {
+    if (typeof getLocalImageBase64_ === "function") {
+      const localB64 = getLocalImageBase64_("src/image/logo.jpeg");
+      if (localB64 && localB64.length > 100) return localB64;
+    }
+  } catch (eLocal) {}
+
   // 1. Kiểm tra hằng số base64 logo cục bộ
   try {
     if (typeof CPD_COMPOUND_LOGO_BASE64 === "string" && CPD_COMPOUND_LOGO_BASE64.length > 100) {
