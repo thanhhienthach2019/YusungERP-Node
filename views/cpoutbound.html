@@ -332,9 +332,10 @@
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border, #334155);
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #334155);
 }
 
 .cpo-filter-field {
@@ -344,6 +345,12 @@
   font-size: 12.5px;
   color: var(--muted, #cbd5e1);
   font-weight: 600;
+}
+
+.cpo-filter-field label {
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .cpo-filter-field select,
@@ -1116,20 +1123,40 @@ function populateCpOutboundFilters() {
 
   if (fromSel) {
     var curF = fromSel.value;
+    var isFirstF = fromSel.dataset.initialized !== '1';
+    var defaultFrom = '';
     fromSel.innerHTML = '<option value="ALL">' + (typeof t === 'function' ? t('opt_all_positions', 'Tất cả vị trí') : 'Tất cả vị trí') + '</option>';
     cpOutboundState.positions.forEach(function(p) {
+      if (p.position_name === 'Kho Thành Phẩm CP (D-WH)' || p.position_code === 'CP_WH') {
+        defaultFrom = p.position_name;
+      }
       fromSel.innerHTML += '<option value="' + p.position_name + '">' + p.position_name + '</option>';
     });
-    if (curF) fromSel.value = curF;
+    if (isFirstF && defaultFrom) {
+      fromSel.value = defaultFrom;
+    } else if (curF) {
+      fromSel.value = curF;
+    }
+    fromSel.dataset.initialized = '1';
   }
 
   if (toSel) {
     var curT = toSel.value;
+    var isFirstT = toSel.dataset.initialized !== '1';
+    var defaultTo = '';
     toSel.innerHTML = '<option value="ALL">' + (typeof t === 'function' ? t('opt_all_positions', 'Tất cả vị trí') : 'Tất cả vị trí') + '</option>';
     cpOutboundState.positions.forEach(function(p) {
+      if (p.position_name === 'Xưởng IP (C)' || p.position_code === 'IP_C') {
+        defaultTo = p.position_name;
+      }
       toSel.innerHTML += '<option value="' + p.position_name + '">' + p.position_name + '</option>';
     });
-    if (curT) toSel.value = curT;
+    if (isFirstT && defaultTo) {
+      toSel.value = defaultTo;
+    } else if (curT) {
+      toSel.value = curT;
+    }
+    toSel.dataset.initialized = '1';
   }
 }
 
@@ -1210,13 +1237,10 @@ function filterAndRenderCpOutbound(skipTabRefresh) {
 function resetCpOutboundFilters() {
   var todayIso = new Date().toISOString().slice(0, 10);
   if (document.getElementById('cpoSearchInput')) document.getElementById('cpoSearchInput').value = '';
-  if (document.getElementById('cpoFilterFromPos')) document.getElementById('cpoFilterFromPos').value = 'ALL';
-  if (document.getElementById('cpoFilterToPos')) document.getElementById('cpoFilterToPos').value = 'ALL';
   if (document.getElementById('cpoFilterDateFrom')) document.getElementById('cpoFilterDateFrom').value = todayIso;
   if (document.getElementById('cpoFilterDateTo')) document.getElementById('cpoFilterDateTo').value = todayIso;
   cpOutboundState.activeModelTab = '';
   cpOutboundState.activePantoneTab = 'ALL';
-  renderCpOutboundModelTabs();
   filterAndRenderCpOutbound();
 }
 
