@@ -463,51 +463,63 @@ table.sr-table tfoot td {
 .sr-page-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
 .sr-page-btn:disabled { opacity: .45; cursor: not-allowed; }
 
-/* Dark Theme */
+/* Dark Theme (Synced with Order Report & Lucian Obsidian) */
 body.theme-dark .sr-kpi-card,
 body.theme-dark .sr-toolbar,
 body.theme-dark .sr-chart-card,
 body.theme-dark .sr-filter-panel,
 body.theme-dark .sr-model-tabs-box,
 body.theme-dark .sr-table-container {
-  background: var(--surface, #0f172a);
-  border-color: var(--border, #1e293b);
+  background: #111116 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.32) !important;
 }
-body.theme-dark .sr-segmented-control { background: #1e293b; border-color: #334155; }
-body.theme-dark .sr-segment-btn { color: #94a3b8; }
-body.theme-dark .sr-segment-btn.active { background: #0f172a; color: #60a5fa; }
-body.theme-dark .sr-model-tab { background: #1e293b; color: #cbd5e1; }
-body.theme-dark .sr-model-tab:hover { background: #334155; color: #fff; }
-body.theme-dark .sr-model-tab.active { background: #2563eb; color: #fff; }
+body.theme-dark .sr-kpi-blue .sr-kpi-icon { background: rgba(59, 130, 246, .18) !important; color: #60a5fa !important; }
+body.theme-dark .sr-kpi-emerald .sr-kpi-icon { background: rgba(16, 185, 129, .18) !important; color: #34d399 !important; }
+body.theme-dark .sr-kpi-cyan .sr-kpi-icon { background: rgba(6, 182, 212, .18) !important; color: #22d3ee !important; }
+body.theme-dark .sr-kpi-amber .sr-kpi-icon { background: rgba(245, 158, 11, .18) !important; color: #fbbf24 !important; }
+body.theme-dark .sr-kpi-purple .sr-kpi-icon { background: rgba(139, 92, 246, .18) !important; color: #a78bfa !important; }
+body.theme-dark .sr-badge-blue { background: rgba(37, 99, 235, .25) !important; color: #93c5fd !important; }
+body.theme-dark .sr-badge-emerald { background: rgba(16, 185, 129, .25) !important; color: #6ee7b7 !important; }
+body.theme-dark .sr-badge-cyan { background: rgba(6, 182, 212, .25) !important; color: #67e8f9 !important; }
+body.theme-dark .sr-badge-amber { background: rgba(245, 158, 11, .25) !important; color: #fcd34d !important; }
+body.theme-dark .sr-badge-purple { background: rgba(139, 92, 246, .25) !important; color: #c4b5fd !important; }
+
+body.theme-dark .sr-segmented-control { background: #18181f; border-color: rgba(255, 255, 255, 0.08); }
+body.theme-dark .sr-segment-btn { color: #a1a1aa; }
+body.theme-dark .sr-segment-btn.active { background: #2563eb; color: #ffffff; }
+body.theme-dark .sr-model-tab { background: #18181f; color: #e4e4e7; border: 1px solid rgba(255, 255, 255, 0.08); }
+body.theme-dark .sr-model-tab:hover { background: #272730; color: #fff; }
+body.theme-dark .sr-model-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
 body.theme-dark .sr-filter-input,
 body.theme-dark .sr-select,
 body.theme-dark .sr-pill,
 body.theme-dark .sr-page-btn {
-  background: #1e293b;
-  border-color: #334155;
-  color: #e2e8f0;
+  background: #18181f;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f4f4f5;
 }
 body.theme-dark .sr-pill.active,
 body.theme-dark .sr-page-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
-body.theme-dark .sr-bar-track { background: #1e293b; }
+body.theme-dark .sr-bar-track { background: #18181f; }
 body.theme-dark table.sr-table thead th {
-  background: #1e293b;
-  color: #cbd5e1;
-  border-color: #334155;
+  background: #18181f;
+  color: #e4e4e7;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 body.theme-dark table.sr-table tbody td {
-  border-color: #1e293b;
-  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
 }
-body.theme-dark table.sr-table tbody tr.sr-main-row:hover td { background: #1e293b; }
-body.theme-dark table.sr-table tbody tr.sr-sub-row td { background: #0b1220; color: #94a3b8; }
+body.theme-dark table.sr-table tbody tr.sr-main-row:hover td { background: #18181f; }
+body.theme-dark table.sr-table tbody tr.sr-sub-row td { background: #0c0c10; color: #a1a1aa; }
 body.theme-dark table.sr-table tfoot td {
-  background: #172554;
+  background: #131c31;
   color: #93c5fd;
-  border-color: #1e40af;
+  border-color: rgba(59, 130, 246, 0.35);
 }
-body.theme-dark .sr-total-cell { background: #064e3b !important; color: #6ee7b7 !important; }
-body.theme-dark .sr-expand-btn { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+body.theme-dark .sr-total-cell { background: #0d241e !important; color: #34d399 !important; }
+body.theme-dark .sr-expand-btn { background: #18181f; border-color: rgba(255, 255, 255, 0.08); color: #e4e4e7; }
 </style>
 
 <script>
@@ -627,7 +639,7 @@ function renderShippingReportPage() {
           <div>
             <div class="sr-kpi-value" id="srKpiTotalQty">0</div>
             <div class="sr-kpi-sub">
-              <span class="sr-kpi-badge sr-badge-emerald" id="srKpiAvgPerShipment">0 / dòng</span>
+              <span class="sr-kpi-badge sr-badge-emerald" id="srKpiAvgPerShipment">0 / line</span>
               <span data-i18n="sr_kpi_avg_sub">TB mỗi dòng xuất</span>
             </div>
           </div>
@@ -667,7 +679,7 @@ function renderShippingReportPage() {
           <div>
             <div class="sr-kpi-value" id="srKpiDateRange" style="font-size:15px; line-height:1.35;">-</div>
             <div class="sr-kpi-sub">
-              <span class="sr-kpi-badge sr-badge-purple" id="srKpiMonths">0 tháng</span>
+              <span class="sr-kpi-badge sr-badge-purple" id="srKpiMonths">0 <span data-i18n="sr_unit_months">months</span></span>
             </div>
           </div>
         </div>
