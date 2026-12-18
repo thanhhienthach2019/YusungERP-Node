@@ -4779,6 +4779,38 @@
     body:not(.theme-dark) .sr-table thead th * {
       color: #0f172a !important;
     }
+
+    /* Order List & Shipping List: clean info bar, unified Obsidian Dark table & sticky tfoot above sticky columns */
+    .ol-info-bar {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 2px 4px !important;
+    }
+    .ol-table tfoot td {
+      z-index: 25 !important;
+    }
+    body.theme-dark .ol-filter-panel,
+    body.theme-dark .ol-table,
+    body.theme-dark .ol-table tbody tr,
+    body.theme-dark .ol-table tbody td,
+    body.theme-dark .ol-table .ol-select-cell,
+    body.theme-dark .ol-table td.ol-sticky-no,
+    body.theme-dark .ol-table td.ol-sticky-planning {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body.theme-dark .ol-table tbody tr:hover td,
+    body.theme-dark .ol-table tbody tr:hover td.ol-sticky-no,
+    body.theme-dark .ol-table tbody tr:hover td.ol-sticky-planning,
+    body.theme-dark .ol-table tbody tr:hover td.ol-select-cell {
+      background: #18181f !important;
+    }
+    body.theme-dark .ol-filter-input,
+    body.theme-dark .ol-filter-select {
+      background: #18181f !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
   </style>
 
   <style id="lucian-phase3-styles">
