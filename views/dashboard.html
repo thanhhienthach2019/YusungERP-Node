@@ -4683,6 +4683,94 @@
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16) !important;
     }
   </style>
+
+  <style id="lucian-phase2-styles">
+    /* ============================================================
+       LUCIAN LABS DESIGN SYSTEM — PHASE 2 (MASTER DATA & SALES & ORDERS)
+       ============================================================ */
+    /* Cards & Surfaces */
+    .mapset-header-card, .mapset-card,
+    .ol-toolbar, .ol-table-card, .ol-info-bar,
+    .ob-kpi-card, .ob-filter-card, .ob-table-card, .ob-card, .ob-toolbar, .ob-chart-card,
+    .or-kpi-card, .or-filter-card, .or-table-card, .or-card, .or-toolbar, .or-chart-card,
+    .sr-kpi-card, .sr-filter-card, .sr-table-card, .sr-card, .sr-toolbar, .sr-chart-card {
+      border-radius: 14px !important;
+      border: 1px solid var(--border) !important;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.theme-dark .mapset-header-card, body.theme-dark .mapset-card,
+    body.theme-dark .ol-toolbar, body.theme-dark .ol-table-card, body.theme-dark .ol-info-bar,
+    body.theme-dark .ob-kpi-card, body.theme-dark .ob-filter-card, body.theme-dark .ob-table-card, body.theme-dark .ob-card, body.theme-dark .ob-toolbar, body.theme-dark .ob-chart-card,
+    body.theme-dark .or-kpi-card, body.theme-dark .or-filter-card, body.theme-dark .or-table-card, body.theme-dark .or-card, body.theme-dark .or-toolbar, body.theme-dark .or-chart-card,
+    body.theme-dark .sr-kpi-card, body.theme-dark .sr-filter-card, body.theme-dark .sr-table-card, body.theme-dark .sr-card, body.theme-dark .sr-toolbar, body.theme-dark .sr-chart-card {
+      background: #111116 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.32) !important;
+    }
+
+    body:not(.theme-dark) .mapset-header-card, body:not(.theme-dark) .mapset-card,
+    body:not(.theme-dark) .ol-toolbar, body:not(.theme-dark) .ol-table-card, body:not(.theme-dark) .ol-info-bar,
+    body:not(.theme-dark) .ob-kpi-card, body:not(.theme-dark) .ob-filter-card, body:not(.theme-dark) .ob-table-card, body:not(.theme-dark) .ob-card, body:not(.theme-dark) .ob-toolbar, body:not(.theme-dark) .ob-chart-card,
+    body:not(.theme-dark) .or-kpi-card, body:not(.theme-dark) .or-filter-card, body:not(.theme-dark) .or-table-card, body:not(.theme-dark) .or-card, body:not(.theme-dark) .or-toolbar, body:not(.theme-dark) .or-chart-card,
+    body:not(.theme-dark) .sr-kpi-card, body:not(.theme-dark) .sr-filter-card, body:not(.theme-dark) .sr-table-card, body:not(.theme-dark) .sr-card, body:not(.theme-dark) .sr-toolbar, body:not(.theme-dark) .sr-chart-card {
+      background: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03) !important;
+    }
+
+    .ob-kpi-card:hover, .or-kpi-card:hover, .sr-kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(59, 130, 246, 0.38) !important;
+    }
+
+    /* Buttons & Tabs */
+    .mapset-btn, .ol-btn, .ob-btn, .or-btn, .sr-btn,
+    .mapset-tab, .ob-tab-btn, .or-tab-btn, .sr-tab-btn {
+      border-radius: 9px !important;
+      font-weight: 600 !important;
+      transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+
+    .ob-model-tab, .or-model-tab, .sr-model-tab {
+      border-radius: 8px !important;
+      transition: all 0.15s ease !important;
+    }
+
+    /* Inputs & Selects */
+    .mapset-input, .mapset-select,
+    .ol-select, .ol-search input,
+    .ob-input, .ob-select,
+    .or-input, .or-select,
+    .sr-input, .sr-select {
+      border-radius: 9px !important;
+      border-color: var(--border) !important;
+    }
+    body.theme-dark .mapset-input, body.theme-dark .mapset-select,
+    body.theme-dark .ol-select, body.theme-dark .ol-search input,
+    body.theme-dark .ob-input, body.theme-dark .ob-select,
+    body.theme-dark .or-input, body.theme-dark .or-select,
+    body.theme-dark .sr-input, body.theme-dark .sr-select {
+      background: #18181f !important;
+      color: #f4f4f5 !important;
+    }
+
+    /* Table headers (fast, zero-overhead) */
+    body.theme-dark .mapset-table th,
+    body.theme-dark .ol-table th,
+    body.theme-dark .ob-table th,
+    body.theme-dark .or-table th,
+    body.theme-dark .sr-table th {
+      background: #18181f !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body:not(.theme-dark) .mapset-table th,
+    body:not(.theme-dark) .ol-table th,
+    body:not(.theme-dark) .ob-table th,
+    body:not(.theme-dark) .or-table th,
+    body:not(.theme-dark) .sr-table th {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+  </style>
 </head>
 
 <body>
