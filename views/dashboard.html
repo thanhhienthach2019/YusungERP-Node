@@ -23,8 +23,8 @@
           htmlEl.classList.remove('theme-light');
           htmlEl.style.colorScheme = 'dark';
         }
-        var bg = isLight ? '#f4f7fb' : '#0b1324';
-        var color = isLight ? '#162033' : '#f1f5f9';
+        var bg = isLight ? '#f8fafc' : '#09090b';
+        var color = isLight ? '#0f172a' : '#f4f4f5';
         var preloadStyle = document.createElement('style');
         preloadStyle.id = 'erp-theme-preload';
         preloadStyle.textContent = 'html, body { background-color: ' + bg + ' !important; color: ' + color + '; }';
@@ -111,6 +111,15 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html.theme-dark, body.theme-dark {
+      background-color: #09090b !important;
+      color: #f4f4f5;
+    }
+    html.theme-light, body.theme-light, body:not(.theme-dark) {
+      background-color: #f8fafc !important;
+      color: #0f172a;
+    }
 
     html, body {
       min-height: 100%;
@@ -4599,6 +4608,15 @@
       --radius: 14px;
     }
 
+    html.theme-dark, body.theme-dark {
+      background-color: #09090b !important;
+      color: #f4f4f5;
+    }
+    html.theme-light, body.theme-light, body:not(.theme-dark) {
+      background-color: #f8fafc !important;
+      color: #0f172a;
+    }
+
     html, body {
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -4769,6 +4787,7 @@
     body.theme-dark .ob-pill:not(.active), body.theme-dark .or-pill:not(.active), body.theme-dark .sr-pill:not(.active),
     body.theme-dark .ob-page-btn:not(.active), body.theme-dark .or-page-btn:not(.active), body.theme-dark .sr-page-btn:not(.active),
     body.theme-dark .ol-page-btn:not(.active),
+    body.theme-dark .ob-expand-btn, body.theme-dark .or-expand-btn, body.theme-dark .sr-expand-btn,
     body.theme-dark .ob-model-tab:not(.active), body.theme-dark .or-model-tab:not(.active), body.theme-dark .sr-model-tab:not(.active) {
       background: #1c1c24 !important;
       border: 1px solid rgba(255, 255, 255, 0.10) !important;
