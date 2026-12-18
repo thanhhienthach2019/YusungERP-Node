@@ -4753,22 +4753,31 @@
       color: #f4f4f5 !important;
     }
 
-    /* Table headers (fast, zero-overhead) */
-    body.theme-dark .mapset-table th,
-    body.theme-dark .ol-table th,
-    body.theme-dark .ob-table th,
-    body.theme-dark .or-table th,
-    body.theme-dark .sr-table th {
+    /* Table headers (fast, zero-overhead, high-contrast in Dark & Light) */
+    body.theme-dark .mapset-table thead th,
+    body.theme-dark .ol-table thead th,
+    body.theme-dark .ob-table thead th,
+    body.theme-dark .or-table thead th,
+    body.theme-dark .sr-table thead th {
       background: #18181f !important;
+      color: #e4e4e7 !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
-    body:not(.theme-dark) .mapset-table th,
-    body:not(.theme-dark) .ol-table th,
-    body:not(.theme-dark) .ob-table th,
-    body:not(.theme-dark) .or-table th,
-    body:not(.theme-dark) .sr-table th {
-      background: #f8fafc !important;
-      border-color: #e2e8f0 !important;
+    body:not(.theme-dark) .mapset-table thead th,
+    body:not(.theme-dark) .ol-table thead th,
+    body:not(.theme-dark) .ob-table thead th,
+    body:not(.theme-dark) .or-table thead th,
+    body:not(.theme-dark) .sr-table thead th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body:not(.theme-dark) .mapset-table thead th *,
+    body:not(.theme-dark) .ol-table thead th *,
+    body:not(.theme-dark) .ob-table thead th *,
+    body:not(.theme-dark) .or-table thead th *,
+    body:not(.theme-dark) .sr-table thead th * {
+      color: #0f172a !important;
     }
   </style>
 
@@ -4880,22 +4889,41 @@
       color: #f4f4f5 !important;
     }
 
-    /* Table headers */
-    body.theme-dark .cpd-table th, body.theme-dark .rmo-table th, body.theme-dark .cpdo-table th, body.theme-dark .cpdr-table th,
-    body.theme-dark .cp-plan-table th, body.theme-dark .cp-table th, body.theme-dark .cpo-table th, body.theme-dark .cpi-table th,
-    body.theme-dark .cp-info-table th, body.theme-dark .cp-bc-table th, body.theme-dark .cpr-table th,
-    body.theme-dark .pp-table th, body.theme-dark .ip-table th, body.theme-dark .pinf-table th,
-    body.theme-dark .bc-table th, body.theme-dark .tmr-table th, body.theme-dark .um-table th {
+    /* Table headers (high-contrast in Dark & Light, including sticky headers) */
+    body.theme-dark .cpd-table thead th, body.theme-dark .rmo-table thead th, body.theme-dark .cpdo-table thead th, body.theme-dark .cpdr-table thead th,
+    body.theme-dark .cp-plan-table thead th, body.theme-dark .cp-table thead th, body.theme-dark .cpo-table thead th, body.theme-dark .cpi-table thead th,
+    body.theme-dark .cp-info-table thead th, body.theme-dark .cp-bc-table thead th, body.theme-dark .cpr-table thead th,
+    body.theme-dark .pp-table thead th, body.theme-dark .ip-table thead th, body.theme-dark .pinf-table thead th,
+    body.theme-dark .bc-table thead th, body.theme-dark .tmr-table thead th, body.theme-dark .um-table thead th,
+    body.theme-dark .cpdo-table thead th[class*="cpdo-"],
+    body.theme-dark .cpd-table thead th[class*="cpd-"] {
       background: #18181f !important;
+      color: #e4e4e7 !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
-    body:not(.theme-dark) .cpd-table th, body:not(.theme-dark) .rmo-table th, body:not(.theme-dark) .cpdo-table th, body:not(.theme-dark) .cpdr-table th,
-    body:not(.theme-dark) .cp-plan-table th, body:not(.theme-dark) .cp-table th, body:not(.theme-dark) .cpo-table th, body:not(.theme-dark) .cpi-table th,
-    body:not(.theme-dark) .cp-info-table th, body:not(.theme-dark) .cp-bc-table th, body:not(.theme-dark) .cpr-table th,
-    body:not(.theme-dark) .pp-table th, body:not(.theme-dark) .ip-table th, body:not(.theme-dark) .pinf-table th,
-    body:not(.theme-dark) .bc-table th, body:not(.theme-dark) .tmr-table th, body:not(.theme-dark) .um-table th {
-      background: #f8fafc !important;
-      border-color: #e2e8f0 !important;
+    body:not(.theme-dark) .cpd-table thead th, body:not(.theme-dark) .rmo-table thead th, body:not(.theme-dark) .cpdo-table thead th, body:not(.theme-dark) .cpdr-table thead th,
+    body:not(.theme-dark) .cp-plan-table thead th, body:not(.theme-dark) .cp-table thead th, body:not(.theme-dark) .cpo-table thead th, body:not(.theme-dark) .cpi-table thead th,
+    body:not(.theme-dark) .cp-info-table thead th, body:not(.theme-dark) .cp-bc-table thead th, body:not(.theme-dark) .cpr-table thead th,
+    body:not(.theme-dark) .pp-table thead th, body:not(.theme-dark) .ip-table thead th, body:not(.theme-dark) .pinf-table thead th,
+    body:not(.theme-dark) .bc-table thead th, body:not(.theme-dark) .tmr-table thead th, body:not(.theme-dark) .um-table thead th,
+    body:not(.theme-dark) .cpdo-table thead th[class*="cpdo-"],
+    body:not(.theme-dark) .cpd-table thead th[class*="cpd-"] {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body:not(.theme-dark) .cpd-table thead th *, body:not(.theme-dark) .rmo-table thead th *, body:not(.theme-dark) .cpdo-table thead th *, body:not(.theme-dark) .cpdr-table thead th *,
+    body:not(.theme-dark) .cp-plan-table thead th *, body:not(.theme-dark) .cp-table thead th *, body:not(.theme-dark) .cpo-table thead th *, body:not(.theme-dark) .cpi-table thead th *,
+    body:not(.theme-dark) .cp-info-table thead th *, body:not(.theme-dark) .cp-bc-table thead th *, body:not(.theme-dark) .cpr-table thead th *,
+    body:not(.theme-dark) .pp-table thead th *, body:not(.theme-dark) .ip-table thead th *, body:not(.theme-dark) .pinf-table thead th *,
+    body:not(.theme-dark) .bc-table thead th *, body:not(.theme-dark) .tmr-table thead th *, body:not(.theme-dark) .um-table thead th * {
+      color: #0f172a !important;
+    }
+    body:not(.theme-dark) .cpdo-th-title-en {
+      color: #2563eb !important;
+    }
+    body.theme-dark .cpdo-th-title-en {
+      color: #93c5fd !important;
     }
   </style>
 </head>
