@@ -2272,11 +2272,9 @@ function filterCpiAdjSepDropdown(q) {
     return !q || (s.code && s.code.toLowerCase().indexOf(q) !== -1) || (s.description && s.description.toLowerCase().indexOf(q) !== -1);
   });
 
-  var html = '<div class="cpi-dropdown-item" onmousedown="selectCpiAdjSep(\'\')" style="color:#94a3b8; font-style:italic;">' +
-    '<span><i class="fa-solid fa-ban" style="margin-right:6px; font-size:11px;"></i> -- Để trống / Không có (None) --</span>' +
-  '</div>';
+  var html = '';
 
-  if (matches.length === 0 && q) {
+  if (matches.length === 0) {
     html += '<div class="cpi-dropdown-item-empty">Không tìm thấy màu ngăn trong Mapping</div>';
   } else {
     matches.forEach(function(s) {
