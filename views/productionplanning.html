@@ -2426,14 +2426,16 @@
       html += '<th style="width:36px;"><input type="checkbox" title="' + (typeof t === 'function' ? t('lbl_select_all', 'Chọn tất cả') : 'Chọn tất cả') + '" onchange="toggleSelectGroupPlannings(' + gIdx + ', this.checked)"></th>';
       html += '<th style="width:85px;" data-i18n="lbl_priority">' + (typeof t === 'function' ? t('lbl_priority', 'Ưu Tiên') : 'Ưu Tiên') + '</th>';
       html += '<th style="min-width:100px;" data-i18n="col_type_category">' + (typeof t === 'function' ? t('col_type_category', 'Loại / Phân Nhóm') : 'Loại / Phân Nhóm') + '</th>';
-      html += '<th style="min-width:140px; text-align:left;" data-i18n="col_planning_code">' + (typeof t === 'function' ? t('col_planning_code', 'Planning Code') : 'Planning Code') + '</th>';
-      html += '<th style="min-width:85px;" data-i18n="col_fixed_etd">' + (typeof t === 'function' ? t('col_fixed_etd', 'Fixed ETD') : 'Fixed ETD') + '</th>';
-      html += '<th style="min-width:100px;" data-i18n="col_customer_name">' + (typeof t === 'function' ? t('col_customer_name', 'Khách Hàng') : 'Khách Hàng') + '</th>';
-      html += '<th style="min-width:70px; background:#e2e8f0; font-weight:800;" data-i18n="col_total">' + (typeof t === 'function' ? t('col_total', 'Tổng') : 'Tổng') + '</th>';
+      html += '<th style="min-width:110px; text-align:left;" data-i18n="col_customer_name">' + (typeof t === 'function' ? t('col_customer_name', 'Khách Hàng') : 'Khách Hàng') + '</th>';
+      html += '<th style="min-width:95px; text-align:center;" data-i18n="col_model_code">' + (typeof t === 'function' ? t('col_model_code', 'Model Code') : 'Model Code') + '</th>';
+      html += '<th style="min-width:105px; text-align:center;" data-i18n="col_pantone_code">' + (typeof t === 'function' ? t('col_pantone_code', 'Pantone Code') : 'Pantone Code') + '</th>';
+      html += '<th style="min-width:85px; text-align:center;" data-i18n="col_separator">' + (typeof t === 'function' ? t('col_separator', 'Separator') : 'Separator') + '</th>';
+      html += '<th style="min-width:90px; text-align:center;" data-i18n="col_fixed_etd">' + (typeof t === 'function' ? t('col_fixed_etd', 'Fixed ETD') : 'Fixed ETD') + '</th>';
+      html += '<th style="min-width:75px; text-align:center; background:#e2e8f0; font-weight:800;" data-i18n="col_total">' + (typeof t === 'function' ? t('col_total', 'Tổng') : 'Tổng') + '</th>';
 
       sizes.forEach(function(s) {
         var mm = getIpSizeMm(s);
-        html += '<th class="pp-th-size">';
+        html += '<th class="pp-th-size" style="text-align:center;">';
         html += '<div style="font-size:12px; font-weight:700; color:#1e293b; line-height:1.1;">' + s + '</div>';
         html += '<div style="font-size:10px; color:#64748b; font-weight:500; margin-top:2px;">' + mm + '</div>';
         html += '</th>';
@@ -2472,33 +2474,33 @@
         // Tier badge REMAIN
         html += '<td><span class="pp-badge-remain">' + (typeof t === 'function' ? t('lbl_remain_planning', 'CÒN LẠI') : 'CÒN LẠI') + '</span></td>';
 
-        // Planning Code
-        var pLossInfo = ' (Order: ' + formatNumber(p.orderTotal || 0) + ' | Loss: ' + formatNumber(p.lossTotal || 0) + ' [' + (p.lossRate || 10) + '%] | Remain: ' + formatNumber(p.remainTotal || 0) + ')';
-        html += '<td style="text-align:left;">';
-        html += '<span class="pp-plan-link" title="' + escapeHtml(p.planningCode + pLossInfo) + '"><i class="fa-solid fa-barcode" style="color:#64748b; font-size:10px;"></i> ' + escapeHtml(p.planningCode) + '</span>';
-        if (isClosed) {
-          html += ' <span class="pp-stage-tag stage-cls"><i class="fa-solid fa-lock"></i> CLS</span>';
-        }
-        html += '</td>';
+        // Customer
+        html += '<td style="text-align:left;">' + escapeHtml(p.customerName || '-') + (isClosed ? ' <span class="pp-stage-tag stage-cls"><i class="fa-solid fa-lock"></i> CLS</span>' : '') + '</td>';
+
+        // Model Code
+        html += '<td style="text-align:center; font-weight:700;">' + escapeHtml(p.modelCode || grp.modelCode || '-') + '</td>';
+
+        // Pantone Code
+        html += '<td style="text-align:center; font-weight:700;">' + escapeHtml(p.pantoneCode || grp.pantoneCode || '-') + '</td>';
+
+        // Separator
+        html += '<td style="text-align:center;">' + escapeHtml(p.separator || grp.separator || '-') + '</td>';
 
         // Fixed ETD
-        html += '<td style="font-weight:600; color:#0f172a;">' + escapeHtml(p.fixedETD || '-') + '</td>';
-
-        // Customer
-        html += '<td>' + escapeHtml(p.customerName || '-') + '</td>';
+        html += '<td style="text-align:center; font-weight:600; color:#0f172a;">' + escapeHtml(p.fixedETD || '-') + '</td>';
 
         // Total REMAIN
         var remTot = p.remainTotal || 0;
         var remColor = remTot > 0 ? '#b45309' : (remTot < 0 ? '#dc2626' : '#059669');
         var remBg = remTot > 0 ? '#fffbeb' : (remTot < 0 ? '#fef2f2' : '#f0fdf4');
-        html += '<td style="font-weight:800; color:' + remColor + '; background:' + remBg + ';">' + formatNumber(remTot) + '</td>';
+        html += '<td style="text-align:center; font-weight:800; color:' + remColor + '; background:' + remBg + ';">' + formatNumber(remTot) + '</td>';
 
         // Sizes REMAIN
         sizes.forEach(function(s) {
           var remQ = (p.remainBySize && p.remainBySize[s]) || 0;
           var qColor = remQ > 0 ? '#b45309' : (remQ < 0 ? '#dc2626' : '#cbd5e1');
           var qWeight = remQ !== 0 ? '700' : 'normal';
-          html += '<td style="color:' + qColor + '; font-weight:' + qWeight + ';">' + (remQ !== 0 ? remQ : '-') + '</td>';
+          html += '<td style="text-align:center; color:' + qColor + '; font-weight:' + qWeight + ';">' + (remQ !== 0 ? remQ : '-') + '</td>';
         });
 
         // Linked Plans / Tờ Gạch (Chỉ hiển thị 1 mã kế hoạch / tờ gạch mới nhất)
@@ -2904,9 +2906,8 @@
     var sizes = ppState.standardSizes || [];
     ppState.modalPlanningQuantities = {};
 
-    // Header row: Planning code, Customer name, Model code, Pantone code, Fixed etd, Total, sizes
-    var headHtml = '<th style="text-align:left; min-width:130px;" data-i18n="col_planning_code">' + (typeof t === 'function' ? t('col_planning_code', 'Planning Code') : 'Planning Code') + '</th>';
-    headHtml += '<th style="text-align:left; min-width:90px;" data-i18n="col_customer_name">' + (typeof t === 'function' ? t('col_customer_name', 'Khách Hàng') : 'Khách Hàng') + '</th>';
+    // Header row: Customer name, Model code, Pantone code, Fixed etd, Total, sizes (hide Planning code)
+    var headHtml = '<th style="text-align:left; min-width:100px;" data-i18n="col_customer_name">' + (typeof t === 'function' ? t('col_customer_name', 'Khách Hàng') : 'Khách Hàng') + '</th>';
     headHtml += '<th style="min-width:85px; text-align:center;" data-i18n="col_model_code">' + (typeof t === 'function' ? t('col_model_code', 'Model Code') : 'Model Code') + '</th>';
     headHtml += '<th style="min-width:95px; text-align:center;" data-i18n="col_pantone_code">' + (typeof t === 'function' ? t('col_pantone_code', 'Pantone Code') : 'Pantone Code') + '</th>';
     headHtml += '<th style="min-width:80px; text-align:center;" data-i18n="col_fixed_etd">' + (typeof t === 'function' ? t('col_fixed_etd', 'Fixed ETD') : 'Fixed ETD') + '</th>';
@@ -2994,14 +2995,13 @@
         totalDemandBySize[s] = (totalDemandBySize[s] || 0) + rem;
 
         sizeCellsHtml += '<td style="padding:4px 2px; text-align:center;">';
-        sizeCellsHtml += '<input type="number" min="0" max="99999" class="pp-inp-plan-qty" data-code="' + escapeHtml(code) + '" data-size="' + s + '" value="' + (rem > 0 ? rem : '') + '" placeholder="0" oninput="onModalPlanQtyChanged(\'' + escapeHtml(code) + '\', \'' + s + '\', this.value)" style="width:60px; min-width:58px; text-align:center; padding:5px 2px; font-weight:800; font-size:12px; font-family:inherit; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px;">';
+        sizeCellsHtml += '<input type="number" min="0" max="99999" class="pp-inp-plan-qty" data-code="' + escapeHtml(code) + '" data-size="' + s + '" value="' + (rem > 0 ? rem : '') + '" placeholder="0" oninput="onModalPlanQtyChanged(\'' + escapeHtml(code) + '\', \'' + s + '\', this.value)" style="width:60px; min-width:58px; margin:0 auto; display:block; text-align:center; padding:5px 2px; font-weight:800; font-size:12px; font-family:inherit; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px;">';
         sizeCellsHtml += '</td>';
       });
 
       ppState.modalPlanningQuantities[code].total = rowTotal;
 
-      bodyHtml += '<tr>';
-      bodyHtml += '<td style="text-align:left; font-weight:700; color:#1e40af;"><i class="fa-solid fa-barcode me-1"></i> ' + escapeHtml(code) + '</td>';
+      bodyHtml += '<tr data-planning-code="' + escapeHtml(code) + '">';
       bodyHtml += '<td style="text-align:left; color:#475569;">' + escapeHtml(customer) + '</td>';
       bodyHtml += '<td style="text-align:center; font-weight:800; color:#0f172a;">' + escapeHtml(model) + '</td>';
       bodyHtml += '<td style="text-align:center; font-weight:700; color:#2563eb;">' + escapeHtml(pantone) + '</td>';
@@ -3013,7 +3013,7 @@
 
     // 1. Total Planned Qty Row
     bodyHtml += '<tr style="background:#f8fafc; font-weight:800; border-top:2px solid #cbd5e1;">';
-    bodyHtml += '<td colspan="5" style="text-align:right; padding:6px 8px; text-transform:uppercase; font-size:11px; color:#0f172a;">TỔNG CỘNG SL SẢN XUẤT (ĐÔI):</td>';
+    bodyHtml += '<td colspan="4" style="text-align:right; padding:6px 8px; text-transform:uppercase; font-size:11px; color:#0f172a;">TỔNG CỘNG SL SẢN XUẤT (ĐÔI):</td>';
     bodyHtml += '<td style="text-align:center; font-weight:900; background:#dcfce7; color:#166534; font-size:12px;" id="ppModalPlanColTotal_all">0</td>';
     sizes.forEach(function(s) {
       bodyHtml += '<td style="text-align:center; padding:4px 2px; font-size:12px; font-weight:800; color:#0f172a;" id="ppModalPlanColTotal_' + s + '">-</td>';
@@ -3022,7 +3022,7 @@
 
     // 2. Mold Allocation Input Row (Right below the quantity row in the SAME table!)
     bodyHtml += '<tr style="background:#f0f9ff; font-weight:800; border-top:2px solid #93c5fd;">';
-    bodyHtml += '<td colspan="5" style="text-align:right; padding:6px 8px; text-transform:uppercase; font-size:11px; color:#1e40af; background:#e0f2fe;">';
+    bodyHtml += '<td colspan="4" style="text-align:right; padding:6px 8px; text-transform:uppercase; font-size:11px; color:#1e40af; background:#e0f2fe;">';
     bodyHtml += '<i class="fa-solid fa-cubes-stacked me-1"></i> BỐ TRÍ KHUÔN (SỐ KHUÔN / CỠ):';
     bodyHtml += '</td>';
     bodyHtml += '<td style="text-align:center; font-weight:900; background:#bae6fd; color:#0c4a6e; font-size:12px;" id="ppModalTotalMoldsCell">0</td>';
@@ -3031,7 +3031,7 @@
       var dem = totalDemandBySize[s] || 0;
       var defMold = dem > 0 ? 1 : 0;
       bodyHtml += '<td style="padding:4px 2px; text-align:center; background:#eff6ff;">';
-      bodyHtml += '<input type="number" min="0" max="99" class="pp-inp-mold" data-size="' + s + '" value="' + (defMold > 0 ? defMold : '') + '" placeholder="0" oninput="calculateModalTotalMolds()" style="width:60px; min-width:58px; text-align:center; padding:5px 2px; font-weight:800; font-size:12px; font-family:inherit; color:#1e40af; background:#ffffff; border:1.5px solid #60a5fa; border-radius:6px;">';
+      bodyHtml += '<input type="number" min="0" max="99" class="pp-inp-mold" data-size="' + s + '" value="' + (defMold > 0 ? defMold : '') + '" placeholder="0" oninput="calculateModalTotalMolds()" style="width:60px; min-width:58px; margin:0 auto; display:block; text-align:center; padding:5px 2px; font-weight:800; font-size:12px; font-family:inherit; color:#1e40af; background:#ffffff; border:1.5px solid #60a5fa; border-radius:6px;">';
       bodyHtml += '</td>';
     });
     bodyHtml += '</tr>';
