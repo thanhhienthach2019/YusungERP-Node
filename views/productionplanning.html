@@ -1862,6 +1862,33 @@
       </div>
 
       <!-- MODAL: XEM TRƯỚC VÀ IN TỜ GẠCH SẢN XUẤT (A4 LANDSCAPE PDF) -->
+      <!-- MODAL: THÊM MÁY SẢN XUẤT MỚI -->
+      <div class="pp-modal-backdrop" id="ppAddMachineModalBackdrop" style="z-index:10050;" onclick="if(event.target===this) closeAddMachineModal()">
+        <div class="pp-modal" style="max-width:440px;">
+          <div class="pp-modal-header">
+            <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px;">
+              <i class="fa-solid fa-industry" style="color:#3b82f6;"></i>
+              <span data-i18n="pp_add_machine_modal_title">Thêm Máy Sản Xuất Mới</span>
+            </div>
+            <button type="button" class="pp-btn pp-btn-outline" style="padding:4px 8px;" onclick="closeAddMachineModal()">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="pp-modal-body" style="padding:16px 20px;">
+            <div class="pp-field-group">
+              <label class="pp-field-label" data-i18n="pp_machine_name_label">Tên Máy:</label>
+              <input type="text" id="ppNewMachineInput" class="pp-field-input" style="width:100%; padding:9px 12px; font-size:13.5px; font-weight:700;" placeholder="Ví dụ: Máy 35..." data-i18n-placeholder="pp_machine_name_placeholder" onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitAddMachineModal(); }">
+            </div>
+          </div>
+          <div class="pp-modal-footer" style="padding:12px 20px; display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="pp-btn pp-btn-outline" onclick="closeAddMachineModal()" data-i18n="btn_cancel">Hủy Bỏ</button>
+            <button type="button" class="pp-btn pp-btn-primary" onclick="submitAddMachineModal()">
+              <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">Lưu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="pp-print-modal-backdrop" id="ppPrintModalBackdrop" onclick="if(event.target===this) closePrintJobSheetModal()">
         <div class="pp-print-modal">
           <div class="pp-print-header-actions" style="padding:12px 20px; background:#1e293b; color:#ffffff; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155;">
@@ -2835,7 +2862,8 @@
       html += '<span class="pp-chip ' + (isSel ? 'selected' : '') + '" onclick="toggleMachineChip(\'' + escapeHtml(m) + '\', this)">' + escapeHtml(m) + '</span>';
     });
 
-    html += '<button type="button" class="pp-btn pp-btn-outline" style="padding:3px 8px; font-size:11px;" onclick="addCustomMachinePrompt()"><i class="fa-solid fa-plus"></i> <span data-i18n="lbl_add_custom_machine">' + (typeof t === 'function' ? t('lbl_add_custom_machine', '+ Thêm máy') : '+ Thêm máy') + '</span></button>';
+    var addMachLbl = (typeof t === 'function' ? t('lbl_add_custom_machine', 'Thêm máy...') : 'Thêm máy...').replace(/^\+\s*/, '');
+    html += '<button type="button" class="pp-btn pp-btn-outline" style="padding:3px 10px; font-size:11px;" onclick="addCustomMachinePrompt()"><i class="fa-solid fa-plus"></i> <span data-i18n="lbl_add_custom_machine">' + escapeHtml(addMachLbl) + '</span></button>';
 
     container.innerHTML = html;
   }
@@ -2851,10 +2879,29 @@
   }
 
   function addCustomMachinePrompt() {
-    var promptMsg = typeof t === 'function' ? t('lbl_enter_new_machine_name', 'Nhập tên máy mới (Ví dụ: Máy 35):') : 'Nhập tên máy mới (Ví dụ: Máy 35):';
-    var name = prompt(promptMsg);
-    if (!name || !name.trim()) return;
-    name = name.trim();
+    var bd = document.getElementById('ppAddMachineModalBackdrop');
+    var inp = document.getElementById('ppNewMachineInput');
+    if (!bd) return;
+    if (inp) inp.value = '';
+    bd.classList.add('open');
+    if (typeof applyTranslations === 'function') applyTranslations(bd);
+    setTimeout(function() { if (inp) inp.focus(); }, 60);
+  }
+
+  function closeAddMachineModal() {
+    var bd = document.getElementById('ppAddMachineModalBackdrop');
+    if (bd) bd.classList.remove('open');
+  }
+
+  function submitAddMachineModal() {
+    var inp = document.getElementById('ppNewMachineInput');
+    var name = inp ? String(inp.value || '').trim() : '';
+    if (!name) {
+      var errMsg = typeof t === 'function' ? t('lbl_enter_new_machine_name', 'Vui lòng nhập tên máy mới.') : 'Vui lòng nhập tên máy mới.';
+      if (typeof showToast === 'function') showToast(errMsg, 'warning');
+      if (inp) inp.focus();
+      return;
+    }
 
     var token = requireSession();
     if (!token) return;
@@ -2876,7 +2923,9 @@
       container.insertBefore(span, container.lastElementChild);
     }
 
-    // Lưu vĩnh viễn vào Google Sheet IP_MACHINES
+    closeAddMachineModal();
+
+    // Lưu vĩnh viễn vào Supabase / IP_MACHINES
     google.script.run
       .withSuccessHandler(function(res) {
         if (res && res.status && res.data && res.data.machines) {
@@ -3012,8 +3061,10 @@
     });
 
     // 1. Total Planned Qty Row
+    var lblTotPlan = typeof t === 'function' ? t('pp_total_planned_qty_pairs', 'TỔNG CỘNG SL SẢN XUẤT (ĐÔI):') : 'TỔNG CỘNG SL SẢN XUẤT (ĐÔI):';
+    var lblMoldAlloc = typeof t === 'function' ? t('pp_mold_allocation_row', 'BỐ TRÍ KHUÔN (SỐ KHUÔN / CỠ):') : 'BỐ TRÍ KHUÔN (SỐ KHUÔN / CỠ):';
     bodyHtml += '<tr style="background:#f8fafc; font-weight:800; border-top:2px solid #cbd5e1;">';
-    bodyHtml += '<td colspan="4" style="text-align:right; padding:6px 8px; text-transform:uppercase; font-size:11px; color:#0f172a;">TỔNG CỘNG SL SẢN XUẤT (ĐÔI):</td>';
+    bodyHtml += '<td colspan="4" style="text-align:right; padding:6px 8px; text-transform:uppercase; font-size:11px; color:#0f172a;" data-i18n="pp_total_planned_qty_pairs">' + escapeHtml(lblTotPlan) + '</td>';
     bodyHtml += '<td style="text-align:center; font-weight:900; background:#dcfce7; color:#166534; font-size:12px;" id="ppModalPlanColTotal_all">0</td>';
     sizes.forEach(function(s) {
       bodyHtml += '<td style="text-align:center; padding:4px 2px; font-size:12px; font-weight:800; color:#0f172a;" id="ppModalPlanColTotal_' + s + '">-</td>';
@@ -3023,7 +3074,7 @@
     // 2. Mold Allocation Input Row (Right below the quantity row in the SAME table!)
     bodyHtml += '<tr style="background:#f0f9ff; font-weight:800; border-top:2px solid #93c5fd;">';
     bodyHtml += '<td colspan="4" style="text-align:right; padding:6px 8px; text-transform:uppercase; font-size:11px; color:#1e40af; background:#e0f2fe;">';
-    bodyHtml += '<i class="fa-solid fa-cubes-stacked me-1"></i> BỐ TRÍ KHUÔN (SỐ KHUÔN / CỠ):';
+    bodyHtml += '<i class="fa-solid fa-cubes-stacked me-1"></i> <span data-i18n="pp_mold_allocation_row">' + escapeHtml(lblMoldAlloc) + '</span>';
     bodyHtml += '</td>';
     bodyHtml += '<td style="text-align:center; font-weight:900; background:#bae6fd; color:#0c4a6e; font-size:12px;" id="ppModalTotalMoldsCell">0</td>';
 
