@@ -6284,6 +6284,218 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-table tbody tr:hover td {
       background: #f8fafc !important;
     }
+
+    /* ======================================================================
+       RAW MATERIAL INVENTORY (.cpi-* & #cpiStockAdjustModal) - LUCIAN SYNC
+       ====================================================================== */
+    html.theme-dark body.theme-dark #mainContent .cpi-header,
+    html.theme-dark body.theme-dark #mainContent .cpi-kpi-card,
+    html.theme-dark body.theme-dark #mainContent .cpi-model-tabs-box,
+    html.theme-dark body.theme-dark #mainContent .cpi-card,
+    html.theme-dark body.theme-dark #mainContent .cpi-table-scroll,
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-modal-box {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      color: #f4f4f5 !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+    }
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-modal-box {
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-segmented-control {
+      background: #111116 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-segment-btn {
+      color: #a1a1aa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-segment-btn:hover {
+      background: #1c1c24 !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-segment-btn.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+    }
+    #mainContent .cpi-filter-bar {
+      padding: 10px 14px !important;
+      border-radius: 10px !important;
+      align-items: center !important;
+      margin-bottom: 14px !important;
+    }
+    #mainContent .cpi-filter-field label {
+      margin: 0 !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-filter-bar {
+      background: #16161d !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-card-header,
+    html.theme-dark body.theme-dark #mainContent .cpi-pagination-container,
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-modal-header,
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-modal-footer {
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-search-wrap input,
+    html.theme-dark body.theme-dark #mainContent .cpi-filter-field select,
+    html.theme-dark body.theme-dark #mainContent .cpi-pill-toggle,
+    html.theme-dark body.theme-dark #mainContent .cpi-page-btn,
+    html.theme-dark body.theme-dark #mainContent .cpi-page-size-select,
+    html.theme-dark body.theme-dark #mainContent .cpi-btn-outline,
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-input,
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-select,
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-btn-secondary,
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-modal-close {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-btn-outline:hover,
+    html.theme-dark body.theme-dark #mainContent .cpi-page-btn:hover:not(:disabled) {
+      background: #24242e !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-stock-compare-card {
+      background: #16161d !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-stock-compare-card.actual {
+      background: rgba(245, 158, 11, 0.10) !important;
+      border-color: rgba(245, 158, 11, 0.30) !important;
+    }
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-search-dropdown-menu {
+      background: #16161d !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65) !important;
+    }
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-dropdown-item {
+      color: #d4d4d8 !important;
+      border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+    }
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-dropdown-item:hover,
+    html.theme-dark body.theme-dark #cpiStockAdjustModal .cpi-dropdown-item.active {
+      background: #1c1c24 !important;
+      color: #60a5fa !important;
+    }
+
+    /* Compact Model Code Tabs */
+    #mainContent .cpi-model-tabs-box {
+      padding: 8px 12px !important;
+      min-height: auto !important;
+    }
+    #mainContent .cpi-tabs-scroll {
+      gap: 6px !important;
+      min-height: auto !important;
+      max-height: 82px !important;
+      padding: 2px !important;
+    }
+    #mainContent .cpi-model-tab {
+      height: auto !important;
+      padding: 5px 11px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      gap: 6px !important;
+      line-height: 1.25 !important;
+      transition: all 0.15s ease !important;
+    }
+    #mainContent .cpi-model-tab .badge {
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+      border-radius: 10px !important;
+      line-height: 1.2 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-model-tab {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #a1a1aa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-model-tab:hover {
+      background: #24242e !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-model-tab.active {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-model-tab .badge {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #d4d4d8 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-model-tab.active .badge {
+      background: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+
+    /* Tables (Dark) */
+    html.theme-dark body.theme-dark #mainContent .cpi-table,
+    html.theme-dark body.theme-dark #mainContent .cpi-table tbody tr,
+    html.theme-dark body.theme-dark #mainContent .cpi-table tbody td {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-table tbody tr:hover td {
+      background: #181820 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-table thead th {
+      background: #18181f !important;
+      color: #e4e4e7 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpi-table tfoot td {
+      background: #16161d !important;
+      color: #e4e4e7 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Raw Material Inventory (Light Mode Sync) */
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-kpi-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-model-tabs-box,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-card,
+    html:not(.theme-dark) body:not(.theme-dark) #cpiStockAdjustModal .cpi-modal-box {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-filter-bar {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-model-tab {
+      background: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-model-tab.active {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-table thead th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-table tbody td {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-table tbody tr:hover td {
+      background: #f8fafc !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpi-table tfoot td {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
   </style>
 </head>
 
