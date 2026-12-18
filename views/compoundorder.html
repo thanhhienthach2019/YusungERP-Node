@@ -1371,7 +1371,6 @@
           if (paneStock && paneStock.innerHTML.trim() && compoundOrderState.stock && compoundOrderState.stock.length > 0) {
             renderStockRows();
           }
-          showToast('Đã tải thành công Master Mapping từ Supabase Cloud!', 'success');
         }
         if (typeof callback === 'function') callback();
       })
@@ -1573,7 +1572,7 @@
           <div class="cpdo-control-group" id="cpdoCommonFilterStatus">
             <span style="font-size:12px; font-weight:700; color:#475569;" id="cpdoCommonFilterStatusText">
               <i class="fa-solid fa-filter" style="margin-right:4px; color:#3b82f6;"></i>
-              ${(compoundOrderState.hasSearched && (compoundOrderState.hasSearched.order || compoundOrderState.hasSearched.stock || compoundOrderState.hasSearched.requirement)) ? ('Đang xem: <b>' + escapeHtml(commonDateVal) + '</b> - <b>' + escapeHtml(commonBatchVal) + '</b>') : 'Chọn ngày & đợt rồi bấm Tìm Kiếm'}
+              ${(compoundOrderState.hasSearched && (compoundOrderState.hasSearched.order || compoundOrderState.hasSearched.stock || compoundOrderState.hasSearched.requirement)) ? ((typeof t === 'function' ? t('cpdo_lbl_viewing', 'Viewing') : 'Viewing') + ': <b>' + escapeHtml(commonDateVal) + '</b> - <b>' + escapeHtml(commonBatchVal) + '</b>') : (typeof t === 'function' ? t('cpdo_hint_select_date_batch', 'Select date & round then click Search') : 'Select date & round then click Search')}
             </span>
           </div>
         </div>
@@ -1664,8 +1663,8 @@
     if (statusText) {
       statusText.innerHTML = '<i class="fa-solid fa-filter" style="margin-right:4px; color:#3b82f6;"></i>' +
         ((compoundOrderState.hasSearched && (compoundOrderState.hasSearched.order || compoundOrderState.hasSearched.stock || compoundOrderState.hasSearched.requirement))
-          ? ('Đang xem: <b>' + escapeHtml(compoundOrderState.commonDate || '') + '</b> - <b>' + escapeHtml(val) + '</b>')
-          : 'Chọn ngày & đợt rồi bấm Tìm Kiếm');
+          ? ((typeof t === 'function' ? t('cpdo_lbl_viewing', 'Viewing') : 'Viewing') + ': <b>' + escapeHtml(compoundOrderState.commonDate || '') + '</b> - <b>' + escapeHtml(val) + '</b>')
+          : (typeof t === 'function' ? t('cpdo_hint_select_date_batch', 'Select date & round then click Search') : 'Select date & round then click Search'));
     }
 
     // Nếu đã tìm kiếm thì cập nhật hiển thị ngay theo đợt mới
@@ -1861,7 +1860,7 @@
 
     var statusText = document.getElementById('cpdoCommonFilterStatusText');
     if (statusText) {
-      statusText.innerHTML = '<i class="fa-solid fa-filter" style="margin-right:4px; color:#3b82f6;"></i>Đang xem: <b>' + escapeHtml(targetDate) + '</b> - <b>' + escapeHtml(targetBatch) + '</b>';
+      statusText.innerHTML = '<i class="fa-solid fa-filter" style="margin-right:4px; color:#3b82f6;"></i>' + (typeof t === 'function' ? t('cpdo_lbl_viewing', 'Viewing') : 'Viewing') + ': <b>' + escapeHtml(targetDate) + '</b> - <b>' + escapeHtml(targetBatch) + '</b>';
     }
 
     var searchingMsg = (typeof t === 'function' ? t('msg_searching_date_batch', 'Đang tìm kiếm dữ liệu ngày {date} ({batch})...') : 'Đang tìm kiếm dữ liệu ngày {date} ({batch})...')
@@ -1886,7 +1885,7 @@
       updateBadges();
 
       if (statusText) {
-        statusText.innerHTML = '<i class="fa-solid fa-filter" style="margin-right:4px; color:#3b82f6;"></i>Đang xem: <b>' + escapeHtml(targetDate) + '</b> - <b>' + escapeHtml(targetBatch) + '</b>';
+        statusText.innerHTML = '<i class="fa-solid fa-filter" style="margin-right:4px; color:#3b82f6;"></i>' + (typeof t === 'function' ? t('cpdo_lbl_viewing', 'Viewing') : 'Viewing') + ': <b>' + escapeHtml(targetDate) + '</b> - <b>' + escapeHtml(targetBatch) + '</b>';
       }
 
       var loadedMsg = (typeof t === 'function' ? t('msg_search_success_all', 'Đã tải dữ liệu ngày {date} ({batch}) cho tất cả các tab!') : 'Đã tải dữ liệu ngày {date} ({batch}) cho tất cả các tab!')
@@ -2213,10 +2212,10 @@
     if (statusText) {
       if (hasSearchedObj.order || hasSearchedObj.stock || hasSearchedObj.requirement) {
         statusText.innerHTML = '<i class="fa-solid fa-circle-check" style="margin-right:4px; color:#16a34a;"></i>' +
-          'Đang xem: <b>' + escapeHtml(commonDate || commonDateNorm) + '</b> - <b>' + escapeHtml(commonBatch) + '</b>';
+          (typeof t === 'function' ? t('cpdo_lbl_viewing', 'Viewing') : 'Viewing') + ': <b>' + escapeHtml(commonDate || commonDateNorm) + '</b> - <b>' + escapeHtml(commonBatch) + '</b>';
       } else {
         statusText.innerHTML = '<i class="fa-solid fa-filter" style="margin-right:4px; color:#3b82f6;"></i>' +
-          'Chọn ngày & đợt rồi bấm Tìm Kiếm';
+          (typeof t === 'function' ? t('cpdo_hint_select_date_batch', 'Select date & round then click Search') : 'Select date & round then click Search');
       }
     }
   }

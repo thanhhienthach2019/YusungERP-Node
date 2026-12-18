@@ -807,6 +807,8 @@ function getDefaultTranslationDictionary_() {
     { key: "nav_compound_bom_management", vi: "Nguyên Liệu & Định Lượng", ko: "배합 및 BOM 관리", zh: "配方与BOM管理", en: "Compound & BOM" },
     { key: "nav_compound_order", vi: "Yêu Cầu & Đặt Trộn Liệu (S/L)", ko: "원료 배합(S/L) 요청 & 발주", zh: "混炼料(S/L)申请与订购", en: "Compound Batch Order" },
     { key: "nav_compound_report", vi: "Báo Cáo Đặt Trộn Liệu", ko: "원료 배합 발주 보고서", zh: "混炼料订购报表", en: "Compound Order Report" },
+    { key: "cpdo_hint_select_date_batch", vi: "Chọn ngày & đợt rồi bấm Tìm Kiếm", ko: "날짜와 차수를 선택한 후 검색을 클릭하세요", zh: "选择日期和批次后点击搜索", en: "Select date & round then click Search" },
+    { key: "cpdo_lbl_viewing", vi: "Đang xem", ko: "조회 중", zh: "正在查看", en: "Viewing" },
     { key: "col_size_breakdown", vi: "Chi Tiết Cỡ Size", ko: "사이즈별 세부내역", zh: "尺码明细", en: "Size Breakdown" },
     { key: "col_total_kg", vi: "Tổng (kg)", ko: "총중량 (kg)", zh: "总重 (kg)", en: "Total (kg)" },
     { key: "col_total_weight_kg", vi: "Tổng Khối Lượng (kg)", ko: "총 중량 (kg)", zh: "总重量 (kg)", en: "Total Weight (kg)" },
