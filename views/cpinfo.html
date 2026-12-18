@@ -556,7 +556,7 @@
 
             <!-- Model Code Searchable Dropdown -->
             <div style="min-width:180px; max-width:230px;">
-              <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_model_code_mapping">Model Code (Mapping):</label>
+              <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_model">Model Code</label>
               <div class="cp-search-select-wrapper" id="cpInfoModelWrapper">
                 <input type="hidden" id="cpInfoModelVal" value="ALL">
                 <select id="cpInfoModelSelect" style="display:none;"><option value="ALL">Tất Cả Model</option></select>
@@ -581,7 +581,7 @@
 
             <!-- Pantone Code Searchable Dropdown -->
             <div style="min-width:190px; max-width:240px;">
-              <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_pantone_code_mapping">Pantone Code (Mapping):</label>
+              <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_pantone">Pantone Code</label>
               <div class="cp-search-select-wrapper" id="cpInfoPantoneWrapper">
                 <input type="hidden" id="cpInfoPantoneVal" value="ALL">
                 <div class="cp-search-select-trigger" id="cpInfoPantoneTrigger" tabindex="0" onclick="toggleCpInfoSearchDropdown('pantone')">
@@ -811,10 +811,7 @@
       html += `
         <div class="cp-search-select-option ${isSel ? 'selected' : ''}" data-val="${str}" onclick="selectCpInfoSearchOption('${type}', '${str}', '${str}')">
           <span>${str}</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:10px; background:#dcfce7; color:#15803d; padding:1px 5px; border-radius:4px; font-weight:700;">Mapping</span>
-            <i class="fa-solid fa-check opt-check"></i>
-          </div>
+          <i class="fa-solid fa-check opt-check"></i>
         </div>
       `;
     });
