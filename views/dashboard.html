@@ -5749,6 +5749,9 @@
     html.theme-dark body.theme-dark #mainContent .cp-model-tabs-box,
     html.theme-dark body.theme-dark #mainContent .cp-table-wrap,
     html.theme-dark body.theme-dark #mainContent .cp-modal,
+    html.theme-dark body.theme-dark #cpAddProdModal .cp-modal,
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-modal,
+    html.theme-dark body.theme-dark #cpPlanDetailModal .cp-plan-modal,
     html.theme-dark body.theme-dark #mainContent .cp-page div[style*="background:#ffffff"],
     html.theme-dark body.theme-dark #mainContent .cp-page div[style*="background: #ffffff"],
     html.theme-dark body.theme-dark #mainContent .cp-page div[style*="background:white"],
@@ -5757,6 +5760,12 @@
       border-color: rgba(255, 255, 255, 0.08) !important;
       color: #f4f4f5 !important;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+    }
+    html.theme-dark body.theme-dark #cpAddProdModal .cp-modal,
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-modal,
+    html.theme-dark body.theme-dark #cpPlanDetailModal .cp-plan-modal {
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
     }
     html.theme-dark body.theme-dark #mainContent .cp-page details[style*="background:#f8fafc"],
     html.theme-dark body.theme-dark #mainContent .cp-page details[style*="background: #f8fafc"] {
@@ -5774,24 +5783,67 @@
     html.theme-dark body.theme-dark #mainContent .cp-page div[style*="background:#e2e8f0"] {
       background: rgba(255, 255, 255, 0.10) !important;
     }
-    html.theme-dark body.theme-dark #mainContent .cp-btn-outline {
+    html.theme-dark body.theme-dark #mainContent .cp-btn-outline,
+    html.theme-dark body.theme-dark #cpAddProdModal .cp-btn-outline,
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-btn-outline,
+    html.theme-dark body.theme-dark #cpPlanDetailModal .cp-plan-btn-outline {
       background: #1c1c24 !important;
       border-color: rgba(255, 255, 255, 0.10) !important;
       color: #e4e4e7 !important;
     }
-    html.theme-dark body.theme-dark #mainContent .cp-btn-outline:hover {
+    html.theme-dark body.theme-dark #mainContent .cp-btn-outline:hover,
+    html.theme-dark body.theme-dark #cpAddProdModal .cp-btn-outline:hover,
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-btn-outline:hover,
+    html.theme-dark body.theme-dark #cpPlanDetailModal .cp-plan-btn-outline:hover {
       background: #24242e !important;
       border-color: rgba(255, 255, 255, 0.18) !important;
       color: #ffffff !important;
     }
     html.theme-dark body.theme-dark #mainContent .cp-input,
-    html.theme-dark body.theme-dark #mainContent .cp-select {
+    html.theme-dark body.theme-dark #mainContent .cp-select,
+    html.theme-dark body.theme-dark #cpAddProdModal .cp-input,
+    html.theme-dark body.theme-dark #cpAddProdModal .cp-select,
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-input,
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-select {
       background: #1c1c24 !important;
       border-color: rgba(255, 255, 255, 0.10) !important;
       color: #f4f4f5 !important;
     }
-    html.theme-dark body.theme-dark #mainContent .cp-modal-header {
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-input[readonly] {
+      background: #16161d !important;
+      color: #a1a1aa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cp-modal-header,
+    html.theme-dark body.theme-dark #cpAddProdModal .cp-modal-header,
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-modal-header,
+    html.theme-dark body.theme-dark #cpPlanDetailModal .cp-plan-modal-header {
       border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #cpAddProdModal .cp-modal-title,
+    html.theme-dark body.theme-dark #cpCreatePlanModal .cp-plan-modal-title,
+    html.theme-dark body.theme-dark #cpPlanDetailModal .cp-plan-modal-title {
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #cpAddProdModal div[style*="border-top:1px solid #e2e8f0"],
+    html.theme-dark body.theme-dark #cpCreatePlanModal div[style*="border-top:1px solid #e2e8f0"],
+    html.theme-dark body.theme-dark #cpPlanDetailModal div[style*="border-top:1px solid #e2e8f0"] {
+      border-top-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #cpAddProdModal #cpModalPantoneInfoBanner {
+      background: rgba(59, 130, 246, 0.14) !important;
+      border-color: rgba(59, 130, 246, 0.35) !important;
+      color: #93c5fd !important;
+    }
+    html.theme-dark body.theme-dark #cpAddProdModal #cpModalTotalWeight {
+      background: #16161d !important;
+      border-color: rgba(16, 185, 129, 0.38) !important;
+      color: #4ade80 !important;
+    }
+    html.theme-dark body.theme-dark #cpProdProcessingOverlay > div,
+    html.theme-dark body.theme-dark #cpPlanProcessingOverlay > div {
+      background: #111116 !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      color: #f4f4f5 !important;
     }
     html.theme-dark body.theme-dark #mainContent #cpModalPantoneInfoBanner {
       background: rgba(59, 130, 246, 0.14) !important;
