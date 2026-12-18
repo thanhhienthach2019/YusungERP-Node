@@ -1611,15 +1611,6 @@
         <div id="ppViewMatrix" style="display:flex; flex-direction:column; gap:16px;">
           <!-- Filter Toolbar & Model Tabs -->
           <div class="pp-filter-toolbar">
-            <div class="pp-model-tabs" id="ppModelTabs">
-              <!-- Generated via JS -->
-            </div>
-
-            <!-- Pantone Sub-tabs per Model -->
-            <div class="pp-pantone-subtabs" id="ppPantoneSubTabs" style="display:none;">
-              <!-- Generated via JS -->
-            </div>
-
             <div class="pp-controls-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <div class="pp-search-box">
@@ -1653,6 +1644,15 @@
                   </button>
                 </div>
               </div>
+            </div>
+
+            <div class="pp-model-tabs" id="ppModelTabs">
+              <!-- Generated via JS -->
+            </div>
+
+            <!-- Pantone Sub-tabs per Model -->
+            <div class="pp-pantone-subtabs" id="ppPantoneSubTabs" style="display:none;">
+              <!-- Generated via JS -->
             </div>
           </div>
 
@@ -1979,7 +1979,7 @@
     ppState.periodTo = periodToEl ? periodToEl.value : '';
 
     var options = {
-      modelFilter: (ppState.modelFilter && ppState.modelFilter !== 'ALL') ? ppState.modelFilter : 'NONE',
+      modelFilter: (ppState.modelFilter && ppState.modelFilter !== 'ALL') ? ppState.modelFilter : 'FIRST',
       search: '',
       periodFrom: ppState.periodFrom,
       periodTo: ppState.periodTo
@@ -2116,21 +2116,13 @@
     var actualTabs = (data.modelTabs || []).filter(function(tItem) {
       return tItem.modelCode !== 'ALL';
     });
-    if (ppState.modelFilter === 'ALL' || (ppState.modelFilter && !actualTabs.some(function(tItem) { return tItem.modelCode === ppState.modelFilter; }))) {
-      ppState.modelFilter = '';
+    if (!ppState.modelFilter || ppState.modelFilter === 'ALL' || !actualTabs.some(function(tItem) { return tItem.modelCode === ppState.modelFilter; })) {
+      ppState.modelFilter = data.activeModel || (actualTabs.length > 0 ? actualTabs[0].modelCode : '');
       ppState.pantoneFilter = 'ALL';
     }
 
     renderPlanningModelTabs(data.modelTabs || []);
-    if (!ppState.modelFilter) {
-      var gc = document.getElementById('ppGroupsContainer');
-      if (gc) {
-        var selModelMsg = typeof t === 'function' ? t('msg_select_model_to_load', 'Vui lòng chọn một Model Code ở trên để tải dữ liệu Pantone và kế hoạch.') : 'Vui lòng chọn một Model Code ở trên để tải dữ liệu Pantone và kế hoạch.';
-        gc.innerHTML = '<div style="padding:36px 20px; text-align:center; color:#94a3b8; border:1px dashed rgba(148,163,184,0.25); border-radius:12px;"><i class="fa-solid fa-hand-pointer" style="font-size:22px; color:#3b82f6; margin-bottom:8px; display:block;"></i>' + selModelMsg + '</div>';
-      }
-    } else {
-      applyPlanningClientFilter();
-    }
+    applyPlanningClientFilter();
 
     if (ppState.currentView === 'schedule') {
       populateScheduleFilterDropdowns();

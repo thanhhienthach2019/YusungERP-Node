@@ -2901,8 +2901,13 @@ function getIpPlanningScheduleData(sessionToken, options) {
     });
   });
 
+  const firstActualTab = modelTabs.find(t => t.modelCode !== "ALL");
+  const resolvedModelFilter = (modelFilter === "FIRST")
+    ? (firstActualTab ? firstActualTab.modelCode : "")
+    : modelFilter;
+
   const filteredGroups = allPantoneGroups.filter(function(group) {
-    if (modelFilter !== "ALL" && group.modelCode.toUpperCase() !== modelFilter.toUpperCase()) {
+    if (resolvedModelFilter !== "ALL" && (!resolvedModelFilter || group.modelCode.toUpperCase() !== resolvedModelFilter.toUpperCase())) {
       return false;
     }
     if (search) {
@@ -2921,6 +2926,7 @@ function getIpPlanningScheduleData(sessionToken, options) {
   return {
     status: true,
     data: {
+      activeModel: resolvedModelFilter,
       summary: {
         totalModels: modelStatsMap.size,
         totalPantones: pantoneSetGlobal.size,
@@ -2931,7 +2937,7 @@ function getIpPlanningScheduleData(sessionToken, options) {
       },
       modelTabs: modelTabs,
       pantoneGroups: filteredGroups,
-      allPantoneGroups: modelFilter === "ALL" ? allPantoneGroups : filteredGroups,
+      allPantoneGroups: resolvedModelFilter === "ALL" ? allPantoneGroups : filteredGroups,
       plansList: plansList,
       standardSizes: IP_STANDARD_SIZES,
       periodFrom: periodFrom,

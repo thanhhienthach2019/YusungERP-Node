@@ -7212,10 +7212,48 @@
       background: #16161d !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
+    #mainContent .pp-filter-toolbar {
+      padding: 10px 14px !important;
+      gap: 10px !important;
+      min-height: auto !important;
+      height: auto !important;
+    }
     html.theme-dark body.theme-dark #mainContent #ppViewMatrix .pp-controls-row {
       background: transparent !important;
       border: none !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+      border-radius: 0 !important;
+      padding: 0 0 10px 0 !important;
+      margin: 0 !important;
+      min-height: auto !important;
       box-shadow: none !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent #ppViewMatrix .pp-controls-row {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-radius: 0 !important;
+      padding: 0 0 10px 0 !important;
+      margin: 0 !important;
+      min-height: auto !important;
+      box-shadow: none !important;
+    }
+    #mainContent .pp-model-tabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+      min-height: auto !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 6px !important;
+    }
+    #mainContent .pp-pantone-subtabs {
+      min-height: auto !important;
+      height: auto !important;
+      padding: 8px 0 0 0 !important;
+      margin: 0 !important;
     }
     html.theme-dark body.theme-dark #mainContent #ppViewSchedule .pp-controls-row {
       background: #111116 !important;
