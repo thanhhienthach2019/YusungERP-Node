@@ -4559,6 +4559,130 @@
       color: #60a5fa !important;
     }
   </style>
+  <style id="lucian-design-system">
+    /* ============================================================
+       LUCIAN LABS DESIGN SYSTEM — PHASE 1 (GLOBAL TOKENS, SHELL, DASHBOARD)
+       ============================================================ */
+    :root,
+    html.theme-dark,
+    body.theme-dark {
+      --bg: #09090b;
+      --surface: #111116;
+      --surface-2: #18181f;
+      --sidebar: #0b0b0f;
+      --sidebar-2: #121218;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.52);
+      --radius: 14px;
+    }
+
+    html.theme-light,
+    body.theme-light,
+    body:not(.theme-dark) {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --sidebar: #ffffff;
+      --sidebar-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.09);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    html, body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sleek scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
+
+    /* Sidebar Lucian polish */
+    body.theme-dark .sidebar {
+      background: #0b0b0f !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+    body:not(.theme-dark) .sidebar {
+      background: #ffffff !important;
+      border-right: 1px solid #e2e8f0 !important;
+    }
+    .sidebar .nav-item,
+    .sidebar .nav a {
+      border-radius: 10px !important;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+    }
+    body.theme-dark .sidebar .nav a.active,
+    body.theme-dark .sidebar .nav-submenu a.active {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.18), rgba(59, 130, 246, 0.06)) !important;
+      box-shadow: inset 3px 0 0 #3b82f6 !important;
+      color: #ffffff !important;
+    }
+    body:not(.theme-dark) .sidebar .nav a.active,
+    body:not(.theme-dark) .sidebar .nav-submenu a.active {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.10), rgba(37, 99, 235, 0.03)) !important;
+      box-shadow: inset 3px 0 0 #2563eb !important;
+      color: #1d4ed8 !important;
+    }
+
+    /* Topbar frosted glass */
+    body.theme-dark .topbar {
+      background: rgba(9, 9, 11, 0.78) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+    body:not(.theme-dark) .topbar {
+      background: rgba(255, 255, 255, 0.84) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    /* Executive Dashboard & Cards */
+    .kpi-card,
+    .panel,
+    .chart-card,
+    .dash-card {
+      border-radius: 14px !important;
+      border: 1px solid var(--border) !important;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease !important;
+    }
+    body.theme-dark .kpi-card,
+    body.theme-dark .panel,
+    body.theme-dark .chart-card,
+    body.theme-dark .dash-card {
+      background: #111116 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px) !important;
+      border-color: rgba(59, 130, 246, 0.38) !important;
+    }
+
+    /* Global sleek focus ring for inputs & selects */
+    input:not([type="checkbox"]):not([type="radio"]):focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16) !important;
+    }
+  </style>
 </head>
 
 <body>
