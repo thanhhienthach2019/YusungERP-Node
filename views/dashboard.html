@@ -4722,12 +4722,73 @@
       border-color: rgba(59, 130, 246, 0.38) !important;
     }
 
-    /* Buttons & Tabs */
+    /* Layer 2: Nested Panels, Segmented Tracks & Filter Areas inside Cards */
+    body.theme-dark .ol-filter-panel,
+    body.theme-dark .ob-filter-panel, body.theme-dark .or-filter-panel, body.theme-dark .sr-filter-panel,
+    body.theme-dark .ob-segmented-control, body.theme-dark .or-segmented-control, body.theme-dark .sr-segmented-control,
+    body.theme-dark .ob-analytics-panel, body.theme-dark .or-analytics-panel, body.theme-dark .sr-analytics-panel {
+      background: #16161d !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body:not(.theme-dark) .ol-filter-panel,
+    body:not(.theme-dark) .ob-filter-panel, body:not(.theme-dark) .or-filter-panel, body:not(.theme-dark) .sr-filter-panel,
+    body:not(.theme-dark) .ob-segmented-control, body:not(.theme-dark) .or-segmented-control, body:not(.theme-dark) .sr-segmented-control {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+
+    /* Unified KPI Icons & Badges in Dark Mode for Order Balance, Order Report, Shipping Report */
+    body.theme-dark .ob-kpi-blue .ob-kpi-icon, body.theme-dark .or-kpi-blue .or-kpi-icon, body.theme-dark .sr-kpi-blue .sr-kpi-icon { background: rgba(59, 130, 246, 0.16) !important; color: #60a5fa !important; }
+    body.theme-dark .ob-kpi-emerald .ob-kpi-icon, body.theme-dark .or-kpi-emerald .or-kpi-icon, body.theme-dark .sr-kpi-emerald .sr-kpi-icon { background: rgba(16, 185, 129, 0.16) !important; color: #34d399 !important; }
+    body.theme-dark .ob-kpi-cyan .ob-kpi-icon, body.theme-dark .or-kpi-cyan .or-kpi-icon, body.theme-dark .sr-kpi-cyan .sr-kpi-icon { background: rgba(6, 182, 212, 0.16) !important; color: #22d3ee !important; }
+    body.theme-dark .ob-kpi-amber .ob-kpi-icon, body.theme-dark .or-kpi-amber .or-kpi-icon, body.theme-dark .sr-kpi-amber .sr-kpi-icon { background: rgba(245, 158, 11, 0.16) !important; color: #fbbf24 !important; }
+    body.theme-dark .ob-kpi-purple .ob-kpi-icon, body.theme-dark .or-kpi-purple .or-kpi-icon, body.theme-dark .sr-kpi-purple .sr-kpi-icon { background: rgba(139, 92, 246, 0.16) !important; color: #a78bfa !important; }
+    body.theme-dark .ob-kpi-rose .ob-kpi-icon { background: rgba(244, 63, 94, 0.16) !important; color: #fb7185 !important; }
+
+    body.theme-dark .ob-badge-blue, body.theme-dark .or-badge-blue, body.theme-dark .sr-badge-blue { background: rgba(37, 99, 235, 0.22) !important; color: #93c5fd !important; }
+    body.theme-dark .ob-badge-emerald, body.theme-dark .or-badge-emerald, body.theme-dark .sr-badge-emerald { background: rgba(16, 185, 129, 0.22) !important; color: #6ee7b7 !important; }
+    body.theme-dark .ob-badge-cyan, body.theme-dark .or-badge-cyan, body.theme-dark .sr-badge-cyan { background: rgba(6, 182, 212, 0.22) !important; color: #67e8f9 !important; }
+    body.theme-dark .ob-badge-amber, body.theme-dark .or-badge-amber, body.theme-dark .sr-badge-amber { background: rgba(245, 158, 11, 0.22) !important; color: #fcd34d !important; }
+    body.theme-dark .ob-badge-purple, body.theme-dark .or-badge-purple, body.theme-dark .sr-badge-purple { background: rgba(139, 92, 246, 0.22) !important; color: #c4b5fd !important; }
+
+    /* Layer 3: Buttons, Tabs & Segmented Pills */
     .mapset-btn, .ol-btn, .ob-btn, .or-btn, .sr-btn,
-    .mapset-tab, .ob-tab-btn, .or-tab-btn, .sr-tab-btn {
+    .mapset-tab, .ob-tab-btn, .or-tab-btn, .sr-tab-btn,
+    .ob-segment-btn, .or-segment-btn, .sr-segment-btn,
+    .ob-pill, .or-pill, .sr-pill,
+    .ob-page-btn, .or-page-btn, .sr-page-btn,
+    .ol-page-btn {
       border-radius: 9px !important;
       font-weight: 600 !important;
       transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+
+    body.theme-dark .ol-btn-outline, body.theme-dark .ol-btn-secondary,
+    body.theme-dark .ob-btn-outline, body.theme-dark .or-btn-outline, body.theme-dark .sr-btn-outline,
+    body.theme-dark .ob-pill:not(.active), body.theme-dark .or-pill:not(.active), body.theme-dark .sr-pill:not(.active),
+    body.theme-dark .ob-page-btn:not(.active), body.theme-dark .or-page-btn:not(.active), body.theme-dark .sr-page-btn:not(.active),
+    body.theme-dark .ol-page-btn:not(.active),
+    body.theme-dark .ob-model-tab:not(.active), body.theme-dark .or-model-tab:not(.active), body.theme-dark .sr-model-tab:not(.active) {
+      background: #1c1c24 !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      color: #e4e4e7 !important;
+    }
+    body.theme-dark .ob-model-tab:not(.active):hover, body.theme-dark .or-model-tab:not(.active):hover, body.theme-dark .sr-model-tab:not(.active):hover,
+    body.theme-dark .ob-pill:not(.active):hover, body.theme-dark .or-pill:not(.active):hover, body.theme-dark .sr-pill:not(.active):hover,
+    body.theme-dark .ob-page-btn:not(.active):hover, body.theme-dark .or-page-btn:not(.active):hover, body.theme-dark .sr-page-btn:not(.active):hover {
+      background: #24242f !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+    }
+
+    .ob-segment-btn.active, .or-segment-btn.active, .sr-segment-btn.active,
+    .ob-model-tab.active, .or-model-tab.active, .sr-model-tab.active,
+    .ob-pill.active, .or-pill.active, .sr-pill.active,
+    .ob-page-btn.active, .or-page-btn.active, .sr-page-btn.active {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+      border-color: rgba(59, 130, 246, 0.6) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.30) !important;
     }
 
     .ob-model-tab, .or-model-tab, .sr-model-tab {
@@ -4738,19 +4799,32 @@
     /* Inputs & Selects */
     .mapset-input, .mapset-select,
     .ol-select, .ol-search input,
-    .ob-input, .ob-select,
-    .or-input, .or-select,
-    .sr-input, .sr-select {
+    .ob-input, .ob-select, .ob-filter-input,
+    .or-input, .or-select, .or-filter-input,
+    .sr-input, .sr-select, .sr-filter-input {
       border-radius: 9px !important;
       border-color: var(--border) !important;
     }
     body.theme-dark .mapset-input, body.theme-dark .mapset-select,
     body.theme-dark .ol-select, body.theme-dark .ol-search input,
-    body.theme-dark .ob-input, body.theme-dark .ob-select,
-    body.theme-dark .or-input, body.theme-dark .or-select,
-    body.theme-dark .sr-input, body.theme-dark .sr-select {
-      background: #18181f !important;
+    body.theme-dark .ob-input, body.theme-dark .ob-select, body.theme-dark .ob-filter-input,
+    body.theme-dark .or-input, body.theme-dark .or-select, body.theme-dark .or-filter-input,
+    body.theme-dark .sr-input, body.theme-dark .sr-select, body.theme-dark .sr-filter-input {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
       color: #f4f4f5 !important;
+    }
+
+    /* Grids & Tables (matched to #111116 card parent in Dark & #ffffff in Light) */
+    body.theme-dark .ob-table, body.theme-dark .or-table, body.theme-dark .sr-table,
+    body.theme-dark .ob-table tbody td, body.theme-dark .or-table tbody td, body.theme-dark .sr-table tbody td {
+      background: #111116;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    body.theme-dark .ob-table tbody tr:hover td,
+    body.theme-dark .or-table tbody tr.or-main-row:hover td,
+    body.theme-dark .sr-table tbody tr.sr-main-row:hover td {
+      background: #181820 !important;
     }
 
     /* Table headers (fast, zero-overhead, high-contrast in Dark & Light) */
