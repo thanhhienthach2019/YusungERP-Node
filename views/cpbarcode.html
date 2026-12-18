@@ -801,8 +801,6 @@
       console.error('Lỗi khi mở CP Barcode:', err);
       if (typeof showToast === 'function') {
         showToast('Lỗi khi mở phân hệ Mã Vạch CP: ' + err.message, 'error');
-      } else {
-        alert('Lỗi khi mở phân hệ Mã Vạch CP: ' + err.message);
       }
     }
   }
@@ -1128,6 +1126,16 @@
     applyCpBcTranslations(main);
   }
 
+  function cpBcNotify(msg, type) {
+    if (typeof showToast === 'function') {
+      showToast(msg, type || 'warning');
+    } else if (typeof showErpToast === 'function') {
+      showErpToast(msg, type || 'warning');
+    } else {
+      console.warn('[CP Barcode]', msg);
+    }
+  }
+
   /* ============================================================
      TAB SWITCHING
      ============================================================ */
@@ -1148,9 +1156,6 @@
       if (btnReprint) btnReprint.classList.add('active');
       if (contentGen) contentGen.style.display = 'none';
       if (contentReprint) contentReprint.style.display = 'block';
-      if (!cpBcState.reprintList || cpBcState.reprintList.length === 0) {
-        searchCpBarcodeReprint();
-      }
     }
   }
 
@@ -1517,7 +1522,7 @@
     var note = (document.getElementById('cpBcFreeNoteInput') ? document.getElementById('cpBcFreeNoteInput').value : '').trim();
 
     if (!model) {
-      alert(cpBcTr('msg_enter_model_code', 'Vui lòng nhập Model Code.'));
+      cpBcNotify(cpBcTr('msg_enter_model_code', 'Vui lòng nhập Model Code.'), 'warning');
       return;
     }
 
@@ -1526,7 +1531,7 @@
     if (validBcModels.length > 0) {
       var matchedBcM = validBcModels.find(function(m) { return m.toUpperCase() === model.toUpperCase(); });
       if (!matchedBcM) {
-        alert(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+        cpBcNotify(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.', 'error');
         var mEl = document.getElementById('cpBcFreeModelInput'); if (mEl) mEl.focus();
         return;
       }
@@ -1539,7 +1544,7 @@
       if (validBcPantones.length > 0) {
         var matchedBcP = validBcPantones.find(function(p) { return p.toUpperCase() === pantone.toUpperCase(); });
         if (!matchedBcP) {
-          alert(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+          cpBcNotify(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.', 'error');
           var pEl = document.getElementById('cpBcFreePantoneInput'); if (pEl) pEl.focus();
           return;
         }
@@ -1547,7 +1552,7 @@
       }
     }
     if (kgPerBag <= 0) {
-      alert(cpBcTr('msg_enter_kg_per_bag', 'Vui lòng nhập số lượng mỗi bao (Kg/bao) > 0 kg.'));
+      cpBcNotify(cpBcTr('msg_enter_kg_per_bag', 'Vui lòng nhập số lượng mỗi bao (Kg/bao) > 0 kg.'), 'warning');
       return;
     }
     if (totalKg <= 0 && numTags > 0) {
@@ -1555,12 +1560,12 @@
       if (document.getElementById('cpBcFreeWeightKg')) document.getElementById('cpBcFreeWeightKg').value = totalKg;
     }
     if (totalKg <= 0) {
-      alert(cpBcTr('msg_enter_total_kg', 'Vui lòng nhập tổng khối lượng sản xuất > 0 kg.'));
+      cpBcNotify(cpBcTr('msg_enter_total_kg', 'Vui lòng nhập tổng khối lượng sản xuất > 0 kg.'), 'warning');
       return;
     }
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
-      alert('Không thể kết nối máy chủ Google Script.');
+      cpBcNotify('Không thể kết nối máy chủ Google Script.', 'error');
       return;
     }
 
@@ -1594,12 +1599,12 @@
             if (nInp) nInp.value = res.calcInfo.totalBags;
           }
         } else {
-          alert(cpBcTr('msg_create_tag_error', 'Lỗi tạo tem: ') + (res ? res.message : 'Không xác định'));
+          cpBcNotify(cpBcTr('msg_create_tag_error', 'Lỗi tạo tem: ') + (res ? res.message : 'Không xác định'), 'error');
         }
       })
       .withFailureHandler(function(err) {
         hideCpBcProcessing();
-        alert("Lỗi: " + err.message);
+        cpBcNotify("Lỗi: " + err.message, 'error');
       })
       .generateCpFreeBarcodeBatches(token, payload);
   }
@@ -1656,7 +1661,7 @@
   function printCpGeneratedFreeBarcodes() {
     var list = cpBcState.generatedFreeBarcodes || [];
     if (list.length === 0) {
-      alert(cpBcTr('msg_no_tags_to_print', 'Chưa có tem nào để in.'));
+      cpBcNotify(cpBcTr('msg_no_tags_to_print', 'Chưa có tem nào để in.'), 'warning');
       return;
     }
     printCpBarcodesListDirectly(list);
@@ -1681,7 +1686,7 @@
       if (bcModels.length > 0) {
         var matchedM = bcModels.find(function(m) { return m.toUpperCase() === filterModel.toUpperCase(); });
         if (!matchedM) {
-          alert(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+          cpBcNotify(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Model Code không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.', 'error');
           var mInp = document.getElementById('cpBcReprintModel'); if (mInp) mInp.focus();
           return;
         }
@@ -1693,7 +1698,7 @@
       if (bcPantones.length > 0) {
         var matchedP = bcPantones.find(function(p) { return p.toUpperCase() === filterPantone.toUpperCase(); });
         if (!matchedP) {
-          alert(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.');
+          cpBcNotify(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.') : 'Mã màu Pantone không nằm trong danh mục Mapping! Vui lòng chọn từ dropdown.', 'error');
           var pInp = document.getElementById('cpBcReprintPantone'); if (pInp) pInp.focus();
           return;
         }
@@ -1877,7 +1882,7 @@
 
   function printSelectedCpReprintTags() {
     if (cpBcState.selectedReprintIds.size === 0) {
-      alert(cpBcTr('msg_select_at_least_one_tag', 'Vui lòng tích chọn ít nhất 1 tem để in lại.'));
+      cpBcNotify(cpBcTr('msg_select_at_least_one_tag', 'Vui lòng tích chọn ít nhất 1 tem để in lại.'), 'warning');
       return;
     }
 
@@ -1887,7 +1892,7 @@
     });
 
     if (selectedList.length === 0) {
-      alert(cpBcTr('msg_no_tags_to_print', 'Chưa có tem nào để in.'));
+      cpBcNotify(cpBcTr('msg_no_tags_to_print', 'Chưa có tem nào để in.'), 'warning');
       return;
     }
 
@@ -2199,7 +2204,7 @@
 
   function onBarcodeScannedSuccess(barcodeId) {
     if (!barcodeId) return;
-    alert("Đã quét thành công mã: " + barcodeId);
+    cpBcNotify("Đã quét thành công mã: " + barcodeId, 'success');
   }
 
   /* ============================================================
