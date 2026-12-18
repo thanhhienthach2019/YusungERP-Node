@@ -213,6 +213,7 @@ function createGasContext() {
         parts.forEach((p) => { map[p.type] = p.value; });
         return String(fmt || 'yyyy-MM-dd')
           .replace(/yyyy/g, map.year)
+          .replace(/yy/g, String(map.year || '').slice(-2))
           .replace(/MM/g, map.month)
           .replace(/dd/g, map.day)
           .replace(/HH/g, map.hour === '24' ? '00' : map.hour)

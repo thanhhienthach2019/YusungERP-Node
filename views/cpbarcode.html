@@ -893,11 +893,11 @@
                 <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size">Kích Cỡ Mẻ:</label>
                 <div style="display:flex; gap:16px; margin-top:8px;">
                   <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                    <input type="radio" name="cpBcFreeBatchType" value="L" checked onchange="recalcCpBcFreeBags()">
+                    <input type="radio" name="cpBcFreeBatchType" value="L" checked onchange="onCpBcBatchTypeChange()">
                     <strong style="color:#0284c7;">SIZE L</strong>
                   </label>
                   <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                    <input type="radio" name="cpBcFreeBatchType" value="S" onchange="recalcCpBcFreeBags()">
+                    <input type="radio" name="cpBcFreeBatchType" value="S" onchange="onCpBcBatchTypeChange()">
                     <strong style="color:#7c3aed;">SIZE S</strong>
                   </label>
                 </div>
@@ -1209,18 +1209,34 @@
   /* ============================================================
      TÍNH TOÁN HAI CHIỀU: SỐ LƯỢNG CON TEM & TỔNG KHỐI LƯỢNG (KG)
      ============================================================ */
+  function onCpBcBatchTypeChange() {
+    var batchEl = document.querySelector('input[name="cpBcFreeBatchType"]:checked');
+    var batchType = batchEl ? batchEl.value : 'L';
+    var bInp = document.getElementById('cpBcFreeKgPerBag');
+    if (bInp) {
+      bInp.value = (batchType === 'S') ? 35 : 70;
+    }
+    onCpBcKgPerBagChange();
+  }
+
   function onCpBcNumTagsChange() {
     var nInp = document.getElementById('cpBcFreeNumTags');
     var bInp = document.getElementById('cpBcFreeKgPerBag');
     var wInp = document.getElementById('cpBcFreeWeightKg');
-    var num = Number(nInp ? nInp.value : 0) || 0;
+    var rawVal = nInp ? String(nInp.value || '').trim() : '';
+    var num = Number(rawVal) || 0;
     var kgPerBag = Number(bInp ? bInp.value : 0) || 0;
 
+    if (!rawVal || num <= 0) {
+      if (wInp) wInp.value = '';
+      recalcCpBcFreeBags(true);
+      return;
+    }
     if (num > 0 && kgPerBag > 0) {
       var totalKg = Math.round(num * kgPerBag * 100) / 100;
       if (wInp) wInp.value = totalKg;
     }
-    recalcCpBcFreeBags();
+    recalcCpBcFreeBags(false);
   }
 
   function onCpBcKgPerBagChange() {
@@ -1255,7 +1271,7 @@
     recalcCpBcFreeBags();
   }
 
-  function recalcCpBcFreeBags() {
+  function recalcCpBcFreeBags(skipNumFill) {
     var wInp = document.getElementById('cpBcFreeWeightKg');
     var bInp = document.getElementById('cpBcFreeKgPerBag');
     var nInp = document.getElementById('cpBcFreeNumTags');
@@ -1274,8 +1290,8 @@
     var oddKg = Math.round((totalKg - fullBags * kgPerBag) * 10) / 10;
     var totalBags = fullBags + (oddKg > 0 ? 1 : 0);
 
-    // Đồng bộ ngược lại số lượng con tem nếu chưa có
-    if (nInp && (!nInp.value || Number(nInp.value) <= 0)) {
+    // Đồng bộ ngược lại số lượng con tem nếu chưa có (trừ khi user đang xoá ô Number of Tags)
+    if (!skipNumFill && nInp && (!nInp.value || Number(nInp.value) <= 0)) {
       nInp.value = totalBags;
     }
 
@@ -1550,6 +1566,14 @@
         }
         pantone = matchedBcP;
       }
+    }
+    var nTagEl = document.getElementById('cpBcFreeNumTags');
+    var rawNumTags = nTagEl ? String(nTagEl.value || '').trim() : '';
+    var numTagsCheck = Number(rawNumTags) || 0;
+    if (!rawNumTags || numTagsCheck <= 0) {
+      cpBcNotify(cpBcTr('msg_enter_num_tags', 'Vui lòng nhập Số lượng tem (Number of Tags) > 0.'), 'warning');
+      if (nTagEl) nTagEl.focus();
+      return;
     }
     if (kgPerBag <= 0) {
       cpBcNotify(cpBcTr('msg_enter_kg_per_bag', 'Vui lòng nhập số lượng mỗi bao (Kg/bao) > 0 kg.'), 'warning');
