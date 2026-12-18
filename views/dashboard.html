@@ -4801,16 +4801,110 @@
       color: #ffffff !important;
     }
 
-    html.theme-dark .ob-segment-btn.active, html.theme-dark .or-segment-btn.active, html.theme-dark .sr-segment-btn.active,
-    .ob-segment-btn.active, .or-segment-btn.active, .sr-segment-btn.active,
-    .ob-model-tab.active, .or-model-tab.active, .sr-model-tab.active,
-    .ob-pill.active, .or-pill.active, .sr-pill.active,
-    .ob-page-btn.active, .or-page-btn.active, .sr-page-btn.active {
-      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
-      border-color: rgba(59, 130, 246, 0.6) !important;
-      color: #ffffff !important;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.30) !important;
+    /* Unified Segmented Tab Bars (Order Report Pill Style across all modules) */
+    html.theme-dark body.theme-dark .ob-segmented-control,
+    html.theme-dark body.theme-dark .or-segmented-control,
+    html.theme-dark body.theme-dark .sr-segmented-control,
+    html.theme-dark body.theme-dark .mapset-tabs,
+    html.theme-dark body.theme-dark .cpd-tabs,
+    html.theme-dark body.theme-dark .rmo-tabs,
+    html.theme-dark body.theme-dark .cpdo-tabs,
+    html.theme-dark body.theme-dark .cpdr-tabs {
+      display: inline-flex !important;
+      width: fit-content !important;
+      max-width: 100%;
+      flex-wrap: wrap;
+      gap: 4px !important;
+      padding: 4px !important;
+      border-radius: 12px !important;
+      background: #11131b !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
     }
+    html:not(.theme-dark) body:not(.theme-dark) .ob-segmented-control,
+    html:not(.theme-dark) body:not(.theme-dark) .or-segmented-control,
+    html:not(.theme-dark) body:not(.theme-dark) .sr-segmented-control,
+    html:not(.theme-dark) body:not(.theme-dark) .mapset-tabs,
+    html:not(.theme-dark) body:not(.theme-dark) .cpd-tabs,
+    html:not(.theme-dark) body:not(.theme-dark) .rmo-tabs,
+    html:not(.theme-dark) body:not(.theme-dark) .cpdo-tabs,
+    html:not(.theme-dark) body:not(.theme-dark) .cpdr-tabs {
+      display: inline-flex !important;
+      width: fit-content !important;
+      max-width: 100%;
+      flex-wrap: wrap;
+      gap: 4px !important;
+      padding: 4px !important;
+      border-radius: 12px !important;
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+
+    html.theme-dark body.theme-dark .ob-segment-btn,
+    html.theme-dark body.theme-dark .or-segment-btn,
+    html.theme-dark body.theme-dark .sr-segment-btn,
+    html.theme-dark body.theme-dark .mapset-tab,
+    html.theme-dark body.theme-dark .cpd-tab-btn,
+    html.theme-dark body.theme-dark .rmo-tab-btn,
+    html.theme-dark body.theme-dark .cpdo-tab-btn,
+    html.theme-dark body.theme-dark .cpdr-tab-btn {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 9px !important;
+      color: #a1a1aa !important;
+      box-shadow: none !important;
+      padding: 7px 14px !important;
+    }
+    html.theme-dark body.theme-dark .ob-segment-btn:hover,
+    html.theme-dark body.theme-dark .or-segment-btn:hover,
+    html.theme-dark body.theme-dark .sr-segment-btn:hover,
+    html.theme-dark body.theme-dark .mapset-tab:hover,
+    html.theme-dark body.theme-dark .cpd-tab-btn:hover,
+    html.theme-dark body.theme-dark .rmo-tab-btn:hover,
+    html.theme-dark body.theme-dark .cpdo-tab-btn:hover,
+    html.theme-dark body.theme-dark .cpdr-tab-btn:hover {
+      color: #ffffff !important;
+    }
+    html.theme-dark body.theme-dark .ob-segment-btn.active,
+    html.theme-dark body.theme-dark .or-segment-btn.active,
+    html.theme-dark body.theme-dark .sr-segment-btn.active,
+    html.theme-dark body.theme-dark .mapset-tab.active,
+    html.theme-dark body.theme-dark .cpd-tab-btn.active,
+    html.theme-dark body.theme-dark .rmo-tab-btn.active,
+    html.theme-dark body.theme-dark .cpdo-tab-btn.active,
+    html.theme-dark body.theme-dark .cpdr-tab-btn.active {
+      background: #1e2433 !important;
+      color: #60a5fa !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+
+    html:not(.theme-dark) body:not(.theme-dark) .ob-segment-btn,
+    html:not(.theme-dark) body:not(.theme-dark) .or-segment-btn,
+    html:not(.theme-dark) body:not(.theme-dark) .sr-segment-btn,
+    html:not(.theme-dark) body:not(.theme-dark) .mapset-tab,
+    html:not(.theme-dark) body:not(.theme-dark) .cpd-tab-btn,
+    html:not(.theme-dark) body:not(.theme-dark) .rmo-tab-btn,
+    html:not(.theme-dark) body:not(.theme-dark) .cpdo-tab-btn,
+    html:not(.theme-dark) body:not(.theme-dark) .cpdr-tab-btn {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 9px !important;
+      color: #64748b !important;
+      box-shadow: none !important;
+      padding: 7px 14px !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) .ob-segment-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) .or-segment-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) .sr-segment-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) .mapset-tab.active,
+    html:not(.theme-dark) body:not(.theme-dark) .cpd-tab-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) .rmo-tab-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) .cpdo-tab-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) .cpdr-tab-btn.active {
+      background: #ffffff !important;
+      color: #2563eb !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+    }
+    .cpdo-tab-btn.active::after, .cpd-tab-btn.active::after { display: none !important; }
 
     /* Unified Quick Option Toggle Pills (Hide Empty Sizes, Loss & Sample) */
     .ob-check-toggle, .or-check-toggle, .sr-check-toggle {
@@ -5099,37 +5193,38 @@
       color: #f4f4f5 !important;
     }
 
-    /* Table headers (high-contrast in Dark & Light, including sticky headers) */
-    html.theme-dark body.theme-dark .cpd-table thead th, html.theme-dark body.theme-dark .rmo-table thead th, html.theme-dark body.theme-dark .cpdo-table thead th, html.theme-dark body.theme-dark .cpdr-table thead th,
+    /* High-specificity Table Headers (including Compound Batch Order multi-row & sticky th) */
+    html.theme-dark body.theme-dark #mainContent .cpd-table thead tr th,
+    html.theme-dark body.theme-dark #mainContent .rmo-table thead tr th,
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead tr th,
+    html.theme-dark body.theme-dark #mainContent .cpdr-table thead tr th,
     body.theme-dark .cp-plan-table thead th, body.theme-dark .cp-table thead th, body.theme-dark .cpo-table thead th, body.theme-dark .cpi-table thead th,
     body.theme-dark .cp-info-table thead th, body.theme-dark .cp-bc-table thead th, body.theme-dark .cpr-table thead th,
     body.theme-dark .pp-table thead th, body.theme-dark .ip-table thead th, body.theme-dark .pinf-table thead th,
-    body.theme-dark .bc-table thead th, body.theme-dark .tmr-table thead th, body.theme-dark .um-table thead th,
-    html.theme-dark body.theme-dark .cpdo-table thead th[class*="cpdo-"],
-    html.theme-dark body.theme-dark .cpd-table thead th[class*="cpd-"] {
+    body.theme-dark .bc-table thead th, body.theme-dark .tmr-table thead th, body.theme-dark .um-table thead th {
       background: #18181f !important;
       color: #e4e4e7 !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
-    body:not(.theme-dark) .cpd-table thead th, body:not(.theme-dark) .rmo-table thead th, body:not(.theme-dark) .cpdo-table thead th, body:not(.theme-dark) .cpdr-table thead th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpd-table thead tr th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmo-table thead tr th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead tr th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead tr th,
     body:not(.theme-dark) .cp-plan-table thead th, body:not(.theme-dark) .cp-table thead th, body:not(.theme-dark) .cpo-table thead th, body:not(.theme-dark) .cpi-table thead th,
     body:not(.theme-dark) .cp-info-table thead th, body:not(.theme-dark) .cp-bc-table thead th, body:not(.theme-dark) .cpr-table thead th,
     body:not(.theme-dark) .pp-table thead th, body:not(.theme-dark) .ip-table thead th, body:not(.theme-dark) .pinf-table thead th,
-    body:not(.theme-dark) .bc-table thead th, body:not(.theme-dark) .tmr-table thead th, body:not(.theme-dark) .um-table thead th,
-    body:not(.theme-dark) .cpdo-table thead th[class*="cpdo-"],
-    body:not(.theme-dark) .cpd-table thead th[class*="cpd-"] {
+    body:not(.theme-dark) .bc-table thead th, body:not(.theme-dark) .tmr-table thead th, body:not(.theme-dark) .um-table thead th {
       background: #f1f5f9 !important;
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
     }
-    body:not(.theme-dark) .cpd-table thead th *, body:not(.theme-dark) .rmo-table thead th *, body:not(.theme-dark) .cpdo-table thead th *, body:not(.theme-dark) .cpdr-table thead th *,
-    body:not(.theme-dark) .cp-plan-table thead th *, body:not(.theme-dark) .cp-table thead th *, body:not(.theme-dark) .cpo-table thead th *, body:not(.theme-dark) .cpi-table thead th *,
-    body:not(.theme-dark) .cp-info-table thead th *, body:not(.theme-dark) .cp-bc-table thead th *, body:not(.theme-dark) .cpr-table thead th *,
-    body:not(.theme-dark) .pp-table thead th *, body:not(.theme-dark) .ip-table thead th *, body:not(.theme-dark) .pinf-table thead th *,
-    body:not(.theme-dark) .bc-table thead th *, body:not(.theme-dark) .tmr-table thead th *, body:not(.theme-dark) .um-table thead th * {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpd-table thead tr th *,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmo-table thead tr th *,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead tr th *,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead tr th * {
       color: #0f172a !important;
     }
-    body:not(.theme-dark) .cpdo-th-title-en {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-th-title-en {
       color: #2563eb !important;
     }
     body.theme-dark .cpdo-th-title-en {
