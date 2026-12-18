@@ -4717,11 +4717,11 @@
       transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    body.theme-dark .mapset-header-card, body.theme-dark .mapset-card,
-    body.theme-dark .ol-toolbar, body.theme-dark .ol-table-card, body.theme-dark .ol-info-bar,
-    body.theme-dark .ob-kpi-card, body.theme-dark .ob-filter-card, body.theme-dark .ob-table-card, body.theme-dark .ob-card, body.theme-dark .ob-toolbar, body.theme-dark .ob-chart-card, body.theme-dark .ob-model-tabs-box, body.theme-dark .ob-filter-panel, body.theme-dark .ob-table-container,
-    body.theme-dark .or-kpi-card, body.theme-dark .or-filter-card, body.theme-dark .or-table-card, body.theme-dark .or-card, body.theme-dark .or-toolbar, body.theme-dark .or-chart-card, body.theme-dark .or-model-tabs-box, body.theme-dark .or-filter-panel, body.theme-dark .or-table-container,
-    body.theme-dark .sr-kpi-card, body.theme-dark .sr-filter-card, body.theme-dark .sr-table-card, body.theme-dark .sr-card, body.theme-dark .sr-toolbar, body.theme-dark .sr-chart-card, body.theme-dark .sr-model-tabs-box, body.theme-dark .sr-filter-panel, body.theme-dark .sr-table-container {
+    html.theme-dark body.theme-dark .mapset-header-card, html.theme-dark body.theme-dark .mapset-card,
+    html.theme-dark body.theme-dark .ol-toolbar, html.theme-dark body.theme-dark .ol-table-card, html.theme-dark body.theme-dark .ol-info-bar,
+    html.theme-dark body.theme-dark .ob-kpi-card, html.theme-dark body.theme-dark .ob-filter-card, html.theme-dark body.theme-dark .ob-table-card, html.theme-dark body.theme-dark .ob-card, html.theme-dark body.theme-dark .ob-toolbar, html.theme-dark body.theme-dark .ob-chart-card, html.theme-dark body.theme-dark .ob-model-tabs-box, html.theme-dark body.theme-dark .ob-filter-panel, html.theme-dark body.theme-dark .ob-table-container,
+    html.theme-dark body.theme-dark .or-kpi-card, html.theme-dark body.theme-dark .or-filter-card, html.theme-dark body.theme-dark .or-table-card, html.theme-dark body.theme-dark .or-card, html.theme-dark body.theme-dark .or-toolbar, html.theme-dark body.theme-dark .or-chart-card, html.theme-dark body.theme-dark .or-model-tabs-box, html.theme-dark body.theme-dark .or-filter-panel, html.theme-dark body.theme-dark .or-table-container,
+    html.theme-dark body.theme-dark .sr-kpi-card, html.theme-dark body.theme-dark .sr-filter-card, html.theme-dark body.theme-dark .sr-table-card, html.theme-dark body.theme-dark .sr-card, html.theme-dark body.theme-dark .sr-toolbar, html.theme-dark body.theme-dark .sr-chart-card, html.theme-dark body.theme-dark .sr-model-tabs-box, html.theme-dark body.theme-dark .sr-filter-panel, html.theme-dark body.theme-dark .sr-table-container {
       background: #111116 !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.32) !important;
     }
@@ -4801,6 +4801,7 @@
       color: #ffffff !important;
     }
 
+    html.theme-dark .ob-segment-btn.active, html.theme-dark .or-segment-btn.active, html.theme-dark .sr-segment-btn.active,
     .ob-segment-btn.active, .or-segment-btn.active, .sr-segment-btn.active,
     .ob-model-tab.active, .or-model-tab.active, .sr-model-tab.active,
     .ob-pill.active, .or-pill.active, .sr-pill.active,
@@ -4809,6 +4810,30 @@
       border-color: rgba(59, 130, 246, 0.6) !important;
       color: #ffffff !important;
       box-shadow: 0 2px 10px rgba(37, 99, 235, 0.30) !important;
+    }
+
+    /* Unified Quick Option Toggle Pills (Hide Empty Sizes, Loss & Sample) */
+    .ob-check-toggle, .or-check-toggle, .sr-check-toggle {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    html.theme-dark .ob-check-toggle, html.theme-dark .or-check-toggle, html.theme-dark .sr-check-toggle {
+      background: #1c1c24 !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      color: #e4e4e7 !important;
+    }
+    html:not(.theme-dark) .ob-check-toggle, html:not(.theme-dark) .or-check-toggle, html:not(.theme-dark) .sr-check-toggle {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
     }
 
     .ob-model-tab, .or-model-tab, .sr-model-tab {
