@@ -863,7 +863,7 @@
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:14px;">
               <!-- Model Code Searchable -->
               <div>
-                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="lbl_model_code_mapping">Model Code (Mapping):</span> <span style="color:#ef4444;">*</span></label>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="col_model">Model Code:</span> <span style="color:#ef4444;">*</span></label>
                 <div class="cp-bc-searchable-box">
                   <input type="text" id="cpBcFreeModelInput" class="cp-bc-input" style="width:100%;" placeholder="🔍 Gõ Model Code..." data-i18n-placeholder="placeholder_type_model" autocomplete="off" onfocus="filterCpBcModelDropdown(this.value)" oninput="filterCpBcModelDropdown(this.value)">
                   <div id="cpBcModelDropdownList" class="cp-bc-searchable-dropdown" style="display:none;"></div>
@@ -872,7 +872,7 @@
 
               <!-- Pantone Code Searchable (Độc lập toàn bộ từ mapping) -->
               <div>
-                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="lbl_pantone_code_mapping">Pantone Code (Mapping):</span> <span style="color:#ef4444;">*</span></label>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;"><span data-i18n="col_pantone">Pantone Code:</span> <span style="color:#ef4444;">*</span></label>
                 <div class="cp-bc-searchable-box">
                   <input type="text" id="cpBcFreePantoneInput" class="cp-bc-input" style="width:100%;" placeholder="🔍 Gõ Pantone Code..." data-i18n-placeholder="placeholder_type_pantone" autocomplete="off" onfocus="filterCpBcPantoneDropdown(this.value)" oninput="filterCpBcPantoneDropdown(this.value)">
                   <div id="cpBcPantoneDropdownList" class="cp-bc-searchable-dropdown" style="display:none;"></div>
@@ -881,7 +881,7 @@
 
               <!-- Separator / Màu ngăn -->
               <div>
-                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_separator_col">Màu Ngăn / Separator (Cột E):</label>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_separator">Separator:</label>
                 <input type="text" id="cpBcFreeSepInput" class="cp-bc-input" style="width:100%;" placeholder="IN, OUT, -..." data-i18n-placeholder="placeholder_separator" list="cpBcFreeSepList">
                 <datalist id="cpBcFreeSepList"></datalist>
               </div>
@@ -964,8 +964,11 @@
               </div>
             </div>
 
-            <!-- Nút Tạo Tem -->
+            <!-- Nút Tạo Mới & Tạo Danh Sách Tem -->
             <div style="display:flex; justify-content:flex-end; gap:10px;">
+              <button type="button" class="cp-bc-btn cp-bc-btn-outline" onclick="resetCpBcFreeForm()">
+                <i class="fa-solid fa-file-circle-plus"></i> <span data-i18n="btn_create_new">Tạo Mới</span>
+              </button>
               <button type="button" class="cp-bc-btn cp-bc-btn-primary" onclick="generateCpFreeBarcodeBatches()">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="btn_generate_tags">Tạo Danh Sách Tem</span>
               </button>
@@ -1010,14 +1013,15 @@
               <span data-i18n="lbl_reprint_title">Tra Cứu & In Lại Tem Đã Tạo</span>
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:14px;">
-              <!-- 1. Ngày Sản Xuất (Calendar - Không cần nút All dates) -->
+            <!-- Hàng 1: Production Date, Model Code, Pantone Code, Separator -->
+            <div style="display:grid; grid-template-columns:repeat(4, minmax(180px, 1fr)); gap:14px; margin-bottom:12px;">
+              <!-- 1. Ngày Sản Xuất -->
               <div>
                 <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_search_date">Ngày Sản Xuất:</label>
                 <input type="date" id="cpBcReprintDate" class="cp-bc-input" style="width:100%;">
               </div>
 
-              <!-- 2. Model Code Searchable (Không tự động search) -->
+              <!-- 2. Model Code Searchable -->
               <div>
                 <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_model">Model Code:</label>
                 <div class="cp-bc-searchable-box">
@@ -1026,7 +1030,7 @@
                 </div>
               </div>
 
-              <!-- 3. Pantone Code Searchable (Không tự động search) -->
+              <!-- 3. Pantone Code Searchable -->
               <div>
                 <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_pantone">Pantone Code:</label>
                 <div class="cp-bc-searchable-box">
@@ -1037,10 +1041,13 @@
 
               <!-- 4. Separator -->
               <div>
-                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_separator">Màu Ngăn / Separator:</label>
+                <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="col_separator">Separator:</label>
                 <input type="text" id="cpBcReprintSeparator" class="cp-bc-input" style="width:100%;" placeholder="Lọc Separator..." data-i18n-placeholder="placeholder_separator" list="cpBcFreeSepList">
               </div>
+            </div>
 
+            <!-- Hàng 2: Batch Size, Barcode ID, Status + Search Tags -->
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:14px; align-items:end;">
               <!-- 5. Cỡ Mẻ (Size) -->
               <div>
                 <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size">Kích Cỡ Mẻ (Size):</label>
@@ -1066,12 +1073,12 @@
                   <option value="SCANNED" data-i18n="status_scanned">Đã Quét / Hoàn Thành (Scanned)</option>
                 </select>
               </div>
-            </div>
 
-            <div style="display:flex; justify-content:flex-end; gap:10px;">
-              <button type="button" class="cp-bc-btn cp-bc-btn-primary" onclick="searchCpBarcodeReprint()">
-                <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search_tags">Tìm Kiếm Tem</span>
-              </button>
+              <div>
+                <button type="button" class="cp-bc-btn cp-bc-btn-primary" style="height:38px; padding:0 18px;" onclick="searchCpBarcodeReprint()">
+                  <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search_tags">Tìm Kiếm Tem</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1209,6 +1216,21 @@
   /* ============================================================
      TÍNH TOÁN HAI CHIỀU: SỐ LƯỢNG CON TEM & TỔNG KHỐI LƯỢNG (KG)
      ============================================================ */
+  function resetCpBcFreeForm() {
+    ['cpBcFreeModelInput', 'cpBcFreePantoneInput', 'cpBcFreeSepInput', 'cpBcFreeNoteInput', 'cpBcFreeNumTags', 'cpBcFreeWeightKg'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    cpBcState.generatedFreeBarcodes = [];
+    var tbody = document.getElementById('cpBcGeneratedTableBody');
+    if (tbody) tbody.innerHTML = '';
+    var box = document.getElementById('cpBcGeneratedResultBox');
+    if (box) box.style.display = 'none';
+    recalcCpBcFreeBags(true);
+    var mEl = document.getElementById('cpBcFreeModelInput');
+    if (mEl) mEl.focus();
+  }
+
   function onCpBcBatchTypeChange() {
     var batchEl = document.querySelector('input[name="cpBcFreeBatchType"]:checked');
     var batchType = batchEl ? batchEl.value : 'L';
