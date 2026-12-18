@@ -4938,10 +4938,10 @@
        (MATERIAL MANAGEMENT, PRODUCTION, IP MOLDING, EDGE TRIMMING, USER MGMT)
        ============================================================ */
     /* Headers, Filter Bars, Cards & KPI Cards */
-    .cpd-header, .cpd-filter-bar, .cpd-card, .cpd-table-card, .cpd-kpi-card,
+    .cpd-header, .cpd-filter-bar, .cpd-card, .cpd-table-card, .cpd-table-wrapper, .cpd-kpi-card, .cpd-model-tabs-wrap,
     .rmo-header-card, .rmo-card, .rmo-filter-panel,
-    .cpdo-header, .cpdo-filter-bar, .cpdo-card, .cpdo-table-card, .cpdo-kpi-card, .cpdo-control-bar,
-    .cpdr-header, .cpdr-filter-bar, .cpdr-card, .cpdr-table-card, .cpdr-kpi-card,
+    .cpdo-header, .cpdo-filter-bar, .cpdo-card, .cpdo-table-card, .cpdo-table-container, .cpdo-kpi-card, .cpdo-control-bar,
+    .cpdr-header, .cpdr-filter-bar, .cpdr-card, .cpdr-table-card, .cpdr-table-wrap, .cpdr-kpi-card,
     .cp-plan-header, .cp-plan-filter-bar, .cp-plan-model-tabs-box, .cp-plan-table-card,
     .cp-header, .cp-filter-bar, .cp-card, .cp-table-card, .cp-kpi-card,
     .cpo-header, .cpo-filter-bar, .cpo-card, .cpo-table-card, .cpo-kpi-card,
@@ -4960,10 +4960,10 @@
       transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    body.theme-dark .cpd-header, body.theme-dark .cpd-filter-bar, body.theme-dark .cpd-card, body.theme-dark .cpd-table-card, body.theme-dark .cpd-kpi-card,
-    body.theme-dark .rmo-header-card, body.theme-dark .rmo-card,
-    body.theme-dark .cpdo-header, body.theme-dark .cpdo-filter-bar, body.theme-dark .cpdo-card, body.theme-dark .cpdo-table-card, body.theme-dark .cpdo-kpi-card, body.theme-dark .cpdo-control-bar,
-    body.theme-dark .cpdr-header, body.theme-dark .cpdr-filter-bar, body.theme-dark .cpdr-card, body.theme-dark .cpdr-table-card, body.theme-dark .cpdr-kpi-card,
+    html.theme-dark body.theme-dark .cpd-header, html.theme-dark body.theme-dark .cpd-filter-bar, html.theme-dark body.theme-dark .cpd-card, html.theme-dark body.theme-dark .cpd-table-card, html.theme-dark body.theme-dark .cpd-table-wrapper, html.theme-dark body.theme-dark .cpd-kpi-card, html.theme-dark body.theme-dark .cpd-model-tabs-wrap,
+    html.theme-dark body.theme-dark .rmo-header-card, html.theme-dark body.theme-dark .rmo-card,
+    html.theme-dark body.theme-dark .cpdo-header, html.theme-dark body.theme-dark .cpdo-filter-bar, html.theme-dark body.theme-dark .cpdo-card, html.theme-dark body.theme-dark .cpdo-table-card, html.theme-dark body.theme-dark .cpdo-table-container, html.theme-dark body.theme-dark .cpdo-kpi-card, html.theme-dark body.theme-dark .cpdo-control-bar,
+    html.theme-dark body.theme-dark .cpdr-header, html.theme-dark body.theme-dark .cpdr-filter-bar, html.theme-dark body.theme-dark .cpdr-card, html.theme-dark body.theme-dark .cpdr-table-card, html.theme-dark body.theme-dark .cpdr-table-wrap, html.theme-dark body.theme-dark .cpdr-kpi-card,
     body.theme-dark .cp-plan-header, body.theme-dark .cp-plan-filter-bar, body.theme-dark .cp-plan-model-tabs-box, body.theme-dark .cp-plan-table-card,
     body.theme-dark .cp-header, body.theme-dark .cp-filter-bar, body.theme-dark .cp-card, body.theme-dark .cp-table-card, body.theme-dark .cp-kpi-card,
     body.theme-dark .cpo-header, body.theme-dark .cpo-filter-bar, body.theme-dark .cpo-card, body.theme-dark .cpo-table-card, body.theme-dark .cpo-kpi-card,
@@ -4981,10 +4981,10 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.32) !important;
     }
 
-    body:not(.theme-dark) .cpd-header, body:not(.theme-dark) .cpd-filter-bar, body:not(.theme-dark) .cpd-card, body:not(.theme-dark) .cpd-table-card, body:not(.theme-dark) .cpd-kpi-card,
-    body:not(.theme-dark) .rmo-header-card, body:not(.theme-dark) .rmo-card,
-    body:not(.theme-dark) .cpdo-header, body:not(.theme-dark) .cpdo-filter-bar, body:not(.theme-dark) .cpdo-card, body:not(.theme-dark) .cpdo-table-card, body:not(.theme-dark) .cpdo-kpi-card, body:not(.theme-dark) .cpdo-control-bar,
-    body:not(.theme-dark) .cpdr-header, body:not(.theme-dark) .cpdr-filter-bar, body:not(.theme-dark) .cpdr-card, body:not(.theme-dark) .cpdr-table-card, body:not(.theme-dark) .cpdr-kpi-card,
+    html:not(.theme-dark) body:not(.theme-dark) .cpd-header, html:not(.theme-dark) body:not(.theme-dark) .cpd-filter-bar, html:not(.theme-dark) body:not(.theme-dark) .cpd-card, html:not(.theme-dark) body:not(.theme-dark) .cpd-table-card, html:not(.theme-dark) body:not(.theme-dark) .cpd-table-wrapper, html:not(.theme-dark) body:not(.theme-dark) .cpd-kpi-card, html:not(.theme-dark) body:not(.theme-dark) .cpd-model-tabs-wrap,
+    html:not(.theme-dark) body:not(.theme-dark) .rmo-header-card, html:not(.theme-dark) body:not(.theme-dark) .rmo-card,
+    html:not(.theme-dark) body:not(.theme-dark) .cpdo-header, html:not(.theme-dark) body:not(.theme-dark) .cpdo-filter-bar, html:not(.theme-dark) body:not(.theme-dark) .cpdo-card, html:not(.theme-dark) body:not(.theme-dark) .cpdo-table-card, html:not(.theme-dark) body:not(.theme-dark) .cpdo-table-container, html:not(.theme-dark) body:not(.theme-dark) .cpdo-kpi-card, html:not(.theme-dark) body:not(.theme-dark) .cpdo-control-bar,
+    html:not(.theme-dark) body:not(.theme-dark) .cpdr-header, html:not(.theme-dark) body:not(.theme-dark) .cpdr-filter-bar, html:not(.theme-dark) body:not(.theme-dark) .cpdr-card, html:not(.theme-dark) body:not(.theme-dark) .cpdr-table-card, html:not(.theme-dark) body:not(.theme-dark) .cpdr-table-wrap, html:not(.theme-dark) body:not(.theme-dark) .cpdr-kpi-card,
     body:not(.theme-dark) .cp-plan-header, body:not(.theme-dark) .cp-plan-filter-bar, body:not(.theme-dark) .cp-plan-model-tabs-box, body:not(.theme-dark) .cp-plan-table-card,
     body:not(.theme-dark) .cp-header, body:not(.theme-dark) .cp-filter-bar, body:not(.theme-dark) .cp-card, body:not(.theme-dark) .cp-table-card, body:not(.theme-dark) .cp-kpi-card,
     body:not(.theme-dark) .cpo-header, body:not(.theme-dark) .cpo-filter-bar, body:not(.theme-dark) .cpo-card, body:not(.theme-dark) .cpo-table-card, body:not(.theme-dark) .cpo-kpi-card,
@@ -5018,6 +5018,64 @@
       transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
+    /* Material Management Layer 2 & 3 (Panels, Tabs, Pills, Secondary Buttons, Grids) */
+    html.theme-dark body.theme-dark .rmo-filter-panel,
+    html.theme-dark body.theme-dark .cpd-tabs,
+    html.theme-dark body.theme-dark .cpdo-tabs,
+    html.theme-dark body.theme-dark .cpdr-tabs {
+      background: #16161d !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html:not(.theme-dark) .rmo-filter-panel,
+    html:not(.theme-dark) .cpd-tabs,
+    html:not(.theme-dark) .cpdo-tabs,
+    html:not(.theme-dark) .cpdr-tabs {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+
+    html.theme-dark body.theme-dark .cpd-tab-btn:not(.active),
+    html.theme-dark body.theme-dark .cpd-model-tab:not(.active),
+    html.theme-dark body.theme-dark .cpd-status-pill:not(.active),
+    html.theme-dark body.theme-dark .rmo-tab-btn:not(.active),
+    html.theme-dark body.theme-dark .rmo-btn:not(.rmo-btn-primary):not(.rmo-btn-success):not(.rmo-btn-danger),
+    html.theme-dark body.theme-dark .cpdo-tab-btn:not(.active),
+    html.theme-dark body.theme-dark .cpdr-tab-btn:not(.active),
+    html.theme-dark body.theme-dark .cpdr-btn-outline {
+      background: #1c1c24 !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      color: #e4e4e7 !important;
+    }
+
+    html.theme-dark .cpd-tab-btn.active,
+    html.theme-dark .cpd-model-tab.active,
+    html.theme-dark .rmo-tab-btn.active,
+    html.theme-dark .cpdo-tab-btn.active,
+    html.theme-dark .cpdr-tab-btn.active {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+      border-color: rgba(59, 130, 246, 0.6) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.30) !important;
+    }
+
+    html.theme-dark body.theme-dark .cpd-table,
+    html.theme-dark body.theme-dark .rmo-table,
+    html.theme-dark body.theme-dark .cpdo-table,
+    html.theme-dark body.theme-dark .cpdr-table,
+    html.theme-dark body.theme-dark .cpd-table tbody td,
+    html.theme-dark body.theme-dark .rmo-table tbody td,
+    html.theme-dark body.theme-dark .cpdo-table tbody td,
+    html.theme-dark body.theme-dark .cpdr-table tbody td {
+      background: #111116;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    html.theme-dark body.theme-dark .cpd-table tbody tr:hover td,
+    html.theme-dark body.theme-dark .rmo-table tbody tr:hover td,
+    html.theme-dark body.theme-dark .cpdo-table tbody tr:hover td,
+    html.theme-dark body.theme-dark .cpdr-table tbody tr:hover td {
+      background: #181820 !important;
+    }
+
     /* Inputs & Selects */
     .cpd-input, .cpd-select, .rmo-filter-input, .cpdo-input, .cpdo-select, .cpdr-input, .cpdr-select,
     .cp-plan-input, .cp-plan-select, .cp-input, .cp-select, .cpo-input, .cpo-select,
@@ -5027,8 +5085,8 @@
       border-radius: 9px !important;
       border-color: var(--border) !important;
     }
-    body.theme-dark .cpd-input, body.theme-dark .cpd-select, body.theme-dark .rmo-filter-input,
-    body.theme-dark .cpdo-input, body.theme-dark .cpdo-select, body.theme-dark .cpdr-input, body.theme-dark .cpdr-select,
+    html.theme-dark body.theme-dark .cpd-input, html.theme-dark body.theme-dark .cpd-select, html.theme-dark body.theme-dark .rmo-filter-input,
+    html.theme-dark body.theme-dark .cpdo-input, html.theme-dark body.theme-dark .cpdo-select, html.theme-dark body.theme-dark .cpdr-input, html.theme-dark body.theme-dark .cpdr-select,
     body.theme-dark .cp-plan-input, body.theme-dark .cp-plan-select, body.theme-dark .cp-input, body.theme-dark .cp-select,
     body.theme-dark .cpo-input, body.theme-dark .cpo-select, body.theme-dark .cpi-input, body.theme-dark .cpi-select,
     body.theme-dark .cp-info-input, body.theme-dark .cp-info-select, body.theme-dark .cp-bc-input, body.theme-dark .cp-bc-select,
@@ -5036,18 +5094,19 @@
     body.theme-dark .ip-input, body.theme-dark .ip-select, body.theme-dark .pinf-input, body.theme-dark .pinf-select,
     body.theme-dark .bc-input, body.theme-dark .bc-select, body.theme-dark .tmr-input, body.theme-dark .tmr-select,
     body.theme-dark .um-input, body.theme-dark .um-select {
-      background: #18181f !important;
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
       color: #f4f4f5 !important;
     }
 
     /* Table headers (high-contrast in Dark & Light, including sticky headers) */
-    body.theme-dark .cpd-table thead th, body.theme-dark .rmo-table thead th, body.theme-dark .cpdo-table thead th, body.theme-dark .cpdr-table thead th,
+    html.theme-dark body.theme-dark .cpd-table thead th, html.theme-dark body.theme-dark .rmo-table thead th, html.theme-dark body.theme-dark .cpdo-table thead th, html.theme-dark body.theme-dark .cpdr-table thead th,
     body.theme-dark .cp-plan-table thead th, body.theme-dark .cp-table thead th, body.theme-dark .cpo-table thead th, body.theme-dark .cpi-table thead th,
     body.theme-dark .cp-info-table thead th, body.theme-dark .cp-bc-table thead th, body.theme-dark .cpr-table thead th,
     body.theme-dark .pp-table thead th, body.theme-dark .ip-table thead th, body.theme-dark .pinf-table thead th,
     body.theme-dark .bc-table thead th, body.theme-dark .tmr-table thead th, body.theme-dark .um-table thead th,
-    body.theme-dark .cpdo-table thead th[class*="cpdo-"],
-    body.theme-dark .cpd-table thead th[class*="cpd-"] {
+    html.theme-dark body.theme-dark .cpdo-table thead th[class*="cpdo-"],
+    html.theme-dark body.theme-dark .cpd-table thead th[class*="cpd-"] {
       background: #18181f !important;
       color: #e4e4e7 !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
