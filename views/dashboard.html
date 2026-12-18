@@ -6841,6 +6841,16 @@
     }
 
     /* Tables (Dark) */
+    #mainContent .cpr-table thead {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 10 !important;
+    }
+    #mainContent .cpr-table thead th,
+    #mainContent .cpr-table thead tr:first-child th,
+    #mainContent .cpr-table thead tr:nth-child(2) th {
+      position: static !important;
+    }
     html.theme-dark body.theme-dark #mainContent .cpr-table,
     html.theme-dark body.theme-dark #mainContent .cpr-table tbody tr,
     html.theme-dark body.theme-dark #mainContent .cpr-table tbody td {
