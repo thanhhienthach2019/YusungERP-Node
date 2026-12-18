@@ -5532,13 +5532,67 @@
       color: #a1a1aa !important;
     }
 
-    /* Model Code & Pantone Code Tabs (Dark) */
+    /* Model Code & Pantone Code Tabs (Compact Order-Report Style, Dark & Light) */
+    #mainContent .cp-plan-model-tabs-box {
+      padding: 8px 12px !important;
+      min-height: auto !important;
+    }
+    #mainContent .cp-plan-tabs-scroll {
+      gap: 6px !important;
+      min-height: auto !important;
+      max-height: 82px !important;
+      padding: 2px !important;
+    }
+    #mainContent .cp-plan-model-tab {
+      height: auto !important;
+      padding: 5px 11px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      gap: 6px !important;
+      line-height: 1.25 !important;
+      transition: all 0.15s ease !important;
+    }
+    #mainContent .cp-plan-model-tab span {
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+      border-radius: 10px !important;
+      line-height: 1.2 !important;
+    }
+    #mainContent .cp-plan-pantone-tabs-wrap {
+      margin-top: 8px !important;
+      padding-top: 8px !important;
+      gap: 6px !important;
+    }
+    #mainContent .cp-plan-pantone-tabs-scroll {
+      gap: 6px !important;
+      max-height: 76px !important;
+      padding: 2px !important;
+    }
+    #mainContent .cp-plan-pantone-tab {
+      height: auto !important;
+      padding: 4px 10px !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      border-radius: 20px !important;
+      gap: 5px !important;
+      line-height: 1.25 !important;
+      transition: all 0.15s ease !important;
+    }
+    #mainContent .cp-plan-pantone-tab .cp-pt-icon {
+      font-size: 10px !important;
+    }
+    #mainContent .cp-plan-pantone-tab .cp-pt-badge {
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+      border-radius: 10px !important;
+      line-height: 1.2 !important;
+    }
+
     html.theme-dark body.theme-dark #mainContent .cp-plan-model-tab {
       background: #1c1c24 !important;
       border-color: rgba(255, 255, 255, 0.10) !important;
       color: #a1a1aa !important;
-      border-radius: 9px !important;
-      transition: all 0.16s ease !important;
     }
     html.theme-dark body.theme-dark #mainContent .cp-plan-model-tab:hover {
       background: #24242e !important;
@@ -5549,12 +5603,12 @@
       background: #2563eb !important;
       border-color: #2563eb !important;
       color: #ffffff !important;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.3) !important;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28) !important;
     }
     html.theme-dark body.theme-dark #mainContent .cp-plan-model-tab span[style*="background:#e0f2fe"],
     html.theme-dark body.theme-dark #mainContent .cp-plan-model-tab span {
-      background: rgba(59, 130, 246, 0.18) !important;
-      color: #60a5fa !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #d4d4d8 !important;
     }
     html.theme-dark body.theme-dark #mainContent .cp-plan-model-tab.active span {
       background: rgba(255, 255, 255, 0.22) !important;
@@ -5563,26 +5617,27 @@
     html.theme-dark body.theme-dark #mainContent .cp-plan-pantone-tabs-wrap {
       border-top-color: rgba(255, 255, 255, 0.07) !important;
     }
-    html.theme-dark body.theme-dark #mainContent .cp-plan-pantone-tabs-label {
-      color: #a1a1aa !important;
-    }
     html.theme-dark body.theme-dark #mainContent .cp-plan-pantone-tab {
       background: #1c1c24 !important;
       border-color: rgba(255, 255, 255, 0.10) !important;
       color: #a1a1aa !important;
-      border-radius: 9px !important;
-      transition: all 0.16s ease !important;
     }
     html.theme-dark body.theme-dark #mainContent .cp-plan-pantone-tab:hover {
       background: #24242e !important;
       border-color: rgba(255, 255, 255, 0.18) !important;
       color: #f4f4f5 !important;
     }
+    html.theme-dark body.theme-dark #mainContent .cp-plan-pantone-tab .cp-pt-icon {
+      color: #60a5fa !important;
+    }
     html.theme-dark body.theme-dark #mainContent .cp-plan-pantone-tab.active {
-      background: #d97706 !important;
-      border-color: #d97706 !important;
+      background: #3b82f6 !important;
+      border-color: #3b82f6 !important;
       color: #ffffff !important;
-      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.3) !important;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.28) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cp-plan-pantone-tab.active .cp-pt-icon {
+      color: #ffffff !important;
     }
     html.theme-dark body.theme-dark #mainContent .cp-plan-pantone-tab .cp-pt-badge {
       background: rgba(255, 255, 255, 0.08) !important;
@@ -5644,12 +5699,15 @@
       background: #ffffff !important;
       border-color: #e2e8f0 !important;
     }
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cp-plan-model-tab,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cp-plan-pantone-tab {
-      background: #f8fafc !important;
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cp-plan-model-tab {
+      background: #f1f5f9 !important;
       border-color: #e2e8f0 !important;
       color: #475569 !important;
-      border-radius: 9px !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cp-plan-pantone-tab {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .cp-plan-model-tab.active {
       background: #2563eb !important;
@@ -5657,8 +5715,8 @@
       color: #ffffff !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .cp-plan-pantone-tab.active {
-      background: #d97706 !important;
-      border-color: #d97706 !important;
+      background: #3b82f6 !important;
+      border-color: #3b82f6 !important;
       color: #ffffff !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .cp-plan-table thead th {
