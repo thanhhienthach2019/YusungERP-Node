@@ -739,7 +739,6 @@ function renderCpOutboundPage() {
       <span style="color:#94a3b8; font-size:12px; padding:6px 12px; font-style:italic;">Đang tải danh sách model...</span>
     </div>
     <div class="cpo-pantone-tabs-wrap" id="cpoPantoneTabsWrap" style="display:none;">
-      <div class="cpo-pantone-tabs-label"><i class="fa-solid fa-palette"></i> <span data-i18n="col_pantone_code">PANTONE CODE</span> :</div>
       <div class="cpo-pantone-tabs-scroll" id="cpoPantoneTabsBar"></div>
     </div>
   </div>
@@ -988,12 +987,33 @@ function loadCpOutboundData(force) {
     .getCpInventoryData(token, {});
 }
 
+function getCpOutboundBaseFilteredRecords() {
+  var q = (document.getElementById('cpoSearchInput') ? document.getElementById('cpoSearchInput').value : '').trim().toLowerCase();
+  var fromP = document.getElementById('cpoFilterFromPos') ? document.getElementById('cpoFilterFromPos').value : 'ALL';
+  var toP = document.getElementById('cpoFilterToPos') ? document.getElementById('cpoFilterToPos').value : 'ALL';
+  var dFrom = document.getElementById('cpoFilterDateFrom') ? document.getElementById('cpoFilterDateFrom').value : '';
+  var dTo = document.getElementById('cpoFilterDateTo') ? document.getElementById('cpoFilterDateTo').value : '';
+
+  return (cpOutboundState.records || []).filter(function(r) {
+    if (fromP !== 'ALL' && r.from_position !== fromP) return false;
+    if (toP !== 'ALL' && r.to_position !== toP) return false;
+    if (dFrom && r.trans_date < dFrom) return false;
+    if (dTo && r.trans_date > dTo) return false;
+    if (q) {
+      var s = (r.trans_code + ' ' + r.model_code + ' ' + r.pantone_code + ' ' + (r.separator || '') + ' ' + r.from_position + ' ' + r.to_position + ' ' + (r.receiver_name || '') + ' ' + (r.note || '')).toLowerCase();
+      if (s.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+
 function renderCpOutboundModelTabs() {
   var bar = document.getElementById('cpoModelTabsBar');
   if (!bar) return;
 
+  var baseRecords = getCpOutboundBaseFilteredRecords();
   var modelCounts = {};
-  (cpOutboundState.records || []).forEach(function(r) {
+  baseRecords.forEach(function(r) {
     if (r.model_code) {
       modelCounts[r.model_code] = (modelCounts[r.model_code] || 0) + 1;
     }
@@ -1005,7 +1025,8 @@ function renderCpOutboundModelTabs() {
   }).sort();
 
   if (modelsWithData.length === 0) {
-    bar.innerHTML = '<span style="color:#94a3b8; font-size:12px; padding:6px 12px; font-style:italic;">Không có dữ liệu phiếu xuất nào</span>';
+    var emptyTabMsg = typeof t === 'function' ? t('mapset_empty_title', 'Không có phiếu xuất kho nào phù hợp với bộ lọc.') : 'Không có phiếu xuất kho nào phù hợp với bộ lọc.';
+    bar.innerHTML = '<span style="color:#94a3b8; font-size:12px; padding:4px 10px; font-style:italic;">' + emptyTabMsg + '</span>';
     cpOutboundState.activeModelTab = '';
     renderCpOutboundPantoneTabs();
     return;
@@ -1043,8 +1064,9 @@ function renderCpOutboundPantoneTabs() {
     return;
   }
 
+  var baseRecords = getCpOutboundBaseFilteredRecords();
   var pMap = {};
-  cpOutboundState.records.forEach(function(r) {
+  baseRecords.forEach(function(r) {
     if (r.model_code === activeModel && r.pantone_code) {
       pMap[r.pantone_code] = (pMap[r.pantone_code] || 0) + 1;
     }
@@ -1079,13 +1101,13 @@ function switchCpOutboundModelTab(mCode) {
   cpOutboundState.activeModelTab = mCode || '';
   cpOutboundState.activePantoneTab = 'ALL';
   renderCpOutboundModelTabs();
-  filterAndRenderCpOutbound();
+  filterAndRenderCpOutbound(true);
 }
 
 function switchCpOutboundPantoneTab(pCode) {
   cpOutboundState.activePantoneTab = pCode || 'ALL';
   renderCpOutboundPantoneTabs();
-  filterAndRenderCpOutbound();
+  filterAndRenderCpOutbound(true);
 }
 
 function populateCpOutboundFilters() {
@@ -1129,27 +1151,16 @@ function renderCpOutboundKPIs() {
   }
 }
 
-function filterAndRenderCpOutbound() {
-  var q = (document.getElementById('cpoSearchInput') ? document.getElementById('cpoSearchInput').value : '').trim().toLowerCase();
-  var fromP = document.getElementById('cpoFilterFromPos') ? document.getElementById('cpoFilterFromPos').value : 'ALL';
-  var toP = document.getElementById('cpoFilterToPos') ? document.getElementById('cpoFilterToPos').value : 'ALL';
-  var dFrom = document.getElementById('cpoFilterDateFrom') ? document.getElementById('cpoFilterDateFrom').value : '';
-  var dTo = document.getElementById('cpoFilterDateTo') ? document.getElementById('cpoFilterDateTo').value : '';
-
+function filterAndRenderCpOutbound(skipTabRefresh) {
+  if (!skipTabRefresh) {
+    renderCpOutboundModelTabs();
+  }
   var activeModel = cpOutboundState.activeModelTab;
   var activePantone = cpOutboundState.activePantoneTab;
 
-  var rows = cpOutboundState.records.filter(function(r) {
+  var rows = getCpOutboundBaseFilteredRecords().filter(function(r) {
     if (activeModel && activeModel !== 'ALL' && r.model_code !== activeModel) return false;
     if (activePantone && activePantone !== 'ALL' && r.pantone_code !== activePantone) return false;
-    if (fromP !== 'ALL' && r.from_position !== fromP) return false;
-    if (toP !== 'ALL' && r.to_position !== toP) return false;
-    if (dFrom && r.trans_date < dFrom) return false;
-    if (dTo && r.trans_date > dTo) return false;
-    if (q) {
-      var s = (r.trans_code + ' ' + r.model_code + ' ' + r.pantone_code + ' ' + (r.separator || '') + ' ' + r.from_position + ' ' + r.to_position + ' ' + (r.receiver_name || '') + ' ' + (r.note || '')).toLowerCase();
-      if (s.indexOf(q) === -1) return false;
-    }
     return true;
   });
 

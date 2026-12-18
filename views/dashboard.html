@@ -6036,6 +6036,254 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .cp-table tbody tr:hover td {
       background: #f8fafc !important;
     }
+
+    /* ======================================================================
+       RAW MATERIAL OUTBOUND (.cpo-* & #cpoNewModal) - LUCIAN 4-LAYER SYNC
+       ====================================================================== */
+    html.theme-dark body.theme-dark #mainContent .cpo-header,
+    html.theme-dark body.theme-dark #mainContent .cpo-kpi-card,
+    html.theme-dark body.theme-dark #mainContent .cpo-model-tabs-box,
+    html.theme-dark body.theme-dark #mainContent .cpo-card,
+    html.theme-dark body.theme-dark #mainContent .cpo-table-scroll,
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-modal {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      color: #f4f4f5 !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+    }
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-modal {
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-card-header,
+    html.theme-dark body.theme-dark #mainContent .cpo-filter-bar,
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-modal-header {
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-filter-bar {
+      background: #16161d !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-search-wrap input,
+    html.theme-dark body.theme-dark #mainContent .cpo-filter-field select,
+    html.theme-dark body.theme-dark #mainContent .cpo-filter-field input,
+    html.theme-dark body.theme-dark #mainContent .cpo-input,
+    html.theme-dark body.theme-dark #mainContent .cpo-select,
+    html.theme-dark body.theme-dark #mainContent .cpo-btn-outline,
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-input,
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-select,
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-btn-outline {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-btn-outline:hover,
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-btn-outline:hover {
+      background: #24242e !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-search-dropdown-menu {
+      background: #16161d !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65) !important;
+    }
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-dropdown-item {
+      color: #d4d4d8 !important;
+      border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+    }
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-dropdown-item:hover,
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-dropdown-item.active {
+      background: #1c1c24 !important;
+      color: #60a5fa !important;
+    }
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-stock-alert {
+      background: rgba(59, 130, 246, 0.14) !important;
+      border-color: rgba(59, 130, 246, 0.35) !important;
+      color: #93c5fd !important;
+    }
+    html.theme-dark body.theme-dark #cpoNewModal .cpo-modal-title {
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #cpoNewModal div[style*="border-top"] {
+      border-top-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Compact Model Code & Pantone Code Tabs (Order-Report / Production-Progress Style) */
+    #mainContent .cpo-model-tabs-box {
+      padding: 8px 12px !important;
+      min-height: auto !important;
+    }
+    #mainContent .cpo-tabs-scroll {
+      gap: 6px !important;
+      min-height: auto !important;
+      max-height: 82px !important;
+      padding: 2px !important;
+    }
+    #mainContent .cpo-model-tab {
+      height: auto !important;
+      padding: 5px 11px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      gap: 6px !important;
+      line-height: 1.25 !important;
+      transition: all 0.15s ease !important;
+    }
+    #mainContent .cpo-model-tab .badge {
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+      border-radius: 10px !important;
+      line-height: 1.2 !important;
+    }
+    #mainContent .cpo-pantone-tabs-wrap {
+      margin-top: 8px !important;
+      padding-top: 8px !important;
+      gap: 6px !important;
+    }
+    #mainContent .cpo-pantone-tabs-scroll {
+      gap: 6px !important;
+      max-height: 76px !important;
+      padding: 2px !important;
+    }
+    #mainContent .cpo-pantone-tab {
+      height: auto !important;
+      padding: 4px 10px !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      border-radius: 20px !important;
+      gap: 5px !important;
+      line-height: 1.25 !important;
+      transition: all 0.15s ease !important;
+    }
+    #mainContent .cpo-pantone-tab .badge {
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+      border-radius: 10px !important;
+      margin-left: 2px !important;
+      line-height: 1.2 !important;
+    }
+
+    html.theme-dark body.theme-dark #mainContent .cpo-model-tab {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #a1a1aa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-model-tab:hover {
+      background: #24242e !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-model-tab.active {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-model-tab .badge {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #d4d4d8 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-model-tab.active .badge {
+      background: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-pantone-tabs-wrap {
+      border-top-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-pantone-tab {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #a1a1aa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-pantone-tab:hover {
+      background: #24242e !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-pantone-tab i {
+      color: #60a5fa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-pantone-tab.active {
+      background: #3b82f6 !important;
+      border-color: #3b82f6 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.28) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-pantone-tab.active i {
+      color: #ffffff !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-pantone-tab .badge {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #d4d4d8 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-pantone-tab.active .badge {
+      background: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+
+    /* Tables (Dark) */
+    html.theme-dark body.theme-dark #mainContent .cpo-table,
+    html.theme-dark body.theme-dark #mainContent .cpo-table tbody tr,
+    html.theme-dark body.theme-dark #mainContent .cpo-table tbody td {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-table tbody tr:hover td {
+      background: #181820 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpo-table thead th {
+      background: #18181f !important;
+      color: #e4e4e7 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Raw Material Outbound (Light Mode Sync) */
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-kpi-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-model-tabs-box,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-card,
+    html:not(.theme-dark) body:not(.theme-dark) #cpoNewModal .cpo-modal {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-filter-bar {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-model-tab {
+      background: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-pantone-tab {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-model-tab.active {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-pantone-tab.active {
+      background: #3b82f6 !important;
+      border-color: #3b82f6 !important;
+      color: #ffffff !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-table thead th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-table tbody td {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpo-table tbody tr:hover td {
+      background: #f8fafc !important;
+    }
   </style>
 </head>
 
