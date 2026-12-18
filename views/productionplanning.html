@@ -1609,35 +1609,6 @@
 
         <!-- 3. VIEW 1: MATRIX & SCHEDULING -->
         <div id="ppViewMatrix" style="display:flex; flex-direction:column; gap:16px;">
-          <!-- KPI Summary Cards -->
-          <div class="pp-kpi-grid">
-            <div class="pp-kpi-card pp-kpi-blue">
-              <div class="pp-kpi-label" data-i18n="lbl_total_models">Tổng Model</div>
-              <div class="pp-kpi-value" id="ppKpiModels">0</div>
-              <div class="pp-kpi-sub" data-i18n="lbl_total_models_sub">Model đang hoạt động</div>
-            </div>
-            <div class="pp-kpi-card pp-kpi-purple">
-              <div class="pp-kpi-label" data-i18n="lbl_pantone_group">Nhóm Pantone</div>
-              <div class="pp-kpi-value" id="ppKpiPantones">0</div>
-              <div class="pp-kpi-sub" data-i18n="lbl_pantone_group_sub">Theo màu sắc & mã vải</div>
-            </div>
-            <div class="pp-kpi-card pp-kpi-amber">
-              <div class="pp-kpi-label" data-i18n="lbl_total_plannings">Tổng Planning Code</div>
-              <div class="pp-kpi-value" id="ppKpiPlannings">0</div>
-              <div class="pp-kpi-sub" data-i18n="lbl_total_plannings_sub">Mã kế hoạch chi tiết</div>
-            </div>
-            <div class="pp-kpi-card pp-kpi-green">
-              <div class="pp-kpi-label" data-i18n="lbl_total_order_qty">Tổng Đặt Hàng (Order)</div>
-              <div class="pp-kpi-value" id="ppKpiOrderQty">0</div>
-              <div class="pp-kpi-sub" data-i18n="lbl_total_order_qty_sub">Số lượng theo đơn</div>
-            </div>
-            <div class="pp-kpi-card pp-kpi-teal">
-              <div class="pp-kpi-label" data-i18n="lbl_total_remain_demand">Nhu Cầu Cần Làm (Remain)</div>
-              <div class="pp-kpi-value" id="ppKpiRemainDemand">0</div>
-              <div class="pp-kpi-sub" data-i18n="lbl_total_remain_demand_sub">Tổng còn lại cần sản xuất</div>
-            </div>
-          </div>
-
           <!-- Filter Toolbar & Model Tabs -->
           <div class="pp-filter-toolbar">
             <div class="pp-model-tabs" id="ppModelTabs">
@@ -2008,7 +1979,7 @@
     ppState.periodTo = periodToEl ? periodToEl.value : '';
 
     var options = {
-      modelFilter: 'ALL', // Luôn lấy toàn bộ để client filter cực nhanh và không bao giờ mất thông tin planning giữa các tab
+      modelFilter: (ppState.modelFilter && ppState.modelFilter !== 'ALL') ? ppState.modelFilter : 'NONE',
       search: '',
       periodFrom: ppState.periodFrom,
       periodTo: ppState.periodTo
@@ -2145,13 +2116,21 @@
     var actualTabs = (data.modelTabs || []).filter(function(tItem) {
       return tItem.modelCode !== 'ALL';
     });
-    if (!ppState.modelFilter || ppState.modelFilter === 'ALL' || !actualTabs.some(function(tItem) { return tItem.modelCode === ppState.modelFilter; })) {
-      ppState.modelFilter = actualTabs.length > 0 ? actualTabs[0].modelCode : '';
+    if (ppState.modelFilter === 'ALL' || (ppState.modelFilter && !actualTabs.some(function(tItem) { return tItem.modelCode === ppState.modelFilter; }))) {
+      ppState.modelFilter = '';
       ppState.pantoneFilter = 'ALL';
     }
 
     renderPlanningModelTabs(data.modelTabs || []);
-    applyPlanningClientFilter();
+    if (!ppState.modelFilter) {
+      var gc = document.getElementById('ppGroupsContainer');
+      if (gc) {
+        var selModelMsg = typeof t === 'function' ? t('msg_select_model_to_load', 'Vui lòng chọn một Model Code ở trên để tải dữ liệu Pantone và kế hoạch.') : 'Vui lòng chọn một Model Code ở trên để tải dữ liệu Pantone và kế hoạch.';
+        gc.innerHTML = '<div style="padding:36px 20px; text-align:center; color:#94a3b8; border:1px dashed rgba(148,163,184,0.25); border-radius:12px;"><i class="fa-solid fa-hand-pointer" style="font-size:22px; color:#3b82f6; margin-bottom:8px; display:block;"></i>' + selModelMsg + '</div>';
+      }
+    } else {
+      applyPlanningClientFilter();
+    }
 
     if (ppState.currentView === 'schedule') {
       populateScheduleFilterDropdowns();
@@ -2231,7 +2210,7 @@
     ppState.modelFilter = modelCode;
     ppState.pantoneFilter = 'ALL'; // Reset lọc Pantone khi chuyển Model
     renderPlanningModelTabs(ppState.data ? (ppState.data.modelTabs || []) : []);
-    applyPlanningClientFilter();
+    loadProductionPlanningData();
   }
 
   /* Cập nhật và render sub-tabs Pantone bên dưới Model Code - Hiển thị 2 dòng cân đối */

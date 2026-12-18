@@ -2931,7 +2931,7 @@ function getIpPlanningScheduleData(sessionToken, options) {
       },
       modelTabs: modelTabs,
       pantoneGroups: filteredGroups,
-      allPantoneGroups: allPantoneGroups,
+      allPantoneGroups: modelFilter === "ALL" ? allPantoneGroups : filteredGroups,
       plansList: plansList,
       standardSizes: IP_STANDARD_SIZES,
       periodFrom: periodFrom,

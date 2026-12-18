@@ -7212,6 +7212,21 @@
       background: #16161d !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
+    html.theme-dark body.theme-dark #mainContent #ppViewMatrix .pp-controls-row {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    html.theme-dark body.theme-dark #mainContent #ppViewSchedule .pp-controls-row {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .pp-period-box {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #e4e4e7 !important;
+    }
     html.theme-dark body.theme-dark #mainContent .pp-subnav-tabs {
       border-bottom-color: rgba(255, 255, 255, 0.08) !important;
     }
@@ -7247,6 +7262,9 @@
 
     /* Compact Model Code & Pantone Code Tabs */
     #mainContent .pp-model-tabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
       gap: 6px !important;
     }
     #mainContent .pp-model-tab {
