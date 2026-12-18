@@ -766,7 +766,6 @@
 
     renderCpReportPage();
     loadCpReportMappingData();
-    loadCpReportData();
   }
   window.openCpReport = openCpReport;
   window.openCpReportDirect = openCpReport;
@@ -800,102 +799,6 @@
             </button>
             <button type="button" class="cpr-btn cpr-btn-outline" onclick="loadCpReportData()">
               <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm mới</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Filter Bar -->
-        <div class="cpr-filter-bar">
-          <!-- Ngày Sản Xuất (Production Date From & To) -->
-          <div class="cpr-filter-item">
-            <label class="cpr-filter-label" data-i18n="lbl_from_date">Từ Ngày:</label>
-            <input type="date" id="cprStartDate" class="cpr-input" value="">
-          </div>
-
-          <div class="cpr-filter-item">
-            <label class="cpr-filter-label" data-i18n="lbl_end_date">Đến Ngày:</label>
-            <input type="date" id="cprEndDate" class="cpr-input" value="">
-          </div>
-
-          <!-- Fixed ETD From & To -->
-          <div class="cpr-filter-item">
-            <label class="cpr-filter-label" data-i18n="lbl_fixed_etd_from">Fixed ETD Từ:</label>
-            <input type="date" id="cprFixedEtdFrom" class="cpr-input" value="">
-          </div>
-
-          <div class="cpr-filter-item">
-            <label class="cpr-filter-label" data-i18n="lbl_fixed_etd_to">Fixed ETD Đến:</label>
-            <input type="date" id="cprFixedEtdTo" class="cpr-input" value="">
-          </div>
-
-          <!-- Model Searchable Dropdown -->
-          <div class="cpr-filter-item" style="min-width:180px; max-width:230px;">
-            <label class="cpr-filter-label" data-i18n="lbl_model_code_mapping">Model Code (Mapping):</label>
-            <div class="cpr-search-select-wrapper" id="cprModelWrapper">
-              <input type="hidden" id="cprModelVal" value="ALL">
-              <div class="cpr-search-select-trigger" id="cprModelTrigger" tabindex="0" onclick="toggleCpReportSearchDropdown('model')">
-                <span class="cpr-search-select-text is-placeholder" id="cprModelSelectText" data-i18n="lbl_all_models">-- Tất Cả Model --</span>
-                <div class="cpr-search-select-actions">
-                  <span class="cpr-search-select-clear" id="cprModelClearBtn" title="Bỏ chọn" onclick="clearCpReportSearchDropdown(event, 'model')" style="display:none;">
-                    <i class="fa-solid fa-xmark"></i>
-                  </span>
-                  <i class="fa-solid fa-chevron-down cpr-search-select-arrow" id="cprModelArrow"></i>
-                </div>
-              </div>
-              <div class="cpr-search-select-dropdown" id="cprModelDropdownMenu" style="display:none;">
-                <div class="cpr-search-select-input-box">
-                  <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8; font-size:12px;"></i>
-                  <input type="text" id="cprModelSearchInput" class="cpr-search-select-input" placeholder="🔍 Tìm Model..." data-i18n-placeholder="placeholder_search_model" autocomplete="off" oninput="filterCpReportSearchDropdownOptions('model', this.value)">
-                </div>
-                <div class="cpr-search-select-list" id="cprModelOptionsList"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Pantone Searchable Dropdown -->
-          <div class="cpr-filter-item" style="min-width:180px; max-width:230px;">
-            <label class="cpr-filter-label" data-i18n="lbl_pantone_code_mapping">Pantone Code (Mapping):</label>
-            <div class="cpr-search-select-wrapper" id="cprPantoneWrapper">
-              <input type="hidden" id="cprPantoneVal" value="ALL">
-              <div class="cpr-search-select-trigger" id="cprPantoneTrigger" tabindex="0" onclick="toggleCpReportSearchDropdown('pantone')">
-                <span class="cpr-search-select-text is-placeholder" id="cprPantoneSelectText" data-i18n="lbl_all_pantones">-- Tất Cả Pantone --</span>
-                <div class="cpr-search-select-actions">
-                  <span class="cpr-search-select-clear" id="cprPantoneClearBtn" title="Bỏ chọn" onclick="clearCpReportSearchDropdown(event, 'pantone')" style="display:none;">
-                    <i class="fa-solid fa-xmark"></i>
-                  </span>
-                  <i class="fa-solid fa-chevron-down cpr-search-select-arrow" id="cprPantoneArrow"></i>
-                </div>
-              </div>
-              <div class="cpr-search-select-dropdown" id="cprPantoneDropdownMenu" style="display:none;">
-                <div class="cpr-search-select-input-box">
-                  <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8; font-size:12px;"></i>
-                  <input type="text" id="cprPantoneSearchInput" class="cpr-search-select-input" placeholder="🔍 Tìm Pantone..." data-i18n-placeholder="placeholder_search_pantone" autocomplete="off" oninput="filterCpReportSearchDropdownOptions('pantone', this.value)">
-                </div>
-                <div class="cpr-search-select-list" id="cprPantoneOptionsList"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="cpr-filter-item">
-            <label class="cpr-filter-label" data-i18n="lbl_work_shift">Ca Làm Việc:</label>
-            <select id="cprShiftSelect" class="cpr-select">
-              <option value="ALL" data-i18n="opt_all_shifts">Tất Cả Ca</option>
-              <option value="Shift A" data-i18n="opt_shift_a">Shift A</option>
-              <option value="Shift B" data-i18n="opt_shift_b">Shift B</option>
-            </select>
-          </div>
-
-          <div class="cpr-filter-item" style="flex:1; min-width:140px;">
-            <label class="cpr-filter-label" data-i18n="lbl_quick_search">Tìm kiếm nhanh:</label>
-            <input type="text" id="cprSearchInput" class="cpr-input" placeholder="Lọc bảng..." data-i18n-placeholder="placeholder_filter_table" onkeyup="filterCpReportTablesLocally()">
-          </div>
-
-          <div style="display:flex; gap:8px; align-items:flex-end;">
-            <button type="button" class="cpr-btn cpr-btn-primary" onclick="loadCpReportData()" style="height:38px;">
-              <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_view_report">Xem Báo Cáo</span>
-            </button>
-            <button type="button" class="cpr-btn cpr-btn-outline" onclick="clearCpReportFilters()" style="height:38px;" title="Xóa bộ lọc về mặc định">
-              <i class="fa-solid fa-filter-circle-xmark"></i> <span data-i18n="btn_clear_filter">Xóa Lọc</span>
             </button>
           </div>
         </div>
@@ -943,6 +846,106 @@
             <div class="cpr-kpi-value" id="kpiRemainKg" style="color:#d97706;">-</div>
             <div class="cpr-kpi-sub" id="kpiProgressSub">
               <span><span data-i18n="lbl_completion_progress">Tiến độ hoàn thành:</span> 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar (2 Balanced Rows) -->
+        <div class="cpr-filter-bar" style="flex-direction:column; align-items:stretch; gap:12px;">
+          <!-- Row 1: Date Ranges -->
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(170px, 1fr)); gap:14px; width:100%;">
+            <div class="cpr-filter-item">
+              <label class="cpr-filter-label" data-i18n="lbl_from_date">Từ Ngày:</label>
+              <input type="date" id="cprStartDate" class="cpr-input" style="width:100%;" value="">
+            </div>
+
+            <div class="cpr-filter-item">
+              <label class="cpr-filter-label" data-i18n="lbl_end_date">Đến Ngày:</label>
+              <input type="date" id="cprEndDate" class="cpr-input" style="width:100%;" value="">
+            </div>
+
+            <div class="cpr-filter-item">
+              <label class="cpr-filter-label" data-i18n="lbl_fixed_etd_from">Fixed ETD Từ:</label>
+              <input type="date" id="cprFixedEtdFrom" class="cpr-input" style="width:100%;" value="">
+            </div>
+
+            <div class="cpr-filter-item">
+              <label class="cpr-filter-label" data-i18n="lbl_fixed_etd_to">Fixed ETD Đến:</label>
+              <input type="date" id="cprFixedEtdTo" class="cpr-input" style="width:100%;" value="">
+            </div>
+          </div>
+
+          <!-- Row 2: Model, Pantone, Work Shift, Quick Search + Actions -->
+          <div style="display:grid; grid-template-columns:1.2fr 1.2fr 0.9fr 1.2fr auto; gap:14px; align-items:end; width:100%;">
+            <!-- Model Searchable Dropdown -->
+            <div class="cpr-filter-item">
+              <label class="cpr-filter-label" data-i18n="col_model">Model Code:</label>
+              <div class="cpr-search-select-wrapper" id="cprModelWrapper">
+                <input type="hidden" id="cprModelVal" value="ALL">
+                <div class="cpr-search-select-trigger" id="cprModelTrigger" tabindex="0" onclick="toggleCpReportSearchDropdown('model')">
+                  <span class="cpr-search-select-text is-placeholder" id="cprModelSelectText" data-i18n="lbl_all_models">-- Tất Cả Model --</span>
+                  <div class="cpr-search-select-actions">
+                    <span class="cpr-search-select-clear" id="cprModelClearBtn" title="Bỏ chọn" onclick="clearCpReportSearchDropdown(event, 'model')" style="display:none;">
+                      <i class="fa-solid fa-xmark"></i>
+                    </span>
+                    <i class="fa-solid fa-chevron-down cpr-search-select-arrow" id="cprModelArrow"></i>
+                  </div>
+                </div>
+                <div class="cpr-search-select-dropdown" id="cprModelDropdownMenu" style="display:none;">
+                  <div class="cpr-search-select-input-box">
+                    <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8; font-size:12px;"></i>
+                    <input type="text" id="cprModelSearchInput" class="cpr-search-select-input" placeholder="🔍 Tìm Model..." data-i18n-placeholder="placeholder_search_model" autocomplete="off" oninput="filterCpReportSearchDropdownOptions('model', this.value)">
+                  </div>
+                  <div class="cpr-search-select-list" id="cprModelOptionsList"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pantone Searchable Dropdown -->
+            <div class="cpr-filter-item">
+              <label class="cpr-filter-label" data-i18n="col_pantone">Pantone Code:</label>
+              <div class="cpr-search-select-wrapper" id="cprPantoneWrapper">
+                <input type="hidden" id="cprPantoneVal" value="ALL">
+                <div class="cpr-search-select-trigger" id="cprPantoneTrigger" tabindex="0" onclick="toggleCpReportSearchDropdown('pantone')">
+                  <span class="cpr-search-select-text is-placeholder" id="cprPantoneSelectText" data-i18n="lbl_all_pantones">-- Tất Cả Pantone --</span>
+                  <div class="cpr-search-select-actions">
+                    <span class="cpr-search-select-clear" id="cprPantoneClearBtn" title="Bỏ chọn" onclick="clearCpReportSearchDropdown(event, 'pantone')" style="display:none;">
+                      <i class="fa-solid fa-xmark"></i>
+                    </span>
+                    <i class="fa-solid fa-chevron-down cpr-search-select-arrow" id="cprPantoneArrow"></i>
+                  </div>
+                </div>
+                <div class="cpr-search-select-dropdown" id="cprPantoneDropdownMenu" style="display:none;">
+                  <div class="cpr-search-select-input-box">
+                    <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8; font-size:12px;"></i>
+                    <input type="text" id="cprPantoneSearchInput" class="cpr-search-select-input" placeholder="🔍 Tìm Pantone..." data-i18n-placeholder="placeholder_search_pantone" autocomplete="off" oninput="filterCpReportSearchDropdownOptions('pantone', this.value)">
+                  </div>
+                  <div class="cpr-search-select-list" id="cprPantoneOptionsList"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cpr-filter-item">
+              <label class="cpr-filter-label" data-i18n="lbl_work_shift">Ca Làm Việc:</label>
+              <select id="cprShiftSelect" class="cpr-select" style="width:100%;">
+                <option value="ALL" data-i18n="opt_all_shifts">Tất Cả Ca</option>
+                <option value="Shift A" data-i18n="opt_shift_a">Shift A</option>
+                <option value="Shift B" data-i18n="opt_shift_b">Shift B</option>
+              </select>
+            </div>
+
+            <div class="cpr-filter-item">
+              <label class="cpr-filter-label" data-i18n="lbl_quick_search">Tìm kiếm nhanh:</label>
+              <input type="text" id="cprSearchInput" class="cpr-input" style="width:100%;" placeholder="Lọc bảng..." data-i18n-placeholder="placeholder_filter_table" onkeyup="filterCpReportTablesLocally()">
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:flex-end;">
+              <button type="button" class="cpr-btn cpr-btn-primary" onclick="loadCpReportData()" style="height:38px; white-space:nowrap;">
+                <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_view_report">Xem Báo Cáo</span>
+              </button>
+              <button type="button" class="cpr-btn cpr-btn-outline" onclick="clearCpReportFilters()" style="height:38px; white-space:nowrap;" title="Xóa bộ lọc về mặc định">
+                <i class="fa-solid fa-filter-circle-xmark"></i> <span data-i18n="btn_clear_filter">Xóa Lọc</span>
+              </button>
             </div>
           </div>
         </div>
@@ -1189,10 +1192,7 @@
       html += `
         <div class="cpr-search-select-option ${isSel ? 'selected' : ''}" data-val="${str}" onclick="selectCpReportSearchOption('${type}', '${str}', '${str}')">
           <span>${str}</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:10px; background:#dcfce7; color:#15803d; padding:1px 5px; border-radius:4px; font-weight:700;">Mapping</span>
-            <i class="fa-solid fa-check opt-check"></i>
-          </div>
+          <i class="fa-solid fa-check opt-check"></i>
         </div>
       `;
     });
