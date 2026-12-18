@@ -5112,44 +5112,65 @@
       transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
-    /* Material Management Layer 2 & 3 (Panels, Tabs, Pills, Secondary Buttons, Grids) */
-    html.theme-dark body.theme-dark .rmo-filter-panel,
-    html.theme-dark body.theme-dark .cpd-tabs,
-    html.theme-dark body.theme-dark .cpdo-tabs,
-    html.theme-dark body.theme-dark .cpdr-tabs {
+    /* Material Management Layer 2 & 3 (Panels, Segmented Tabs, Badges, Buttons, Grids) */
+    html.theme-dark body.theme-dark .rmo-filter-panel {
       background: #16161d !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
-    html:not(.theme-dark) .rmo-filter-panel,
-    html:not(.theme-dark) .cpd-tabs,
-    html:not(.theme-dark) .cpdo-tabs,
-    html:not(.theme-dark) .cpdr-tabs {
+    html:not(.theme-dark) .rmo-filter-panel {
       background: #f8fafc !important;
       border-color: #e2e8f0 !important;
     }
 
-    html.theme-dark body.theme-dark .cpd-tab-btn:not(.active),
+    /* Instant tab switching (zero transition/animation) for Compound & BOM tabs */
+    .cpd-tabs, .cpd-tab-btn, .cpd-tab-panel, .cpd-tab-content {
+      transition: none !important;
+      animation: none !important;
+    }
+
     html.theme-dark body.theme-dark .cpd-model-tab:not(.active),
     html.theme-dark body.theme-dark .cpd-status-pill:not(.active),
-    html.theme-dark body.theme-dark .rmo-tab-btn:not(.active),
+    html.theme-dark body.theme-dark .cpd-btn:not(.cpd-btn-primary):not(.cpd-btn-success):not(.cpd-btn-amber):not(.cpd-btn-purple),
     html.theme-dark body.theme-dark .rmo-btn:not(.rmo-btn-primary):not(.rmo-btn-success):not(.rmo-btn-danger),
-    html.theme-dark body.theme-dark .cpdo-tab-btn:not(.active),
-    html.theme-dark body.theme-dark .cpdr-tab-btn:not(.active),
     html.theme-dark body.theme-dark .cpdr-btn-outline {
       background: #1c1c24 !important;
       border: 1px solid rgba(255, 255, 255, 0.10) !important;
       color: #e4e4e7 !important;
     }
 
-    html.theme-dark .cpd-tab-btn.active,
-    html.theme-dark .cpd-model-tab.active,
-    html.theme-dark .rmo-tab-btn.active,
-    html.theme-dark .cpdo-tab-btn.active,
-    html.theme-dark .cpdr-tab-btn.active {
+    html.theme-dark body.theme-dark .cpd-btn-primary,
+    html.theme-dark body.theme-dark .cpd-model-tab.active {
       background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
       border-color: rgba(59, 130, 246, 0.6) !important;
       color: #ffffff !important;
       box-shadow: 0 2px 10px rgba(37, 99, 235, 0.30) !important;
+    }
+
+    html.theme-dark body.theme-dark .cpd-search-box input,
+    html.theme-dark body.theme-dark .cpd-form-control {
+      background: #1c1c24 !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      color: #f4f4f5 !important;
+      border-radius: 9px !important;
+    }
+
+    /* Compound & BOM Dark Mode Translucent Badges (Matching Order Report) */
+    html.theme-dark body.theme-dark .cpd-badge-active {
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #6ee7b7 !important;
+    }
+    html.theme-dark body.theme-dark .cpd-badge-inactive {
+      background: rgba(148, 163, 184, 0.18) !important;
+      color: #cbd5e1 !important;
+    }
+    html.theme-dark body.theme-dark .cpd-badge-cat {
+      background: rgba(59, 130, 246, 0.20) !important;
+      color: #93c5fd !important;
+    }
+    html.theme-dark body.theme-dark .cpd-badge-high {
+      background: rgba(245, 158, 11, 0.22) !important;
+      color: #fcd34d !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
     }
 
     html.theme-dark body.theme-dark .cpd-table,
