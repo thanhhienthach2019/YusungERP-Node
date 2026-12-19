@@ -937,7 +937,14 @@
       msg_generating_barcodes: "Đang tạo danh sách tem mã vạch...",
       msg_generated_success: "Đã tạo thành công {count} tem mã vạch!",
       msg_enter_model: "Vui lòng nhập Model Code.",
+      msg_invalid_model: "Model Code không nằm trong danh mục dropdown!",
+      msg_enter_pantone: "Vui lòng chọn hoặc nhập Pantone Code.",
+      msg_invalid_pantone: "Pantone Code không nằm trong danh mục dropdown!",
+      msg_invalid_separator: "Separator không nằm trong danh mục dropdown!",
       msg_select_size: "Vui lòng chọn hoặc gõ Size (Cỡ).",
+      msg_invalid_size: "Size không hợp lệ hoặc không có trong danh sách dropdown!",
+      msg_enter_qty_int: "Produced Qty phải là số nguyên lớn hơn 0.",
+      msg_enter_num_tags_int: "Number of Tags phải là số nguyên lớn hơn 0.",
       msg_enter_qty: "Vui lòng nhập SL sản xuất / tem > 0.",
       msg_enter_num_tags: "Vui lòng nhập số lượng tem cần tạo > 0.",
       msg_reprint_hint: "Nhấn \"Tìm Kiếm Tem\" để hiển thị danh sách tem đã tạo.",
@@ -1036,7 +1043,14 @@
       msg_generating_barcodes: "Generating barcode tags...",
       msg_generated_success: "Successfully generated {count} barcode tags!",
       msg_enter_model: "Please enter Model Code.",
+      msg_invalid_model: "Model Code is not in the dropdown list!",
+      msg_enter_pantone: "Please select or enter Pantone Code.",
+      msg_invalid_pantone: "Pantone Code is not in the dropdown list!",
+      msg_invalid_separator: "Separator is not in the dropdown list!",
       msg_select_size: "Please select or type Size.",
+      msg_invalid_size: "Invalid Size or not in the dropdown list!",
+      msg_enter_qty_int: "Produced Qty must be an integer greater than 0.",
+      msg_enter_num_tags_int: "Number of Tags must be an integer greater than 0.",
       msg_enter_qty: "Please enter produced qty / tag > 0.",
       msg_enter_num_tags: "Please enter number of tags > 0.",
       msg_reprint_hint: "Click \"Search Tags\" to view generated tags list.",
@@ -1135,7 +1149,14 @@
       msg_generating_barcodes: "바코드 라벨 생성 중...",
       msg_generated_success: "{count}개 바코드 라벨 생성 완료!",
       msg_enter_model: "모델 코드를 입력하세요.",
+      msg_invalid_model: "모델 코드가 드롭다운 목록에 없습니다!",
+      msg_enter_pantone: "팬톤 코드를 선택하거나 입력하세요.",
+      msg_invalid_pantone: "팬톤 코드가 드롭다운 목록에 없습니다!",
+      msg_invalid_separator: "구분선이 드롭다운 목록에 없습니다!",
       msg_select_size: "사이즈를 선택하거나 입력하세요.",
+      msg_invalid_size: "유효하지 않은 사이즈이거나 목록에 없습니다!",
+      msg_enter_qty_int: "생산 수량은 0보다 큰 정수여야 합니다.",
+      msg_enter_num_tags_int: "라벨 수량은 0보다 큰 정수여야 합니다.",
       msg_enter_qty: "라벨당 생산 수량을 0보다 크게 입력하세요.",
       msg_enter_num_tags: "생성할 라벨 수를 0보다 크게 입력하세요.",
       msg_reprint_hint: "\"라벨 검색\"을 클릭하여 생성된 라벨 목록을 확인하세요.",
@@ -1234,7 +1255,14 @@
       msg_generating_barcodes: "正在生成条形码标签...",
       msg_generated_success: "已成功生成 {count} 张条形码标签！",
       msg_enter_model: "请输入型号代码。",
+      msg_invalid_model: "型号代码不在下拉列表中！",
+      msg_enter_pantone: "请选择或输入潘通代码。",
+      msg_invalid_pantone: "潘通代码不在下拉列表中！",
+      msg_invalid_separator: "分隔符不在下拉列表中！",
       msg_select_size: "请选择或输入尺码。",
+      msg_invalid_size: "尺码无效或不在下拉列表中！",
+      msg_enter_qty_int: "生产数量必须是大于 0 的整数。",
+      msg_enter_num_tags_int: "标签数量必须是大于 0 的整数。",
       msg_enter_qty: "请输入单张标签生产数量 > 0。",
       msg_enter_num_tags: "请输入需要生成的标签张数 > 0。",
       msg_reprint_hint: "点击“查询标签”显示已生成的标签列表。",
@@ -1500,23 +1528,23 @@
               <div>
                 <label class="bc-label"><span data-i18n="lbl_model_code">Model Code:</span> <span style="color:#ef4444;">*</span></label>
                 <div class="bc-searchable-box">
-                  <input type="text" id="bcFreeModelInput" class="bc-input" style="width:100%;" data-i18n-placeholder="placeholder_model" placeholder="🔍 Gõ Model Code..." autocomplete="off" onfocus="filterBcModelDropdown(this.value)" oninput="filterBcModelDropdown(this.value)">
+                  <input type="text" id="bcFreeModelInput" class="bc-input" style="width:100%;" data-i18n-placeholder="placeholder_model" placeholder="🔍 Gõ Model Code..." autocomplete="off" onfocus="filterBcModelDropdown(this.value)" onclick="event.stopPropagation(); filterBcModelDropdown(this.value)" oninput="filterBcModelDropdown(this.value)">
                   <div id="bcModelDropdownList" class="bc-searchable-dropdown" style="display:none;"></div>
                 </div>
               </div>
 
               <!-- Pantone Code Searchable (Độc lập, không tự chọn khi chọn Model) -->
               <div>
-                <label class="bc-label" data-i18n="lbl_pantone_code">Pantone Code:</label>
+                <label class="bc-label"><span data-i18n="lbl_pantone_code">Pantone Code:</span> <span style="color:#ef4444;">*</span></label>
                 <div class="bc-searchable-box">
-                  <input type="text" id="bcFreePantoneInput" class="bc-input" style="width:100%;" data-i18n-placeholder="placeholder_pantone" placeholder="🔍 Gõ Pantone Code..." autocomplete="off" onfocus="filterBcPantoneDropdown(this.value)" oninput="filterBcPantoneDropdown(this.value)">
+                  <input type="text" id="bcFreePantoneInput" class="bc-input" style="width:100%;" data-i18n-placeholder="placeholder_pantone" placeholder="🔍 Gõ Pantone Code..." autocomplete="off" onfocus="filterBcPantoneDropdown(this.value)" onclick="event.stopPropagation(); filterBcPantoneDropdown(this.value)" oninput="filterBcPantoneDropdown(this.value)">
                   <div id="bcPantoneDropdownList" class="bc-searchable-dropdown" style="display:none;"></div>
                 </div>
               </div>
 
               <!-- Separator (Màu Ngăn) -->
               <div>
-                <label class="bc-label" data-i18n="lbl_separator">Separator:</label>
+                <label class="bc-label"><span data-i18n="lbl_separator">Separator:</span> <span style="color:#ef4444;">*</span></label>
                 <input type="text" id="bcFreeSepInput" class="bc-input" style="width:100%;" placeholder="IN, OUT, -..." list="bcFreeSepList" oninput="updateCalculatedSummary()">
                 <datalist id="bcFreeSepList"></datalist>
               </div>
@@ -1535,7 +1563,7 @@
               <div>
                 <label class="bc-label"><span data-i18n="lbl_size">Size:</span> <span style="color:#ef4444;">*</span></label>
                 <div class="bc-searchable-box">
-                  <input type="text" id="bcFreeSizeInput" class="bc-input" style="width:100%; font-weight:700;" data-i18n-placeholder="placeholder_size" placeholder="🔍 Gõ tìm Size (1-15, 160-300)..." autocomplete="off" onfocus="filterBcSizeDropdown(this.value)" oninput="filterBcSizeDropdown(this.value)">
+                  <input type="text" id="bcFreeSizeInput" class="bc-input" style="width:100%; font-weight:700;" data-i18n-placeholder="placeholder_size" placeholder="🔍 Gõ tìm Size (1-15, 160-300)..." autocomplete="off" onfocus="filterBcSizeDropdown(this.value)" onclick="event.stopPropagation(); filterBcSizeDropdown(this.value)" oninput="filterBcSizeDropdown(this.value)">
                   <div id="bcSizeDropdownList" class="bc-searchable-dropdown" style="display:none;"></div>
                 </div>
               </div>
@@ -2422,7 +2450,7 @@
     if (validModels.length > 0) {
       var matchedM = validModels.find(function(m) { return String(m || '').trim().toUpperCase() === model; });
       if (!matchedM) {
-        notifyErr(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục dropdown!') : 'Model Code không nằm trong danh mục dropdown!', 'bcFreeModelInput');
+        notifyErr(bcTr('msg_invalid_model', 'Model Code không nằm trong danh mục dropdown!'), 'bcFreeModelInput');
         return;
       }
       model = matchedM;
@@ -2430,14 +2458,14 @@
 
     // 2. Validate Pantone Code (bắt buộc & có trong dropdown Mapping)
     if (!pantone) {
-      notifyErr(typeof t === 'function' ? t('msg_enter_pantone', 'Vui lòng chọn hoặc nhập Pantone Code.') : 'Vui lòng chọn hoặc nhập Pantone Code.', 'bcFreePantoneInput');
+      notifyErr(bcTr('msg_enter_pantone', 'Vui lòng chọn hoặc nhập Pantone Code.'), 'bcFreePantoneInput');
       return;
     }
     var validPantones = (bcState.mappingData && bcState.mappingData.pantonesList) || [];
     if (validPantones.length > 0) {
       var matchedP = validPantones.find(function(p) { return String(p || '').trim().toUpperCase() === pantone; });
       if (!matchedP) {
-        notifyErr(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Pantone Code không nằm trong danh mục dropdown!') : 'Pantone Code không nằm trong danh mục dropdown!', 'bcFreePantoneInput');
+        notifyErr(bcTr('msg_invalid_pantone', 'Pantone Code không nằm trong danh mục dropdown!'), 'bcFreePantoneInput');
         return;
       }
       pantone = matchedP;
@@ -2449,7 +2477,7 @@
       if (validSeps.length > 0) {
         var matchedS = validSeps.find(function(s) { return String(s || '').trim().toUpperCase() === separator; });
         if (!matchedS) {
-          notifyErr(typeof t === 'function' ? t('cpo_err_invalid_separator', 'Separator không nằm trong danh mục dropdown!') : 'Separator không nằm trong danh mục dropdown!', 'bcFreeSepInput');
+          notifyErr(bcTr('msg_invalid_separator', 'Separator không nằm trong danh mục dropdown!'), 'bcFreeSepInput');
           return;
         }
         separator = matchedS;
@@ -2465,7 +2493,7 @@
     var allowedSizes = (curDivVal === 'SD') ? SD_STANDARD_SIZES : (curDivVal === 'ALL' ? IP_STANDARD_SIZES.concat(SD_STANDARD_SIZES) : IP_STANDARD_SIZES);
     var matchedSize = allowedSizes.find(function(sz) { return String(sz).toUpperCase() === size.toUpperCase(); });
     if (!matchedSize) {
-      notifyErr(typeof t === 'function' ? t('err_invalid_size', 'Size không hợp lệ hoặc không có trong danh sách dropdown!') : 'Size không hợp lệ hoặc không có trong danh sách dropdown!', 'bcFreeSizeInput');
+      notifyErr(bcTr('msg_invalid_size', 'Size không hợp lệ hoặc không có trong danh sách dropdown!'), 'bcFreeSizeInput');
       return;
     }
     size = matchedSize;
