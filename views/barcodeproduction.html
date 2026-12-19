@@ -945,6 +945,12 @@
       msg_invalid_size: "Size không hợp lệ hoặc không có trong danh sách dropdown!",
       msg_enter_qty_int: "Produced Qty phải là số nguyên lớn hơn 0.",
       msg_enter_num_tags_int: "Number of Tags phải là số nguyên lớn hơn 0.",
+      btn_create_new: "Tạo Mới",
+      msg_loading_mapping: "Đang tải dữ liệu Mapping...",
+      msg_searching_tags: "Đang tìm kiếm tem...",
+      msg_create_tag_error: "Lỗi tạo tem: ",
+      msg_server_error: "Lỗi máy chủ: ",
+      msg_search_tag_error: "Lỗi tra cứu tem: ",
       msg_enter_qty: "Vui lòng nhập SL sản xuất / tem > 0.",
       msg_enter_num_tags: "Vui lòng nhập số lượng tem cần tạo > 0.",
       msg_reprint_hint: "Nhấn \"Tìm Kiếm Tem\" để hiển thị danh sách tem đã tạo.",
@@ -1051,6 +1057,12 @@
       msg_invalid_size: "Invalid Size or not in the dropdown list!",
       msg_enter_qty_int: "Produced Qty must be an integer greater than 0.",
       msg_enter_num_tags_int: "Number of Tags must be an integer greater than 0.",
+      btn_create_new: "Create New",
+      msg_loading_mapping: "Loading Mapping data...",
+      msg_searching_tags: "Searching tags...",
+      msg_create_tag_error: "Failed to create tags: ",
+      msg_server_error: "Server error: ",
+      msg_search_tag_error: "Tag search error: ",
       msg_enter_qty: "Please enter produced qty / tag > 0.",
       msg_enter_num_tags: "Please enter number of tags > 0.",
       msg_reprint_hint: "Click \"Search Tags\" to view generated tags list.",
@@ -1157,6 +1169,12 @@
       msg_invalid_size: "유효하지 않은 사이즈이거나 목록에 없습니다!",
       msg_enter_qty_int: "생산 수량은 0보다 큰 정수여야 합니다.",
       msg_enter_num_tags_int: "라벨 수량은 0보다 큰 정수여야 합니다.",
+      btn_create_new: "새로 만들기",
+      msg_loading_mapping: "매핑 데이터 불러오는 중...",
+      msg_searching_tags: "라벨 검색 중...",
+      msg_create_tag_error: "라벨 생성 오류: ",
+      msg_server_error: "서버 오류: ",
+      msg_search_tag_error: "라벨 조회 오류: ",
       msg_enter_qty: "라벨당 생산 수량을 0보다 크게 입력하세요.",
       msg_enter_num_tags: "생성할 라벨 수를 0보다 크게 입력하세요.",
       msg_reprint_hint: "\"라벨 검색\"을 클릭하여 생성된 라벨 목록을 확인하세요.",
@@ -1263,6 +1281,12 @@
       msg_invalid_size: "尺码无效或不在下拉列表中！",
       msg_enter_qty_int: "生产数量必须是大于 0 的整数。",
       msg_enter_num_tags_int: "标签数量必须是大于 0 的整数。",
+      btn_create_new: "新建",
+      msg_loading_mapping: "正在加载映射数据...",
+      msg_searching_tags: "正在搜索标签...",
+      msg_create_tag_error: "生成标签失败: ",
+      msg_server_error: "服务器错误: ",
+      msg_search_tag_error: "标签查询错误: ",
       msg_enter_qty: "请输入单张标签生产数量 > 0。",
       msg_enter_num_tags: "请输入需要生成的标签张数 > 0。",
       msg_reprint_hint: "点击“查询标签”显示已生成的标签列表。",
@@ -1624,8 +1648,11 @@
               <div id="bcCalcSummaryDetail" style="color:#059669; font-weight:800; font-size:13px;"></div>
             </div>
 
-            <!-- Nút Tạo Tem -->
+            <!-- Nút Tạo Mới & Tạo Tem -->
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+              <button type="button" class="bc-btn bc-btn-outline" onclick="resetIpBcFreeForm()">
+                <i class="fa-solid fa-file-circle-plus"></i> <span data-i18n="btn_create_new">Tạo Mới</span>
+              </button>
               <button type="button" class="bc-btn bc-btn-primary" onclick="generateIpFreeBarcodeBatches()">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="btn_create_tags">Tạo Tem Mã Vạch</span>
               </button>
@@ -1863,7 +1890,7 @@
       return;
     }
 
-    showLoading(true, 'Đang tải dữ liệu Mapping...');
+    showLoading(true, bcTr('msg_loading_mapping', 'Đang tải dữ liệu Mapping...'));
     google.script.run
       .withSuccessHandler(function(res) {
         showLoading(false);
@@ -2410,6 +2437,31 @@
   }
   var generateQrCodeDataUrl = generateIpQrCodeDataUrl;
 
+  function resetIpBcFreeForm() {
+    ['bcFreeModelInput', 'bcFreePantoneInput', 'bcFreeSepInput', 'bcFreeSizeInput', 'bcInputNote'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    var qtyEl = document.getElementById('bcInputProducedQty');
+    if (qtyEl) qtyEl.value = 30;
+    var tagsEl = document.getElementById('bcInputQty');
+    if (tagsEl) tagsEl.value = 1;
+
+    bcState.generatedFreeBarcodes = [];
+    var resBox = document.getElementById('bcGeneratedResultBox');
+    if (resBox) resBox.style.display = 'none';
+    var tbody = document.getElementById('bcGeneratedTableBody');
+    if (tbody) tbody.innerHTML = '';
+    var prevSec = document.getElementById('bcPrintPreviewSection');
+    if (prevSec) prevSec.style.display = 'none';
+    var prevWrap = document.getElementById('bcPrintPreviewContainer');
+    if (prevWrap) prevWrap.innerHTML = '';
+
+    updateCalculatedSummary();
+    var mInp = document.getElementById('bcFreeModelInput');
+    if (mInp) mInp.focus();
+  }
+
   /* ============================================================
      TẠO TEM MÃ VẠCH TỰ DO (IP)
   ============================================================ */
@@ -2545,15 +2597,13 @@
             showToast(bcTr('msg_generated_success', 'Đã tạo thành công {count} tem mã vạch!').replace('{count}', res.barcodes.length), 'success');
           }
         } else {
-          var msg = (res ? res.message : 'Không xác định');
-          if (typeof showToast === 'function') showToast('Lỗi tạo tem: ' + msg, 'error');
-          else alert('Lỗi tạo tem: ' + msg);
+          var msg = (res ? res.message : 'Unknown error');
+          if (typeof showToast === 'function') showToast(bcTr('msg_create_tag_error', 'Lỗi tạo tem: ') + msg, 'error');
         }
       })
       .withFailureHandler(function(err) {
         showLoading(false);
-        if (typeof showToast === 'function') showToast('Lỗi máy chủ: ' + err.message, 'error');
-        else alert('Lỗi máy chủ: ' + err.message);
+        if (typeof showToast === 'function') showToast(bcTr('msg_server_error', 'Lỗi máy chủ: ') + err.message, 'error');
       })
       .generateIpFreeBarcodeBatches(token, payload);
   }
@@ -3080,12 +3130,12 @@
     };
 
     var token = getValidSessionToken();
-    showLoading(true, 'Đang tìm kiếm tem...');
+    showLoading(true, bcTr('msg_searching_tags', 'Đang tìm kiếm tem...'));
     google.script.run
       .withSuccessHandler(function(res) {
         showLoading(false);
         if (!res || !res.status) {
-          if (typeof showToast === 'function') showToast(res ? res.message : 'Lỗi tra cứu tem', 'error');
+          if (typeof showToast === 'function') showToast(res ? res.message : bcTr('msg_search_tag_error', 'Lỗi tra cứu tem: '), 'error');
           return;
         }
 
@@ -3095,7 +3145,7 @@
       })
       .withFailureHandler(function(err) {
         showLoading(false);
-        if (typeof showToast === 'function') showToast('Lỗi tra cứu: ' + err.message, 'error');
+        if (typeof showToast === 'function') showToast(bcTr('msg_search_tag_error', 'Lỗi tra cứu tem: ') + err.message, 'error');
       })
       .searchBarcodeLogs(token, filterParams);
   }
