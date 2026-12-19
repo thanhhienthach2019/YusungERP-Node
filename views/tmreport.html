@@ -912,7 +912,6 @@ function openTmReport(event) {
 
   renderTmReportPage();
   loadTmReportInitialData();
-  loadTmReportData();
 }
 window._openTmReportDirect = openTmReport;
 
@@ -1114,11 +1113,13 @@ function renderTmReportPage() {
             </thead>
             <tbody id="tmrWipTableBody">
               <tr>
-                <td colspan="40" style="text-align: center; padding: 48px; color: #64748b;">
-                  <div style="font-size: 26px; color: #38bdf8; margin-bottom: 10px;">
-                    <i class="fa-solid fa-spinner fa-spin"></i>
+                <td colspan="40" style="text-align: left; padding: 48px 20px; color: #64748b;">
+                  <div style="position: sticky; left: 0; width: calc(100vw - 340px); min-width: 300px; max-width: 100%; text-align: center;">
+                    <div style="font-size: 26px; color: #3b82f6; margin-bottom: 10px;">
+                      <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <span data-i18n="tmr_empty_hint">${typeof t === 'function' ? t('tmr_empty_hint', 'Chọn điều kiện lọc và bấm [Xem Báo Cáo] để phân tích số liệu tồn cắt biên.') : 'Chọn điều kiện lọc và bấm [Xem Báo Cáo] để phân tích số liệu tồn cắt biên.'}</span>
                   </div>
-                  <span data-i18n="tmr_loading_data">${typeof t === 'function' ? t('tmr_loading_data', 'Đang phân tích số liệu báo cáo TM...') : 'Đang phân tích số liệu báo cáo TM...'}</span>
                 </td>
               </tr>
             </tbody>
@@ -1157,11 +1158,13 @@ function renderTmReportPage() {
             </thead>
             <tbody id="tmrLogsTableBody">
               <tr>
-                <td colspan="45" style="text-align: center; padding: 48px; color: #64748b;">
-                  <div style="font-size: 26px; color: #38bdf8; margin-bottom: 10px;">
-                    <i class="fa-solid fa-spinner fa-spin"></i>
+                <td colspan="45" style="text-align: left; padding: 48px 20px; color: #64748b;">
+                  <div style="position: sticky; left: 0; width: calc(100vw - 340px); min-width: 300px; max-width: 100%; text-align: center;">
+                    <div style="font-size: 26px; color: #3b82f6; margin-bottom: 10px;">
+                      <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <span data-i18n="tmr_empty_hint">${typeof t === 'function' ? t('tmr_empty_hint', 'Chọn điều kiện lọc và bấm [Xem Báo Cáo] để phân tích số liệu tồn cắt biên.') : 'Chọn điều kiện lọc và bấm [Xem Báo Cáo] để phân tích số liệu tồn cắt biên.'}</span>
                   </div>
-                  <span data-i18n="tmr_loading_data">${typeof t === 'function' ? t('tmr_loading_data', 'Đang phân tích số liệu báo cáo TM...') : 'Đang phân tích số liệu báo cáo TM...'}</span>
                 </td>
               </tr>
             </tbody>
