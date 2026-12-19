@@ -3664,10 +3664,10 @@ function getProductionMoldInfoData(sessionToken, options) {
     options = options || {};
     if (options.metaOnly === true) {
       const machinesListMeta = getIpMachinesList_();
-      const mapRows = fetchAllSupabaseRows_("mapping", "model_code", "id.asc");
+      const mRes = supabaseFetch_("/rest/v1/master_mapping?category=eq.model&select=code&order=sort_order.asc,code.asc&limit=2000");
       const mSet = new Set();
-      (mapRows || []).forEach(function(r) {
-        const mc = String(r.model_code || "").trim();
+      ((mRes && mRes.json) || []).forEach(function(r) {
+        const mc = String(r.code || "").trim();
         if (mc) mSet.add(mc);
       });
       const modelsListMeta = Array.from(mSet).sort(function(a, b) {
@@ -5415,10 +5415,10 @@ function saveBarcodeProductionScans(sessionToken, scanEntries, explicitUsername)
     options = options || {};
     if (options.metaOnly === true) {
       const machinesListMeta = getIpMachinesList_();
-      const mapRows = fetchAllSupabaseRows_("mapping", "model_code", "id.asc");
+      const mRes = supabaseFetch_("/rest/v1/master_mapping?category=eq.model&select=code&order=sort_order.asc,code.asc&limit=2000");
       const mSet = new Set();
-      (mapRows || []).forEach(function(r) {
-        const mc = String(r.model_code || "").trim();
+      ((mRes && mRes.json) || []).forEach(function(r) {
+        const mc = String(r.code || "").trim();
         if (mc) mSet.add(mc);
       });
       const modelsListMeta = Array.from(mSet).sort(function(a, b) {
