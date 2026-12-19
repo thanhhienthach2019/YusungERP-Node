@@ -1301,7 +1301,7 @@
         if (loadingEl) loadingEl.style.display = 'none';
         showToast((pinfTr('msg_server_error', 'Lỗi kết nối máy chủ') || 'Server Error') + ': ' + (err ? err.message : ''));
       })
-      .getProductionMoldInfoData(token, {});
+      .getProductionMoldInfoData(token, { metaOnly: true });
   }
 
   /**
@@ -1629,6 +1629,7 @@
    */
   function onPinfDateChange() {
     pinfState.hasSearched = false;
+    pinfState.detailedList = [];
     var dateInp = document.getElementById('pinfFilterDate');
     pinfState.filters.date = dateInp ? dateInp.value : '';
     updatePinfKpis();
@@ -1652,25 +1653,55 @@
       return;
     }
 
-    pinfState.filters.date = dateVal;
-    pinfState.hasSearched = true;
-
     var sInput = document.getElementById('pinfSearchInput');
     var hidMach = document.getElementById('pinfSelectMachine');
     var hidMod = document.getElementById('pinfSelectModel');
 
+    pinfState.filters.date = dateVal;
     pinfState.filters.search = sInput ? sInput.value.trim().toLowerCase() : '';
     pinfState.filters.machine = hidMach ? hidMach.value.trim() : '';
     pinfState.filters.model = hidMod ? hidMod.value.trim() : '';
 
-    updatePinfKpis();
-    updatePinfTabBadges();
+    var loadingEl = document.getElementById('pinfLoadingState');
+    var wrapD = document.getElementById('pinfDetailWrapper');
+    var wrapG = document.getElementById('pinfGroupedWrapper');
+    if (loadingEl) loadingEl.style.display = 'flex';
+    if (wrapD) wrapD.style.display = 'none';
+    if (wrapG) wrapG.style.display = 'none';
 
-    if (pinfState.currentTab === 'detail') {
-      renderPinfDetailTable();
-    } else {
-      renderPinfGroupedTable();
+    var token = typeof requireSession === 'function' ? requireSession() : null;
+    if (!token) {
+      if (loadingEl) loadingEl.style.display = 'none';
+      return;
     }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (!res || res.status !== true) {
+          showToast((pinfTr('msg_server_error', 'Lỗi máy chủ') || 'Error') + ': ' + ((res && res.message) || ''));
+          return;
+        }
+        var d = res.data || {};
+        pinfState.detailedList = d.detailedList || [];
+        if (d.standardSizes && d.standardSizes.length) pinfState.standardSizes = d.standardSizes;
+        if (d.machinesList && d.machinesList.length) pinfState.machinesList = d.machinesList;
+        if (d.modelsList && d.modelsList.length) pinfState.modelsList = d.modelsList;
+        pinfState.hasSearched = true;
+
+        updatePinfKpis();
+        updatePinfTabBadges();
+        if (pinfState.currentTab === 'detail') {
+          renderPinfDetailTable();
+        } else {
+          renderPinfGroupedTable();
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (loadingEl) loadingEl.style.display = 'none';
+        showToast((pinfTr('msg_server_error', 'Lỗi kết nối máy chủ') || 'Server Error') + ': ' + (err ? err.message : ''));
+      })
+      .getProductionMoldInfoData(token, { date: dateVal });
   }
 
   /**

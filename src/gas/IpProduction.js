@@ -3661,6 +3661,33 @@ function getProductionMoldInfoData(sessionToken, options) {
   }
 
   try {
+    options = options || {};
+    if (options.metaOnly === true) {
+      const machinesListMeta = getIpMachinesList_();
+      const mapRows = fetchAllSupabaseRows_("mapping", "model_code", "id.asc");
+      const mSet = new Set();
+      (mapRows || []).forEach(function(r) {
+        const mc = String(r.model_code || "").trim();
+        if (mc) mSet.add(mc);
+      });
+      const modelsListMeta = Array.from(mSet).sort(function(a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+      });
+      return {
+        status: true,
+        data: {
+          detailedList: [],
+          aggregatedList: [],
+          standardSizes: IP_STANDARD_SIZES,
+          machinesList: machinesListMeta,
+          modelsList: modelsListMeta,
+          datesList: [],
+          latestDate: "",
+          stats: { totalMachines: 0, totalModels: 0, totalPantones: 0, totalMolds: 0, totalPlans: 0 }
+        }
+      };
+    }
+
     const planRes = getIpProductionPlanRows_();
     const planData = planRes.rows;
     const planSheet = isSupabaseIpEnabled_() ? null : getIpProductionPlanSheet_();
@@ -5385,6 +5412,33 @@ function saveBarcodeProductionScans(sessionToken, scanEntries, explicitUsername)
   // 4. Tra cứu IP_PRODUCTION_PLAN (Tờ gạch kế hoạch từ Supabase)
   const candidatePlansList = [];
   try {
+    options = options || {};
+    if (options.metaOnly === true) {
+      const machinesListMeta = getIpMachinesList_();
+      const mapRows = fetchAllSupabaseRows_("mapping", "model_code", "id.asc");
+      const mSet = new Set();
+      (mapRows || []).forEach(function(r) {
+        const mc = String(r.model_code || "").trim();
+        if (mc) mSet.add(mc);
+      });
+      const modelsListMeta = Array.from(mSet).sort(function(a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+      });
+      return {
+        status: true,
+        data: {
+          detailedList: [],
+          aggregatedList: [],
+          standardSizes: IP_STANDARD_SIZES,
+          machinesList: machinesListMeta,
+          modelsList: modelsListMeta,
+          datesList: [],
+          latestDate: "",
+          stats: { totalMachines: 0, totalModels: 0, totalPantones: 0, totalMolds: 0, totalPlans: 0 }
+        }
+      };
+    }
+
     const planRes = getIpProductionPlanRows_();
     const planData = (planRes && planRes.rows) || [];
     if (planData && planData.length > 1) {
