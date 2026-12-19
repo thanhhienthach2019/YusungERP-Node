@@ -336,6 +336,8 @@
         rmo_tab_slip: '4. Phiếu Đặt Nguyên Liệu Thô',
         rmo_tab_saved: '5. Phiếu Đã Lưu',
         rmo_btn_from_order_list: 'Lấy từ Order List',
+        rmo_btn_create_new: 'Tạo mới',
+        rmo_msg_created_new: 'Đã khởi tạo mới, toàn bộ dữ liệu lưới đã được làm sạch.',
         rmo_btn_pull_orders: 'Lấy & Gộp Dữ Liệu Order List',
         rmo_btn_calculate: 'Tính Toán',
         rmo_btn_enter_stock: 'Nhập Tồn Kho Nguyên Liệu',
@@ -416,6 +418,8 @@
         rmo_tab_slip: '4. Raw Material Order Slip',
         rmo_tab_saved: '5. Saved Order Slips',
         rmo_btn_from_order_list: 'Pull from Order List',
+        rmo_btn_create_new: 'Create New',
+        rmo_msg_created_new: 'Created new order; all grid data has been cleared.',
         rmo_btn_pull_orders: 'Load & Group Orders',
         rmo_btn_calculate: 'Calculate',
         rmo_btn_enter_stock: 'Enter Raw Material Stock',
@@ -496,6 +500,8 @@
         rmo_tab_slip: '4. 원자재 발주서',
         rmo_tab_saved: '5. 저장된 발주서',
         rmo_btn_from_order_list: '주문 목록에서 가져오기',
+        rmo_btn_create_new: '새로 만들기',
+        rmo_msg_created_new: '새로 초기화되었습니다. 모든 그리드 데이터가 비워졌습니다.',
         rmo_btn_pull_orders: '주문 데이터 불러오기 & 합산',
         rmo_btn_calculate: '계산하기',
         rmo_btn_enter_stock: '원자재 재고 입력',
@@ -576,6 +582,8 @@
         rmo_tab_slip: '4. 原材料订购单',
         rmo_tab_saved: '5. 已保存订购单',
         rmo_btn_from_order_list: '从订单列表提取',
+        rmo_btn_create_new: '新建',
+        rmo_msg_created_new: '已新建，所有表格数据已清空。',
         rmo_btn_pull_orders: '加载并汇总订单数据',
         rmo_btn_calculate: '计算',
         rmo_btn_enter_stock: '录入原材料库存',
@@ -1070,6 +1078,7 @@
             <button type="button" class="rmo-btn rmo-btn-primary" onclick="addRmoRow()"><i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">Add Row</span></button>
             <button type="button" class="rmo-btn" onclick="toggleRmoOrderFilterPanel()"><i class="fa-solid fa-filter"></i> <span data-i18n="rmo_btn_from_order_list">Lấy từ Order List</span></button>
             <button type="button" class="rmo-btn" onclick="clearAllRmoRows()"><i class="fa-solid fa-trash"></i> <span data-i18n="btn_clear_all">Xóa hết</span></button>
+            <button type="button" class="rmo-btn" onclick="createNewRmoOrder()"><i class="fa-solid fa-file-circle-plus"></i> <span data-i18n="rmo_btn_create_new">Tạo mới</span></button>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <span style="font-size:11.5px; color:#64748b;"><i class="fa-solid fa-circle-info"></i> <span data-i18n="ol_hint_cell">Click a cell to edit • Ctrl + V supports Excel paste</span></span>
@@ -1135,6 +1144,25 @@
     var badge = document.getElementById('rmoDemandCountBadge');
     if (badge) badge.textContent = 1;
     renderRmoDemandTab(document.getElementById('rmoTabBody'));
+  }
+
+  function createNewRmoOrder() {
+    rawMaterialOrderState.rows = [createEmptyRmoRow_()];
+    rawMaterialOrderState.calcRows = [];
+    rawMaterialOrderState.stockMap = {};
+    rawMaterialOrderState.orderItems = [];
+    rawMaterialOrderState.manualItems = [];
+    rawMaterialOrderState.slipNo = generateRmoSlipNo_();
+    rawMaterialOrderState.slipDate = new Date().toISOString().slice(0, 10);
+    rawMaterialOrderState.slipNote = '';
+    var dBadge = document.getElementById('rmoDemandCountBadge');
+    if (dBadge) dBadge.textContent = 1;
+    var mBadge = document.getElementById('rmoMatCountBadge');
+    if (mBadge) mBadge.textContent = 0;
+    renderRmoDemandTab(document.getElementById('rmoTabBody'));
+    if (typeof showRmoToast_ === 'function') {
+      showRmoToast_(t('rmo_msg_created_new', 'Đã khởi tạo mới, toàn bộ dữ liệu lưới đã được làm sạch.'), 'success');
+    }
   }
 
   function toggleRmoOrderFilterPanel() {
