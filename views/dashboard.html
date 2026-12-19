@@ -8204,6 +8204,265 @@
       background: #f8fafc !important;
       border-color: #e2e8f0 !important;
     }
+
+    /* ==========================================================================
+       LUCIAN OBSIDIAN & LIGHT SYNC: PROCESS - EDGE TRIMMING REPORTS
+       ========================================================================== */
+    #mainContent .tmr-filter-bar {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 12px 16px !important;
+      align-items: end !important;
+    }
+    @media (max-width: 1100px) {
+      #mainContent .tmr-filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    #mainContent .tmr-filter-item {
+      min-width: 0 !important;
+      max-width: none !important;
+      width: 100% !important;
+    }
+    #mainContent .tmr-filter-item .tmr-input,
+    #mainContent .tmr-filter-item .tmr-select {
+      width: 100% !important;
+      height: 38px !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Dark Mode */
+    body.theme-dark #mainContent .tmr-page {
+      color: #f8fafc !important;
+    }
+    body.theme-dark #mainContent .tmr-header,
+    body.theme-dark #mainContent .tmr-kpi-card,
+    body.theme-dark #mainContent .tmr-filter-bar,
+    body.theme-dark #mainContent .tmr-card,
+    body.theme-dark #mainContent .tmr-chart-card {
+      background: #111116 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+    }
+    body.theme-dark #mainContent .tmr-filter-label {
+      color: #94a3b8 !important;
+    }
+    body.theme-dark #mainContent .tmr-input,
+    body.theme-dark #mainContent .tmr-select {
+      background: #1c1c24 !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #f8fafc !important;
+    }
+    body.theme-dark #mainContent .tmr-input:focus,
+    body.theme-dark #mainContent .tmr-select:focus {
+      border-color: #3b82f6 !important;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) !important;
+    }
+    body.theme-dark #mainContent .tmr-select option {
+      background: #18181f !important;
+      color: #f8fafc !important;
+    }
+    body.theme-dark #mainContent .tmr-searchable-dropdown {
+      background: #18181f !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+    }
+    body.theme-dark #mainContent .tmr-searchable-item {
+      color: #e2e8f0 !important;
+      border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    body.theme-dark #mainContent .tmr-searchable-item:hover {
+      background: #252530 !important;
+      color: #ffffff !important;
+    }
+    body.theme-dark #mainContent .tmr-btn-outline {
+      background: #1c1c24 !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #e2e8f0 !important;
+    }
+    body.theme-dark #mainContent .tmr-btn-outline:hover {
+      background: #252530 !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+    }
+    body.theme-dark #mainContent .tmr-tabs-bar {
+      background: #11131b !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 12px !important;
+      padding: 5px !important;
+      gap: 6px !important;
+    }
+    body.theme-dark #mainContent .tmr-tab-btn {
+      background: transparent !important;
+      color: #94a3b8 !important;
+      border: 1px solid transparent !important;
+      border-radius: 8px !important;
+    }
+    body.theme-dark #mainContent .tmr-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.04) !important;
+      color: #e2e8f0 !important;
+    }
+    body.theme-dark #mainContent .tmr-tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+      color: #ffffff !important;
+      border-color: rgba(59, 130, 246, 0.45) !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+    }
+    body.theme-dark #mainContent .tmr-pill-group {
+      background: #11131b !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    body.theme-dark #mainContent .tmr-pill-btn {
+      color: #94a3b8 !important;
+    }
+    body.theme-dark #mainContent .tmr-pill-btn.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+    }
+    body.theme-dark #mainContent .tmr-card-header {
+      background: #16161d !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    body.theme-dark #mainContent .tmr-table-wrap {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body.theme-dark #mainContent .tmr-table thead th {
+      background: #18181f !important;
+      color: #94a3b8 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body.theme-dark #mainContent .tmr-table thead th.tmr-sticky-col-1,
+    body.theme-dark #mainContent .tmr-table thead th.tmr-sticky-col-2,
+    body.theme-dark #mainContent .tmr-table thead th.tmr-sticky-col-3 {
+      background: #18181f !important;
+      z-index: 25 !important;
+    }
+    body.theme-dark #mainContent .tmr-table tbody td {
+      background: #111116 !important;
+      color: #e2e8f0 !important;
+      border-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    body.theme-dark #mainContent .tmr-table tbody td.tmr-sticky-col-1,
+    body.theme-dark #mainContent .tmr-table tbody td.tmr-sticky-col-2,
+    body.theme-dark #mainContent .tmr-table tbody td.tmr-sticky-col-3 {
+      background: #111116 !important;
+      z-index: 12 !important;
+    }
+    body.theme-dark #mainContent .tmr-table tbody tr:hover td,
+    body.theme-dark #mainContent .tmr-table tbody tr:hover td.tmr-sticky-col-1,
+    body.theme-dark #mainContent .tmr-table tbody tr:hover td.tmr-sticky-col-2,
+    body.theme-dark #mainContent .tmr-table tbody tr:hover td.tmr-sticky-col-3 {
+      background: #181820 !important;
+    }
+    body.theme-dark #mainContent .tmr-table tfoot th,
+    body.theme-dark #mainContent .tmr-table tfoot td {
+      background: #16161d !important;
+      color: #f8fafc !important;
+      border-top: 2px solid rgba(255, 255, 255, 0.12) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body.theme-dark #mainContent .tmr-table tfoot .tmr-sticky-col-1,
+    body.theme-dark #mainContent .tmr-table tfoot .tmr-sticky-col-2,
+    body.theme-dark #mainContent .tmr-table tfoot .tmr-sticky-col-3 {
+      background: #16161d !important;
+      z-index: 18 !important;
+    }
+
+    /* Light Mode */
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-kpi-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-filter-bar,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-chart-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-input,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-select {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-btn-outline {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-btn-outline:hover {
+      background: #f1f5f9 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-tabs-bar {
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      padding: 5px !important;
+      gap: 6px !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-tab-btn {
+      background: transparent !important;
+      color: #475569 !important;
+      border: 1px solid transparent !important;
+      border-radius: 8px !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-tab-btn:hover {
+      background: rgba(15, 23, 42, 0.04) !important;
+      color: #0f172a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+      color: #ffffff !important;
+      border-color: #2563eb !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-pill-group {
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-pill-btn.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-card-header {
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table-wrap {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table thead th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table thead th.tmr-sticky-col-1,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table thead th.tmr-sticky-col-2,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table thead th.tmr-sticky-col-3 {
+      background: #f8fafc !important;
+      color: #475569 !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tbody td,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tbody td.tmr-sticky-col-1,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tbody td.tmr-sticky-col-2,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tbody td.tmr-sticky-col-3 {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tbody tr:hover td,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tbody tr:hover td.tmr-sticky-col-1,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tbody tr:hover td.tmr-sticky-col-2,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tbody tr:hover td.tmr-sticky-col-3 {
+      background: #f8fafc !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tfoot th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tfoot td,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tfoot .tmr-sticky-col-1,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tfoot .tmr-sticky-col-2,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tmr-table tfoot .tmr-sticky-col-3 {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-top: 2px solid #cbd5e1 !important;
+      border-color: #e2e8f0 !important;
+    }
   </style>
 </head>
 

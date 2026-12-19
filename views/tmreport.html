@@ -951,81 +951,6 @@ function renderTmReportPage() {
         </div>
       </div>
 
-      <!-- Filter Bar -->
-      <div class="tmr-filter-bar">
-        <!-- Report Date Filter (Lũy kế từ ngày đầu đến ngày chọn) -->
-        <div class="tmr-filter-item" style="min-width: 140px;">
-          <label class="tmr-filter-label" data-i18n="lbl_report_date">Ngày Báo Cáo:</label>
-          <input type="date" id="tmrReportDate" class="tmr-input" value="${todayIso}">
-        </div>
-
-        <!-- Scope Filter -->
-        <div class="tmr-filter-item" style="min-width: 160px;">
-          <label class="tmr-filter-label" data-i18n="tmr_lbl_scope">Phạm Vi / Nơi Lưu Trữ:</label>
-          <select id="tmrScopeSelect" class="tmr-select" onchange="handleTmScopeChange(this.value)">
-            <option value="ALL" data-i18n="tmr_scope_all">-- Tất Cả Hệ Thống --</option>
-            <option value="WORKSHOP" data-i18n="tmr_scope_workshop">Xưởng Cắt Biên D (Workshop D)</option>
-            <option value="OUTSOURCE" data-i18n="tmr_scope_outsource">Đối Tác Gia Công Ngoài (Outsourcing)</option>
-          </select>
-        </div>
-
-        <!-- Partner Filter (Active when OUTSOURCE or ALL) -->
-        <div class="tmr-filter-item" id="tmrPartnerFilterItem" style="min-width: 160px;">
-          <label class="tmr-filter-label" data-i18n="tmr_lbl_partner">Nhà Đối Tác Ngoài:</label>
-          <select id="tmrPartnerSelect" class="tmr-select">
-            <option value="ALL" data-i18n="tmr_partner_all">-- Tất Cả Đối Tác --</option>
-          </select>
-        </div>
-
-        <!-- Model Code Searchable (Chuẩn như History & Reprint Tags của CP Barcode) -->
-        <div class="tmr-filter-item" style="min-width: 160px; max-width: 210px;">
-          <label class="tmr-filter-label" data-i18n="tmr_lbl_model">Model Code:</label>
-          <div class="tmr-searchable-box">
-            <input type="text" id="tmrFilterModel" class="tmr-input" style="width: 100%;" placeholder="🔍 Type Model Code..." autocomplete="off" onfocus="filterTmrModelDropdown(this.value)" oninput="filterTmrModelDropdown(this.value)">
-            <div id="tmrModelDropdownList" class="tmr-searchable-dropdown" style="display:none;"></div>
-          </div>
-        </div>
-
-        <!-- Pantone Code Searchable (Chuẩn như History & Reprint Tags của CP Barcode) -->
-        <div class="tmr-filter-item" style="min-width: 160px; max-width: 210px;">
-          <label class="tmr-filter-label" data-i18n="tmr_lbl_pantone">Pantone Code:</label>
-          <div class="tmr-searchable-box">
-            <input type="text" id="tmrFilterPantone" class="tmr-input" style="width: 100%;" placeholder="🔍 Type Pantone Code..." autocomplete="off" onfocus="filterTmrPantoneDropdown(this.value)" oninput="filterTmrPantoneDropdown(this.value)">
-            <div id="tmrPantoneDropdownList" class="tmr-searchable-dropdown" style="display:none;"></div>
-          </div>
-        </div>
-
-        <!-- Separator Searchable (Chuẩn như History & Reprint Tags của CP Barcode) -->
-        <div class="tmr-filter-item" style="min-width: 140px; max-width: 180px;">
-          <label class="tmr-filter-label" data-i18n="tmr_lbl_separator">Separator:</label>
-          <div class="tmr-searchable-box">
-            <input type="text" id="tmrFilterSeparator" class="tmr-input" style="width: 100%;" placeholder="IN, OUT, -..." autocomplete="off" onfocus="filterTmrSeparatorDropdown(this.value)" oninput="filterTmrSeparatorDropdown(this.value)">
-            <div id="tmrSeparatorDropdownList" class="tmr-searchable-dropdown" style="display:none;"></div>
-          </div>
-        </div>
-
-        <!-- Shift Filter -->
-        <div class="tmr-filter-item" style="min-width: 110px;">
-          <label class="tmr-filter-label" data-i18n="lbl_work_shift">Ca Làm Việc:</label>
-          <select id="tmrShiftSelect" class="tmr-select">
-            <option value="ALL" data-i18n="lbl_all_shifts">Tất Cả Ca</option>
-            <option value="Shift A">Shift A</option>
-            <option value="Shift B">Shift B</option>
-            <option value="Shift C">Shift C</option>
-          </select>
-        </div>
-
-        <!-- Filter Actions -->
-        <div style="display:flex; gap:8px; align-items:flex-end;">
-          <button type="button" class="tmr-btn tmr-btn-primary" onclick="loadTmReportData()" style="height:38px;">
-            <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_view_report">Xem Báo Cáo</span>
-          </button>
-          <button type="button" class="tmr-btn tmr-btn-outline" onclick="clearTmReportFilters()" style="height:38px;" title="Xóa bộ lọc về mặc định">
-            <i class="fa-solid fa-filter-circle-xmark"></i> <span data-i18n="btn_clear_filter">Xóa Lọc</span>
-          </button>
-        </div>
-      </div>
-
       <!-- KPI Summary Cards -->
       <div class="tmr-kpi-grid">
         <div class="tmr-kpi-card blue">
@@ -1078,6 +1003,76 @@ function renderTmReportPage() {
           <div class="tmr-kpi-icon amber">
             <i class="fa-solid fa-layer-group"></i>
           </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar (2 balanced rows of 4 columns) -->
+      <div class="tmr-filter-bar">
+        <!-- Row 1: Date, Scope, Partner, Shift -->
+        <div class="tmr-filter-item">
+          <label class="tmr-filter-label" data-i18n="lbl_report_date">Ngày Báo Cáo:</label>
+          <input type="date" id="tmrReportDate" class="tmr-input" value="${todayIso}">
+        </div>
+
+        <div class="tmr-filter-item">
+          <label class="tmr-filter-label" data-i18n="tmr_lbl_scope">Phạm Vi / Nơi Lưu Trữ:</label>
+          <select id="tmrScopeSelect" class="tmr-select" onchange="handleTmScopeChange(this.value)">
+            <option value="ALL" data-i18n="tmr_scope_all">-- Tất Cả Hệ Thống --</option>
+            <option value="WORKSHOP" data-i18n="tmr_scope_workshop">Xưởng Cắt Biên D (Workshop D)</option>
+            <option value="OUTSOURCE" data-i18n="tmr_scope_outsource">Đối Tác Gia Công Ngoài (Outsourcing)</option>
+          </select>
+        </div>
+
+        <div class="tmr-filter-item" id="tmrPartnerFilterItem">
+          <label class="tmr-filter-label" data-i18n="tmr_lbl_partner">Nhà Đối Tác Ngoài:</label>
+          <select id="tmrPartnerSelect" class="tmr-select">
+            <option value="ALL" data-i18n="tmr_partner_all">-- Tất Cả Đối Tác --</option>
+          </select>
+        </div>
+
+        <div class="tmr-filter-item">
+          <label class="tmr-filter-label" data-i18n="lbl_work_shift">Ca Làm Việc:</label>
+          <select id="tmrShiftSelect" class="tmr-select">
+            <option value="ALL" data-i18n="lbl_all_shifts">Tất Cả Ca</option>
+            <option value="Shift A">Shift A</option>
+            <option value="Shift B">Shift B</option>
+            <option value="Shift C">Shift C</option>
+          </select>
+        </div>
+
+        <!-- Row 2: Model Code, Pantone Code, Separator, Action Buttons -->
+        <div class="tmr-filter-item">
+          <label class="tmr-filter-label" data-i18n="tmr_lbl_model">Model Code:</label>
+          <div class="tmr-searchable-box">
+            <input type="text" id="tmrFilterModel" class="tmr-input" style="width: 100%;" placeholder="🔍 Type Model Code..." autocomplete="off" onfocus="filterTmrModelDropdown(this.value)" oninput="filterTmrModelDropdown(this.value)">
+            <div id="tmrModelDropdownList" class="tmr-searchable-dropdown" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="tmr-filter-item">
+          <label class="tmr-filter-label" data-i18n="tmr_lbl_pantone">Pantone Code:</label>
+          <div class="tmr-searchable-box">
+            <input type="text" id="tmrFilterPantone" class="tmr-input" style="width: 100%;" placeholder="🔍 Type Pantone Code..." autocomplete="off" onfocus="filterTmrPantoneDropdown(this.value)" oninput="filterTmrPantoneDropdown(this.value)">
+            <div id="tmrPantoneDropdownList" class="tmr-searchable-dropdown" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="tmr-filter-item">
+          <label class="tmr-filter-label" data-i18n="tmr_lbl_separator">Separator:</label>
+          <div class="tmr-searchable-box">
+            <input type="text" id="tmrFilterSeparator" class="tmr-input" style="width: 100%;" placeholder="IN, OUT, -..." autocomplete="off" onfocus="filterTmrSeparatorDropdown(this.value)" oninput="filterTmrSeparatorDropdown(this.value)">
+            <div id="tmrSeparatorDropdownList" class="tmr-searchable-dropdown" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Filter Actions -->
+        <div class="tmr-filter-actions" style="display:flex; gap:8px; align-items:flex-end;">
+          <button type="button" class="tmr-btn tmr-btn-primary" onclick="loadTmReportData()" style="height:38px; flex:1; justify-content:center;">
+            <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_view_report">Xem Báo Cáo</span>
+          </button>
+          <button type="button" class="tmr-btn tmr-btn-outline" onclick="clearTmReportFilters()" style="height:38px; flex:1; justify-content:center;" title="Clear filters">
+            <i class="fa-solid fa-filter-circle-xmark"></i> <span data-i18n="btn_clear_filter">Xóa Lọc</span>
+          </button>
         </div>
       </div>
 
@@ -1184,7 +1179,7 @@ function renderTmReportPage() {
         <div class="tmr-card-header">
           <div class="tmr-card-title">
             <i class="fa-solid fa-chart-pie" style="color: #0284c7;"></i>
-            <span>BIỂU ĐỒ TRỰC QUAN & PHÂN TÍCH DÒNG CẮT BIÊN (CHARTS & ANALYTICS)</span>
+            <span data-i18n="tmr_charts_card_title">BIỂU ĐỒ TRỰC QUAN & PHÂN TÍCH DÒNG CẮT BIÊN</span>
           </div>
         </div>
 
@@ -1194,7 +1189,7 @@ function renderTmReportPage() {
             <div class="tmr-chart-header">
               <div class="tmr-chart-title">
                 <i class="fa-solid fa-chart-pie" style="color: #0284c7;"></i>
-                <span>Cơ Cấu Tồn Kho Cắt Biên (Xưởng D vs Ngoài)</span>
+                <span data-i18n="tmr_chart1_title">Cơ Cấu Tồn Kho Cắt Biên (Xưởng D vs Ngoài)</span>
               </div>
             </div>
             <div class="tmr-chart-wrap">
@@ -1207,7 +1202,7 @@ function renderTmReportPage() {
             <div class="tmr-chart-header">
               <div class="tmr-chart-title">
                 <i class="fa-solid fa-chart-column" style="color: #6366f1;"></i>
-                <span>Top 10 Model Code Tồn Cắt Biên Lớn Nhất</span>
+                <span data-i18n="tmr_chart2_title">Top 10 Model Code Tồn Cắt Biên Lớn Nhất</span>
               </div>
             </div>
             <div class="tmr-chart-wrap">
@@ -1220,7 +1215,7 @@ function renderTmReportPage() {
             <div class="tmr-chart-header">
               <div class="tmr-chart-title">
                 <i class="fa-solid fa-chart-line" style="color: #059669;"></i>
-                <span>Dòng Luân Chuyển Cắt Biên Theo Ngày (Nhận Xưởng D vs Xuất Ngoài vs Nhận Về)</span>
+                <span data-i18n="tmr_chart3_title">Dòng Luân Chuyển Cắt Biên Theo Ngày (Nhận Xưởng D vs Xuất Ngoài vs Nhận Về)</span>
               </div>
             </div>
             <div class="tmr-chart-wrap" style="height: 320px;">
@@ -1252,6 +1247,7 @@ function handleTmrLanguageChanged() {
   if (tmReportState.reportData) {
     renderTmReportWipTable();
     renderTmReportLogsTable();
+    renderTmReportCharts();
   }
 }
 
@@ -1930,6 +1926,8 @@ function renderTmReportCharts() {
   var groups = tmReportState.reportData.groupedWip || [];
   var transactions = tmReportState.reportData.transactions || [];
 
+  var tr = function(key, fb) { return typeof t === 'function' ? t(key, fb) : fb; };
+
   // Chart 1: WIP Donut Breakdown
   var donutCanvas = document.getElementById('tmrChartWipDonut');
   if (donutCanvas) {
@@ -1937,12 +1935,15 @@ function renderTmReportCharts() {
     tmReportState.charts.wipDonut = new Chart(donutCanvas, {
       type: 'doughnut',
       data: {
-        labels: ['Tồn Xưởng D (In-house)', 'Tồn Gia Công Ngoài (Outsourcing)'],
+        labels: [
+          tr('tmr_chart_wip_workshop', 'Tồn Xưởng D (In-house)'),
+          tr('tmr_chart_wip_outsource', 'Tồn Gia Công Ngoài (Outsourcing)')
+        ],
         datasets: [{
           data: [k.workshopWip || 0, k.outsourceWip || 0],
           backgroundColor: ['#0284c7', '#6366f1'],
           borderWidth: 2,
-          borderColor: document.body.classList.contains('theme-dark') ? '#111c2e' : '#ffffff'
+          borderColor: document.body.classList.contains('theme-dark') ? '#111116' : '#ffffff'
         }]
       },
       options: {
@@ -1973,7 +1974,7 @@ function renderTmReportCharts() {
       data: {
         labels: topList.map(function(item) { return item.model; }),
         datasets: [{
-          label: 'Tồn Cắt Biên (Đôi)',
+          label: tr('tmr_chart_wip_pairs', 'Tồn Cắt Biên (Đôi)'),
           data: topList.map(function(item) { return item.balance; }),
           backgroundColor: '#0284c7',
           borderRadius: 6
@@ -2016,19 +2017,19 @@ function renderTmReportCharts() {
         labels: sortedDays,
         datasets: [
           {
-            label: 'Nhận Vào Xưởng D (+)',
+            label: tr('tmr_chart_flow_in', 'Nhận Vào Xưởng D (+)'),
             data: sortedDays.map(function(d) { return dailyMap[d].inInternal; }),
             backgroundColor: 'rgba(2, 132, 199, 0.8)',
             borderRadius: 4
           },
           {
-            label: 'Xuất Đi Gia Công (-)',
+            label: tr('tmr_chart_flow_out', 'Xuất Đi Gia Công (-)'),
             data: sortedDays.map(function(d) { return dailyMap[d].outInternal; }),
             backgroundColor: 'rgba(99, 102, 241, 0.8)',
             borderRadius: 4
           },
           {
-            label: 'Nhận Về Từ Ngoài (+)',
+            label: tr('tmr_chart_flow_ret', 'Nhận Về Từ Ngoài (+)'),
             data: sortedDays.map(function(d) { return dailyMap[d].outOutsource; }),
             backgroundColor: 'rgba(5, 150, 105, 0.8)',
             borderRadius: 4
