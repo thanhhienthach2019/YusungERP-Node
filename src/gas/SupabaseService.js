@@ -3931,9 +3931,9 @@ function syncUsersAndPermissionsFromSheetToSupabase() {
 
   // Nếu user nào trong USERS chưa có trong USER_PERMISSIONS -> bổ sung mặc định
   var defaultMenus = [
-    "dashboard", "mapping-settings", "order-list", "shipping-list", "order-balance", "order-report",
-    "compound-main", "compound-order", "compound-report", "cp-planning", "cp-production",
-    "cp-info", "cp-barcode", "cp-report", "production-planning", "ip-production",
+    "dashboard", "mapping-settings", "order-list", "shipping-list", "order-balance", "order-report", "shipping-report",
+    "compound-main", "raw-material-order", "compound-order", "compound-report", "cp-planning", "cp-production",
+    "cp-outbound", "cp-inventory", "cp-info", "cp-barcode", "cp-report", "production-planning", "ip-production",
     "production-info", "barcode-production", "tm-production", "tm-report"
   ];
   existingUserMap.forEach(function(uRec, uLower) {

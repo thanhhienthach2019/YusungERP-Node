@@ -60,11 +60,17 @@ var ERP_SYSTEM_MENUS = [
     group: "sales"
   },
 
-  // 3. Raw Material & Formulation (Compound)
+  // 3. Material Management (Compound)
   {
     key: "compound-main",
-    title: { vi: "Định Lượng & BOM Liệu (Compound & BOM)", en: "Compound & BOM Management", ko: "배합 및 BOM 관리", zh: "配料与 BOM 管理" },
+    title: { vi: "Định Lượng & BOM Liệu (Compound & BOM)", en: "Compound & BOM", ko: "배합 및 BOM 관리", zh: "配料与 BOM 管理" },
     icon: "fa-layer-group",
+    group: "compound"
+  },
+  {
+    key: "raw-material-order",
+    title: { vi: "Đặt Nguyên Liệu Thô (Raw Material Order)", en: "Raw Material Order", ko: "원자재 발주 (Raw Material Order)", zh: "原材料订购 (Raw Material Order)" },
+    icon: "fa-flask",
     group: "compound"
   },
   {
@@ -209,10 +215,10 @@ var ERP_SYSTEM_MENUS = [
 var ERP_MENU_GROUPS = [
   { key: "workspace", title: { vi: "Không Gian Làm Việc & Tổng Quan", en: "Workspace & Overview", ko: "워크스페이스 & 개요", zh: "工作区与概览" } },
   { key: "sales", title: { vi: "Bán Hàng & Đơn Hàng (Sales & Orders)", en: "Sales & Orders", ko: "영업 & 주문 (Sales & Orders)", zh: "销售与订单 (Sales & Orders)" } },
-  { key: "compound", title: { vi: "Quản Lý Nguyên Liệu & Pha Chế (RM & Formulation)", en: "Raw Material & Formulation", ko: "원자재 & 배합 관리", zh: "原材料与配方管理" } },
+  { key: "compound", title: { vi: "Quản Lý Vật Tư (Material Management)", en: "Material Management", ko: "자재 관리 (Material Management)", zh: "物料管理 (Material Management)" } },
   { key: "manufacturing_cp", title: { vi: "Sản Xuất Nguyên Liệu (CP Manufacturing)", en: "Raw Material Production (CP)", ko: "원자재 생산 (CP)", zh: "原材料生产 (CP)" } },
   { key: "manufacturing_ip", title: { vi: "Sản Xuất Ép Đế (IP Sole Molding)", en: "IP Sole Molding", ko: "IP 솔 몰딩 (IP Sole Molding)", zh: "IP 模压成型 (IP Sole Molding)" } },
-  { key: "manufacturing_tm", title: { vi: "Công Đoạn - Cắt Biên (Edge Trimming)", en: "Progress - Edge Trimming", ko: "트리밍 공정 (Edge Trimming)", zh: "修边工序 (Edge Trimming)" } },
+  { key: "manufacturing_tm", title: { vi: "Công Đoạn - Cắt Biên (Edge Trimming)", en: "Process - Edge Trimming", ko: "트리밍 공정 (Edge Trimming)", zh: "修边工序 (Edge Trimming)" } },
   { key: "operations", title: { vi: "Kho Vận & Vận Hành (Operations)", en: "Operations & Logistics", ko: "운영 및 물류 (Operations)", zh: "运营与物流 (Operations)" } },
   { key: "system", title: { vi: "Hệ Thống & Quản Trị (System & Admin)", en: "System & Administration", ko: "시스템 & 관리", zh: "系统与管理" } }
 ];
