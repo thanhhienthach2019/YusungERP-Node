@@ -1196,6 +1196,30 @@ function renderUserManagementPage() {
         </div>
       </div>
     </div>
+
+    <!-- Confirm Action Modal -->
+    <div class="um-modal-overlay" id="umConfirmModal">
+      <div class="um-modal-box" style="max-width:440px;">
+        <div class="um-modal-header">
+          <div class="um-modal-title">
+            <i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i>
+            <span data-i18n="um_confirm_title">Xác nhận thao tác</span>
+          </div>
+          <button type="button" class="um-modal-close" onclick="closeUmConfirmModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="um-modal-body">
+          <div id="umConfirmMessage" style="font-size:13.5px; line-height:1.55; white-space:pre-line;"></div>
+        </div>
+        <div class="um-modal-footer">
+          <button type="button" class="btn" onclick="closeUmConfirmModal()" data-i18n="btn_cancel">Hủy</button>
+          <button type="button" class="btn btn-primary" id="umBtnConfirmOk">
+            <i class="fa-solid fa-check"></i> <span data-i18n="btn_confirm">Xác nhận</span>
+          </button>
+        </div>
+      </div>
+    </div>
   `;
 
   bindUserManagementEvents();
@@ -1566,12 +1590,12 @@ function submitUserForm() {
   var password = document.getElementById('umPassword').value;
 
   if (!username || !fullName) {
-    alert('Vui lòng nhập Tên đăng nhập và Họ tên đầy đủ.');
+    umShowToast_(umTr_('um_msg_req_user_fullname', 'Vui lòng nhập Tên đăng nhập và Họ tên đầy đủ.'));
     return;
   }
 
   if (!rowNumber && (!password || password.length < 6)) {
-    alert('Mật khẩu người dùng mới phải từ 6 ký tự trở lên.');
+    umShowToast_(umTr_('um_msg_pwd_min_len', 'Mật khẩu người dùng mới phải từ 6 ký tự trở lên.'));
     return;
   }
 
@@ -1606,16 +1630,16 @@ function submitUserForm() {
       .withSuccessHandler(function(res) {
         restoreBtn();
         if (res && res.status) {
-          alert(res.message || 'Lưu thông tin thành công!');
+          umShowToast_(umTr_('um_msg_save_user_ok', 'Lưu thông tin người dùng thành công!'));
           closeUserModal();
           loadUserManagementData();
         } else {
-          alert((res && res.message) ? res.message : 'Lỗi khi lưu thông tin người dùng.');
+          umShowToast_(umTr_('um_msg_save_user_err', 'Lỗi khi lưu thông tin người dùng.') + (res && res.message ? ' (' + res.message + ')' : ''));
         }
       })
       .withFailureHandler(function(err) {
         restoreBtn();
-        alert('Lỗi máy chủ: ' + (err && err.message ? err.message : String(err)));
+        umShowToast_(umTr_('um_msg_server_err', 'Lỗi máy chủ:') + ' ' + (err && err.message ? err.message : String(err)));
       })
       .saveUser(token, payload);
   } else {
@@ -1795,15 +1819,15 @@ function syncUserPermissionsAction() {
       .withSuccessHandler(function(res) {
         restoreBtn();
         if (res && res.status) {
-          alert(res.message || 'Đồng bộ thành công!');
+          umShowToast_(umTr_('um_msg_sync_ok', 'Đồng bộ thành công!'));
           loadUserManagementData();
         } else {
-          alert((res && res.message) ? res.message : 'Lỗi khi đồng bộ phân quyền.');
+          umShowToast_(umTr_('um_msg_sync_err', 'Lỗi khi đồng bộ phân quyền.'));
         }
       })
       .withFailureHandler(function(err) {
         restoreBtn();
-        alert('Lỗi máy chủ: ' + (err && err.message ? err.message : String(err)));
+        umShowToast_(umTr_('um_msg_server_err', 'Lỗi máy chủ:') + ' ' + (err && err.message ? err.message : String(err)));
       })
       .syncUserPermissions(token);
   } else {
@@ -1840,16 +1864,16 @@ function submitUserPermissions() {
       .withSuccessHandler(function(res) {
         restoreBtn();
         if (res && res.status) {
-          alert(res.message || 'Lưu phân quyền thành công!');
+          umShowToast_(umTr_('um_msg_save_perm_ok', 'Lưu phân quyền thành công!'));
           closePermissionsModal();
           loadUserManagementData();
         } else {
-          alert((res && res.message) ? res.message : 'Lỗi khi lưu phân quyền.');
+          umShowToast_(umTr_('um_msg_save_perm_err', 'Lỗi khi lưu phân quyền.'));
         }
       })
       .withFailureHandler(function(err) {
         restoreBtn();
-        alert('Lỗi máy chủ: ' + (err && err.message ? err.message : String(err)));
+        umShowToast_(umTr_('um_msg_server_err', 'Lỗi máy chủ:') + ' ' + (err && err.message ? err.message : String(err)));
       })
       .saveUserPermissions(token, u.username, selected);
   } else {
@@ -1888,7 +1912,7 @@ function submitResetPasswordDirect() {
 
   var newPwd = document.getElementById('umNewPasswordInput').value;
   if (!newPwd || newPwd.length < 6) {
-    alert(typeof t === 'function' ? t('um_msg_pwd_min_len', 'Mật khẩu mới phải từ 6 ký tự trở lên.') : 'Mật khẩu mới phải từ 6 ký tự trở lên.');
+    umShowToast_(umTr_('um_msg_pwd_min_len', 'Mật khẩu mới phải từ 6 ký tự trở lên.'));
     return;
   }
 
@@ -1912,15 +1936,15 @@ function submitResetPasswordDirect() {
       .withSuccessHandler(function(res) {
         restoreBtn();
         if (res && res.status) {
-          alert(res.message || 'Đặt lại mật khẩu thành công!');
+          umShowToast_(umTr_('um_msg_reset_pwd_ok', 'Đặt lại mật khẩu thành công!'));
           closeResetPwdModal();
         } else {
-          alert((res && res.message) ? res.message : 'Lỗi khi đổi mật khẩu.');
+          umShowToast_(umTr_('um_msg_reset_pwd_err', 'Lỗi khi đổi mật khẩu.'));
         }
       })
       .withFailureHandler(function(err) {
         restoreBtn();
-        alert('Lỗi máy chủ: ' + (err && err.message ? err.message : String(err)));
+        umShowToast_(umTr_('um_msg_server_err', 'Lỗi máy chủ:') + ' ' + (err && err.message ? err.message : String(err)));
       })
       .resetUserPasswordDirect(token, u.username, newPwd);
   } else {
@@ -1928,61 +1952,96 @@ function submitResetPasswordDirect() {
   }
 }
 
-/* ----------------- TOGGLE STATUS & DELETE ----------------- */
-function toggleUserStatusAction(username, currentStatus) {
-  var newStatus = String(currentStatus) === '1' ? '0' : '1';
-  var confirmMsg = newStatus === '1' 
-    ? (typeof t === 'function' ? t('um_confirm_activate_user', `Bạn có chắc chắn muốn KÍCH HOẠT tài khoản [${username}]?`) : `Bạn có chắc chắn muốn KÍCH HOẠT tài khoản [${username}]?`)
-    : (typeof t === 'function' ? t('um_confirm_lock_user', `Bạn có chắc chắn muốn KHÓA / CHUYỂN SANG CHỜ DUYỆT tài khoản [${username}]?`) : `Bạn có chắc chắn muốn KHÓA / CHUYỂN SANG CHỜ DUYỆT tài khoản [${username}]?`);
+/* ----------------- TOAST & CONFIRM HELPERS ----------------- */
+function umTr_(key, fallback) {
+  return (typeof t === 'function') ? t(key, fallback) : fallback;
+}
 
-  if (!confirm(confirmMsg)) return;
-
-  var token = requireSession();
-  if (!token) return;
-
-  if (window.google && google.script && google.script.run) {
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (res && res.status) {
-          loadUserManagementData();
-        } else {
-          alert((res && res.message) ? res.message : 'Lỗi cập nhật trạng thái.');
-        }
-      })
-      .withFailureHandler(function(err) {
-        alert('Lỗi máy chủ: ' + (err && err.message ? err.message : String(err)));
-      })
-      .toggleUserStatus(token, username, newStatus);
+function umShowToast_(msg) {
+  if (typeof showToast === 'function') {
+    showToast(msg);
   }
 }
 
-function deleteUserAction(username) {
-  var confirmMsg = typeof t === 'function' 
-    ? t('um_confirm_delete_user', `Bạn có chắc chắn muốn XÓA vĩnh viễn tài khoản [${username}] không?\nHành động này không thể hoàn tác!`)
-    : `Bạn có chắc chắn muốn XÓA vĩnh viễn tài khoản [${username}] không?\nHành động này không thể hoàn tác!`;
-
-  if (!confirm(confirmMsg)) {
+var __umConfirmCallback = null;
+function umOpenConfirmModal_(message, onConfirm) {
+  var modal = document.getElementById('umConfirmModal');
+  var msgEl = document.getElementById('umConfirmMessage');
+  var okBtn = document.getElementById('umBtnConfirmOk');
+  if (!modal || !msgEl || !okBtn) {
+    if (typeof onConfirm === 'function') onConfirm();
     return;
   }
+  msgEl.textContent = message || '';
+  __umConfirmCallback = onConfirm;
+  okBtn.onclick = function() {
+    var cb = __umConfirmCallback;
+    closeUmConfirmModal();
+    if (typeof cb === 'function') cb();
+  };
+  modal.classList.add('active');
+}
 
-  var token = requireSession();
-  if (!token) return;
+function closeUmConfirmModal() {
+  var modal = document.getElementById('umConfirmModal');
+  if (modal) modal.classList.remove('active');
+  __umConfirmCallback = null;
+}
 
-  if (window.google && google.script && google.script.run) {
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (res && res.status) {
-          alert(res.message || 'Đã xóa người dùng.');
-          loadUserManagementData();
-        } else {
-          alert((res && res.message) ? res.message : 'Lỗi khi xóa người dùng.');
-        }
-      })
-      .withFailureHandler(function(err) {
-        alert('Lỗi máy chủ: ' + (err && err.message ? err.message : String(err)));
-      })
-      .deleteUser(token, username);
-  }
+/* ----------------- TOGGLE STATUS & DELETE ----------------- */
+function toggleUserStatusAction(username, currentStatus) {
+  var newStatus = String(currentStatus) === '1' ? '0' : '1';
+  var baseMsg = newStatus === '1'
+    ? umTr_('um_confirm_activate_user', 'Bạn có chắc chắn muốn KÍCH HOẠT tài khoản này không?')
+    : umTr_('um_confirm_lock_user', 'Bạn có chắc chắn muốn KHÓA / CHUYỂN SANG CHỜ DUYỆT tài khoản này không?');
+  var confirmMsg = baseMsg + ' [' + username + ']';
+
+  umOpenConfirmModal_(confirmMsg, function() {
+    var token = requireSession();
+    if (!token) return;
+
+    if (window.google && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status) {
+            umShowToast_(umTr_('um_msg_toggle_status_ok', 'Cập nhật trạng thái tài khoản thành công!'));
+            loadUserManagementData();
+          } else {
+            umShowToast_(umTr_('um_msg_toggle_status_err', 'Lỗi cập nhật trạng thái.'));
+          }
+        })
+        .withFailureHandler(function(err) {
+          umShowToast_(umTr_('um_msg_server_err', 'Lỗi máy chủ:') + ' ' + (err && err.message ? err.message : String(err)));
+        })
+        .toggleUserStatus(token, username, newStatus);
+    }
+  });
+}
+
+function deleteUserAction(username) {
+  var baseMsg = umTr_('um_confirm_delete_user', 'Bạn có chắc chắn muốn XÓA vĩnh viễn tài khoản này không?\nHành động này không thể hoàn tác!');
+  var confirmMsg = '[' + username + '] ' + baseMsg;
+
+  umOpenConfirmModal_(confirmMsg, function() {
+    var token = requireSession();
+    if (!token) return;
+
+    if (window.google && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status) {
+            umShowToast_(umTr_('um_msg_delete_user_ok', 'Đã xóa người dùng thành công.'));
+            loadUserManagementData();
+          } else {
+            umShowToast_(umTr_('um_msg_delete_user_err', 'Lỗi khi xóa người dùng.'));
+          }
+        })
+        .withFailureHandler(function(err) {
+          umShowToast_(umTr_('um_msg_server_err', 'Lỗi máy chủ:') + ' ' + (err && err.message ? err.message : String(err)));
+        })
+        .deleteUser(token, username);
+    }
+  });
 }
 
 // Lắng nghe sự kiện chuyển đổi ngôn ngữ toàn cục
