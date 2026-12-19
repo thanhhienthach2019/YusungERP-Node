@@ -6061,6 +6061,8 @@ function searchBarcodeLogs(sessionToken, filterParams) {
           fixedETD: String(r.fixed_etd || "-").trim(),
           sourceType: String(r.source_type || "PLAN").trim().toUpperCase(),
           barcodeFormat: String(r.barcode_format || "CODE128").trim().toUpperCase(),
+          barcodeType: String(r.barcode_format || "CODE128").trim().toUpperCase(),
+          codeFormat: String(r.barcode_format || "CODE128").trim().toUpperCase(),
           barcodePayload: String(r.barcode_payload || "").trim(),
           status: rStatus,
           createdAt: rCreatedAtStr,

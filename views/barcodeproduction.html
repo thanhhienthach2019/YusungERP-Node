@@ -1698,9 +1698,9 @@
               <div>
                 <label class="bc-label" data-i18n="lbl_division">Phân Hệ (Divide):</label>
                 <select id="bcReprintDivision" class="bc-select" style="width:100%; font-weight:700;" onchange="onReprintDivisionChange()">
-                  <option value="" data-i18n="opt_div_all">-- All --</option>
-                  <option value="IP" data-i18n="opt_div_ip">IP (Size 1 ➔ 15)</option>
+                  <option value="IP" selected data-i18n="opt_div_ip">IP (Size 1 ➔ 15)</option>
                   <option value="SD" data-i18n="opt_div_sd">SD (Size 160 ➔ 300)</option>
+                  <option value="" data-i18n="opt_div_all">-- All --</option>
                 </select>
               </div>
 
@@ -2394,8 +2394,10 @@
     var shift = (document.getElementById('bcSelectShift') ? document.getElementById('bcSelectShift').value : 'Ca A');
     var date = (document.getElementById('bcInputDate') ? document.getElementById('bcInputDate').value : '') || new Date().toISOString().split('T')[0];
     var codeFormat = document.querySelector('input[name="bcFreeCodeFormat"]:checked') ? document.querySelector('input[name="bcFreeCodeFormat"]:checked').value : 'QR';
-    var producedQty = Number(document.getElementById('bcInputProducedQty') ? document.getElementById('bcInputProducedQty').value : 30) || 0;
-    var numTags = Number(document.getElementById('bcInputQty') ? document.getElementById('bcInputQty').value : 1) || 0;
+    var rawQtyStr = document.getElementById('bcInputProducedQty') ? String(document.getElementById('bcInputProducedQty').value || '').trim() : '';
+    var rawTagsStr = document.getElementById('bcInputQty') ? String(document.getElementById('bcInputQty').value || '').trim() : '';
+    var producedQty = Number(rawQtyStr);
+    var numTags = Number(rawTagsStr);
     var note = (document.getElementById('bcInputNote') ? document.getElementById('bcInputNote').value : '').trim();
 
     var divEl = document.getElementById('bcFreeDivisionSelect');
@@ -2405,24 +2407,76 @@
       division = (!isNaN(numSize) && numSize >= 160 && numSize <= 300) ? 'SD' : 'IP';
     }
 
+    var notifyErr = function(msg, focusId) {
+      if (typeof showToast === 'function') showToast(msg, 'error');
+      var fEl = focusId ? document.getElementById(focusId) : null;
+      if (fEl) fEl.focus();
+    };
+
+    // 1. Validate Model Code (bắt buộc & có trong dropdown Mapping)
     if (!model) {
-      if (typeof showToast === 'function') showToast(bcTr('msg_enter_model', 'Vui lòng nhập Model Code.'), 'warning');
-      else alert(bcTr('msg_enter_model', 'Vui lòng nhập Model Code.'));
+      notifyErr(bcTr('msg_enter_model', 'Vui lòng nhập Model Code.'), 'bcFreeModelInput');
       return;
     }
+    var validModels = (bcState.mappingData && bcState.mappingData.modelsList) || [];
+    if (validModels.length > 0) {
+      var matchedM = validModels.find(function(m) { return String(m || '').trim().toUpperCase() === model; });
+      if (!matchedM) {
+        notifyErr(typeof t === 'function' ? t('err_invalid_model', 'Model Code không nằm trong danh mục dropdown!') : 'Model Code không nằm trong danh mục dropdown!', 'bcFreeModelInput');
+        return;
+      }
+      model = matchedM;
+    }
+
+    // 2. Validate Pantone Code (bắt buộc & có trong dropdown Mapping)
+    if (!pantone) {
+      notifyErr(typeof t === 'function' ? t('msg_enter_pantone', 'Vui lòng chọn hoặc nhập Pantone Code.') : 'Vui lòng chọn hoặc nhập Pantone Code.', 'bcFreePantoneInput');
+      return;
+    }
+    var validPantones = (bcState.mappingData && bcState.mappingData.pantonesList) || [];
+    if (validPantones.length > 0) {
+      var matchedP = validPantones.find(function(p) { return String(p || '').trim().toUpperCase() === pantone; });
+      if (!matchedP) {
+        notifyErr(typeof t === 'function' ? t('cpo_err_invalid_pantone', 'Pantone Code không nằm trong danh mục dropdown!') : 'Pantone Code không nằm trong danh mục dropdown!', 'bcFreePantoneInput');
+        return;
+      }
+      pantone = matchedP;
+    }
+
+    // 3. Validate Separator (có thể trống; nếu nhập phải nằm trong danh mục Mapping)
+    if (separator) {
+      var validSeps = (bcState.mappingData && bcState.mappingData.separatorsList) || [];
+      if (validSeps.length > 0) {
+        var matchedS = validSeps.find(function(s) { return String(s || '').trim().toUpperCase() === separator; });
+        if (!matchedS) {
+          notifyErr(typeof t === 'function' ? t('cpo_err_invalid_separator', 'Separator không nằm trong danh mục dropdown!') : 'Separator không nằm trong danh mục dropdown!', 'bcFreeSepInput');
+          return;
+        }
+        separator = matchedS;
+      }
+    }
+
+    // 4. Validate Size (bắt buộc & có trong danh sách Size của Division)
     if (!size) {
-      if (typeof showToast === 'function') showToast(bcTr('msg_select_size', 'Vui lòng chọn hoặc gõ Size (Cỡ).'), 'warning');
-      else alert(bcTr('msg_select_size', 'Vui lòng chọn hoặc gõ Size (Cỡ).'));
+      notifyErr(bcTr('msg_select_size', 'Vui lòng chọn hoặc gõ Size (Cỡ).'), 'bcFreeSizeInput');
       return;
     }
-    if (producedQty <= 0) {
-      if (typeof showToast === 'function') showToast(bcTr('msg_enter_qty', 'Vui lòng nhập SL sản xuất / tem > 0.'), 'warning');
-      else alert(bcTr('msg_enter_qty', 'Vui lòng nhập SL sản xuất / tem > 0.'));
+    var curDivVal = divEl ? divEl.value : 'IP';
+    var allowedSizes = (curDivVal === 'SD') ? SD_STANDARD_SIZES : (curDivVal === 'ALL' ? IP_STANDARD_SIZES.concat(SD_STANDARD_SIZES) : IP_STANDARD_SIZES);
+    var matchedSize = allowedSizes.find(function(sz) { return String(sz).toUpperCase() === size.toUpperCase(); });
+    if (!matchedSize) {
+      notifyErr(typeof t === 'function' ? t('err_invalid_size', 'Size không hợp lệ hoặc không có trong danh sách dropdown!') : 'Size không hợp lệ hoặc không có trong danh sách dropdown!', 'bcFreeSizeInput');
       return;
     }
-    if (numTags <= 0) {
-      if (typeof showToast === 'function') showToast(bcTr('msg_enter_num_tags', 'Vui lòng nhập số lượng tem cần tạo > 0.'), 'warning');
-      else alert(bcTr('msg_enter_num_tags', 'Vui lòng nhập số lượng tem cần tạo > 0.'));
+    size = matchedSize;
+
+    // 5. Validate Produced Qty & Number of Tags (> 0 và phải là số nguyên)
+    if (!/^\d+$/.test(rawQtyStr) || !Number.isInteger(producedQty) || producedQty <= 0) {
+      notifyErr(bcTr('msg_enter_qty_int', 'Produced Qty phải là số nguyên lớn hơn 0.'), 'bcInputProducedQty');
+      return;
+    }
+    if (!/^\d+$/.test(rawTagsStr) || !Number.isInteger(numTags) || numTags <= 0) {
+      notifyErr(bcTr('msg_enter_num_tags_int', 'Number of Tags phải là số nguyên lớn hơn 0.'), 'bcInputQty');
       return;
     }
 
@@ -3039,7 +3093,8 @@
     var html = '';
     list.forEach(function(row, idx) {
       var isChecked = bcState.selectedReprintIds.has(row.barcodeId);
-      var isQr = (row.barcodeType === 'QR' || row.codeFormat === 'QR');
+      var fmtRaw = String(row.barcodeType || row.codeFormat || row.barcodeFormat || 'CODE128').trim().toUpperCase();
+      var isQr = (fmtRaw === 'QR');
       var formatBadge = isQr
         ? '<span class="bc-badge-format-qr"><i class="fa-solid fa-qrcode"></i> QR</span>'
         : '<span class="bc-badge-format-1d"><i class="fa-solid fa-barcode"></i> 1D</span>';
