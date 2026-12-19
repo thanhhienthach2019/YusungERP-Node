@@ -7414,7 +7414,9 @@
     html.theme-dark body.theme-dark #mainContent .ip-model-tabs-box,
     html.theme-dark body.theme-dark #mainContent .ip-toolbar,
     html.theme-dark body.theme-dark #mainContent .ip-plan-card,
+    html.theme-dark body.theme-dark #mainContent .ip-group-card,
     html.theme-dark body.theme-dark #mainContent .ip-table-wrap,
+    html.theme-dark body.theme-dark #mainContent .ip-table-scroll,
     html.theme-dark body.theme-dark #mainContent .ip-modal,
     html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal {
       background: #111116 !important;
@@ -7427,6 +7429,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
     }
     html.theme-dark body.theme-dark #mainContent .ip-plan-header,
+    html.theme-dark body.theme-dark #mainContent .ip-group-header,
     html.theme-dark body.theme-dark #mainContent .ip-stage-pills {
       background: #16161d !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
@@ -7530,17 +7533,22 @@
 
     /* Tables (Dark) */
     html.theme-dark body.theme-dark #mainContent .ip-table,
+    html.theme-dark body.theme-dark #mainContent .ip-matrix-table,
     html.theme-dark body.theme-dark #mainContent .ip-table tbody tr,
+    html.theme-dark body.theme-dark #mainContent .ip-matrix-table tbody tr,
     html.theme-dark body.theme-dark #mainContent .ip-table tbody td,
+    html.theme-dark body.theme-dark #mainContent .ip-matrix-table tbody td,
     html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-matrix-table tbody td {
       background: #111116 !important;
       border-color: rgba(255, 255, 255, 0.07) !important;
       color: #f4f4f5 !important;
     }
-    html.theme-dark body.theme-dark #mainContent .ip-table tbody tr:hover td {
+    html.theme-dark body.theme-dark #mainContent .ip-table tbody tr:hover td,
+    html.theme-dark body.theme-dark #mainContent .ip-matrix-table tbody tr:hover td {
       background: #181820 !important;
     }
     html.theme-dark body.theme-dark #mainContent .ip-table thead th,
+    html.theme-dark body.theme-dark #mainContent .ip-matrix-table thead th,
     html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-matrix-table th {
       background: #18181f !important;
       color: #e4e4e7 !important;
@@ -7552,28 +7560,34 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-model-tabs-box,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-toolbar,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-plan-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-group-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table-wrap,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table-scroll,
     html:not(.theme-dark) body:not(.theme-dark) .ip-modal-backdrop .ip-modal {
       background: #ffffff !important;
       border-color: #e2e8f0 !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-plan-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-group-header,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-stage-pills {
       background: #f8fafc !important;
       border-color: #e2e8f0 !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table thead th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-matrix-table thead th,
     html:not(.theme-dark) body:not(.theme-dark) .ip-modal-backdrop .ip-modal-matrix-table th {
       background: #f1f5f9 !important;
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
     }
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table tbody td {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table tbody td,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-matrix-table tbody td {
       background: #ffffff !important;
       border-color: #e2e8f0 !important;
       color: #0f172a !important;
     }
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table tbody tr:hover td {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table tbody tr:hover td,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-matrix-table tbody tr:hover td {
       background: #f8fafc !important;
     }
   </style>

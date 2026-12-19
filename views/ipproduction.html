@@ -2116,12 +2116,11 @@
       // Header of Planning Group
       html += '<div class="ip-group-header">';
       html += '<div class="ip-group-info">';
-      html += '<span class="ip-plan-code-badge"><i class="fa-solid fa-barcode"></i> ' + escapeHtml(grp.planningCode) + '</span>';
-      html += '<span class="ip-meta-tag"><i class="fa-regular fa-building"></i> ' + (typeof t === 'function' ? t('col_customer_name', 'Khách:') : 'Khách:') + ' <strong>' + escapeHtml(grp.customerName) + '</strong></span>';
-      html += '<span class="ip-meta-tag"><i class="fa-solid fa-shoe-prints"></i> ' + (typeof t === 'function' ? t('col_model_code', 'Model:') : 'Model:') + ' <strong>' + escapeHtml(grp.modelCode) + '</strong></span>';
-      html += '<span class="ip-meta-tag"><i class="fa-solid fa-palette"></i> ' + (typeof t === 'function' ? t('col_pantone_code', 'Pantone:') : 'Pantone:') + ' <strong>' + escapeHtml(grp.pantoneCode) + '</strong></span>';
-      if (grp.separator) html += '<span class="ip-meta-tag">Sep: <strong>' + escapeHtml(grp.separator) + '</strong></span>';
-      html += '<span class="ip-meta-tag"><i class="fa-regular fa-calendar-check"></i> ' + (typeof t === 'function' ? t('col_fixed_etd', 'Fixed ETD:') : 'Fixed ETD:') + ' <strong>' + escapeHtml(grp.fixedETD) + '</strong></span>';
+      html += '<span class="ip-meta-tag"><i class="fa-regular fa-building"></i> ' + (typeof t === 'function' ? t('col_customer_name', 'Customer Name') : 'Customer Name') + ': <strong>' + escapeHtml(grp.customerName || '-') + '</strong></span>';
+      html += '<span class="ip-meta-tag"><i class="fa-solid fa-shoe-prints"></i> ' + (typeof t === 'function' ? t('col_model_code', 'Model Code') : 'Model Code') + ': <strong>' + escapeHtml(grp.modelCode || '-') + '</strong></span>';
+      html += '<span class="ip-meta-tag"><i class="fa-solid fa-palette"></i> ' + (typeof t === 'function' ? t('col_pantone_code', 'Pantone Code') : 'Pantone Code') + ': <strong>' + escapeHtml(grp.pantoneCode || '-') + '</strong></span>';
+      html += '<span class="ip-meta-tag"><i class="fa-solid fa-layer-group"></i> ' + (typeof t === 'function' ? t('col_separator', 'Separator') : 'Separator') + ': <strong>' + escapeHtml(grp.separator || '-') + '</strong></span>';
+      html += '<span class="ip-meta-tag"><i class="fa-regular fa-calendar-check"></i> ' + (typeof t === 'function' ? t('col_fixed_etd', 'Fixed ETD') : 'Fixed ETD') + ': <strong>' + escapeHtml(grp.fixedETD || '-') + '</strong></span>';
 
       // Dropdown chọn Loss kế bên Fixed ETD (mặc định 10%)
       var curLoss = (grp.lossRate !== undefined) ? Number(grp.lossRate) : 10;
@@ -2146,8 +2145,9 @@
       html += '</div>';
 
       // Add Shift Button
+      var addShiftTxt = (typeof t === 'function' ? t('btn_add_shift_ab', 'Thêm SX (Ca A, B)') : 'Thêm SX (Ca A, B)').replace(/^\+\s*/, '');
       html += '<button type="button" class="ip-btn ip-btn-success" style="padding:5px 12px; font-size:11px;" onclick="openAddProductionForPlan(\'' + escapeHtml(grp.planningCode) + '\')">';
-      html += '<i class="fa-solid fa-plus"></i> <span>' + (typeof t === 'function' ? t('btn_add_shift_ab', '+ Thêm SX (Ca A, B)') : '+ Thêm SX (Ca A, B)') + '</span>';
+      html += '<i class="fa-solid fa-plus"></i> <span>' + escapeHtml(addShiftTxt) + '</span>';
       html += '</button>';
       html += '</div>';
       html += '</div>'; // end ip-group-header
