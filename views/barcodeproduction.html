@@ -872,13 +872,13 @@
       lbl_all_divisions: "-- All --",
       lbl_shift: "Ca Làm Việc:",
       lbl_prod_date: "Ngày Sản Xuất:",
-      lbl_model_code: "Model Code (Mapping):",
+      lbl_model_code: "Model Code:",
       placeholder_model: "🔍 Gõ Model Code (VD: 10001, M4773...)",
-      lbl_pantone_code: "Pantone Code (Mapping):",
+      lbl_pantone_code: "Pantone Code:",
       placeholder_pantone: "🔍 Gõ Pantone Code...",
-      lbl_separator: "Màu Ngăn / Separator:",
+      lbl_separator: "Màu Ngăn:",
       placeholder_separator: "Chọn hoặc nhập separator...",
-      lbl_size: "Cỡ (Size IP: 1 -> 15 / SD: 160 -> 300):",
+      lbl_size: "Cỡ (Size):",
       placeholder_size: "🔍 Chọn hoặc gõ Size (VD: 6, 6.5, 240...)",
       lbl_qty_per_tag: "SL Sản Xuất / Tem (Đôi):",
       placeholder_qty_per_tag: "Nhập số đôi / tem...",
@@ -971,13 +971,13 @@
       lbl_all_divisions: "-- All --",
       lbl_shift: "Work Shift:",
       lbl_prod_date: "Production Date:",
-      lbl_model_code: "Model Code (Mapping):",
+      lbl_model_code: "Model Code:",
       placeholder_model: "🔍 Type Model Code (e.g. 10001, M4773...)",
-      lbl_pantone_code: "Pantone Code (Mapping):",
+      lbl_pantone_code: "Pantone Code:",
       placeholder_pantone: "🔍 Type Pantone Code...",
-      lbl_separator: "Separator / Color:",
+      lbl_separator: "Separator:",
       placeholder_separator: "Select or type separator...",
-      lbl_size: "Size (IP: 1 -> 15 / SD: 160 -> 300):",
+      lbl_size: "Size:",
       placeholder_size: "🔍 Select or type Size (e.g. 6, 6.5, 240...)",
       lbl_qty_per_tag: "Produced Qty / Tag (Pairs):",
       placeholder_qty_per_tag: "Enter pairs / tag...",
@@ -1070,13 +1070,13 @@
       lbl_all_divisions: "-- All --",
       lbl_shift: "근무조:",
       lbl_prod_date: "생산일자:",
-      lbl_model_code: "모델 코드 (Mapping):",
+      lbl_model_code: "모델 코드:",
       placeholder_model: "🔍 모델 코드 입력 (예: 10001, M4773...)",
-      lbl_pantone_code: "팬톤 코드 (Mapping):",
+      lbl_pantone_code: "팬톤 코드:",
       placeholder_pantone: "🔍 팬톤 코드 입력...",
-      lbl_separator: "구분선 (Separator):",
+      lbl_separator: "구분선:",
       placeholder_separator: "구분선 선택 또는 입력...",
-      lbl_size: "사이즈 (IP: 1 -> 15 / SD: 160 -> 300):",
+      lbl_size: "사이즈:",
       placeholder_size: "🔍 사이즈 선택 또는 입력 (예: 6, 6.5, 240...)",
       lbl_qty_per_tag: "라벨당 생산 수량 (켤레):",
       placeholder_qty_per_tag: "라벨당 켤레 수 입력...",
@@ -1169,13 +1169,13 @@
       lbl_all_divisions: "-- All --",
       lbl_shift: "工作班次:",
       lbl_prod_date: "生产日期:",
-      lbl_model_code: "型号代码 (Mapping):",
+      lbl_model_code: "型号代码:",
       placeholder_model: "🔍 输入型号代码 (例如 10001, M4773...)",
-      lbl_pantone_code: "潘通代码 (Mapping):",
+      lbl_pantone_code: "潘通代码:",
       placeholder_pantone: "🔍 输入潘通色号...",
-      lbl_separator: "隔色 / 分隔符:",
+      lbl_separator: "分隔符:",
       placeholder_separator: "选择或输入分隔符...",
-      lbl_size: "尺码 (IP: 1 -> 15 / SD: 160 -> 300):",
+      lbl_size: "尺码:",
       placeholder_size: "🔍 选择或输入尺码 (例如 6, 6.5, 240...)",
       lbl_qty_per_tag: "单张标签生产数量 (双):",
       placeholder_qty_per_tag: "输入每张标签双数...",
@@ -1475,46 +1475,7 @@
           </div>
         </div>
 
-        <!-- 2. KPI Summary Cards -->
-        <div class="bc-kpi-grid">
-          <div class="bc-kpi-card kpi-blue">
-            <div class="bc-kpi-label">
-              <span data-i18n="kpi_today_created">Đã Tạo Hôm Nay</span>
-              <i class="fa-solid fa-tags text-primary"></i>
-            </div>
-            <div class="bc-kpi-val" id="bcKpiTodayCount">0</div>
-            <div class="bc-kpi-sub" id="bcKpiTodaySub" data-i18n="kpi_today_created_sub">0 tem trong ngày</div>
-          </div>
-
-          <div class="bc-kpi-card kpi-green">
-            <div class="bc-kpi-label">
-              <span data-i18n="kpi_today_pairs">Tổng Đôi Hôm Nay</span>
-              <i class="fa-solid fa-shoe-prints text-success"></i>
-            </div>
-            <div class="bc-kpi-val" id="bcKpiTodayPairs">0</div>
-            <div class="bc-kpi-sub" data-i18n="kpi_pairs_unit">đôi sản xuất</div>
-          </div>
-
-          <div class="bc-kpi-card kpi-amber">
-            <div class="bc-kpi-label">
-              <span data-i18n="kpi_estimated_tags">Tem Dự Kiến Tạo</span>
-              <i class="fa-solid fa-calculator text-warning"></i>
-            </div>
-            <div class="bc-kpi-val" id="bcKpiAllocLabels">1</div>
-            <div class="bc-kpi-sub" id="bcKpiAllocSub">30 đôi</div>
-          </div>
-
-          <div class="bc-kpi-card kpi-purple">
-            <div class="bc-kpi-label">
-              <span data-i18n="kpi_scanned_app">Đã Quét (Scan App)</span>
-              <i class="fa-solid fa-barcode text-purple"></i>
-            </div>
-            <div class="bc-kpi-val" id="bcKpiScannedPairs">0</div>
-            <div class="bc-kpi-sub" id="bcKpiScannedCount" data-i18n="kpi_scanned_app_sub">0 tem đã quét</div>
-          </div>
-        </div>
-
-        <!-- 3. Nav Tabs -->
+        <!-- 2. Nav Tabs -->
         <div class="bc-nav-tabs">
           <button type="button" class="bc-tab-btn active" id="bcTabBtnGen" onclick="switchBcTab('generate')">
             <i class="fa-solid fa-print"></i> <span data-i18n="tab_gen_print">Tạo & In Tem Mã Vạch</span>
@@ -1537,7 +1498,7 @@
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; margin-bottom:14px;">
               <!-- Model Code Searchable -->
               <div>
-                <label class="bc-label"><span data-i18n="lbl_model_code">Model Code (Mapping):</span> <span style="color:#ef4444;">*</span></label>
+                <label class="bc-label"><span data-i18n="lbl_model_code">Model Code:</span> <span style="color:#ef4444;">*</span></label>
                 <div class="bc-searchable-box">
                   <input type="text" id="bcFreeModelInput" class="bc-input" style="width:100%;" data-i18n-placeholder="placeholder_model" placeholder="🔍 Gõ Model Code..." autocomplete="off" onfocus="filterBcModelDropdown(this.value)" oninput="filterBcModelDropdown(this.value)">
                   <div id="bcModelDropdownList" class="bc-searchable-dropdown" style="display:none;"></div>
@@ -1546,7 +1507,7 @@
 
               <!-- Pantone Code Searchable (Độc lập, không tự chọn khi chọn Model) -->
               <div>
-                <label class="bc-label" data-i18n="lbl_pantone_code">Pantone Code (Mapping):</label>
+                <label class="bc-label" data-i18n="lbl_pantone_code">Pantone Code:</label>
                 <div class="bc-searchable-box">
                   <input type="text" id="bcFreePantoneInput" class="bc-input" style="width:100%;" data-i18n-placeholder="placeholder_pantone" placeholder="🔍 Gõ Pantone Code..." autocomplete="off" onfocus="filterBcPantoneDropdown(this.value)" oninput="filterBcPantoneDropdown(this.value)">
                   <div id="bcPantoneDropdownList" class="bc-searchable-dropdown" style="display:none;"></div>
@@ -1555,7 +1516,7 @@
 
               <!-- Separator (Màu Ngăn) -->
               <div>
-                <label class="bc-label" data-i18n="lbl_separator">Màu Ngăn / Separator (Cột E):</label>
+                <label class="bc-label" data-i18n="lbl_separator">Separator:</label>
                 <input type="text" id="bcFreeSepInput" class="bc-input" style="width:100%;" placeholder="IN, OUT, -..." list="bcFreeSepList" oninput="updateCalculatedSummary()">
                 <datalist id="bcFreeSepList"></datalist>
               </div>
@@ -1572,7 +1533,7 @@
 
               <!-- Size (Cỡ) Searchable -->
               <div>
-                <label class="bc-label"><span data-i18n="lbl_size">Size (Cỡ):</span> <span style="color:#ef4444;">*</span></label>
+                <label class="bc-label"><span data-i18n="lbl_size">Size:</span> <span style="color:#ef4444;">*</span></label>
                 <div class="bc-searchable-box">
                   <input type="text" id="bcFreeSizeInput" class="bc-input" style="width:100%; font-weight:700;" data-i18n-placeholder="placeholder_size" placeholder="🔍 Gõ tìm Size (1-15, 160-300)..." autocomplete="off" onfocus="filterBcSizeDropdown(this.value)" oninput="filterBcSizeDropdown(this.value)">
                   <div id="bcSizeDropdownList" class="bc-searchable-dropdown" style="display:none;"></div>
@@ -1698,14 +1659,15 @@
               <i class="fa-solid fa-magnifying-glass text-primary"></i> <span data-i18n="lbl_reprint_title">Tra Cứu & In Lại Tem Đã Tạo</span>
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:14px;">
+            <!-- Hàng 1: Production Date, Model Code, Pantone Code, Separator -->
+            <div style="display:grid; grid-template-columns:repeat(4, minmax(170px, 1fr)); gap:14px; margin-bottom:12px;">
               <!-- 1. Ngày Sản Xuất / Ngày Tạo -->
               <div>
                 <label class="bc-label" data-i18n="lbl_search_date">Ngày Sản Xuất:</label>
                 <input type="date" id="bcReprintDate" class="bc-input" style="width:100%;" value="${todayStr}">
               </div>
 
-              <!-- 2. Model Code Searchable (Từ Mapping) -->
+              <!-- 2. Model Code Searchable -->
               <div>
                 <label class="bc-label" data-i18n="th_model">Model Code:</label>
                 <div class="bc-searchable-box">
@@ -1714,7 +1676,7 @@
                 </div>
               </div>
 
-              <!-- 3. Pantone Code Searchable (Từ Mapping) -->
+              <!-- 3. Pantone Code Searchable -->
               <div>
                 <label class="bc-label" data-i18n="th_pantone">Pantone Code:</label>
                 <div class="bc-searchable-box">
@@ -1728,8 +1690,11 @@
                 <label class="bc-label" data-i18n="th_separator">Separator:</label>
                 <input type="text" id="bcReprintSeparator" class="bc-input" style="width:100%;" data-i18n-placeholder="placeholder_separator" placeholder="Lọc Separator..." list="bcFreeSepList" onkeydown="if(event.key==='Enter') searchBarcodeReprint()">
               </div>
+            </div>
 
-              <!-- 5. Phân Hệ (Divide) - NẰM CẠNH SIZE -->
+            <!-- Hàng 2: Division, Size, Tag ID, Status + Search Tags -->
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:14px; align-items:end;">
+              <!-- 5. Phân Hệ (Divide) -->
               <div>
                 <label class="bc-label" data-i18n="lbl_division">Phân Hệ (Divide):</label>
                 <select id="bcReprintDivision" class="bc-select" style="width:100%; font-weight:700;" onchange="onReprintDivisionChange()">
@@ -1739,9 +1704,9 @@
                 </select>
               </div>
 
-              <!-- 6. Size (Cỡ) Searchable Dropdown (Tương tự Create & Print Barcodes) -->
+              <!-- 6. Size (Cỡ) Searchable Dropdown -->
               <div>
-                <label class="bc-label" data-i18n="th_size">Size (Cỡ):</label>
+                <label class="bc-label" data-i18n="th_size">Size:</label>
                 <div class="bc-searchable-box">
                   <input type="text" id="bcReprintSize" class="bc-input" style="width:100%; font-weight:700;" data-i18n-placeholder="placeholder_size" placeholder="🔍 Gõ tìm Size (1-15, 160-300)..." autocomplete="off" onfocus="filterBcReprintSizeDropdown(this.value)" oninput="filterBcReprintSizeDropdown(this.value)" onkeydown="if(event.key==='Enter') searchBarcodeReprint()">
                   <div id="bcReprintSizeDropdownList" class="bc-searchable-dropdown" style="display:none;"></div>
@@ -1763,12 +1728,12 @@
                   <option value="SCANNED" data-i18n="status_scanned">Đã quét (Đã nhập kho)</option>
                 </select>
               </div>
-            </div>
 
-            <div style="display:flex; justify-content:flex-end; gap:10px;">
-              <button type="button" class="bc-btn bc-btn-primary" onclick="searchBarcodeReprint()">
-                <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search_tags">Tìm Kiếm Tem</span>
-              </button>
+              <div>
+                <button type="button" class="bc-btn bc-btn-primary" style="height:38px; padding:0 18px; white-space:nowrap;" onclick="searchBarcodeReprint()">
+                  <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search_tags">Tìm Kiếm Tem</span>
+                </button>
+              </div>
             </div>
           </div>
 
