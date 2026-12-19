@@ -1346,36 +1346,7 @@
           </div>
         </div>
 
-        <!-- 2. KPI Summary Cards -->
-        <div class="ip-kpi-grid">
-          <div class="ip-kpi-card kpi-blue">
-            <div class="ip-kpi-label" data-i18n="lbl_total_models">Tổng Model</div>
-            <div class="ip-kpi-val" id="ipKpiModels">0</div>
-            <div class="ip-kpi-sub" data-i18n="lbl_models_in_system">Model đang có kế hoạch</div>
-          </div>
-          <div class="ip-kpi-card kpi-purple">
-            <div class="ip-kpi-label" data-i18n="lbl_total_plannings">Tổng Planning Code</div>
-            <div class="ip-kpi-val" id="ipKpiPlannings">0</div>
-            <div class="ip-kpi-sub"><span id="ipKpiPrd">0</span> PRD • <span id="ipKpiComp">0</span> COMP • <span id="ipKpiCls">0</span> CLS</div>
-          </div>
-          <div class="ip-kpi-card kpi-slate">
-            <div class="ip-kpi-label" data-i18n="lbl_total_order_qty">Tổng Số Lượng Order</div>
-            <div class="ip-kpi-val" id="ipKpiOrdered">0</div>
-            <div class="ip-kpi-sub" data-i18n="lbl_order_source">Gom từ Order List</div>
-          </div>
-          <div class="ip-kpi-card kpi-green">
-            <div class="ip-kpi-label" data-i18n="lbl_total_produced_qty">Tổng Đã Sản Xuất</div>
-            <div class="ip-kpi-val" id="ipKpiProduced" style="color: #059669;">0</div>
-            <div class="ip-kpi-sub"><span data-i18n="lbl_progress_rate">Tỷ lệ:</span> <strong id="ipKpiRate">0%</strong></div>
-          </div>
-          <div class="ip-kpi-card kpi-amber">
-            <div class="ip-kpi-label" data-i18n="lbl_total_remain_qty">Tổng Số Lượng Còn Lại</div>
-            <div class="ip-kpi-val" id="ipKpiRemain" style="color: #d97706;">0</div>
-            <div class="ip-kpi-sub" data-i18n="lbl_remain_formula">Remain = (Order + Loss) - Sản Xuất</div>
-          </div>
-        </div>
-
-        <!-- 3. Model Code Tabs Bar & Pantone Sub-tabs per Model -->
+        <!-- 2. Model Code Tabs Bar & Pantone Sub-tabs per Model -->
         <div class="ip-model-tabs-box">
           <div class="ip-tabs-scroll" id="ipModelTabs">
             <!-- Generated via JS -->
@@ -1624,8 +1595,8 @@
     ipProductionState.periodTo = periodToEl ? periodToEl.value : '';
 
     var options = {
-      modelFilter: 'ALL', // Lấy toàn bộ model để client filter siêu nhanh
-      stageFilter: 'ALL', // Lấy toàn bộ stage để client filter siêu nhanh
+      modelFilter: (ipProductionState.modelFilter && ipProductionState.modelFilter !== 'ALL') ? ipProductionState.modelFilter : 'FIRST',
+      stageFilter: 'ALL',
       search: '',
       periodFrom: ipProductionState.periodFrom,
       periodTo: ipProductionState.periodTo,
@@ -1668,7 +1639,7 @@
       return tItem.modelCode !== 'ALL';
     });
     if (!ipProductionState.modelFilter || ipProductionState.modelFilter === 'ALL' || !actualTabs.some(function(tItem) { return tItem.modelCode === ipProductionState.modelFilter; })) {
-      ipProductionState.modelFilter = actualTabs.length > 0 ? actualTabs[0].modelCode : '';
+      ipProductionState.modelFilter = data.activeModel || (actualTabs.length > 0 ? actualTabs[0].modelCode : '');
       ipProductionState.pantoneFilter = 'ALL';
     }
 
@@ -1915,7 +1886,7 @@
     ipProductionState.modelFilter = modelCode;
     ipProductionState.pantoneFilter = 'ALL'; // Reset lọc Pantone khi chuyển Model
     renderIpModelTabs(ipProductionState.data ? (ipProductionState.data.modelTabs || []) : []);
-    applyIpClientFilter();
+    loadIpProductionData();
   }
 
   /* Cập nhật và render sub-tabs Pantone bên dưới Model Code - IP Production

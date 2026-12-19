@@ -7406,6 +7406,176 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pp-table tbody tr:hover td {
       background: #f8fafc !important;
     }
+
+    /* ======================================================================
+       IP SOLE MOLDING - PRODUCTION PROGRESS (.ip-*) - LUCIAN 4-LAYER SYNC
+       ====================================================================== */
+    html.theme-dark body.theme-dark #mainContent .ip-header,
+    html.theme-dark body.theme-dark #mainContent .ip-model-tabs-box,
+    html.theme-dark body.theme-dark #mainContent .ip-toolbar,
+    html.theme-dark body.theme-dark #mainContent .ip-plan-card,
+    html.theme-dark body.theme-dark #mainContent .ip-table-wrap,
+    html.theme-dark body.theme-dark #mainContent .ip-modal,
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      color: #f4f4f5 !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+    }
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal {
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-plan-header,
+    html.theme-dark body.theme-dark #mainContent .ip-stage-pills {
+      background: #16161d !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-header,
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-footer {
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-btn-outline,
+    html.theme-dark body.theme-dark #mainContent .ip-form-control,
+    html.theme-dark body.theme-dark #mainContent .ip-period-box,
+    html.theme-dark body.theme-dark #mainContent .ip-date-box,
+    html.theme-dark body.theme-dark #mainContent #ipSearchInput,
+    html.theme-dark body.theme-dark #mainContent #ipPeriodFrom,
+    html.theme-dark body.theme-dark #mainContent #ipPeriodTo,
+    html.theme-dark body.theme-dark #mainContent .ip-stage-pill:not(.active),
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-form-control,
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-inp-size,
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-btn-outline {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #f4f4f5 !important;
+    }
+
+    /* Compact Wrapping Model Code & Pantone Code Tabs */
+    #mainContent .ip-model-tabs-box {
+      padding: 10px 14px !important;
+      min-height: auto !important;
+      height: auto !important;
+    }
+    #mainContent .ip-tabs-scroll {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+      min-height: auto !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 0 !important;
+      gap: 6px !important;
+    }
+    #mainContent .ip-model-tab {
+      padding: 5px 11px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      gap: 6px !important;
+      line-height: 1.25 !important;
+    }
+    #mainContent .ip-tab-count {
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+      border-radius: 10px !important;
+    }
+    #mainContent .ip-pantone-subtabs {
+      min-height: auto !important;
+      height: auto !important;
+      padding: 8px 0 0 0 !important;
+      margin-top: 8px !important;
+    }
+    #mainContent .ip-pantone-row {
+      gap: 6px !important;
+    }
+    #mainContent .ip-pantone-tab {
+      padding: 4px 10px !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      border-radius: 20px !important;
+      gap: 5px !important;
+      line-height: 1.25 !important;
+    }
+    #mainContent .ip-pantone-tab-count {
+      font-size: 10px !important;
+      padding: 1px 6px !important;
+      border-radius: 10px !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-pantone-subtabs {
+      border-top-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-model-tab,
+    html.theme-dark body.theme-dark #mainContent .ip-pantone-tab {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #a1a1aa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-model-tab:hover,
+    html.theme-dark body.theme-dark #mainContent .ip-pantone-tab:hover {
+      background: #24242e !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-model-tab.active {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-pantone-tab.active {
+      background: #3b82f6 !important;
+      border-color: #3b82f6 !important;
+      color: #ffffff !important;
+    }
+
+    /* Tables (Dark) */
+    html.theme-dark body.theme-dark #mainContent .ip-table,
+    html.theme-dark body.theme-dark #mainContent .ip-table tbody tr,
+    html.theme-dark body.theme-dark #mainContent .ip-table tbody td,
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-matrix-table tbody td {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-table tbody tr:hover td {
+      background: #181820 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .ip-table thead th,
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-matrix-table th {
+      background: #18181f !important;
+      color: #e4e4e7 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* IP Sole Molding - Production Progress (Light Mode Sync) */
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-model-tabs-box,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-toolbar,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-plan-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table-wrap,
+    html:not(.theme-dark) body:not(.theme-dark) .ip-modal-backdrop .ip-modal {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-plan-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-stage-pills {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table thead th,
+    html:not(.theme-dark) body:not(.theme-dark) .ip-modal-backdrop .ip-modal-matrix-table th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table tbody td {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .ip-table tbody tr:hover td {
+      background: #f8fafc !important;
+    }
   </style>
 </head>
 

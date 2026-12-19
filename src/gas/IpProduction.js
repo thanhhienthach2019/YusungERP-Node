@@ -1955,8 +1955,13 @@ function getIpProductionData(sessionToken, options) {
   });
 
   // 9. Lọc theo Điều kiện Người Dùng
+  const firstActualIpTab = modelTabs.find(t => t.modelCode !== "ALL");
+  const resolvedIpModel = (modelFilter === "FIRST")
+    ? (firstActualIpTab ? firstActualIpTab.modelCode : "")
+    : modelFilter;
+
   const filteredGroups = allGroups.filter(function(group) {
-    if (modelFilter !== "ALL" && group.modelCode.toUpperCase() !== modelFilter.toUpperCase()) {
+    if (resolvedIpModel !== "ALL" && (!resolvedIpModel || group.modelCode.toUpperCase() !== resolvedIpModel.toUpperCase())) {
       return false;
     }
     if (stageFilter !== "ALL" && group.stage.toUpperCase() !== stageFilter) {
@@ -1995,15 +2000,16 @@ function getIpProductionData(sessionToken, options) {
   return {
     status: true,
     data: {
+      activeModel: resolvedIpModel,
       summary: kpi,
       modelTabs: modelTabs,
-      currentModelFilter: modelFilter,
+      currentModelFilter: resolvedIpModel,
       currentStageFilter: stageFilter,
       periodFrom: periodFrom,
       periodTo: periodTo,
       standardSizes: standardSizes,
       groups: filteredGroups,
-      allGroups: allGroups,
+      allGroups: resolvedIpModel === "ALL" ? allGroups : filteredGroups,
       totalGroups: filteredGroups.length
     }
   };
