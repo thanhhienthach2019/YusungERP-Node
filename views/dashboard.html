@@ -7417,14 +7417,27 @@
     html.theme-dark body.theme-dark #mainContent .ip-group-card,
     html.theme-dark body.theme-dark #mainContent .ip-table-wrap,
     html.theme-dark body.theme-dark #mainContent .ip-table-scroll,
+    #ipProdModalBackdrop .ip-modal {
+      width: 96vw !important;
+      max-width: 1460px !important;
+    }
+    #ipProdModalBackdrop .ip-form-grid {
+      grid-template-columns: 1.75fr 1fr 0.8fr 0.9fr 0.9fr !important;
+    }
     html.theme-dark body.theme-dark #mainContent .ip-modal,
-    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal {
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-header,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-body,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-footer,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-dual-matrix-box {
       background: #111116 !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
       color: #f4f4f5 !important;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
     }
-    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal {
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal {
       border-color: rgba(255, 255, 255, 0.10) !important;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
     }
@@ -7435,7 +7448,9 @@
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
     html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-header,
-    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-footer {
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-footer,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-header,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-footer {
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
     html.theme-dark body.theme-dark #mainContent .ip-btn-outline,
@@ -7448,10 +7463,40 @@
     html.theme-dark body.theme-dark #mainContent .ip-stage-pill:not(.active),
     html.theme-dark body.theme-dark .ip-modal-backdrop .ip-form-control,
     html.theme-dark body.theme-dark .ip-modal-backdrop .ip-modal-inp-size,
-    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-btn-outline {
+    html.theme-dark body.theme-dark .ip-modal-backdrop .ip-btn-outline,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-form-control,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-inp-size,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-btn-outline,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-close {
       background: #1c1c24 !important;
       border-color: rgba(255, 255, 255, 0.10) !important;
       color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #ipProdModalBackdrop #ipModalTotalDaySum {
+      background: #16161d !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+      color: #4ade80 !important;
+    }
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-matrix-table thead th {
+      background: #18181f !important;
+      color: #e4e4e7 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-matrix-table tbody tr,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop .ip-modal-matrix-table tbody td {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #ipProdModalBackdrop #ipModalRowDayTotal,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop #ipModalRowDayTotal td {
+      background: #16161d !important;
+      color: #4ade80 !important;
+    }
+    html.theme-dark body.theme-dark #ipProdModalBackdrop #ipModalRowRemainEst,
+    html.theme-dark body.theme-dark #ipProdModalBackdrop #ipModalRowRemainEst td {
+      background: #16161d !important;
+      color: #fbbf24 !important;
     }
 
     /* Compact Wrapping Model Code & Pantone Code Tabs */
