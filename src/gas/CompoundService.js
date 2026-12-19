@@ -2648,16 +2648,18 @@ function getRawMaterialOrderSlips(sessionToken, filters) {
             updatedAt: r.updated_at || r.created_at || ''
           };
         });
-        return {
-          status: true,
-          data: slipsTbl,
-          pagination: {
-            page: page,
-            pageSize: pageSize,
-            totalCount: totalCount,
-            totalPages: totalPages
-          }
-        };
+        if (slipsTbl.length > 0 || totalCount > 0) {
+          return {
+            status: true,
+            data: slipsTbl,
+            pagination: {
+              page: page,
+              pageSize: pageSize,
+              totalCount: totalCount,
+              totalPages: totalPages
+            }
+          };
+        }
       }
     } catch (eTbl) {
       const msg = String(eTbl && eTbl.message || '');
@@ -2666,10 +2668,6 @@ function getRawMaterialOrderSlips(sessionToken, filters) {
       } else {
         throw eTbl;
       }
-    }
-
-    if (!tableMissing) {
-      return { status: true, data: [], pagination: { page: page, pageSize: pageSize, totalCount: 0, totalPages: 1 } };
     }
 
     const res = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&select=id,code,name,short_name,description&order=id.desc&limit=200");
