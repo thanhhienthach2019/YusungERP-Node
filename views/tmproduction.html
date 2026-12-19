@@ -1483,14 +1483,16 @@ function renderTmGridRows() {
     var emptyHint = typeof t === 'function' ? t('tm_empty_hint', 'Bấm <b>+ Thêm Dòng</b> để bắt đầu nhập giao dịch') : 'Bấm <b>+ Thêm Dòng</b> để bắt đầu nhập giao dịch';
     var addFirstRowTxt = typeof t === 'function' ? t('tm_btn_add_first_row', 'Thêm Dòng Đầu Tiên') : 'Thêm Dòng Đầu Tiên';
     tbody.innerHTML = `
-      <tr>
-        <td colspan="40" style="text-align: center; padding: 50px 20px; color: #94a3b8;">
-          <div style="font-size: 32px; margin-bottom: 10px; opacity: 0.6;"><i class="fa-solid fa-inbox"></i></div>
-          <div style="font-size: 14px; font-weight: 700; color: #64748b; margin-bottom: 6px;" data-i18n="tm_empty_title">${emptyTitle}</div>
-          <div style="font-size: 12px; color: #94a3b8; margin-bottom: 14px;" data-i18n="tm_empty_hint">${emptyHint}</div>
-          <button type="button" class="tm-btn tm-btn-primary" onclick="addTmRow()" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 7px 16px;">
-            <i class="fa-solid fa-plus"></i> <span data-i18n="tm_btn_add_first_row">${addFirstRowTxt}</span>
-          </button>
+      <tr class="tm-empty-row">
+        <td colspan="40" style="text-align: left; padding: 50px 20px; color: #94a3b8;">
+          <div class="tm-empty-box" style="position: sticky; left: 0; width: calc(100vw - 340px); min-width: 300px; max-width: 100%; text-align: center;">
+            <div style="font-size: 32px; margin-bottom: 10px; opacity: 0.6;"><i class="fa-solid fa-inbox"></i></div>
+            <div style="font-size: 14px; font-weight: 700; margin-bottom: 6px;" data-i18n="tm_empty_title">${emptyTitle}</div>
+            <div style="font-size: 12px; margin-bottom: 14px;" data-i18n="tm_empty_hint">${emptyHint}</div>
+            <button type="button" class="tm-btn tm-btn-primary" onclick="addTmRow()" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 7px 16px;">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="tm_btn_add_first_row">${addFirstRowTxt}</span>
+            </button>
+          </div>
         </td>
       </tr>
     `;
@@ -1647,7 +1649,7 @@ function renderTmGridFooter() {
 
   var footHtml = `
     <th class="tm-col-select"></th>
-    <th class="tm-col-no">${totalTxt}</th>
+    <th class="tm-col-no"></th>
     <th colspan="6" style="text-align: left; padding-left: 10px;">
       ${summaryText}
     </th>
