@@ -7933,23 +7933,99 @@
       background: #111116 !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
+    /* Shared sticky column geometry & delete icon button */
+    #mainContent .tm-col-select,
+    #mainContent .tm-cell-select {
+      position: sticky !important;
+      left: 0 !important;
+      width: 36px !important;
+      min-width: 36px !important;
+      max-width: 36px !important;
+      text-align: center !important;
+      padding: 0 4px !important;
+    }
+    #mainContent .tm-col-no,
+    #mainContent .tm-cell-no {
+      position: sticky !important;
+      left: 36px !important;
+      width: 42px !important;
+      min-width: 42px !important;
+      max-width: 42px !important;
+      text-align: center !important;
+      padding: 0 4px !important;
+    }
+    #mainContent .tm-col-del,
+    #mainContent .tm-cell-del {
+      position: sticky !important;
+      left: 78px !important;
+      width: 36px !important;
+      min-width: 36px !important;
+      max-width: 36px !important;
+      text-align: center !important;
+      padding: 0 4px !important;
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.12);
+    }
+    #mainContent .tm-table thead th.tm-col-select,
+    #mainContent .tm-table thead th.tm-col-no,
+    #mainContent .tm-table thead th.tm-col-del {
+      z-index: 25 !important;
+    }
+    #mainContent .tm-table tbody td.tm-cell-select,
+    #mainContent .tm-table tbody td.tm-cell-no,
+    #mainContent .tm-table tbody td.tm-cell-del {
+      z-index: 12 !important;
+    }
+    #mainContent .tm-table tfoot th.tm-col-select,
+    #mainContent .tm-table tfoot th.tm-col-no,
+    #mainContent .tm-table tfoot th.tm-col-del {
+      z-index: 18 !important;
+    }
+    #mainContent .tm-row-del-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      background: rgba(239, 68, 68, 0.08);
+      color: #ef4444;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      padding: 0;
+    }
+    #mainContent .tm-row-del-btn:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+    #mainContent .tm-table th.tm-size-th {
+      min-width: 48px !important;
+      width: 48px !important;
+      padding: 6px 4px !important;
+    }
+
     body.theme-dark #mainContent .tm-table thead th,
     body.theme-dark #mainContent .tm-table thead .tm-col-select,
-    body.theme-dark #mainContent .tm-table thead .tm-col-no {
+    body.theme-dark #mainContent .tm-table thead .tm-col-no,
+    body.theme-dark #mainContent .tm-table thead .tm-col-del {
       background: #18181f !important;
       color: #94a3b8 !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
     body.theme-dark #mainContent .tm-table tbody td,
-    body.theme-dark #mainContent .tm-table tbody td.tm-col-select,
-    body.theme-dark #mainContent .tm-table tbody td.tm-col-no {
+    body.theme-dark #mainContent .tm-table tbody td.tm-cell-select,
+    body.theme-dark #mainContent .tm-table tbody td.tm-cell-no,
+    body.theme-dark #mainContent .tm-table tbody td.tm-cell-del {
       background: #111116 !important;
       color: #e2e8f0 !important;
       border-color: rgba(255, 255, 255, 0.06) !important;
     }
     body.theme-dark #mainContent .tm-table tbody tr:hover td,
-    body.theme-dark #mainContent .tm-table tbody tr:hover td.tm-col-select,
-    body.theme-dark #mainContent .tm-table tbody tr:hover td.tm-col-no {
+    body.theme-dark #mainContent .tm-table tbody tr:hover td.tm-cell-select,
+    body.theme-dark #mainContent .tm-table tbody tr:hover td.tm-cell-no,
+    body.theme-dark #mainContent .tm-table tbody tr:hover td.tm-cell-del {
       background: #181820 !important;
     }
     body.theme-dark #mainContent .tm-table tbody tr.tm-empty-row:hover td {
@@ -7957,12 +8033,14 @@
     }
     body.theme-dark #mainContent .tm-table .tm-cell-total {
       background: #16161d !important;
-      color: #f8fafc !important;
+      color: #60a5fa !important;
+      font-weight: 800 !important;
     }
     body.theme-dark #mainContent .tm-table tfoot th,
     body.theme-dark #mainContent .tm-table tfoot td,
     body.theme-dark #mainContent .tm-table tfoot .tm-col-select,
-    body.theme-dark #mainContent .tm-table tfoot .tm-col-no {
+    body.theme-dark #mainContent .tm-table tfoot .tm-col-no,
+    body.theme-dark #mainContent .tm-table tfoot .tm-col-del {
       background: #16161d !important;
       color: #f8fafc !important;
       border-top: 2px solid rgba(255, 255, 255, 0.12) !important;
@@ -8086,21 +8164,24 @@
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table thead th,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table thead .tm-col-select,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table thead .tm-col-no {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table thead .tm-col-no,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table thead .tm-col-del {
       background: #f8fafc !important;
       color: #475569 !important;
       border-color: #e2e8f0 !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody td,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody td.tm-col-select,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody td.tm-col-no {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody td.tm-cell-select,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody td.tm-cell-no,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody td.tm-cell-del {
       background: #ffffff !important;
       color: #0f172a !important;
       border-color: #e2e8f0 !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody tr:hover td,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody tr:hover td.tm-col-select,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody tr:hover td.tm-col-no {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody tr:hover td.tm-cell-select,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody tr:hover td.tm-cell-no,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody tr:hover td.tm-cell-del {
       background: #f8fafc !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tbody tr.tm-empty-row:hover td {
@@ -8108,12 +8189,14 @@
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table .tm-cell-total {
       background: #f8fafc !important;
-      color: #0f172a !important;
+      color: #2563eb !important;
+      font-weight: 800 !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tfoot th,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tfoot td,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tfoot .tm-col-select,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tfoot .tm-col-no {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tfoot .tm-col-no,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .tm-table tfoot .tm-col-del {
       background: #f1f5f9 !important;
       color: #0f172a !important;
       border-top: 2px solid #cbd5e1 !important;

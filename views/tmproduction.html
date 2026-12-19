@@ -1326,9 +1326,6 @@ function renderTmActiveTab() {
           <button type="button" class="tm-btn tm-btn-primary" onclick="addTmRow()">
             <i class="fa-solid fa-plus"></i> <span data-i18n="tm_btn_add_row">Thêm Dòng</span>
           </button>
-          <button type="button" class="tm-btn tm-btn-outline" onclick="addTmRows(5)">
-            <i class="fa-solid fa-layer-group"></i> <span data-i18n="tm_btn_add_5_rows">+5 Dòng</span>
-          </button>
           <button type="button" class="tm-btn tm-btn-outline" onclick="deleteSelectedTmRows()">
             <i class="fa-solid fa-trash-can" style="color: #ef4444;"></i> <span data-i18n="tm_btn_delete_rows">Xóa Dòng Chọn</span>
           </button>
@@ -1337,8 +1334,8 @@ function renderTmActiveTab() {
           </button>
         </div>
         <div class="tm-toolbar-right">
-          <button type="button" class="tm-btn tm-btn-success" onclick="saveCurrentTmTab()" style="padding: 10px 22px; font-size: 14px;">
-            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="tm_btn_save">Lưu Giao Dịch</span>
+          <button type="button" class="tm-btn tm-btn-success" onclick="saveCurrentTmTab()" style="padding: 9px 20px; font-size: 13px;">
+            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">Save</span>
           </button>
         </div>
       </div>
@@ -1369,6 +1366,7 @@ function renderTmActiveTab() {
                 <input type="checkbox" id="tmSelectAllRows" onchange="toggleSelectAllTmRows(this)">
               </th>
               <th class="tm-col-no" data-i18n="tm_col_no">STT</th>
+              <th class="tm-col-del"></th>
               <th style="min-width: 105px;" data-i18n="tm_col_date">Ngày</th>
               <th style="min-width: 85px;" data-i18n="tm_col_shift">Ca</th>
               <th style="min-width: 150px;" data-i18n="${partnerColKey}">${partnerColTitle}</th>
@@ -1385,8 +1383,6 @@ function renderTmActiveTab() {
                   </th>
                 `;
               }).join('')}
-              <th style="min-width: 140px;" data-i18n="tm_col_note">Ghi Chú</th>
-              <th style="min-width: 44px; text-align: center;" data-i18n="tm_col_action_delete">Xóa</th>
             </tr>
           </thead>
           <tbody id="tmGridTbody">
@@ -1559,6 +1555,11 @@ function renderTmGridRows() {
           <input type="checkbox" class="tm-row-check" data-row-index="${idx}">
         </td>
         <td class="tm-cell-no">${idx + 1}</td>
+        <td class="tm-cell-del">
+          <button type="button" class="tm-row-del-btn" onclick="removeTmRow(${idx})" title="${escapeHtml(tipDelete)}">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </td>
         <td>
           <input type="date" class="tm-cell-input" value="${escapeHtml(row.date)}" onchange="updateTmCell(${idx}, 'date', this.value)">
         </td>
@@ -1594,14 +1595,6 @@ function renderTmGridRows() {
             </td>
           `;
         }).join('')}
-        <td>
-          <input type="text" class="tm-cell-input" value="${escapeHtml(row.note)}" onchange="updateTmCell(${idx}, 'note', this.value)">
-        </td>
-        <td style="text-align: center;">
-          <button type="button" class="tm-btn tm-btn-outline" onclick="removeTmRow(${idx})" style="padding: 4px 8px; color: #ef4444;" title="${escapeHtml(tipDelete)}">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </td>
       </tr>
     `;
   }).join('');
@@ -1650,6 +1643,7 @@ function renderTmGridFooter() {
   var footHtml = `
     <th class="tm-col-select"></th>
     <th class="tm-col-no"></th>
+    <th class="tm-col-del"></th>
     <th colspan="6" style="text-align: left; padding-left: 10px;">
       ${summaryText}
     </th>
@@ -1664,8 +1658,6 @@ function renderTmGridFooter() {
         </th>
       `;
     }).join('')}
-    <th></th>
-    <th></th>
   `;
 
   tfootTr.innerHTML = footHtml;
