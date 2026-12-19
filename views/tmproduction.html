@@ -1366,7 +1366,6 @@ function renderTmActiveTab() {
                 <input type="checkbox" id="tmSelectAllRows" onchange="toggleSelectAllTmRows(this)">
               </th>
               <th class="tm-col-no" data-i18n="tm_col_no">STT</th>
-              <th class="tm-col-del"></th>
               <th style="min-width: 105px;" data-i18n="tm_col_date">Ngày</th>
               <th style="min-width: 85px;" data-i18n="tm_col_shift">Ca</th>
               <th style="min-width: 150px;" data-i18n="${partnerColKey}">${partnerColTitle}</th>
@@ -1554,11 +1553,13 @@ function renderTmGridRows() {
         <td class="tm-cell-select">
           <input type="checkbox" class="tm-row-check" data-row-index="${idx}">
         </td>
-        <td class="tm-cell-no">${idx + 1}</td>
-        <td class="tm-cell-del">
-          <button type="button" class="tm-row-del-btn" onclick="removeTmRow(${idx})" title="${escapeHtml(tipDelete)}">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+        <td class="tm-cell-no">
+          <div class="tm-no-wrap">
+            <span>${idx + 1}</span>
+            <button type="button" class="tm-row-del-btn" onclick="removeTmRow(${idx})" title="${escapeHtml(tipDelete)}">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
         </td>
         <td>
           <input type="date" class="tm-cell-input" value="${escapeHtml(row.date)}" onchange="updateTmCell(${idx}, 'date', this.value)">
@@ -1643,7 +1644,6 @@ function renderTmGridFooter() {
   var footHtml = `
     <th class="tm-col-select"></th>
     <th class="tm-col-no"></th>
-    <th class="tm-col-del"></th>
     <th colspan="6" style="text-align: left; padding-left: 10px;">
       ${summaryText}
     </th>
