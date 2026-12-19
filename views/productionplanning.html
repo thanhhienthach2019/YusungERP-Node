@@ -2883,14 +2883,14 @@
     var inp = document.getElementById('ppNewMachineInput');
     if (!bd) return;
     if (inp) inp.value = '';
-    bd.classList.add('open');
+    bd.style.display = 'flex';
     if (typeof applyTranslations === 'function') applyTranslations(bd);
     setTimeout(function() { if (inp) inp.focus(); }, 60);
   }
 
   function closeAddMachineModal() {
     var bd = document.getElementById('ppAddMachineModalBackdrop');
-    if (bd) bd.classList.remove('open');
+    if (bd) bd.style.display = 'none';
   }
 
   function submitAddMachineModal() {
