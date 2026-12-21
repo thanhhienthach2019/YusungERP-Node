@@ -95,6 +95,7 @@ function getDefaultTranslationDictionary_() {
     { key: "or_peak_size", vi: "Size cao nhất:", ko: "최대 수요 사이즈:", zh: "最高需求尺码：", en: "Peak Size:" },
     { key: "or_lbl_sort_by", vi: "Sắp Xếp Theo", ko: "정렬 기준", zh: "排序方式", en: "Sort By" },
     { key: "or_sort_default", vi: "Mặc định (Model / Pantone / ETD)", ko: "기본값 (모델 / 팬톤 / ETD)", zh: "默认 (鞋型 / 色号 / 交期)", en: "Default (Model / Pantone / ETD)" },
+    { key: "or_sort_model_pantone", vi: "Model / Pantone", ko: "모델 / 팬톤", zh: "鞋型 / 色号", en: "Model / Pantone" },
     { key: "or_sort_qty_desc", vi: "Số lượng (Cao → Thấp)", ko: "수량 (높은순)", zh: "数量 (从高到低)", en: "Quantity (High → Low)" },
     { key: "or_sort_qty_asc", vi: "Số lượng (Thấp → Cao)", ko: "수량 (낮은순)", zh: "数量 (从低到高)", en: "Quantity (Low → High)" },
     { key: "or_sort_etd_asc", vi: "Fixed ETD (Sớm nhất)", ko: "Fixed ETD (빠른순)", zh: "交期 ETD (最早优先)", en: "Fixed ETD (Earliest First)" },

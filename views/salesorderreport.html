@@ -1467,7 +1467,7 @@ var salesOrderReportState = {
   hideEmptySizes: false,
   includeLossSample: true,
   showAnalytics: false,
-  sortBy: 'default', // 'default' | 'qty_desc' | 'qty_asc' | 'etd_asc' | 'customer_asc'
+  sortBy: 'model_pantone', // 'model_pantone' | 'default' | 'qty_desc' | 'qty_asc' | 'etd_asc' | 'customer_asc'
   filters: {
     orderTypePill: 'ALL',
     orderType: '',
@@ -1815,6 +1815,7 @@ function renderSalesOrderReportPage() {
           <div class="or-filter-group">
             <label data-i18n="or_lbl_sort_by">Sắp Xếp Theo</label>
             <select id="orSortBySelect" class="or-filter-input" onchange="changeSalesOrderSort(this.value)">
+              <option value="model_pantone" selected data-i18n="or_sort_model_pantone">Model / Pantone</option>
               <option value="default" data-i18n="or_sort_default">Mặc định (Model / Pantone / ETD)</option>
               <option value="qty_desc" data-i18n="or_sort_qty_desc">Số lượng (Cao → Thấp)</option>
               <option value="qty_asc" data-i18n="or_sort_qty_asc">Số lượng (Thấp → Cao)</option>
@@ -2096,7 +2097,7 @@ function loadSalesOrderReport(forceRefresh) {
       pageSize: Number(salesOrderReportState.pageSize) || 40,
       search: salesOrderReportState.search || '',
       includeLossSample: salesOrderReportState.includeLossSample,
-      sortBy: salesOrderReportState.sortBy || 'default',
+      sortBy: salesOrderReportState.sortBy || 'model_pantone',
       filters: salesOrderReportState.filters || {}
     });
 }
@@ -2298,8 +2299,13 @@ function groupSalesOrderItems(items, viewMode, standardSizes) {
   });
 
   // Sort rows based on user preference
-  var sortMode = salesOrderReportState.sortBy || 'default';
+  var sortMode = salesOrderReportState.sortBy || 'model_pantone';
   rows.sort(function(a, b) {
+    if (sortMode === 'model_pantone') {
+      var mpM = String(a.modelCode || '').localeCompare(String(b.modelCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+      if (mpM !== 0) return mpM;
+      return String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+    }
     if (sortMode === 'qty_desc') return (b.orderTotal - a.orderTotal) || a.modelCode.localeCompare(b.modelCode);
     if (sortMode === 'qty_asc') return (a.orderTotal - b.orderTotal) || a.modelCode.localeCompare(b.modelCode);
     if (sortMode === 'etd_asc') return (a.earliestEtdNum - b.earliestEtdNum) || (b.orderTotal - a.orderTotal);
@@ -2432,6 +2438,11 @@ function buildThreeRecentPeriodSections(filteredItems, standardSizes) {
     });
 
     pRows.sort(function(a, b) {
+      if (sortMode === 'model_pantone') {
+        var mCompP = a.modelCode.localeCompare(b.modelCode, undefined, { numeric: true, sensitivity: 'base' });
+        if (mCompP !== 0) return mCompP;
+        return a.customerName.localeCompare(b.customerName, undefined, { numeric: true, sensitivity: 'base' });
+      }
       if (sortMode === 'qty_desc') return (b.orderTotal - a.orderTotal) || a.customerName.localeCompare(b.customerName);
       if (sortMode === 'qty_asc') return (a.orderTotal - b.orderTotal) || a.customerName.localeCompare(b.customerName);
       var cComp = a.customerName.localeCompare(b.customerName, undefined, { numeric: true, sensitivity: 'base' });
@@ -3271,7 +3282,7 @@ function toggleSalesOrderExpandAll() {
 }
 
 function changeSalesOrderSort(val) {
-  salesOrderReportState.sortBy = val || 'default';
+  salesOrderReportState.sortBy = val || 'model_pantone';
   salesOrderReportState.page = 1;
   if (salesOrderReportState.hasLoadedData) {
     applySalesOrderReportView();
@@ -3325,14 +3336,14 @@ function resetSalesOrderFilters() {
     if (el) el.value = '';
   });
   var sortSel = document.getElementById('orSortBySelect');
-  if (sortSel) sortSel.value = 'default';
+  if (sortSel) sortSel.value = 'model_pantone';
   var searchEl = document.getElementById('orSearchInput');
   if (searchEl) searchEl.value = '';
   var lossChk = document.getElementById('orIncludeLossSampleChk');
   if (lossChk) lossChk.checked = true;
 
   salesOrderReportState.search = '';
-  salesOrderReportState.sortBy = 'default';
+  salesOrderReportState.sortBy = 'model_pantone';
   salesOrderReportState.includeLossSample = true;
   salesOrderReportState.hasLoadedData = false;
   salesOrderReportState.lastAllModelTabs = null;
@@ -3425,7 +3436,7 @@ function fetchAllSalesOrderRowsForActiveModel(callback) {
       exportAll: true,
       search: salesOrderReportState.search || '',
       includeLossSample: salesOrderReportState.includeLossSample,
-      sortBy: salesOrderReportState.sortBy || 'default',
+      sortBy: salesOrderReportState.sortBy || 'model_pantone',
       filters: salesOrderReportState.filters || {}
     });
 }
