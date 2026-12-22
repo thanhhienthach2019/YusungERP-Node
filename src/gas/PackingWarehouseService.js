@@ -610,10 +610,11 @@ function getFgOutboundData(sessionToken, filters) {
     });
 
     const totalCount = outRows.length;
+    const exportAll = Boolean(filters.exportAll);
     const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
     const safePage = Math.min(page, totalPages);
     const offset = (safePage - 1) * pageSize;
-    const pagedRows = outRows.slice(offset, offset + pageSize);
+    const pagedRows = exportAll ? outRows : outRows.slice(offset, offset + pageSize);
 
     return {
       status: true,
