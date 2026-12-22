@@ -1,0 +1,501 @@
+<style>
+  .pk-page { display: flex; flex-direction: column; gap: 14px; font-family: 'Inter', system-ui, sans-serif; }
+  .pk-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 14px; }
+  .pk-title-box { display: flex; align-items: center; gap: 12px; }
+  .pk-icon-badge { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #059669, #10b981); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+  .pk-title { font-size: 17px; font-weight: 800; }
+  .pk-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  .pk-header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pk-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+  .pk-btn-primary { background: #2563eb; color: #fff; }
+  .pk-btn-primary:hover { background: #1d4ed8; }
+  .pk-btn-success { background: #059669; color: #fff; }
+  .pk-btn-success:hover { background: #047857; }
+  .pk-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
+  .pk-sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+  .pk-tabs-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-radius: 12px; }
+  .pk-tab-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid transparent; background: transparent; transition: all 0.15s ease; }
+  .pk-tab-badge { padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(148, 163, 184, 0.2); }
+
+  .pk-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; }
+  .pk-pill-group { display: inline-flex; gap: 4px; padding: 3px; border-radius: 9px; }
+  .pk-pill-btn { padding: 5px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: none; background: transparent; }
+  .pk-input, .pk-select { height: 34px; padding: 0 10px; border-radius: 8px; font-size: 12px; outline: none; }
+
+  .pk-plan-card { border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+  .pk-plan-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+  .pk-plan-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12px; }
+  .pk-plan-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pk-loss-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 7px; background: rgba(245, 158, 11, 0.14); color: #fbbf24; font-size: 11.5px; font-weight: 700; }
+
+  .pk-table-wrap { overflow-x: auto; }
+  .pk-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .pk-table th, .pk-table td { padding: 6px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); white-space: nowrap; }
+  .pk-table th { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+  .pk-size-th { text-align: center; min-width: 44px; }
+  .pk-size-num { font-weight: 800; color: #38bdf8; }
+  .pk-size-mm { font-size: 9.5px; color: #64748b; }
+  .pk-badge-cat { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 10.5px; font-weight: 800; }
+  .pk-badge-order { background: rgba(37, 99, 235, 0.18); color: #60a5fa; }
+  .pk-badge-loss { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+  .pk-badge-pack { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+  .pk-badge-remain { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+
+  .pk-modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .pk-modal-overlay.active { display: flex; }
+  .pk-modal-box { width: 100%; max-width: 960px; max-height: 90vh; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .pk-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); font-weight: 800; font-size: 15px; }
+  .pk-modal-body { padding: 16px 18px; overflow-y: auto; }
+  .pk-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
+  .pk-size-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 12px; }
+  .pk-size-box { display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.16); }
+  .pk-size-box label { font-size: 10.5px; font-weight: 700; text-align: center; }
+  .pk-size-box input { width: 100%; text-align: center; height: 30px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+</style>
+
+<script>
+var packingProductionState = {
+  activeModel: '',
+  activePantone: 'ALL',
+  stageFilter: 'ALL',
+  periodFrom: '',
+  periodTo: '',
+  prodDateFrom: '',
+  prodDateTo: '',
+  search: '',
+  standardSizes: [],
+  modelTabs: [],
+  groups: [],
+  allGroups: []
+};
+
+function openPackingProductionPage() {
+  var c = document.getElementById('mainContent');
+  if (!c) return;
+  var tr = function(k, fb) { return typeof t === 'function' ? t(k, fb) : fb; };
+
+  c.innerHTML = `
+    <div class="pk-page">
+      <div class="pk-header">
+        <div class="pk-title-box">
+          <div class="pk-icon-badge"><i class="fa-solid fa-box-open"></i></div>
+          <div>
+            <div class="pk-title" data-i18n="pk_title">${tr('pk_title', 'Packing Production - Daily Entry')}</div>
+            <div class="pk-subtitle" data-i18n="pk_subtitle">${tr('pk_subtitle', 'Record daily packing output by shift & automatically post Inbound (IN) to Warehouse Transactions')}</div>
+          </div>
+        </div>
+        <div class="pk-header-actions">
+          <span class="pk-sync-pill"><i class="fa-solid fa-warehouse"></i> <span data-i18n="pk_auto_inbound">${tr('pk_auto_inbound', 'Auto Inbound → Transactions (IN)')}</span></span>
+          <button type="button" class="pk-btn pk-btn-success" onclick="openPackingModal(null, null)"><i class="fa-solid fa-plus"></i> <span data-i18n="pk_btn_add">${tr('pk_btn_add', 'Add Packing')}</span></button>
+          <button type="button" class="pk-btn pk-btn-outline" onclick="loadPackingProductionData()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${tr('btn_refresh', 'Refresh')}</span></button>
+        </div>
+      </div>
+
+      <div class="pk-tabs-bar" id="pkModelTabsBar"></div>
+      <div class="pk-tabs-bar" id="pkPantoneTabsBar"></div>
+
+      <div class="pk-filter-bar">
+        <div class="pk-pill-group" id="pkStagePills">
+          <button type="button" class="pk-pill-btn active" onclick="setPackingStageFilter('ALL', this)">All <span id="pkCountAll">0</span></button>
+          <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('PRD', this)">In Production (PRD) <span id="pkCountPrd">0</span></button>
+          <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('COMP', this)">Completed (COMP) <span id="pkCountComp">0</span></button>
+          <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('CLS', this)">Closed (CLS) <span id="pkCountCls">0</span></button>
+        </div>
+        <input type="text" id="pkSearchInput" class="pk-input" style="min-width:210px;" placeholder="Search Planning, Model, Customer..." oninput="packingProductionState.search=this.value.trim().toLowerCase(); renderPackingCards();">
+        <span style="font-size:11.5px; color:#94a3b8;" data-i18n="lbl_period_month">Period (Month)</span>
+        <input type="month" id="pkPeriodFrom" class="pk-input" onchange="loadPackingProductionData()">
+        <span>~</span>
+        <input type="month" id="pkPeriodTo" class="pk-input" onchange="loadPackingProductionData()">
+        <span style="font-size:11.5px; color:#94a3b8;" data-i18n="lbl_prod_date">Prod Date:</span>
+        <input type="date" id="pkProdDateFrom" class="pk-input" onchange="loadPackingProductionData()">
+        <span>-</span>
+        <input type="date" id="pkProdDateTo" class="pk-input" onchange="loadPackingProductionData()">
+        <button type="button" class="pk-btn pk-btn-success" onclick="exportPackingExcel()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">Export Excel (.xlsx)</span></button>
+      </div>
+
+      <div id="pkCardsContainer">
+        <div style="text-align:center; padding:48px; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div>
+      </div>
+    </div>
+
+    <div class="pk-modal-overlay" id="pkEntryModal">
+      <div class="pk-modal-box">
+        <div class="pk-modal-head">
+          <span><i class="fa-solid fa-box-open" style="color:#10b981; margin-right:8px;"></i><span id="pkModalTitle">Add Packing Entry</span></span>
+          <button type="button" class="pk-btn pk-btn-outline" style="padding:4px 10px;" onclick="closePackingModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="pk-modal-body">
+          <input type="hidden" id="pkEditRecordId">
+          <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px;">
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Planning Code *</label>
+              <select id="pkModalPlanning" class="pk-select" style="width:100%;" onchange="onPackingModalPlanChange()"></select>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Product Date *</label>
+              <input type="date" id="pkModalDate" class="pk-input" style="width:100%;">
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Shift *</label>
+              <select id="pkModalShift" class="pk-select" style="width:100%;">
+                <option value="Ca A">Shift A (Ca A)</option>
+                <option value="Ca B">Shift B (Ca B)</option>
+              </select>
+            </div>
+          </div>
+          <div id="pkModalMetaInfo" style="margin-top:8px; font-size:12px; color:#94a3b8;"></div>
+          <div style="margin-top:10px;">
+            <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Note</label>
+            <input type="text" id="pkModalNote" class="pk-input" style="width:100%;" placeholder="Optional note...">
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <strong style="font-size:12.5px;">Quantities by Size (Total: <span id="pkModalTotalQty" style="color:#10b981;">0</span> prs)</strong>
+            <button type="button" class="pk-btn pk-btn-outline" style="padding:4px 10px; font-size:11.5px;" onclick="fillPackingRemainToModal()">Fill Remain</button>
+          </div>
+          <div class="pk-size-grid" id="pkModalSizeGrid"></div>
+        </div>
+        <div class="pk-modal-foot">
+          <button type="button" class="pk-btn pk-btn-outline" onclick="closePackingModal()">Cancel</button>
+          <button type="button" class="pk-btn pk-btn-success" id="pkBtnSaveEntry" onclick="submitPackingEntry()"><i class="fa-solid fa-floppy-disk"></i> Save & Post Inbound (IN)</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (typeof applyTranslations === 'function') applyTranslations(c);
+  loadPackingProductionData();
+}
+
+function loadPackingProductionData(modelOverride) {
+  var token = requireSession();
+  if (!token) return;
+  if (modelOverride !== undefined) packingProductionState.activeModel = modelOverride;
+  var opts = {
+    model: packingProductionState.activeModel || '',
+    periodFrom: (document.getElementById('pkPeriodFrom') || {}).value || '',
+    periodTo: (document.getElementById('pkPeriodTo') || {}).value || '',
+    prodDateFrom: (document.getElementById('pkProdDateFrom') || {}).value || '',
+    prodDateTo: (document.getElementById('pkProdDateTo') || {}).value || ''
+  };
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Error loading packing data');
+        return;
+      }
+      var d = res.data || {};
+      packingProductionState.activeModel = d.activeModel || '';
+      packingProductionState.modelTabs = d.modelTabs || [];
+      packingProductionState.standardSizes = d.standardSizes || [];
+      packingProductionState.groups = d.groups || [];
+      packingProductionState.allGroups = d.allGroups || [];
+      if (res.warning === 'TABLE_NOT_FOUND' && typeof showToast === 'function') {
+        showToast('Database table packing_production / transactions not found. Please run database/packing_warehouse_schema.sql in Supabase.');
+      }
+      renderPackingModelTabs();
+      renderPackingPantoneTabs();
+      renderPackingCards();
+    })
+    .withFailureHandler(function(err) {
+      if (typeof showToast === 'function') showToast('Server error: ' + (err && err.message ? err.message : err));
+    })
+    .getPackingProductionData(token, opts);
+}
+
+function renderPackingModelTabs() {
+  var bar = document.getElementById('pkModelTabsBar');
+  if (!bar) return;
+  bar.innerHTML = (packingProductionState.modelTabs || []).map(function(m) {
+    var active = m.modelCode === packingProductionState.activeModel ? 'active' : '';
+    return '<button type="button" class="pk-tab-btn ' + active + '" onclick="packingProductionState.activePantone=\'ALL\'; loadPackingProductionData(\'' + escapeHtml(m.modelCode) + '\')">' +
+      escapeHtml(m.modelCode) + ' <span class="pk-tab-badge">' + m.count + '</span></button>';
+  }).join('');
+}
+
+function renderPackingPantoneTabs() {
+  var bar = document.getElementById('pkPantoneTabsBar');
+  if (!bar) return;
+  var counts = {};
+  (packingProductionState.groups || []).forEach(function(g) {
+    var p = g.pantoneCode || '-';
+    counts[p] = (counts[p] || 0) + 1;
+  });
+  var html = '<button type="button" class="pk-tab-btn ' + (packingProductionState.activePantone === 'ALL' ? 'active' : '') + '" onclick="packingProductionState.activePantone=\'ALL\'; renderPackingPantoneTabs(); renderPackingCards();">All Pantones <span class="pk-tab-badge">' + (packingProductionState.groups || []).length + '</span></button>';
+  Object.keys(counts).sort().forEach(function(p) {
+    var active = packingProductionState.activePantone === p ? 'active' : '';
+    html += '<button type="button" class="pk-tab-btn ' + active + '" onclick="packingProductionState.activePantone=\'' + escapeHtml(p) + '\'; renderPackingPantoneTabs(); renderPackingCards();">' + escapeHtml(p) + ' <span class="pk-tab-badge">' + counts[p] + '</span></button>';
+  });
+  bar.innerHTML = html;
+}
+
+function setPackingStageFilter(stage, btn) {
+  packingProductionState.stageFilter = stage;
+  document.querySelectorAll('#pkStagePills .pk-pill-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderPackingCards();
+}
+
+function renderPackingCards() {
+  var container = document.getElementById('pkCardsContainer');
+  if (!container) return;
+  var groups = packingProductionState.groups || [];
+  var cAll = 0, cPrd = 0, cComp = 0, cCls = 0;
+
+  var filtered = groups.filter(function(g) {
+    if (packingProductionState.activePantone !== 'ALL' && (g.pantoneCode || '-') !== packingProductionState.activePantone) return false;
+    cAll++;
+    var st = String(g.stage || 'PRD').toUpperCase();
+    if (st === 'PRD') cPrd++;
+    else if (st === 'COMP') cComp++;
+    else if (st === 'CLS') cCls++;
+    if (packingProductionState.stageFilter !== 'ALL' && st !== packingProductionState.stageFilter) return false;
+    if (packingProductionState.search) {
+      var hay = [g.planningCode, g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD].join(' ').toLowerCase();
+      if (!hay.includes(packingProductionState.search)) return false;
+    }
+    return true;
+  });
+
+  var elAll = document.getElementById('pkCountAll'); if (elAll) elAll.textContent = cAll;
+  var elPrd = document.getElementById('pkCountPrd'); if (elPrd) elPrd.textContent = cPrd;
+  var elComp = document.getElementById('pkCountComp'); if (elComp) elComp.textContent = cComp;
+  var elCls = document.getElementById('pkCountCls'); if (elCls) elCls.textContent = cCls;
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="pk-plan-card" style="padding:40px; text-align:center; color:#94a3b8;">No planning records found.</div>';
+    return;
+  }
+
+  var sizes = packingProductionState.standardSizes || [];
+  var thSizes = sizes.map(function(s) {
+    return '<th class="pk-size-th"><div class="pk-size-num">' + escapeHtml(s.size) + '</div><div class="pk-size-mm">' + escapeHtml(s.mm) + '</div></th>';
+  }).join('');
+
+  container.innerHTML = filtered.map(function(g) {
+    var orderTds = sizes.map(function(s) { var v = g.orderSizes[s.size] || 0; return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
+    var lossTds = sizes.map(function(s) { var v = g.lossSizes[s.size] || 0; return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
+    var remainTds = sizes.map(function(s) { var v = g.remainSizes[s.size] || 0; return '<td style="text-align:right;">' + (v !== 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
+
+    var shiftRows = (g.entries || []).length > 0 ? g.entries.map(function(ent) {
+      var tds = sizes.map(function(s) { var v = (ent.sizes && ent.sizes[s.size]) || 0; return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
+      return '<tr>' +
+        '<td><span class="pk-badge-cat pk-badge-pack">PACKED</span> ' +
+          '<button type="button" class="pk-btn pk-btn-outline" style="padding:2px 6px; font-size:10px;" onclick="openPackingModal(\'' + escapeHtml(g.planningCode) + '\', \'' + escapeHtml(ent.recordId) + '\')"><i class="fa-solid fa-pen"></i></button> ' +
+          '<button type="button" class="pk-btn pk-btn-outline" style="padding:2px 6px; font-size:10px; color:#ef4444;" onclick="deletePackingEntry(\'' + escapeHtml(ent.recordId) + '\')"><i class="fa-solid fa-trash"></i></button>' +
+        '</td>' +
+        '<td>' + escapeHtml(ent.productDate) + '</td>' +
+        '<td>' + escapeHtml(ent.shift) + '</td>' +
+        '<td>' + escapeHtml(ent.note || '-') + '</td>' +
+        '<td style="text-align:right; font-weight:800; color:#34d399;">' + Number(ent.total || 0).toLocaleString() + '</td>' +
+        tds +
+      '</tr>';
+    }).join('') : '<tr><td colspan="' + (5 + sizes.length) + '" style="text-align:center; color:#94a3b8; font-style:italic;">No packing shifts recorded yet. Click "+ Add Shift" above.</td></tr>';
+
+    return '<div class="pk-plan-card">' +
+      '<div class="pk-plan-head">' +
+        '<div class="pk-plan-meta">' +
+          '<span>Customer: <b>' + escapeHtml(g.customerName || '-') + '</b></span>' +
+          '<span>Model: <b>' + escapeHtml(g.modelCode) + '</b></span>' +
+          '<span>Pantone: <b>' + escapeHtml(g.pantoneCode || '-') + '</b></span>' +
+          '<span>Separator: <b>' + escapeHtml(g.separator || '-') + '</b></span>' +
+          '<span>Fixed ETD: <b>' + escapeHtml(g.fixedETD || '-') + '</b></span>' +
+          '<span class="pk-loss-pill">Loss: ' +
+            '<select class="pk-select" style="height:24px; padding:0 6px;" onchange="changePackingLoss(\'' + escapeHtml(g.planningCode) + '\', this.value)">' +
+              [0, 3, 5, 8, 10, 12, 15].map(function(pct) { return '<option value="' + pct + '"' + (Number(g.lossRate) === pct ? ' selected' : '') + '>' + pct + '%</option>'; }).join('') +
+            '</select>' +
+          '</span>' +
+        '</div>' +
+        '<div class="pk-plan-actions">' +
+          '<select class="pk-select" style="height:30px;" onchange="changePackingStage(\'' + escapeHtml(g.planningCode) + '\', this.value)">' +
+            '<option value="PRD"' + (g.stage === 'PRD' ? ' selected' : '') + '>In Production (PRD)</option>' +
+            '<option value="COMP"' + (g.stage === 'COMP' ? ' selected' : '') + '>Completed (COMP)</option>' +
+            '<option value="CLS"' + (g.stage === 'CLS' ? ' selected' : '') + '>Closed (CLS)</option>' +
+          '</select>' +
+          '<button type="button" class="pk-btn pk-btn-success" style="padding:6px 12px;" onclick="openPackingModal(\'' + escapeHtml(g.planningCode) + '\', null)"><i class="fa-solid fa-plus"></i> Add Shift (Shift A & B)</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pk-table-wrap"><table class="pk-table">' +
+        '<thead><tr><th style="min-width:130px;">TYPE / CATEGORY</th><th>PRODUCT DATE</th><th>SHIFT</th><th>NOTE</th><th style="text-align:right;">TOTAL</th>' + thSizes + '</tr></thead>' +
+        '<tbody>' +
+          '<tr><td><span class="pk-badge-cat pk-badge-order">ORDER</span></td><td>-</td><td>-</td><td>Order List</td><td style="text-align:right; font-weight:800;">' + g.orderTotal.toLocaleString() + '</td>' + orderTds + '</tr>' +
+          '<tr><td><span class="pk-badge-cat pk-badge-loss">LOSS</span></td><td>-</td><td>-</td><td>Rate: ' + g.lossRate + '%</td><td style="text-align:right; font-weight:800;">' + g.lossTotal.toLocaleString() + '</td>' + lossTds + '</tr>' +
+          shiftRows +
+          '<tr><td><span class="pk-badge-cat pk-badge-remain">REMAIN</span></td><td>-</td><td>-</td><td>Completion: ' + g.completionRate + '%</td><td style="text-align:right; font-weight:800;">' + g.remainTotal.toLocaleString() + '</td>' + remainTds + '</tr>' +
+        '</tbody>' +
+      '</table></div>' +
+    '</div>';
+  }).join('');
+}
+
+function openPackingModal(planningCode, recordId) {
+  var modal = document.getElementById('pkEntryModal');
+  var sel = document.getElementById('pkModalPlanning');
+  if (!modal || !sel) return;
+
+  var groups = packingProductionState.groups || [];
+  sel.innerHTML = groups.map(function(g) {
+    return '<option value="' + escapeHtml(g.planningCode) + '">' + escapeHtml(g.modelCode + ' | ' + (g.pantoneCode || '-') + ' | ' + g.customerName + ' (' + g.fixedETD + ')') + '</option>';
+  }).join('');
+
+  if (planningCode) sel.value = planningCode;
+  document.getElementById('pkEditRecordId').value = recordId || '';
+  document.getElementById('pkModalDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('pkModalShift').value = 'Ca A';
+  document.getElementById('pkModalNote').value = '';
+
+  var existing = null;
+  if (recordId) {
+    var grp = groups.find(function(x) { return x.planningCode === sel.value; });
+    if (grp) existing = (grp.entries || []).find(function(e) { return e.recordId === recordId; });
+  }
+  if (existing) {
+    document.getElementById('pkModalDate').value = existing.productDate || new Date().toISOString().slice(0, 10);
+    document.getElementById('pkModalShift').value = existing.shift || 'Ca A';
+    document.getElementById('pkModalNote').value = existing.note || '';
+  }
+
+  var sizeGrid = document.getElementById('pkModalSizeGrid');
+  sizeGrid.innerHTML = (packingProductionState.standardSizes || []).map(function(s) {
+    var val = existing && existing.sizes && existing.sizes[s.size] ? existing.sizes[s.size] : '';
+    return '<div class="pk-size-box"><label>' + escapeHtml(s.size) + ' (' + escapeHtml(s.mm) + ')</label>' +
+      '<input type="number" min="0" class="pk-input pk-modal-size-inp" data-size="' + escapeHtml(s.size) + '" value="' + escapeHtml(val) + '" oninput="recalcPackingModalTotal()"></div>';
+  }).join('');
+
+  onPackingModalPlanChange();
+  recalcPackingModalTotal();
+  modal.classList.add('active');
+}
+
+function closePackingModal() {
+  var modal = document.getElementById('pkEntryModal');
+  if (modal) modal.classList.remove('active');
+}
+
+function onPackingModalPlanChange() {
+  var pCode = (document.getElementById('pkModalPlanning') || {}).value || '';
+  var g = (packingProductionState.groups || []).find(function(x) { return x.planningCode === pCode; });
+  var info = document.getElementById('pkModalMetaInfo');
+  if (info && g) {
+    info.innerHTML = 'Customer: <b>' + escapeHtml(g.customerName) + '</b> • Model: <b>' + escapeHtml(g.modelCode) + '</b> • Pantone: <b>' + escapeHtml(g.pantoneCode) + '</b> • Order+Loss: <b>' + (g.orderTotal + g.lossTotal).toLocaleString() + '</b> • Remain: <b style="color:#fb923c;">' + g.remainTotal.toLocaleString() + '</b>';
+  }
+}
+
+function fillPackingRemainToModal() {
+  var pCode = (document.getElementById('pkModalPlanning') || {}).value || '';
+  var g = (packingProductionState.groups || []).find(function(x) { return x.planningCode === pCode; });
+  if (!g) return;
+  document.querySelectorAll('.pk-modal-size-inp').forEach(function(inp) {
+    var sz = inp.getAttribute('data-size');
+    var rem = Number((g.remainSizes && g.remainSizes[sz]) || 0);
+    inp.value = rem > 0 ? rem : '';
+  });
+  recalcPackingModalTotal();
+}
+
+function recalcPackingModalTotal() {
+  var sum = 0;
+  document.querySelectorAll('.pk-modal-size-inp').forEach(function(inp) { sum += Math.max(0, Number(inp.value) || 0); });
+  var el = document.getElementById('pkModalTotalQty');
+  if (el) el.textContent = sum.toLocaleString();
+}
+
+function submitPackingEntry() {
+  var token = requireSession();
+  if (!token) return;
+  var pCode = (document.getElementById('pkModalPlanning') || {}).value || '';
+  var g = (packingProductionState.groups || []).find(function(x) { return x.planningCode === pCode; });
+  if (!g) return;
+
+  var sizes = {};
+  document.querySelectorAll('.pk-modal-size-inp').forEach(function(inp) {
+    var v = Math.max(0, Number(inp.value) || 0);
+    if (v > 0) sizes[inp.getAttribute('data-size')] = v;
+  });
+
+  var payload = {
+    recordId: (document.getElementById('pkEditRecordId') || {}).value || '',
+    planningCode: pCode,
+    orderType: g.orderType,
+    customerName: g.customerName,
+    modelCode: g.modelCode,
+    pantoneCode: g.pantoneCode,
+    separator: g.separator,
+    fixedETD: g.fixedETD,
+    productDate: (document.getElementById('pkModalDate') || {}).value || '',
+    shift: (document.getElementById('pkModalShift') || {}).value || 'Ca A',
+    note: (document.getElementById('pkModalNote') || {}).value || '',
+    sizes: sizes
+  };
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status) {
+        if (typeof showToast === 'function') showToast(res.message || 'Saved & posted Inbound (IN)');
+        closePackingModal();
+        loadPackingProductionData();
+      } else {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Error saving packing entry');
+      }
+    })
+    .savePackingDailyProduction(token, payload);
+}
+
+function deletePackingEntry(recordId) {
+  var token = requireSession();
+  if (!token) return;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status) {
+        if (typeof showToast === 'function') showToast(res.message || 'Deleted');
+        loadPackingProductionData();
+      } else {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Delete failed');
+      }
+    })
+    .deletePackingProductionEntry(token, recordId);
+}
+
+function changePackingStage(planningCode, stage) {
+  var token = requireSession();
+  if (!token) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res && res.status) {
+      if (typeof showToast === 'function') showToast('Stage updated');
+      loadPackingProductionData();
+    }
+  }).togglePackingStage(token, planningCode, stage, '');
+}
+
+function changePackingLoss(planningCode, rate) {
+  var token = requireSession();
+  if (!token) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res && res.status) {
+      if (typeof showToast === 'function') showToast('Loss % updated');
+      loadPackingProductionData();
+    }
+  }).savePackingLossRate(token, planningCode, rate);
+}
+
+function exportPackingExcel() {
+  if (typeof XLSX === 'undefined') {
+    if (typeof showToast === 'function') showToast('XLSX library not loaded');
+    return;
+  }
+  var sizes = packingProductionState.standardSizes || [];
+  var header = ['Customer', 'Model', 'Pantone', 'Separator', 'Fixed ETD', 'Type', 'Date', 'Shift', 'Total'].concat(sizes.map(function(s) { return s.size; }));
+  var rows = [header];
+  (packingProductionState.groups || []).forEach(function(g) {
+    rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'ORDER', '-', '-', g.orderTotal].concat(sizes.map(function(s) { return g.orderSizes[s.size] || 0; })));
+    (g.entries || []).forEach(function(e) {
+      rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'PACKED', e.productDate, e.shift, e.total].concat(sizes.map(function(s) { return (e.sizes && e.sizes[s.size]) || 0; })));
+    });
+    rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'REMAIN', '-', '-', g.remainTotal].concat(sizes.map(function(s) { return g.remainSizes[s.size] || 0; })));
+  });
+  var ws = XLSX.utils.aoa_to_sheet(rows);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Packing');
+  XLSX.writeFile(wb, 'Packing_Production_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+</script>

@@ -1,0 +1,850 @@
+/**
+ * ============================================================
+ * PACKING & FINISHED GOODS WAREHOUSE SERVICE
+ * - Packing Production (mirrors IP Sole Molding Production Progress)
+ * - Auto-sync Packing -> transactions (tx_type = 'IN')
+ * - Finished Goods Outbound -> transactions (tx_type = 'OUT')
+ * - Finished Goods Inventory Report (IN - OUT = Stock Balance)
+ * ============================================================
+ */
+
+function pkSizeColName_(sz) {
+  return 'size_' + String(sz).replace('.', '_');
+}
+
+function pkExtractSizesFromDbRow_(r) {
+  const sizes = {};
+  let total = 0;
+  IP_STANDARD_SIZES.forEach(function(sz) {
+    const val = Number(r[pkSizeColName_(sz)] || 0);
+    sizes[sz] = val;
+    total += val;
+  });
+  return { sizes: sizes, total: Number(r.total !== undefined && r.total !== null ? r.total : total) || total };
+}
+
+function pkBuildSizeDbFields_(sizesObj) {
+  const fields = {};
+  let total = 0;
+  IP_STANDARD_SIZES.forEach(function(sz) {
+    const num = Math.max(0, Number((sizesObj && sizesObj[sz]) || 0) || 0);
+    fields[pkSizeColName_(sz)] = num;
+    total += num;
+  });
+  return { fields: fields, total: total };
+}
+
+function pkGetMappingStageMap_(categoryName) {
+  const map = {};
+  try {
+    const res = supabaseFetch_('/rest/v1/master_mapping?category=eq.' + encodeURIComponent(categoryName) + '&select=code,name,description&limit=2000');
+    if (res && Array.isArray(res.json)) {
+      res.json.forEach(function(r) {
+        if (r.code) map[String(r.code).trim()] = String(r.name || '').trim();
+      });
+    }
+  } catch (e) {
+    Logger.log('pkGetMappingStageMap_ error (' + categoryName + '): ' + e.message);
+  }
+  return map;
+}
+
+function pkUpsertMasterMapping_(categoryName, code, name, description) {
+  const encCat = encodeURIComponent(categoryName);
+  const encCode = encodeURIComponent(code);
+  const existing = supabaseFetch_('/rest/v1/master_mapping?category=eq.' + encCat + '&code=eq.' + encCode + '&select=id');
+  if (existing && Array.isArray(existing.json) && existing.json.length > 0) {
+    supabaseFetch_('/rest/v1/master_mapping?id=eq.' + existing.json[0].id, {
+      method: 'patch',
+      payload: { name: String(name || ''), description: String(description || '') }
+    });
+  } else {
+    supabaseFetch_('/rest/v1/master_mapping', {
+      method: 'post',
+      payload: [{
+        category: categoryName,
+        code: String(code),
+        name: String(name || ''),
+        description: String(description || '')
+      }]
+    });
+  }
+}
+
+function pkFetchOrderListSupabase_() {
+  const res = supabaseFetch_('/rest/v1/order_list?select=*&order=id.asc&limit=10000');
+  if (!res || !Array.isArray(res.json)) return [];
+  return res.json;
+}
+
+function pkFetchPackingRowsSupabase_(modelFilter) {
+  let q = '/rest/v1/packing_production?select=*&order=product_date.asc,id.asc&limit=10000';
+  if (modelFilter && modelFilter !== 'ALL') {
+    q = '/rest/v1/packing_production?model_code=eq.' + encodeURIComponent(modelFilter) + '&select=*&order=product_date.asc,id.asc&limit=10000';
+  }
+  const res = supabaseFetch_(q);
+  return (res && Array.isArray(res.json)) ? res.json : [];
+}
+
+function pkSyncTransactionInbound_(pkRow, userName) {
+  const sizeData = pkBuildSizeDbFields_(pkRow.sizes);
+  const txPayload = Object.assign({
+    tx_type: 'IN',
+    source_ref: pkRow.record_id,
+    planning_code: pkRow.planning_code || '',
+    order_type: pkRow.order_type || 'Normal',
+    customer_name: pkRow.customer_name || '',
+    model_code: pkRow.model_code || '',
+    pantone_code: pkRow.pantone_code || '',
+    separator: pkRow.separator || '',
+    fixed_etd: pkRow.fixed_etd || '',
+    tx_date: pkRow.product_date || '',
+    shift: pkRow.shift || '',
+    warehouse: 'FG-WH',
+    destination: 'Packing Inbound',
+    total: sizeData.total,
+    note: pkRow.note || '',
+    updated_at: new Date().toISOString()
+  }, sizeData.fields);
+
+  const existing = supabaseFetch_('/rest/v1/transactions?source_ref=eq.' + encodeURIComponent(pkRow.record_id) + '&tx_type=eq.IN&select=id');
+  if (existing && Array.isArray(existing.json) && existing.json.length > 0) {
+    supabaseFetch_('/rest/v1/transactions?id=eq.' + existing.json[0].id, {
+      method: 'patch',
+      payload: txPayload
+    });
+  } else {
+    txPayload.tx_id = 'IN-' + String(pkRow.record_id || Date.now());
+    txPayload.created_by = userName || pkRow.created_by || '';
+    supabaseFetch_('/rest/v1/transactions', {
+      method: 'post',
+      payload: [txPayload]
+    });
+  }
+}
+
+/**
+ * ============================================================
+ * 1. PACKING PRODUCTION DATA & CRUD
+ * ============================================================
+ */
+function getPackingProductionData(sessionToken, options) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    options = options || {};
+    const requestedModel = String(options.model || '').trim();
+    const stageFilter = String(options.stage || 'ALL').trim().toUpperCase();
+    const search = String(options.search || '').trim().toLowerCase();
+    const periodFrom = normalizePeriod_(options.periodFrom || '');
+    const periodTo = normalizePeriod_(options.periodTo || '');
+    const prodDateFrom = String(options.prodDateFrom || '').trim();
+    const prodDateTo = String(options.prodDateTo || '').trim();
+    const hasProdDateFilter = Boolean(prodDateFrom || prodDateTo);
+    const hasPeriodFilter = Boolean(periodFrom || periodTo);
+
+    const standardSizes = IP_STANDARD_SIZES.map(function(sz) {
+      return { size: sz, mm: getIpSizeMm(sz) };
+    });
+
+    const rawOrders = pkFetchOrderListSupabase_();
+    const stageMap = pkGetMappingStageMap_('pk_planning_stage');
+    const lossMap = pkGetMappingStageMap_('pk_planning_loss');
+
+    const groupMap = {};
+    const modelOrderCounts = {};
+    const modelSet = new Set();
+
+    rawOrders.forEach(function(o) {
+      const oType = String(o.order_type || '').trim().toUpperCase();
+      if (oType === 'LOSS') return;
+      const pCode = String(o.planning_code || '').trim();
+      if (!pCode) return;
+
+      const mCode = String(o.model_code || '').trim() || 'OTHER';
+      modelSet.add(mCode);
+      if (!groupMap[pCode]) {
+        modelOrderCounts[mCode] = (modelOrderCounts[mCode] || 0) + 1;
+        const sizes = {};
+        IP_STANDARD_SIZES.forEach(function(sz) { sizes[sz] = 0; });
+        const customLoss = lossMap[pCode] !== undefined ? Number(lossMap[pCode]) : 10;
+        groupMap[pCode] = {
+          planningCode: pCode,
+          customerName: String(o.customer_name || '').trim(),
+          modelCode: mCode,
+          pantoneCode: String(o.pantone_code || '').trim(),
+          separator: String(o.separator || '').trim(),
+          orderType: String(o.order_type || 'Normal').trim(),
+          fixedETD: String(o.fixed_etd || '').trim(),
+          periodKey: normalizePeriod_(o.period || o.fixed_etd || ''),
+          stage: stageMap[pCode] || 'PRD',
+          lossRate: isNaN(customLoss) ? 10 : customLoss,
+          orderSizes: sizes,
+          orderTotal: 0,
+          lossSizes: {},
+          lossTotal: 0,
+          prodTotal: 0,
+          remainSizes: {},
+          remainTotal: 0,
+          entries: []
+        };
+      }
+      const g = groupMap[pCode];
+      const extracted = pkExtractSizesFromDbRow_(o);
+      IP_STANDARD_SIZES.forEach(function(sz) {
+        g.orderSizes[sz] += Number(extracted.sizes[sz] || 0);
+      });
+      g.orderTotal += Number(extracted.total || 0);
+    });
+
+    const sortedModels = Array.from(modelSet).sort();
+    let resolvedModel = requestedModel;
+    if (!resolvedModel) {
+      resolvedModel = sortedModels.length > 0 ? sortedModels[0] : 'ALL';
+    }
+
+    const modelTabs = sortedModels.map(function(m) {
+      return { modelCode: m, count: modelOrderCounts[m] || 0 };
+    });
+
+    // Fetch packing_production rows (handle table not yet created cleanly)
+    let pkRows = [];
+    let tableWarning = '';
+    try {
+      pkRows = pkFetchPackingRowsSupabase_(resolvedModel === 'ALL' ? '' : resolvedModel);
+    } catch (eTbl) {
+      const msg = String((eTbl && eTbl.message) || '');
+      if (msg.indexOf('42P01') !== -1 || msg.indexOf('(404)') !== -1 || msg.indexOf('does not exist') !== -1) {
+        tableWarning = 'TABLE_NOT_FOUND';
+      } else {
+        throw eTbl;
+      }
+    }
+
+    const entriesByPlan = {};
+    pkRows.forEach(function(r) {
+      const pCode = String(r.planning_code || '').trim();
+      if (!pCode) return;
+      const pDate = String(r.product_date || '').trim();
+      if (hasProdDateFilter) {
+        if (prodDateFrom && pDate < prodDateFrom) return;
+        if (prodDateTo && pDate > prodDateTo) return;
+      }
+      const extracted = pkExtractSizesFromDbRow_(r);
+      if (!entriesByPlan[pCode]) entriesByPlan[pCode] = [];
+      entriesByPlan[pCode].push({
+        recordId: r.record_id,
+        planningCode: pCode,
+        productDate: pDate,
+        shift: r.shift || 'Ca A',
+        note: r.note || '',
+        total: extracted.total,
+        sizes: extracted.sizes,
+        createdBy: r.created_by || ''
+      });
+    });
+
+    const allGroups = [];
+    Object.keys(groupMap).forEach(function(pCode) {
+      const g = groupMap[pCode];
+      if (resolvedModel && resolvedModel !== 'ALL' && g.modelCode !== resolvedModel) return;
+
+      const rateFactor = (Number(g.lossRate) || 0) / 100;
+      let lossTot = 0;
+      IP_STANDARD_SIZES.forEach(function(sz) {
+        const lVal = Math.ceil((g.orderSizes[sz] || 0) * rateFactor);
+        g.lossSizes[sz] = lVal;
+        lossTot += lVal;
+      });
+      g.lossTotal = lossTot;
+
+      const entries = entriesByPlan[pCode] || [];
+      g.entries = entries;
+
+      const prodSums = {};
+      IP_STANDARD_SIZES.forEach(function(sz) { prodSums[sz] = 0; });
+      let prodTot = 0;
+      entries.forEach(function(ent) {
+        IP_STANDARD_SIZES.forEach(function(sz) {
+          prodSums[sz] += Number((ent.sizes && ent.sizes[sz]) || 0);
+        });
+        prodTot += Number(ent.total || 0);
+      });
+      g.prodTotal = prodTot;
+
+      let remTot = 0;
+      IP_STANDARD_SIZES.forEach(function(sz) {
+        const target = (g.orderSizes[sz] || 0) + (g.lossSizes[sz] || 0);
+        const rem = target - (prodSums[sz] || 0);
+        g.remainSizes[sz] = rem;
+        remTot += rem;
+      });
+      g.remainTotal = remTot;
+      const targetTot = g.orderTotal + g.lossTotal;
+      g.completionRate = targetTot > 0 ? Math.min(100, Math.round((prodTot / targetTot) * 100)) : 0;
+
+      if (!stageMap[pCode] && targetTot > 0 && prodTot >= targetTot) {
+        g.stage = 'COMP';
+      }
+      allGroups.push(g);
+    });
+
+    const filteredGroups = allGroups.filter(function(g) {
+      if (hasPeriodFilter) {
+        const pk = normalizePeriod_(g.periodKey || g.fixedETD);
+        if (periodFrom && (!pk || pk < periodFrom)) return false;
+        if (periodTo && (!pk || pk > periodTo)) return false;
+      }
+      if (stageFilter !== 'ALL' && String(g.stage || 'PRD').toUpperCase() !== stageFilter) return false;
+      if (search) {
+        const hay = [g.planningCode, g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD].join(' ').toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    const cmp = function(a, b) {
+      const m = String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
+      if (m !== 0) return m;
+      const p = String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''));
+      if (p !== 0) return p;
+      const e = String(a.fixedETD || '').localeCompare(String(b.fixedETD || ''));
+      if (e !== 0) return e;
+      return String(a.planningCode || '').localeCompare(String(b.planningCode || ''));
+    };
+    allGroups.sort(cmp);
+    filteredGroups.sort(cmp);
+
+    return {
+      status: true,
+      warning: tableWarning,
+      data: {
+        activeModel: resolvedModel,
+        modelTabs: modelTabs,
+        currentModelFilter: resolvedModel,
+        currentStageFilter: stageFilter,
+        standardSizes: standardSizes,
+        groups: filteredGroups,
+        allGroups: allGroups,
+        totalGroups: filteredGroups.length
+      }
+    };
+  } catch (err) {
+    Logger.log('getPackingProductionData error: ' + err.message);
+    return { status: false, message: 'Lỗi nạp dữ liệu đóng gói: ' + err.message };
+  }
+}
+
+function savePackingDailyProduction(sessionToken, payload) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    payload = payload || {};
+    const userName = (session.user && (session.user.fullName || session.user.username)) || 'System';
+    const planningCode = String(payload.planningCode || '').trim();
+    const productDate = String(payload.productDate || '').trim();
+    const shift = String(payload.shift || 'Ca A').trim();
+    if (!planningCode || !productDate) {
+      return { status: false, message: 'Thiếu Planning Code hoặc Ngày đóng gói.' };
+    }
+
+    const sizeData = pkBuildSizeDbFields_(payload.sizes || {});
+    if (sizeData.total <= 0) {
+      return { status: false, message: 'Tổng số lượng đóng gói phải lớn hơn 0.' };
+    }
+
+    const isUpdate = Boolean(payload.recordId);
+    const recordId = isUpdate
+      ? String(payload.recordId).trim()
+      : ('PK-' + productDate.replace(/-/g, '') + '-' + Date.now().toString().slice(-6) + '-' + Math.floor(100 + Math.random() * 900));
+
+    const dbPayload = Object.assign({
+      record_id: recordId,
+      planning_code: planningCode,
+      order_type: String(payload.orderType || 'Normal').trim(),
+      division: 'PK',
+      stage: 'PRD',
+      customer_name: String(payload.customerName || '').trim(),
+      model_code: String(payload.modelCode || '').trim(),
+      pantone_code: String(payload.pantoneCode || '').trim(),
+      separator: String(payload.separator || '').trim(),
+      fixed_etd: String(payload.fixedETD || '').trim(),
+      product_date: productDate,
+      shift: shift,
+      total: sizeData.total,
+      note: String(payload.note || shift).trim(),
+      updated_at: new Date().toISOString()
+    }, sizeData.fields);
+
+    if (isUpdate) {
+      supabaseFetch_('/rest/v1/packing_production?record_id=eq.' + encodeURIComponent(recordId), {
+        method: 'patch',
+        payload: dbPayload
+      });
+    } else {
+      dbPayload.created_by = userName;
+      supabaseFetch_('/rest/v1/packing_production', {
+        method: 'post',
+        payload: [dbPayload]
+      });
+    }
+
+    // Automatically record Inbound (IN) in transactions table
+    pkSyncTransactionInbound_(Object.assign({}, dbPayload, { sizes: payload.sizes || {} }), userName);
+
+    return {
+      status: true,
+      message: 'Đã lưu sản lượng đóng gói & đồng bộ nhập kho (IN) thành công!',
+      recordId: recordId
+    };
+  } catch (err) {
+    Logger.log('savePackingDailyProduction error: ' + err.message);
+    return { status: false, message: 'Lỗi lưu dữ liệu đóng gói: ' + err.message };
+  }
+}
+
+function deletePackingProductionEntry(sessionToken, recordId) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    const rid = String(recordId || '').trim();
+    if (!rid) return { status: false, message: 'Thiếu Record ID.' };
+    supabaseFetch_('/rest/v1/packing_production?record_id=eq.' + encodeURIComponent(rid), { method: 'delete' });
+    supabaseFetch_('/rest/v1/transactions?source_ref=eq.' + encodeURIComponent(rid) + '&tx_type=eq.IN', { method: 'delete' });
+    return { status: true, message: 'Đã xóa dòng đóng gói và giao dịch nhập kho tương ứng.' };
+  } catch (err) {
+    Logger.log('deletePackingProductionEntry error: ' + err.message);
+    return { status: false, message: 'Lỗi xóa dữ liệu đóng gói: ' + err.message };
+  }
+}
+
+function togglePackingStage(sessionToken, planningCode, newStage, note) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    pkUpsertMasterMapping_('pk_planning_stage', planningCode, newStage || 'PRD', note || '');
+    return { status: true, message: 'Cập nhật trạng thái thành công.' };
+  } catch (err) {
+    return { status: false, message: 'Lỗi cập nhật trạng thái: ' + err.message };
+  }
+}
+
+function savePackingLossRate(sessionToken, planningCode, lossRate) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    pkUpsertMasterMapping_('pk_planning_loss', planningCode, String(Number(lossRate) || 0), 'Packing Loss %');
+    return { status: true, message: 'Đã lưu tỷ lệ Loss %.' };
+  } catch (err) {
+    return { status: false, message: 'Lỗi lưu tỷ lệ Loss %: ' + err.message };
+  }
+}
+
+/**
+ * ============================================================
+ * 2. FINISHED GOODS OUTBOUND (transactions tx_type = 'OUT')
+ * ============================================================
+ */
+function pkFetchTransactionsSupabase_(txType) {
+  let q = '/rest/v1/transactions?select=*&order=tx_date.desc,id.desc&limit=10000';
+  if (txType && txType !== 'ALL') {
+    q = '/rest/v1/transactions?tx_type=eq.' + encodeURIComponent(txType) + '&select=*&order=tx_date.desc,id.desc&limit=10000';
+  }
+  const res = supabaseFetch_(q);
+  return (res && Array.isArray(res.json)) ? res.json : [];
+}
+
+function pkLoadMappingDropdowns_() {
+  const models = new Set();
+  const pantones = new Set();
+  const separators = new Set();
+  const customers = new Set();
+  try {
+    const res = supabaseFetch_('/rest/v1/master_mapping?select=category,code,name&limit=5000');
+    if (res && Array.isArray(res.json)) {
+      res.json.forEach(function(r) {
+        const cat = String(r.category || '').toLowerCase();
+        const code = String(r.code || '').trim();
+        const name = String(r.name || '').trim();
+        if (cat === 'model' || cat === 'model_code') { if (code) models.add(code); }
+        else if (cat === 'pantone' || cat === 'pantone_code') { if (code) pantones.add(code); }
+        else if (cat === 'separator') { if (code) separators.add(code); }
+        else if (cat === 'customer') { if (name || code) customers.add(name || code); }
+      });
+    }
+  } catch (e) {}
+  return {
+    models: Array.from(models).sort(),
+    pantones: Array.from(pantones).sort(),
+    separators: Array.from(separators).sort(),
+    customers: Array.from(customers).sort()
+  };
+}
+
+function getFgOutboundData(sessionToken, filters) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    filters = filters || {};
+    const dateFrom = String(filters.dateFrom || '').trim();
+    const dateTo = String(filters.dateTo || '').trim();
+    const model = String(filters.model || '').trim().toUpperCase();
+    const pantone = String(filters.pantone || '').trim().toUpperCase();
+    const separator = String(filters.separator || '').trim().toUpperCase();
+    const customer = String(filters.customer || '').trim().toUpperCase();
+    const search = String(filters.search || '').trim().toLowerCase();
+
+    const standardSizes = IP_STANDARD_SIZES.map(function(sz) {
+      return { size: sz, mm: getIpSizeMm(sz) };
+    });
+
+    let allTx = [];
+    let tableWarning = '';
+    try {
+      allTx = pkFetchTransactionsSupabase_('ALL');
+    } catch (eTbl) {
+      const msg = String((eTbl && eTbl.message) || '');
+      if (msg.indexOf('42P01') !== -1 || msg.indexOf('(404)') !== -1 || msg.indexOf('does not exist') !== -1) {
+        tableWarning = 'TABLE_NOT_FOUND';
+      } else {
+        throw eTbl;
+      }
+    }
+
+    let totalIn = 0;
+    let totalOutAll = 0;
+    let todayOut = 0;
+    const todayIso = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM-dd');
+    const stockByKey = {};
+    const outRows = [];
+
+    allTx.forEach(function(r) {
+      const extracted = pkExtractSizesFromDbRow_(r);
+      const tType = String(r.tx_type || '').toUpperCase();
+      const k = [
+        String(r.customer_name || '').trim(),
+        String(r.model_code || '').trim(),
+        String(r.pantone_code || '').trim(),
+        String(r.separator || '').trim()
+      ].join('|||');
+
+      if (!stockByKey[k]) {
+        stockByKey[k] = {
+          customerName: String(r.customer_name || '').trim(),
+          modelCode: String(r.model_code || '').trim(),
+          pantoneCode: String(r.pantone_code || '').trim(),
+          separator: String(r.separator || '').trim(),
+          inTotal: 0,
+          outTotal: 0,
+          balance: 0
+        };
+      }
+      if (tType === 'IN') {
+        totalIn += extracted.total;
+        stockByKey[k].inTotal += extracted.total;
+      } else if (tType === 'OUT') {
+        totalOutAll += extracted.total;
+        stockByKey[k].outTotal += extracted.total;
+        if (String(r.tx_date || '') === todayIso) todayOut += extracted.total;
+
+        // Apply filters to OUT rows
+        const d = String(r.tx_date || '');
+        if (dateFrom && d < dateFrom) return;
+        if (dateTo && d > dateTo) return;
+        if (model && String(r.model_code || '').toUpperCase().indexOf(model) === -1) return;
+        if (pantone && String(r.pantone_code || '').toUpperCase().indexOf(pantone) === -1) return;
+        if (separator && String(r.separator || '').toUpperCase() !== separator) return;
+        if (customer && String(r.customer_name || '').toUpperCase().indexOf(customer) === -1) return;
+        if (search) {
+          const hay = [r.tx_id, r.planning_code, r.customer_name, r.model_code, r.pantone_code, r.destination, r.note].join(' ').toLowerCase();
+          if (!hay.includes(search)) return;
+        }
+        outRows.push({
+          txId: r.tx_id,
+          txDate: r.tx_date || '',
+          planningCode: r.planning_code || '',
+          customerName: r.customer_name || '',
+          modelCode: r.model_code || '',
+          pantoneCode: r.pantone_code || '',
+          separator: r.separator || '',
+          destination: r.destination || '',
+          note: r.note || '',
+          total: extracted.total,
+          sizes: extracted.sizes,
+          createdBy: r.created_by || '',
+          updatedAt: r.updated_at || r.created_at || ''
+        });
+      }
+    });
+
+    const stockOptions = Object.keys(stockByKey).map(function(k) {
+      const s = stockByKey[k];
+      s.balance = s.inTotal - s.outTotal;
+      return s;
+    }).sort(function(a, b) {
+      return (a.modelCode || '').localeCompare(b.modelCode || '') || (a.pantoneCode || '').localeCompare(b.pantoneCode || '');
+    });
+
+    return {
+      status: true,
+      warning: tableWarning,
+      data: {
+        standardSizes: standardSizes,
+        rows: outRows,
+        stockOptions: stockOptions,
+        mappings: pkLoadMappingDropdowns_(),
+        kpis: {
+          todayOut: todayOut,
+          totalOut: totalOutAll,
+          totalIn: totalIn,
+          availableStock: totalIn - totalOutAll
+        }
+      }
+    };
+  } catch (err) {
+    Logger.log('getFgOutboundData error: ' + err.message);
+    return { status: false, message: 'Lỗi tải dữ liệu xuất kho: ' + err.message };
+  }
+}
+
+function saveFgOutboundTransaction(sessionToken, payload) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    payload = payload || {};
+    const userName = (session.user && (session.user.fullName || session.user.username)) || 'System';
+    const txDate = String(payload.txDate || '').trim();
+    const modelCode = String(payload.modelCode || '').trim();
+    const pantoneCode = String(payload.pantoneCode || '').trim();
+    if (!txDate || !modelCode) {
+      return { status: false, message: 'Thiếu Ngày xuất kho hoặc Model Code.' };
+    }
+    const sizeData = pkBuildSizeDbFields_(payload.sizes || {});
+    if (sizeData.total <= 0) {
+      return { status: false, message: 'Tổng số lượng xuất kho phải lớn hơn 0.' };
+    }
+
+    const isUpdate = Boolean(payload.txId);
+    const txId = isUpdate
+      ? String(payload.txId).trim()
+      : ('OUT-' + txDate.replace(/-/g, '') + '-' + Date.now().toString().slice(-6) + '-' + Math.floor(100 + Math.random() * 900));
+
+    const dbPayload = Object.assign({
+      tx_id: txId,
+      tx_type: 'OUT',
+      source_ref: String(payload.sourceRef || txId).trim(),
+      planning_code: String(payload.planningCode || '').trim(),
+      order_type: String(payload.orderType || 'Normal').trim(),
+      customer_name: String(payload.customerName || '').trim(),
+      model_code: modelCode,
+      pantone_code: pantoneCode,
+      separator: String(payload.separator || '').trim(),
+      fixed_etd: String(payload.fixedETD || '').trim(),
+      tx_date: txDate,
+      shift: '',
+      warehouse: 'FG-WH',
+      destination: String(payload.destination || '').trim(),
+      total: sizeData.total,
+      note: String(payload.note || '').trim(),
+      updated_at: new Date().toISOString()
+    }, sizeData.fields);
+
+    if (isUpdate) {
+      supabaseFetch_('/rest/v1/transactions?tx_id=eq.' + encodeURIComponent(txId) + '&tx_type=eq.OUT', {
+        method: 'patch',
+        payload: dbPayload
+      });
+    } else {
+      dbPayload.created_by = userName;
+      supabaseFetch_('/rest/v1/transactions', {
+        method: 'post',
+        payload: [dbPayload]
+      });
+    }
+
+    return { status: true, message: 'Đã lưu phiếu xuất kho (OUT) thành công!', txId: txId };
+  } catch (err) {
+    Logger.log('saveFgOutboundTransaction error: ' + err.message);
+    return { status: false, message: 'Lỗi lưu phiếu xuất kho: ' + err.message };
+  }
+}
+
+function deleteFgOutboundTransaction(sessionToken, txId) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    const id = String(txId || '').trim();
+    if (!id) return { status: false, message: 'Thiếu Mã giao dịch (TX ID).' };
+    supabaseFetch_('/rest/v1/transactions?tx_id=eq.' + encodeURIComponent(id) + '&tx_type=eq.OUT', { method: 'delete' });
+    return { status: true, message: 'Đã xóa giao dịch xuất kho.' };
+  } catch (err) {
+    return { status: false, message: 'Lỗi xóa xuất kho: ' + err.message };
+  }
+}
+
+/**
+ * ============================================================
+ * 3. FINISHED GOODS INVENTORY REPORT (IN - OUT = BALANCE)
+ * ============================================================
+ */
+function getFgInventoryReport(sessionToken, filters) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    filters = filters || {};
+    const reportDate = String(filters.reportDate || '').trim();
+    const model = String(filters.model || '').trim().toUpperCase();
+    const pantone = String(filters.pantone || '').trim().toUpperCase();
+    const separator = String(filters.separator || '').trim().toUpperCase();
+    const customer = String(filters.customer || '').trim().toUpperCase();
+    const txTypeFilter = String(filters.txType || 'ALL').trim().toUpperCase();
+    const search = String(filters.search || '').trim().toLowerCase();
+
+    const standardSizes = IP_STANDARD_SIZES.map(function(sz) {
+      return { size: sz, mm: getIpSizeMm(sz) };
+    });
+
+    let allTx = [];
+    let tableWarning = '';
+    try {
+      allTx = pkFetchTransactionsSupabase_('ALL');
+    } catch (eTbl) {
+      const msg = String((eTbl && eTbl.message) || '');
+      if (msg.indexOf('42P01') !== -1 || msg.indexOf('(404)') !== -1 || msg.indexOf('does not exist') !== -1) {
+        tableWarning = 'TABLE_NOT_FOUND';
+      } else {
+        throw eTbl;
+      }
+    }
+
+    const groupMap = {};
+    const logs = [];
+    let totalIn = 0;
+    let totalOut = 0;
+    const modelSet = new Set();
+
+    allTx.forEach(function(r) {
+      const d = String(r.tx_date || '');
+      if (reportDate && d > reportDate) return;
+      if (model && String(r.model_code || '').toUpperCase().indexOf(model) === -1) return;
+      if (pantone && String(r.pantone_code || '').toUpperCase().indexOf(pantone) === -1) return;
+      if (separator && String(r.separator || '').toUpperCase() !== separator) return;
+      if (customer && String(r.customer_name || '').toUpperCase().indexOf(customer) === -1) return;
+      if (search) {
+        const hay = [r.tx_id, r.planning_code, r.customer_name, r.model_code, r.pantone_code, r.destination, r.note].join(' ').toLowerCase();
+        if (!hay.includes(search)) return;
+      }
+
+      const extracted = pkExtractSizesFromDbRow_(r);
+      const tType = String(r.tx_type || '').toUpperCase();
+      const cName = String(r.customer_name || '').trim() || '-';
+      const mCode = String(r.model_code || '').trim() || '-';
+      const pCode = String(r.pantone_code || '').trim() || '-';
+      const sep = String(r.separator || '').trim() || '-';
+      if (mCode !== '-') modelSet.add(mCode);
+
+      const gKey = [cName.toUpperCase(), mCode.toUpperCase(), pCode.toUpperCase(), sep.toUpperCase()].join('|||');
+      if (!groupMap[gKey]) {
+        const sIn = {}; const sOut = {}; const sBal = {};
+        IP_STANDARD_SIZES.forEach(function(sz) { sIn[sz] = 0; sOut[sz] = 0; sBal[sz] = 0; });
+        groupMap[gKey] = {
+          customerName: cName,
+          modelCode: mCode,
+          pantoneCode: pCode,
+          separator: sep,
+          totalIn: 0,
+          totalOut: 0,
+          balance: 0,
+          sizeIn: sIn,
+          sizeOut: sOut,
+          sizeBalance: sBal
+        };
+      }
+      const g = groupMap[gKey];
+      if (tType === 'IN') {
+        totalIn += extracted.total;
+        g.totalIn += extracted.total;
+        IP_STANDARD_SIZES.forEach(function(sz) {
+          g.sizeIn[sz] += Number(extracted.sizes[sz] || 0);
+        });
+      } else if (tType === 'OUT') {
+        totalOut += extracted.total;
+        g.totalOut += extracted.total;
+        IP_STANDARD_SIZES.forEach(function(sz) {
+          g.sizeOut[sz] += Number(extracted.sizes[sz] || 0);
+        });
+      }
+
+      if (txTypeFilter === 'ALL' || txTypeFilter === tType) {
+        logs.push({
+          txId: r.tx_id,
+          txType: tType,
+          sourceRef: r.source_ref || '',
+          txDate: d,
+          planningCode: r.planning_code || '',
+          customerName: cName,
+          modelCode: mCode,
+          pantoneCode: pCode,
+          separator: sep,
+          shift: r.shift || '',
+          destination: r.destination || '',
+          note: r.note || '',
+          total: extracted.total,
+          sizes: extracted.sizes,
+          createdBy: r.created_by || ''
+        });
+      }
+    });
+
+    const summaryRows = Object.keys(groupMap).map(function(k) {
+      const g = groupMap[k];
+      g.balance = g.totalIn - g.totalOut;
+      IP_STANDARD_SIZES.forEach(function(sz) {
+        g.sizeBalance[sz] = (g.sizeIn[sz] || 0) - (g.sizeOut[sz] || 0);
+      });
+      return g;
+    }).sort(function(a, b) {
+      return (a.modelCode || '').localeCompare(b.modelCode || '') ||
+             (a.pantoneCode || '').localeCompare(b.pantoneCode || '') ||
+             (a.customerName || '').localeCompare(b.customerName || '');
+    });
+
+    return {
+      status: true,
+      warning: tableWarning,
+      data: {
+        standardSizes: standardSizes,
+        summaryRows: summaryRows,
+        logs: logs,
+        mappings: pkLoadMappingDropdowns_(),
+        kpis: {
+          totalIn: totalIn,
+          totalOut: totalOut,
+          totalBalance: totalIn - totalOut,
+          activeModels: modelSet.size
+        }
+      }
+    };
+  } catch (err) {
+    Logger.log('getFgInventoryReport error: ' + err.message);
+    return { status: false, message: 'Lỗi tải báo cáo tồn kho: ' + err.message };
+  }
+}

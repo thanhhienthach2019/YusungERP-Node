@@ -1,0 +1,290 @@
+<style>
+  .fgi-page { display: flex; flex-direction: column; gap: 14px; font-family: 'Inter', system-ui, sans-serif; }
+  .fgi-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 14px; }
+  .fgi-title-box { display: flex; align-items: center; gap: 12px; }
+  .fgi-icon-badge { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+  .fgi-title { font-size: 17px; font-weight: 800; }
+  .fgi-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  .fgi-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1000px) { .fgi-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fgi-kpi-card { padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .fgi-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; }
+  .fgi-kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .fgi-filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 16px; border-radius: 14px; align-items: end; }
+  @media (max-width: 1000px) { .fgi-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fgi-filter-item label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+  .fgi-input, .fgi-select { width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box; }
+  .fgi-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+  .fgi-btn-primary { background: #2563eb; color: #fff; }
+  .fgi-btn-success { background: #059669; color: #fff; }
+  .fgi-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
+  .fgi-tabs-bar { display: flex; gap: 6px; padding: 5px; border-radius: 12px; width: fit-content; }
+  .fgi-tab-btn { padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; background: transparent; }
+  .fgi-card { border-radius: 14px; overflow: hidden; }
+  .fgi-table-wrap { overflow-x: auto; max-height: 540px; }
+  .fgi-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .fgi-table th, .fgi-table td { padding: 7px 9px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); white-space: nowrap; }
+  .fgi-table th { position: sticky; top: 0; z-index: 15; font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
+  .fgi-table tfoot th, .fgi-table tfoot td { position: sticky; bottom: 0; z-index: 15; font-weight: 800; }
+  .fgi-size-th { text-align: center; min-width: 44px; }
+  .fgi-size-num { font-weight: 800; color: #38bdf8; }
+  .fgi-size-mm { font-size: 9.5px; color: #64748b; }
+  .fgi-badge-in { padding: 2px 8px; border-radius: 6px; background: rgba(16, 185, 129, 0.16); color: #34d399; font-weight: 800; font-size: 11px; }
+  .fgi-badge-out { padding: 2px 8px; border-radius: 6px; background: rgba(99, 102, 241, 0.18); color: #a78bfa; font-weight: 800; font-size: 11px; }
+</style>
+
+<script>
+var fgInventoryState = {
+  activeTab: 'summary',
+  standardSizes: [],
+  summaryRows: [],
+  logs: [],
+  mappings: { models: [], pantones: [], separators: [], customers: [] }
+};
+
+function openFgInventoryReportPage() {
+  var c = document.getElementById('mainContent');
+  if (!c) return;
+  var tr = function(k, fb) { return typeof t === 'function' ? t(k, fb) : fb; };
+  var todayIso = new Date().toISOString().slice(0, 10);
+
+  c.innerHTML = `
+    <div class="fgi-page">
+      <div class="fgi-header">
+        <div class="fgi-title-box">
+          <div class="fgi-icon-badge"><i class="fa-solid fa-warehouse"></i></div>
+          <div>
+            <div class="fgi-title" data-i18n="fgi_title">${tr('fgi_title', 'Finished Goods Inventory Report')}</div>
+            <div class="fgi-subtitle" data-i18n="fgi_subtitle">${tr('fgi_subtitle', 'Stock balance calculated from Packing Inbound (IN) minus Warehouse Outbound (OUT)')}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="fgi-btn fgi-btn-success" onclick="exportFgInventoryExcel()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">Export Excel (.xlsx)</span></button>
+          <button type="button" class="fgi-btn fgi-btn-outline" onclick="loadFgInventoryReport()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Refresh</span></button>
+        </div>
+      </div>
+
+      <div class="fgi-kpi-grid">
+        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_in">Total Inbound (Packing IN)</div><div class="fgi-kpi-val" id="fgiKpiIn" style="color:#34d399;">0</div></div><i class="fa-solid fa-download" style="font-size:22px; color:#34d399;"></i></div>
+        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_out">Total Outbound (OUT)</div><div class="fgi-kpi-val" id="fgiKpiOut" style="color:#a78bfa;">0</div></div><i class="fa-solid fa-upload" style="font-size:22px; color:#a78bfa;"></i></div>
+        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_bal">Current Stock Balance</div><div class="fgi-kpi-val" id="fgiKpiBal" style="color:#fbbf24;">0</div></div><i class="fa-solid fa-boxes-stacked" style="font-size:22px; color:#fbbf24;"></i></div>
+        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_models">Active Models in Stock</div><div class="fgi-kpi-val" id="fgiKpiModels" style="color:#60a5fa;">0</div></div><i class="fa-solid fa-shoe-prints" style="font-size:22px; color:#60a5fa;"></i></div>
+      </div>
+
+      <div class="fgi-filter-bar">
+        <div class="fgi-filter-item"><label data-i18n="lbl_report_date">As of Date</label><input type="date" id="fgiReportDate" class="fgi-input" value="${todayIso}"></div>
+        <div class="fgi-filter-item"><label>Model Code</label><input type="text" id="fgiModel" class="fgi-input" list="fgiModelList" placeholder="Model..."></div>
+        <div class="fgi-filter-item"><label>Pantone Code</label><input type="text" id="fgiPantone" class="fgi-input" list="fgiPantoneList" placeholder="Pantone..."></div>
+        <div class="fgi-filter-item"><label>Separator</label><input type="text" id="fgiSep" class="fgi-input" list="fgiSepList" placeholder="Separator..."></div>
+        <div class="fgi-filter-item"><label>Customer</label><input type="text" id="fgiCustomer" class="fgo-input fgi-input" list="fgiCustList" placeholder="Customer..."></div>
+        <div class="fgi-filter-item"><label>Transaction Type</label>
+          <select id="fgiTxType" class="fgi-select">
+            <option value="ALL">All (IN + OUT)</option>
+            <option value="IN">Inbound Only (IN)</option>
+            <option value="OUT">Outbound Only (OUT)</option>
+          </select>
+        </div>
+        <div class="fgi-filter-item"><label>Search</label><input type="text" id="fgiSearch" class="fgi-input" placeholder="TX ID, Model, Note..."></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="fgi-btn fgi-btn-primary" style="flex:1;" onclick="loadFgInventoryReport()"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_view_report">View Report</span></button>
+          <button type="button" class="fgi-btn fgi-btn-outline" style="flex:1;" onclick="clearFgInventoryFilters()"><i class="fa-solid fa-eraser"></i> <span data-i18n="btn_clear_filter">Clear</span></button>
+        </div>
+      </div>
+
+      <datalist id="fgiModelList"></datalist>
+      <datalist id="fgiPantoneList"></datalist>
+      <datalist id="fgiSepList"></datalist>
+      <datalist id="fgiCustList"></datalist>
+
+      <div class="fgi-tabs-bar">
+        <button type="button" class="fgi-tab-btn active" id="fgiTabSummaryBtn" onclick="switchFgInventoryTab('summary')"><i class="fa-solid fa-table-cells"></i> <span data-i18n="fgi_tab_summary">1. Stock Balance Summary</span></button>
+        <button type="button" class="fgi-tab-btn" id="fgiTabLogsBtn" onclick="switchFgInventoryTab('logs')"><i class="fa-solid fa-list-check"></i> <span data-i18n="fgi_tab_logs">2. Transactions Ledger (IN / OUT)</span></button>
+      </div>
+
+      <div class="fgi-card" id="fgiPaneSummary">
+        <div class="fgi-table-wrap">
+          <table class="fgi-table">
+            <thead><tr id="fgiSumHead"></tr></thead>
+            <tbody id="fgiSumBody"><tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;">Click [View Report] to query inventory balance.</td></tr></tbody>
+            <tfoot><tr id="fgiSumFoot"></tr></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="fgi-card" id="fgiPaneLogs" style="display:none;">
+        <div class="fgi-table-wrap">
+          <table class="fgi-table">
+            <thead><tr id="fgiLogHead"></tr></thead>
+            <tbody id="fgiLogBody"><tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;">Click [View Report] to view transactions.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (typeof applyTranslations === 'function') applyTranslations(c);
+}
+
+function switchFgInventoryTab(tab) {
+  fgInventoryState.activeTab = tab;
+  document.getElementById('fgiTabSummaryBtn').classList.toggle('active', tab === 'summary');
+  document.getElementById('fgiTabLogsBtn').classList.toggle('active', tab === 'logs');
+  document.getElementById('fgiPaneSummary').style.display = tab === 'summary' ? 'block' : 'none';
+  document.getElementById('fgiPaneLogs').style.display = tab === 'logs' ? 'block' : 'none';
+}
+
+function clearFgInventoryFilters() {
+  ['fgiModel', 'fgiPantone', 'fgiSep', 'fgiCustomer', 'fgiSearch'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  var txSel = document.getElementById('fgiTxType'); if (txSel) txSel.value = 'ALL';
+}
+
+function loadFgInventoryReport() {
+  var token = requireSession();
+  if (!token) return;
+  var filters = {
+    reportDate: (document.getElementById('fgiReportDate') || {}).value || '',
+    model: (document.getElementById('fgiModel') || {}).value || '',
+    pantone: (document.getElementById('fgiPantone') || {}).value || '',
+    separator: (document.getElementById('fgiSep') || {}).value || '',
+    customer: (document.getElementById('fgiCustomer') || {}).value || '',
+    txType: (document.getElementById('fgiTxType') || {}).value || 'ALL',
+    search: (document.getElementById('fgiSearch') || {}).value || ''
+  };
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Error loading inventory report');
+        return;
+      }
+      var d = res.data || {};
+      fgInventoryState.standardSizes = d.standardSizes || [];
+      fgInventoryState.summaryRows = d.summaryRows || [];
+      fgInventoryState.logs = d.logs || [];
+      fgInventoryState.mappings = d.mappings || {};
+
+      var k = d.kpis || {};
+      if (document.getElementById('fgiKpiIn')) document.getElementById('fgiKpiIn').textContent = (k.totalIn || 0).toLocaleString();
+      if (document.getElementById('fgiKpiOut')) document.getElementById('fgiKpiOut').textContent = (k.totalOut || 0).toLocaleString();
+      if (document.getElementById('fgiKpiBal')) document.getElementById('fgiKpiBal').textContent = (k.totalBalance || 0).toLocaleString();
+      if (document.getElementById('fgiKpiModels')) document.getElementById('fgiKpiModels').textContent = (k.activeModels || 0).toLocaleString();
+
+      var fillDl = function(id, arr) {
+        var dl = document.getElementById(id);
+        if (dl) dl.innerHTML = (arr || []).map(function(v) { return '<option value="' + escapeHtml(v) + '">'; }).join('');
+      };
+      fillDl('fgiModelList', fgInventoryState.mappings.models);
+      fillDl('fgiPantoneList', fgInventoryState.mappings.pantones);
+      fillDl('fgiSepList', fgInventoryState.mappings.separators);
+      fillDl('fgiCustList', fgInventoryState.mappings.customers);
+
+      if (res.warning === 'TABLE_NOT_FOUND' && typeof showToast === 'function') {
+        showToast('Database table transactions not found. Please run database/packing_warehouse_schema.sql in Supabase.');
+      }
+      renderFgInventorySummary();
+      renderFgInventoryLogs();
+    })
+    .getFgInventoryReport(token, filters);
+}
+
+function renderFgInventorySummary() {
+  var head = document.getElementById('fgiSumHead');
+  var body = document.getElementById('fgiSumBody');
+  var foot = document.getElementById('fgiSumFoot');
+  if (!head || !body || !foot) return;
+
+  var sizes = fgInventoryState.standardSizes || [];
+  head.innerHTML = '<th>NO.</th><th>CUSTOMER</th><th>MODEL CODE</th><th>PANTONE</th><th>SEPARATOR</th><th style="text-align:right; color:#34d399;">INBOUND (IN)</th><th style="text-align:right; color:#a78bfa;">OUTBOUND (OUT)</th><th style="text-align:right; color:#fbbf24;">STOCK BALANCE</th>' +
+    sizes.map(function(s) { return '<th class="fgi-size-th"><div class="fgi-size-num">' + escapeHtml(s.size) + '</div><div class="fgi-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('');
+
+  var rows = fgInventoryState.summaryRows || [];
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="' + (8 + sizes.length) + '" style="text-align:center; padding:36px; color:#94a3b8;">No inventory stock data found.</td></tr>';
+    foot.innerHTML = '';
+    return;
+  }
+
+  var totIn = 0, totOut = 0, totBal = 0;
+  var szTot = {}; sizes.forEach(function(s) { szTot[s.size] = 0; });
+
+  body.innerHTML = rows.map(function(r, idx) {
+    totIn += r.totalIn; totOut += r.totalOut; totBal += r.balance;
+    var tds = sizes.map(function(s) {
+      var v = (r.sizeBalance && r.sizeBalance[s.size]) || 0;
+      szTot[s.size] += v;
+      return '<td style="text-align:right;">' + (v !== 0 ? v.toLocaleString() : '-') + '</td>';
+    }).join('');
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td>' + escapeHtml(r.customerName) + '</td>' +
+      '<td style="font-weight:700;">' + escapeHtml(r.modelCode) + '</td>' +
+      '<td>' + escapeHtml(r.pantoneCode) + '</td>' +
+      '<td>' + escapeHtml(r.separator) + '</td>' +
+      '<td style="text-align:right; font-weight:700; color:#34d399;">' + r.totalIn.toLocaleString() + '</td>' +
+      '<td style="text-align:right; font-weight:700; color:#a78bfa;">' + r.totalOut.toLocaleString() + '</td>' +
+      '<td style="text-align:right; font-weight:800; color:#fbbf24;">' + r.balance.toLocaleString() + '</td>' +
+      tds +
+    '</tr>';
+  }).join('');
+
+  foot.innerHTML = '<th></th><th colspan="4" style="text-align:left;">TOTAL (' + rows.length + ' groups)</th>' +
+    '<th style="text-align:right; color:#34d399;">' + totIn.toLocaleString() + '</th>' +
+    '<th style="text-align:right; color:#a78bfa;">' + totOut.toLocaleString() + '</th>' +
+    '<th style="text-align:right; color:#fbbf24;">' + totBal.toLocaleString() + '</th>' +
+    sizes.map(function(s) { return '<th style="text-align:right;">' + (szTot[s.size] !== 0 ? szTot[s.size].toLocaleString() : '-') + '</th>'; }).join('');
+}
+
+function renderFgInventoryLogs() {
+  var head = document.getElementById('fgiLogHead');
+  var body = document.getElementById('fgiLogBody');
+  if (!head || !body) return;
+  var sizes = fgInventoryState.standardSizes || [];
+  head.innerHTML = '<th>NO.</th><th>TYPE</th><th>TX ID</th><th>DATE</th><th>CUSTOMER</th><th>MODEL</th><th>PANTONE</th><th>SEP</th><th>SHIFT / DEST</th><th style="text-align:right;">TOTAL</th>' +
+    sizes.map(function(s) { return '<th class="fgi-size-th"><div class="fgi-size-num">' + escapeHtml(s.size) + '</div><div class="fgi-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('') +
+    '<th>NOTE</th><th>USER</th>';
+
+  var logs = fgInventoryState.logs || [];
+  if (!logs.length) {
+    body.innerHTML = '<tr><td colspan="' + (12 + sizes.length) + '" style="text-align:center; padding:36px; color:#94a3b8;">No transactions found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = logs.map(function(l, idx) {
+    var badge = l.txType === 'IN' ? '<span class="fgi-badge-in">IN</span>' : '<span class="fgi-badge-out">OUT</span>';
+    var tds = sizes.map(function(s) {
+      var v = (l.sizes && l.sizes[s.size]) || 0;
+      return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
+    }).join('');
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td>' + badge + '</td>' +
+      '<td style="font-weight:700;">' + escapeHtml(l.txId) + '</td>' +
+      '<td>' + escapeHtml(l.txDate) + '</td>' +
+      '<td>' + escapeHtml(l.customerName) + '</td>' +
+      '<td style="font-weight:700;">' + escapeHtml(l.modelCode) + '</td>' +
+      '<td>' + escapeHtml(l.pantoneCode) + '</td>' +
+      '<td>' + escapeHtml(l.separator) + '</td>' +
+      '<td>' + escapeHtml(l.txType === 'IN' ? (l.shift || 'Packing') : (l.destination || '-')) + '</td>' +
+      '<td style="text-align:right; font-weight:800;">' + Number(l.total || 0).toLocaleString() + '</td>' +
+      tds +
+      '<td>' + escapeHtml(l.note || '-') + '</td>' +
+      '<td>' + escapeHtml(l.createdBy || '-') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function exportFgInventoryExcel() {
+  if (typeof XLSX === 'undefined') return;
+  var sizes = fgInventoryState.standardSizes || [];
+  var header = ['Customer', 'Model', 'Pantone', 'Separator', 'Inbound (IN)', 'Outbound (OUT)', 'Stock Balance'].concat(sizes.map(function(s) { return s.size; }));
+  var rows = [header];
+  (fgInventoryState.summaryRows || []).forEach(function(r) {
+    rows.push([r.customerName, r.modelCode, r.pantoneCode, r.separator, r.totalIn, r.totalOut, r.balance].concat(sizes.map(function(s) { return (r.sizeBalance && r.sizeBalance[s.size]) || 0; })));
+  });
+  var ws = XLSX.utils.aoa_to_sheet(rows);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'FG_Inventory');
+  XLSX.writeFile(wb, 'FG_Inventory_Report_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+</script>

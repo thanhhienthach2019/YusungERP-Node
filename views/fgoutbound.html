@@ -1,0 +1,334 @@
+<style>
+  .fgo-page { display: flex; flex-direction: column; gap: 14px; font-family: 'Inter', system-ui, sans-serif; }
+  .fgo-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 14px; }
+  .fgo-title-box { display: flex; align-items: center; gap: 12px; }
+  .fgo-icon-badge { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+  .fgo-title { font-size: 17px; font-weight: 800; }
+  .fgo-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  .fgo-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1000px) { .fgo-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fgo-kpi-card { padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .fgo-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; }
+  .fgo-kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .fgo-filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 16px; border-radius: 14px; align-items: end; }
+  @media (max-width: 1000px) { .fgo-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fgo-filter-item label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+  .fgo-input, .fgo-select { width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box; }
+  .fgo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+  .fgo-btn-primary { background: #2563eb; color: #fff; }
+  .fgo-btn-success { background: #059669; color: #fff; }
+  .fgo-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
+  .fgo-card { border-radius: 14px; overflow: hidden; }
+  .fgo-table-wrap { overflow-x: auto; max-height: 540px; }
+  .fgo-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .fgo-table th, .fgo-table td { padding: 7px 9px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); white-space: nowrap; }
+  .fgo-table th { position: sticky; top: 0; z-index: 15; font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
+  .fgo-size-th { text-align: center; min-width: 44px; }
+  .fgo-size-num { font-weight: 800; color: #38bdf8; }
+  .fgo-size-mm { font-size: 9.5px; color: #64748b; }
+
+  .fgo-modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .fgo-modal-overlay.active { display: flex; }
+  .fgo-modal-box { width: 100%; max-width: 960px; max-height: 90vh; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .fgo-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); font-weight: 800; font-size: 15px; }
+  .fgo-modal-body { padding: 16px 18px; overflow-y: auto; }
+  .fgo-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
+  .fgo-size-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 12px; }
+  .fgo-size-box { display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.16); }
+  .fgo-size-box label { font-size: 10.5px; font-weight: 700; text-align: center; }
+  .fgo-size-box input { width: 100%; text-align: center; height: 30px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+</style>
+
+<script>
+var fgOutboundState = {
+  standardSizes: [],
+  rows: [],
+  stockOptions: [],
+  mappings: { models: [], pantones: [], separators: [], customers: [] }
+};
+
+function openFgOutboundPage() {
+  var c = document.getElementById('mainContent');
+  if (!c) return;
+  var tr = function(k, fb) { return typeof t === 'function' ? t(k, fb) : fb; };
+
+  c.innerHTML = `
+    <div class="fgo-page">
+      <div class="fgo-header">
+        <div class="fgo-title-box">
+          <div class="fgo-icon-badge"><i class="fa-solid fa-dolly"></i></div>
+          <div>
+            <div class="fgo-title" data-i18n="fgo_title">${tr('fgo_title', 'Finished Goods Outbound (Warehouse Out)')}</div>
+            <div class="fgo-subtitle" data-i18n="fgo_subtitle">${tr('fgo_subtitle', 'Record warehouse outbound dispatches — saved to transactions (tx_type = OUT)')}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="fgo-btn fgo-btn-primary" onclick="openFgOutboundModal(null)"><i class="fa-solid fa-plus"></i> <span data-i18n="fgo_btn_new">${tr('fgo_btn_new', 'New Outbound')}</span></button>
+          <button type="button" class="fgo-btn fgo-btn-success" onclick="exportFgOutboundExcel()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">Export Excel (.xlsx)</span></button>
+          <button type="button" class="fgo-btn fgo-btn-outline" onclick="loadFgOutboundData()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Refresh</span></button>
+        </div>
+      </div>
+
+      <div class="fgo-kpi-grid">
+        <div class="fgo-kpi-card"><div><div class="fgo-kpi-label" data-i18n="fgo_kpi_today">Today Outbound</div><div class="fgo-kpi-val" id="fgoKpiToday" style="color:#60a5fa;">0</div></div><i class="fa-solid fa-calendar-day" style="font-size:22px; color:#60a5fa;"></i></div>
+        <div class="fgo-kpi-card"><div><div class="fgo-kpi-label" data-i18n="fgo_kpi_total_out">Total Outbound (OUT)</div><div class="fgo-kpi-val" id="fgoKpiOut" style="color:#a78bfa;">0</div></div><i class="fa-solid fa-arrow-up-from-bracket" style="font-size:22px; color:#a78bfa;"></i></div>
+        <div class="fgo-kpi-card"><div><div class="fgo-kpi-label" data-i18n="fgo_kpi_total_in">Total Packing Inbound (IN)</div><div class="fgo-kpi-val" id="fgoKpiIn" style="color:#34d399;">0</div></div><i class="fa-solid fa-box-open" style="font-size:22px; color:#34d399;"></i></div>
+        <div class="fgo-kpi-card"><div><div class="fgo-kpi-label" data-i18n="fgo_kpi_avail">Available FG Stock</div><div class="fgo-kpi-val" id="fgoKpiAvail" style="color:#fbbf24;">0</div></div><i class="fa-solid fa-warehouse" style="font-size:22px; color:#fbbf24;"></i></div>
+      </div>
+
+      <div class="fgo-filter-bar">
+        <div class="fgo-filter-item"><label data-i18n="lbl_date_from">Date From</label><input type="date" id="fgoDateFrom" class="fgo-input"></div>
+        <div class="fgo-filter-item"><label data-i18n="lbl_date_to">Date To</label><input type="date" id="fgoDateTo" class="fgo-input"></div>
+        <div class="fgo-filter-item"><label>Model Code</label><input type="text" id="fgoModel" class="fgo-input" list="fgoModelList" placeholder="Model..."></div>
+        <div class="fgo-filter-item"><label>Pantone Code</label><input type="text" id="fgoPantone" class="fgo-input" list="fgoPantoneList" placeholder="Pantone..."></div>
+        <div class="fgo-filter-item"><label>Separator</label><input type="text" id="fgoSep" class="fgo-input" list="fgoSepList" placeholder="Separator..."></div>
+        <div class="fgo-filter-item"><label>Customer</label><input type="text" id="fgoCustomer" class="fgo-input" list="fgoCustList" placeholder="Customer..."></div>
+        <div class="fgo-filter-item"><label>Search</label><input type="text" id="fgoSearch" class="fgo-input" placeholder="TX ID, Destination, Note..."></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="fgo-btn fgo-btn-primary" style="flex:1;" onclick="loadFgOutboundData()"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search">Search</span></button>
+          <button type="button" class="fgo-btn fgo-btn-outline" style="flex:1;" onclick="clearFgOutboundFilters()"><i class="fa-solid fa-eraser"></i> <span data-i18n="btn_clear_filter">Clear</span></button>
+        </div>
+      </div>
+
+      <datalist id="fgoModelList"></datalist>
+      <datalist id="fgoPantoneList"></datalist>
+      <datalist id="fgoSepList"></datalist>
+      <datalist id="fgoCustList"></datalist>
+
+      <div class="fgo-card">
+        <div class="fgo-table-wrap">
+          <table class="fgo-table">
+            <thead><tr id="fgoTableHead"></tr></thead>
+            <tbody id="fgoTableBody"><tr><td colspan="40" style="text-align:center; padding:40px; color:#94a3b8;">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="fgo-modal-overlay" id="fgoModal">
+      <div class="fgo-modal-box">
+        <div class="fgo-modal-head">
+          <span><i class="fa-solid fa-dolly" style="color:#6366f1; margin-right:8px;"></i><span id="fgoModalTitle">New Finished Goods Outbound</span></span>
+          <button type="button" class="fgo-btn fgo-btn-outline" style="height:28px; padding:0 10px;" onclick="closeFgOutboundModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="fgo-modal-body">
+          <input type="hidden" id="fgoEditTxId">
+          <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px;">
+            <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Outbound Date *</label><input type="date" id="fgoModalDate" class="fgo-input"></div>
+            <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Model Code *</label><input type="text" id="fgoModalModel" class="fgo-input" list="fgoModelList" placeholder="Select or type Model..."></div>
+            <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Pantone Code</label><input type="text" id="fgoModalPantone" class="fgo-input" list="fgoPantoneList" placeholder="Select or type Pantone..."></div>
+            <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Separator</label><input type="text" id="fgoModalSep" class="fgo-input" list="fgoSepList" placeholder="Separator..."></div>
+            <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Customer Name</label><input type="text" id="fgoModalCustomer" class="fgo-input" list="fgoCustList" placeholder="Customer..."></div>
+            <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Destination / Container / PO</label><input type="text" id="fgoModalDest" class="fgo-input" placeholder="e.g. Container / Customer Delivery"></div>
+          </div>
+          <div style="margin-top:10px;">
+            <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Note</label>
+            <input type="text" id="fgoModalNote" class="fgo-input" placeholder="Optional note...">
+          </div>
+          <div style="margin-top:12px;">
+            <strong style="font-size:12.5px;">Outbound Quantities by Size (Total: <span id="fgoModalTotalQty" style="color:#6366f1;">0</span> prs)</strong>
+          </div>
+          <div class="fgo-size-grid" id="fgoModalSizeGrid"></div>
+        </div>
+        <div class="fgo-modal-foot">
+          <button type="button" class="fgo-btn fgo-btn-outline" onclick="closeFgOutboundModal()">Cancel</button>
+          <button type="button" class="fgo-btn fgo-btn-primary" onclick="submitFgOutbound()"><i class="fa-solid fa-floppy-disk"></i> Save Outbound (OUT)</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (typeof applyTranslations === 'function') applyTranslations(c);
+  loadFgOutboundData();
+}
+
+function clearFgOutboundFilters() {
+  ['fgoDateFrom', 'fgoDateTo', 'fgoModel', 'fgoPantone', 'fgoSep', 'fgoCustomer', 'fgoSearch'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  loadFgOutboundData();
+}
+
+function loadFgOutboundData() {
+  var token = requireSession();
+  if (!token) return;
+  var filters = {
+    dateFrom: (document.getElementById('fgoDateFrom') || {}).value || '',
+    dateTo: (document.getElementById('fgoDateTo') || {}).value || '',
+    model: (document.getElementById('fgoModel') || {}).value || '',
+    pantone: (document.getElementById('fgoPantone') || {}).value || '',
+    separator: (document.getElementById('fgoSep') || {}).value || '',
+    customer: (document.getElementById('fgoCustomer') || {}).value || '',
+    search: (document.getElementById('fgoSearch') || {}).value || ''
+  };
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Error loading outbound data');
+        return;
+      }
+      var d = res.data || {};
+      fgOutboundState.standardSizes = d.standardSizes || [];
+      fgOutboundState.rows = d.rows || [];
+      fgOutboundState.stockOptions = d.stockOptions || [];
+      fgOutboundState.mappings = d.mappings || {};
+
+      var k = d.kpis || {};
+      if (document.getElementById('fgoKpiToday')) document.getElementById('fgoKpiToday').textContent = (k.todayOut || 0).toLocaleString();
+      if (document.getElementById('fgoKpiOut')) document.getElementById('fgoKpiOut').textContent = (k.totalOut || 0).toLocaleString();
+      if (document.getElementById('fgoKpiIn')) document.getElementById('fgoKpiIn').textContent = (k.totalIn || 0).toLocaleString();
+      if (document.getElementById('fgoKpiAvail')) document.getElementById('fgoKpiAvail').textContent = (k.availableStock || 0).toLocaleString();
+
+      var fillDl = function(id, arr) {
+        var dl = document.getElementById(id);
+        if (dl) dl.innerHTML = (arr || []).map(function(v) { return '<option value="' + escapeHtml(v) + '">'; }).join('');
+      };
+      fillDl('fgoModelList', fgOutboundState.mappings.models);
+      fillDl('fgoPantoneList', fgOutboundState.mappings.pantones);
+      fillDl('fgoSepList', fgOutboundState.mappings.separators);
+      fillDl('fgoCustList', fgOutboundState.mappings.customers);
+
+      if (res.warning === 'TABLE_NOT_FOUND' && typeof showToast === 'function') {
+        showToast('Database table transactions not found. Please run database/packing_warehouse_schema.sql in Supabase.');
+      }
+      renderFgOutboundTable();
+    })
+    .getFgOutboundData(token, filters);
+}
+
+function renderFgOutboundTable() {
+  var thead = document.getElementById('fgoTableHead');
+  var tbody = document.getElementById('fgoTableBody');
+  if (!thead || !tbody) return;
+  var sizes = fgOutboundState.standardSizes || [];
+  thead.innerHTML = '<th>NO.</th><th>TX ID</th><th>DATE</th><th>CUSTOMER</th><th>MODEL</th><th>PANTONE</th><th>SEP</th><th>DESTINATION</th><th style="text-align:right;">TOTAL</th>' +
+    sizes.map(function(s) { return '<th class="fgo-size-th"><div class="fgo-size-num">' + escapeHtml(s.size) + '</div><div class="fgo-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('') +
+    '<th>NOTE</th><th style="text-align:center;">ACTIONS</th>';
+
+  var rows = fgOutboundState.rows || [];
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="' + (11 + sizes.length) + '" style="text-align:center; padding:36px; color:#94a3b8;">No outbound transactions found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(function(r, idx) {
+    var tds = sizes.map(function(s) {
+      var v = (r.sizes && r.sizes[s.size]) || 0;
+      return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
+    }).join('');
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="font-weight:700; color:#60a5fa;">' + escapeHtml(r.txId) + '</td>' +
+      '<td>' + escapeHtml(r.txDate) + '</td>' +
+      '<td>' + escapeHtml(r.customerName || '-') + '</td>' +
+      '<td style="font-weight:700;">' + escapeHtml(r.modelCode) + '</td>' +
+      '<td>' + escapeHtml(r.pantoneCode || '-') + '</td>' +
+      '<td>' + escapeHtml(r.separator || '-') + '</td>' +
+      '<td>' + escapeHtml(r.destination || '-') + '</td>' +
+      '<td style="text-align:right; font-weight:800; color:#a78bfa;">' + Number(r.total || 0).toLocaleString() + '</td>' +
+      tds +
+      '<td>' + escapeHtml(r.note || '-') + '</td>' +
+      '<td style="text-align:center;">' +
+        '<button type="button" class="fgo-btn fgo-btn-outline" style="height:26px; padding:0 8px; margin-right:4px;" onclick="openFgOutboundModal(\'' + escapeHtml(r.txId) + '\')"><i class="fa-solid fa-pen"></i></button>' +
+        '<button type="button" class="fgo-btn fgo-btn-outline" style="height:26px; padding:0 8px; color:#ef4444;" onclick="deleteFgOutbound(\'' + escapeHtml(r.txId) + '\')"><i class="fa-solid fa-trash"></i></button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function openFgOutboundModal(txId) {
+  var modal = document.getElementById('fgoModal');
+  if (!modal) return;
+  var existing = txId ? (fgOutboundState.rows || []).find(function(r) { return r.txId === txId; }) : null;
+  document.getElementById('fgoEditTxId').value = existing ? existing.txId : '';
+  document.getElementById('fgoModalDate').value = existing ? existing.txDate : new Date().toISOString().slice(0, 10);
+  document.getElementById('fgoModalModel').value = existing ? existing.modelCode : '';
+  document.getElementById('fgoModalPantone').value = existing ? existing.pantoneCode : '';
+  document.getElementById('fgoModalSep').value = existing ? existing.separator : '';
+  document.getElementById('fgoModalCustomer').value = existing ? existing.customerName : '';
+  document.getElementById('fgoModalDest').value = existing ? existing.destination : '';
+  document.getElementById('fgoModalNote').value = existing ? existing.note : '';
+
+  var grid = document.getElementById('fgoModalSizeGrid');
+  grid.innerHTML = (fgOutboundState.standardSizes || []).map(function(s) {
+    var val = existing && existing.sizes && existing.sizes[s.size] ? existing.sizes[s.size] : '';
+    return '<div class="fgo-size-box"><label>' + escapeHtml(s.size) + ' (' + escapeHtml(s.mm) + ')</label>' +
+      '<input type="number" min="0" class="fgo-input fgo-modal-size-inp" data-size="' + escapeHtml(s.size) + '" value="' + escapeHtml(val) + '" oninput="recalcFgOutboundModalTotal()"></div>';
+  }).join('');
+  recalcFgOutboundModalTotal();
+  modal.classList.add('active');
+}
+
+function closeFgOutboundModal() {
+  var modal = document.getElementById('fgoModal');
+  if (modal) modal.classList.remove('active');
+}
+
+function recalcFgOutboundModalTotal() {
+  var sum = 0;
+  document.querySelectorAll('.fgo-modal-size-inp').forEach(function(inp) { sum += Math.max(0, Number(inp.value) || 0); });
+  var el = document.getElementById('fgoModalTotalQty');
+  if (el) el.textContent = sum.toLocaleString();
+}
+
+function submitFgOutbound() {
+  var token = requireSession();
+  if (!token) return;
+  var sizes = {};
+  document.querySelectorAll('.fgo-modal-size-inp').forEach(function(inp) {
+    var v = Math.max(0, Number(inp.value) || 0);
+    if (v > 0) sizes[inp.getAttribute('data-size')] = v;
+  });
+  var payload = {
+    txId: (document.getElementById('fgoEditTxId') || {}).value || '',
+    txDate: (document.getElementById('fgoModalDate') || {}).value || '',
+    modelCode: (document.getElementById('fgoModalModel') || {}).value || '',
+    pantoneCode: (document.getElementById('fgoModalPantone') || {}).value || '',
+    separator: (document.getElementById('fgoModalSep') || {}).value || '',
+    customerName: (document.getElementById('fgoModalCustomer') || {}).value || '',
+    destination: (document.getElementById('fgoModalDest') || {}).value || '',
+    note: (document.getElementById('fgoModalNote') || {}).value || '',
+    sizes: sizes
+  };
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status) {
+        if (typeof showToast === 'function') showToast(res.message || 'Saved outbound');
+        closeFgOutboundModal();
+        loadFgOutboundData();
+      } else {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Error saving outbound');
+      }
+    })
+    .saveFgOutboundTransaction(token, payload);
+}
+
+function deleteFgOutbound(txId) {
+  var token = requireSession();
+  if (!token) return;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status) {
+        if (typeof showToast === 'function') showToast(res.message || 'Deleted');
+        loadFgOutboundData();
+      } else {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Delete failed');
+      }
+    })
+    .deleteFgOutboundTransaction(token, txId);
+}
+
+function exportFgOutboundExcel() {
+  if (typeof XLSX === 'undefined') return;
+  var sizes = fgOutboundState.standardSizes || [];
+  var header = ['TX ID', 'Date', 'Customer', 'Model', 'Pantone', 'Separator', 'Destination', 'Total'].concat(sizes.map(function(s) { return s.size; }));
+  var rows = [header];
+  (fgOutboundState.rows || []).forEach(function(r) {
+    rows.push([r.txId, r.txDate, r.customerName, r.modelCode, r.pantoneCode, r.separator, r.destination, r.total].concat(sizes.map(function(s) { return (r.sizes && r.sizes[s.size]) || 0; })));
+  });
+  var ws = XLSX.utils.aoa_to_sheet(rows);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Outbound');
+  XLSX.writeFile(wb, 'FG_Outbound_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+</script>

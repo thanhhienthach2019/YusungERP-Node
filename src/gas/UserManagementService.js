@@ -170,6 +170,26 @@ var ERP_SYSTEM_MENUS = [
     group: "manufacturing_tm"
   },
 
+  // 6b. Packing & Finished Goods Warehouse
+  {
+    key: "packing-production",
+    title: { vi: "Đóng Gói & Nhập Kho (Packing)", en: "Packing Entry (Auto Inbound)", ko: "포장 및 입고 등록 (Packing)", zh: "包装与入库录入 (Packing)" },
+    icon: "fa-box-open",
+    group: "packing_warehouse"
+  },
+  {
+    key: "fg-outbound",
+    title: { vi: "Xuất Kho Thành Phẩm (Outbound)", en: "Warehouse Outbound (FG)", ko: "완제품 출고 (Outbound)", zh: "成品出库 (Outbound)" },
+    icon: "fa-dolly",
+    group: "packing_warehouse"
+  },
+  {
+    key: "fg-inventory-report",
+    title: { vi: "Báo Cáo Tồn Kho Thành Phẩm", en: "FG Inventory Report", ko: "완제품 재고 보고서", zh: "成品库存报表" },
+    icon: "fa-warehouse",
+    group: "packing_warehouse"
+  },
+
   // 7. Operations & Logistics
   {
     key: "inventory",
@@ -219,6 +239,7 @@ var ERP_MENU_GROUPS = [
   { key: "manufacturing_cp", title: { vi: "Sản Xuất Nguyên Liệu (CP Manufacturing)", en: "Raw Material Production (CP)", ko: "원자재 생산 (CP)", zh: "原材料生产 (CP)" } },
   { key: "manufacturing_ip", title: { vi: "Sản Xuất Ép Đế (IP Sole Molding)", en: "IP Sole Molding", ko: "IP 솔 몰딩 (IP Sole Molding)", zh: "IP 模压成型 (IP Sole Molding)" } },
   { key: "manufacturing_tm", title: { vi: "Công Đoạn - Cắt Biên (Edge Trimming)", en: "Process - Edge Trimming", ko: "트리밍 공정 (Edge Trimming)", zh: "修边工序 (Edge Trimming)" } },
+  { key: "packing_warehouse", title: { vi: "Đóng Gói & Kho Thành Phẩm (Packing & FG)", en: "Packing & Warehouse", ko: "포장 & 완제품 창고", zh: "包装与成品仓库" } },
   { key: "operations", title: { vi: "Kho Vận & Vận Hành (Operations)", en: "Operations & Logistics", ko: "운영 및 물류 (Operations)", zh: "运营与物流 (Operations)" } },
   { key: "system", title: { vi: "Hệ Thống & Quản Trị (System & Admin)", en: "System & Administration", ko: "시스템 & 관리", zh: "系统与管理" } }
 ];

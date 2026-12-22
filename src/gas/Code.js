@@ -298,6 +298,7 @@ function getModuleHtml(moduleName) {
     'compound', 'compoundorder', 'compoundreport', 'rawmaterialorder',
     'cpplanning', 'cpproduction', 'cpoutbound', 'cpinventory', 'cpinfo', 'cpbarcode', 'cpreport',
     'tmproduction', 'tmreport',
+    'packingproduction', 'fgoutbound', 'fginventoryreport',
     'mappingsettings', 'usermanagement'
   ];
   var m = String(moduleName || '').toLowerCase().trim();
