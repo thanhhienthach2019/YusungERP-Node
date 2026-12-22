@@ -191,7 +191,7 @@ function loadPackingProductionData(modelOverride) {
       packingProductionState.groups = d.groups || [];
       packingProductionState.allGroups = d.allGroups || [];
       if (res.warning === 'TABLE_NOT_FOUND' && typeof showToast === 'function') {
-        showToast('Database table packing_production / transactions not found. Please run database/packing_warehouse_schema.sql in Supabase.');
+        showToast('Database table pk_production / fg_transactions not found. Please run database/packing_warehouse_schema.sql in Supabase.');
       }
       renderPackingModelTabs();
       renderPackingPantoneTabs();

@@ -78,9 +78,9 @@ function pkFetchOrderListSupabase_() {
 }
 
 function pkFetchPackingRowsSupabase_(modelFilter) {
-  let q = '/rest/v1/packing_production?select=*&order=product_date.asc,id.asc&limit=10000';
+  let q = '/rest/v1/pk_production?select=*&order=product_date.asc,id.asc&limit=10000';
   if (modelFilter && modelFilter !== 'ALL') {
-    q = '/rest/v1/packing_production?model_code=eq.' + encodeURIComponent(modelFilter) + '&select=*&order=product_date.asc,id.asc&limit=10000';
+    q = '/rest/v1/pk_production?model_code=eq.' + encodeURIComponent(modelFilter) + '&select=*&order=product_date.asc,id.asc&limit=10000';
   }
   const res = supabaseFetch_(q);
   return (res && Array.isArray(res.json)) ? res.json : [];
@@ -107,16 +107,16 @@ function pkSyncTransactionInbound_(pkRow, userName) {
     updated_at: new Date().toISOString()
   }, sizeData.fields);
 
-  const existing = supabaseFetch_('/rest/v1/transactions?source_ref=eq.' + encodeURIComponent(pkRow.record_id) + '&tx_type=eq.IN&select=id');
+  const existing = supabaseFetch_('/rest/v1/fg_transactions?source_ref=eq.' + encodeURIComponent(pkRow.record_id) + '&tx_type=eq.IN&select=id');
   if (existing && Array.isArray(existing.json) && existing.json.length > 0) {
-    supabaseFetch_('/rest/v1/transactions?id=eq.' + existing.json[0].id, {
+    supabaseFetch_('/rest/v1/fg_transactions?id=eq.' + existing.json[0].id, {
       method: 'patch',
       payload: txPayload
     });
   } else {
     txPayload.tx_id = 'IN-' + String(pkRow.record_id || Date.now());
     txPayload.created_by = userName || pkRow.created_by || '';
-    supabaseFetch_('/rest/v1/transactions', {
+    supabaseFetch_('/rest/v1/fg_transactions', {
       method: 'post',
       payload: [txPayload]
     });
@@ -381,13 +381,13 @@ function savePackingDailyProduction(sessionToken, payload) {
     }, sizeData.fields);
 
     if (isUpdate) {
-      supabaseFetch_('/rest/v1/packing_production?record_id=eq.' + encodeURIComponent(recordId), {
+      supabaseFetch_('/rest/v1/pk_production?record_id=eq.' + encodeURIComponent(recordId), {
         method: 'patch',
         payload: dbPayload
       });
     } else {
       dbPayload.created_by = userName;
-      supabaseFetch_('/rest/v1/packing_production', {
+      supabaseFetch_('/rest/v1/pk_production', {
         method: 'post',
         payload: [dbPayload]
       });
@@ -415,8 +415,8 @@ function deletePackingProductionEntry(sessionToken, recordId) {
   try {
     const rid = String(recordId || '').trim();
     if (!rid) return { status: false, message: 'Thiếu Record ID.' };
-    supabaseFetch_('/rest/v1/packing_production?record_id=eq.' + encodeURIComponent(rid), { method: 'delete' });
-    supabaseFetch_('/rest/v1/transactions?source_ref=eq.' + encodeURIComponent(rid) + '&tx_type=eq.IN', { method: 'delete' });
+    supabaseFetch_('/rest/v1/pk_production?record_id=eq.' + encodeURIComponent(rid), { method: 'delete' });
+    supabaseFetch_('/rest/v1/fg_transactions?source_ref=eq.' + encodeURIComponent(rid) + '&tx_type=eq.IN', { method: 'delete' });
     return { status: true, message: 'Đã xóa dòng đóng gói và giao dịch nhập kho tương ứng.' };
   } catch (err) {
     Logger.log('deletePackingProductionEntry error: ' + err.message);
@@ -456,9 +456,9 @@ function savePackingLossRate(sessionToken, planningCode, lossRate) {
  * ============================================================
  */
 function pkFetchTransactionsSupabase_(txType) {
-  let q = '/rest/v1/transactions?select=*&order=tx_date.desc,id.desc&limit=10000';
+  let q = '/rest/v1/fg_transactions?select=*&order=tx_date.desc,id.desc&limit=10000';
   if (txType && txType !== 'ALL') {
-    q = '/rest/v1/transactions?tx_type=eq.' + encodeURIComponent(txType) + '&select=*&order=tx_date.desc,id.desc&limit=10000';
+    q = '/rest/v1/fg_transactions?tx_type=eq.' + encodeURIComponent(txType) + '&select=*&order=tx_date.desc,id.desc&limit=10000';
   }
   const res = supabaseFetch_(q);
   return (res && Array.isArray(res.json)) ? res.json : [];
@@ -664,13 +664,13 @@ function saveFgOutboundTransaction(sessionToken, payload) {
     }, sizeData.fields);
 
     if (isUpdate) {
-      supabaseFetch_('/rest/v1/transactions?tx_id=eq.' + encodeURIComponent(txId) + '&tx_type=eq.OUT', {
+      supabaseFetch_('/rest/v1/fg_transactions?tx_id=eq.' + encodeURIComponent(txId) + '&tx_type=eq.OUT', {
         method: 'patch',
         payload: dbPayload
       });
     } else {
       dbPayload.created_by = userName;
-      supabaseFetch_('/rest/v1/transactions', {
+      supabaseFetch_('/rest/v1/fg_transactions', {
         method: 'post',
         payload: [dbPayload]
       });
@@ -691,7 +691,7 @@ function deleteFgOutboundTransaction(sessionToken, txId) {
   try {
     const id = String(txId || '').trim();
     if (!id) return { status: false, message: 'Thiếu Mã giao dịch (TX ID).' };
-    supabaseFetch_('/rest/v1/transactions?tx_id=eq.' + encodeURIComponent(id) + '&tx_type=eq.OUT', { method: 'delete' });
+    supabaseFetch_('/rest/v1/fg_transactions?tx_id=eq.' + encodeURIComponent(id) + '&tx_type=eq.OUT', { method: 'delete' });
     return { status: true, message: 'Đã xóa giao dịch xuất kho.' };
   } catch (err) {
     return { status: false, message: 'Lỗi xóa xuất kho: ' + err.message };

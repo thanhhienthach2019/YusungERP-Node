@@ -189,7 +189,7 @@ function loadFgOutboundData() {
       fillDl('fgoCustList', fgOutboundState.mappings.customers);
 
       if (res.warning === 'TABLE_NOT_FOUND' && typeof showToast === 'function') {
-        showToast('Database table transactions not found. Please run database/packing_warehouse_schema.sql in Supabase.');
+        showToast('Database table fg_transactions not found. Please run database/packing_warehouse_schema.sql in Supabase.');
       }
       renderFgOutboundTable();
     })

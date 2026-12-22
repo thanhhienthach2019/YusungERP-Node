@@ -4,7 +4,7 @@
 -- ============================================================================
 
 -- 1. Packing Production Table (mirrors ip_production for Packing stage)
-CREATE TABLE IF NOT EXISTS public.packing_production (
+CREATE TABLE IF NOT EXISTS public.pk_production (
   id BIGSERIAL PRIMARY KEY,
   no INTEGER,
   record_id TEXT UNIQUE NOT NULL,
@@ -57,12 +57,12 @@ CREATE TABLE IF NOT EXISTS public.packing_production (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_packing_prod_planning ON public.packing_production (planning_code);
-CREATE INDEX IF NOT EXISTS idx_packing_prod_model ON public.packing_production (model_code);
-CREATE INDEX IF NOT EXISTS idx_packing_prod_date ON public.packing_production (product_date);
+CREATE INDEX IF NOT EXISTS idx_pk_prod_planning ON public.pk_production (planning_code);
+CREATE INDEX IF NOT EXISTS idx_pk_prod_model ON public.pk_production (model_code);
+CREATE INDEX IF NOT EXISTS idx_pk_prod_date ON public.pk_production (product_date);
 
 -- 2. Finished Goods Warehouse Transactions Table (IN = Packing Inbound, OUT = Outbound)
-CREATE TABLE IF NOT EXISTS public.transactions (
+CREATE TABLE IF NOT EXISTS public.fg_transactions (
   id BIGSERIAL PRIMARY KEY,
   tx_id TEXT UNIQUE NOT NULL,
   tx_type TEXT NOT NULL CHECK (tx_type IN ('IN', 'OUT')),
@@ -114,11 +114,11 @@ CREATE TABLE IF NOT EXISTS public.transactions (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_transactions_type ON public.transactions (tx_type);
-CREATE INDEX IF NOT EXISTS idx_transactions_source_ref ON public.transactions (source_ref);
-CREATE INDEX IF NOT EXISTS idx_transactions_model ON public.transactions (model_code);
-CREATE INDEX IF NOT EXISTS idx_transactions_date ON public.transactions (tx_date);
+CREATE INDEX IF NOT EXISTS idx_fg_tx_type ON public.fg_transactions (tx_type);
+CREATE INDEX IF NOT EXISTS idx_fg_tx_source_ref ON public.fg_transactions (source_ref);
+CREATE INDEX IF NOT EXISTS idx_fg_tx_model ON public.fg_transactions (model_code);
+CREATE INDEX IF NOT EXISTS idx_fg_tx_date ON public.fg_transactions (tx_date);
 
 -- Disable RLS so API / service access works seamlessly
-ALTER TABLE public.packing_production DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.transactions DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pk_production DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.fg_transactions DISABLE ROW LEVEL SECURITY;
