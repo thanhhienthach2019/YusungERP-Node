@@ -386,9 +386,11 @@ function renderFgOutboundGrid() {
         return '<td><input type="text" inputmode="numeric" class="fgo-cell-input fgo-cell-size" data-row="' + idx + '" data-field="size_' + escapeHtml(s.size) + '" value="' + escapeHtml(val) + '" oninput="handleFgoSizeInput(this,' + idx + ',\'' + escapeHtml(s.size) + '\')" onfocus="this.select()"></td>';
       }).join('');
 
+      var delBtnHtml = r.txId ? '' : '<button type="button" class="fgo-row-del-btn" onclick="removeFgOutboundRow(' + idx + ')"><i class="fa-solid fa-xmark"></i></button>';
+
       return '<tr data-row-index="' + idx + '">' +
         '<td class="fgo-cell-select"><input type="checkbox" class="fgo-row-chk" data-row="' + idx + '"></td>' +
-        '<td class="fgo-cell-no"><div class="fgo-no-wrap"><span>' + (offset + idx + 1) + '</span><button type="button" class="fgo-row-del-btn" onclick="removeFgOutboundRow(' + idx + ')"><i class="fa-solid fa-xmark"></i></button></div></td>' +
+        '<td class="fgo-cell-no"><div class="fgo-no-wrap"><span>' + (offset + idx + 1) + '</span>' + delBtnHtml + '</div></td>' +
         '<td><input type="date" class="fgo-cell-input" data-row="' + idx + '" data-field="txDate" value="' + escapeHtml(r.txDate) + '" onchange="updateFgoCell(' + idx + ',\'txDate\',this.value)"></td>' +
         '<td class="fgo-combo-cell ' + (mInv ? 'fgo-invalid' : '') + '"><input type="text" class="fgo-cell-input" list="fgoModelList" data-row="' + idx + '" data-field="modelCode" value="' + escapeHtml(r.modelCode) + '" oninput="updateFgoCell(' + idx + ',\'modelCode\',this.value)" onblur="updateFgoCell(' + idx + ',\'modelCode\',this.value)"><i class="fa-solid fa-chevron-down fgo-combo-arrow"></i></td>' +
         '<td class="fgo-combo-cell ' + (pInv ? 'fgo-invalid' : '') + '"><input type="text" class="fgo-cell-input" list="fgoPantoneList" data-row="' + idx + '" data-field="pantoneCode" value="' + escapeHtml(r.pantoneCode) + '" oninput="updateFgoCell(' + idx + ',\'pantoneCode\',this.value)" onblur="updateFgoCell(' + idx + ',\'pantoneCode\',this.value)"><i class="fa-solid fa-chevron-down fgo-combo-arrow"></i></td>' +
