@@ -169,7 +169,6 @@ function getPackingProductionData(sessionToken, options) {
         modelOrderCounts[mCode] = (modelOrderCounts[mCode] || 0) + 1;
         const sizes = {};
         IP_STANDARD_SIZES.forEach(function(sz) { sizes[sz] = 0; });
-        const customLoss = lossMap[pCode] !== undefined ? Number(lossMap[pCode]) : 10;
         groupMap[pCode] = {
           planningCode: pCode,
           customerName: String(o.customer_name || '').trim(),
@@ -180,7 +179,7 @@ function getPackingProductionData(sessionToken, options) {
           fixedETD: String(o.fixed_etd || '').trim(),
           periodKey: normalizePeriod_(o.period || o.fixed_etd || ''),
           stage: stageMap[pCode] || 'PRD',
-          lossRate: isNaN(customLoss) ? 10 : customLoss,
+          lossRate: 0,
           orderSizes: sizes,
           orderTotal: 0,
           lossSizes: {},
@@ -251,14 +250,10 @@ function getPackingProductionData(sessionToken, options) {
       const g = groupMap[pCode];
       if (resolvedModel && resolvedModel !== 'ALL' && g.modelCode !== resolvedModel) return;
 
-      const rateFactor = (Number(g.lossRate) || 0) / 100;
-      let lossTot = 0;
       IP_STANDARD_SIZES.forEach(function(sz) {
-        const lVal = Math.ceil((g.orderSizes[sz] || 0) * rateFactor);
-        g.lossSizes[sz] = lVal;
-        lossTot += lVal;
+        g.lossSizes[sz] = 0;
       });
-      g.lossTotal = lossTot;
+      g.lossTotal = 0;
 
       const entries = entriesByPlan[pCode] || [];
       g.entries = entries;
@@ -276,13 +271,13 @@ function getPackingProductionData(sessionToken, options) {
 
       let remTot = 0;
       IP_STANDARD_SIZES.forEach(function(sz) {
-        const target = (g.orderSizes[sz] || 0) + (g.lossSizes[sz] || 0);
+        const target = g.orderSizes[sz] || 0;
         const rem = target - (prodSums[sz] || 0);
         g.remainSizes[sz] = rem;
         remTot += rem;
       });
       g.remainTotal = remTot;
-      const targetTot = g.orderTotal + g.lossTotal;
+      const targetTot = g.orderTotal;
       g.completionRate = targetTot > 0 ? Math.min(100, Math.round((prodTot / targetTot) * 100)) : 0;
 
       if (!stageMap[pCode] && targetTot > 0 && prodTot >= targetTot) {

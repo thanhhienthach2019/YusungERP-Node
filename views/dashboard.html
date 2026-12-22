@@ -8647,6 +8647,7 @@
        LUCIAN OBSIDIAN & LIGHT SYNC: PACKING PRODUCTION & FG WAREHOUSE
        ========================================================================== */
     body.theme-dark #mainContent .pk-header,
+    body.theme-dark #mainContent .pk-tabs-card,
     body.theme-dark #mainContent .pk-filter-bar,
     body.theme-dark #mainContent .pk-plan-card,
     body.theme-dark #mainContent .fgo-header,
@@ -8663,7 +8664,6 @@
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
       color: #f8fafc !important;
     }
-    body.theme-dark #mainContent .pk-tabs-bar,
     body.theme-dark #mainContent .pk-pill-group,
     body.theme-dark #mainContent .fgi-tabs-bar {
       background: #11131b !important;
@@ -8717,6 +8717,7 @@
     }
 
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-tabs-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-filter-bar,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-plan-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-header,
@@ -8733,7 +8734,6 @@
       border: 1px solid #e2e8f0 !important;
       color: #0f172a !important;
     }
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-tabs-bar,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-pill-group,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-tabs-bar {
       background: #f1f5f9 !important;
@@ -9070,7 +9070,7 @@
 
       <!-- 6b. Packing & Finished Goods Warehouse -->
       <div class="nav-group" id="packingNavGroup">
-        <a href="#" class="nav-parent" data-page="packing-warehouse" onclick="toggleNavGroup(event)">
+        <a href="javascript:void(0)" class="nav-parent" data-page="packing-warehouse" onclick="toggleNavGroup(event)">
           <i class="fa-solid fa-box-open"></i>
           <span data-i18n="nav_packing_warehouse">Packing & Warehouse</span>
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
@@ -11502,6 +11502,7 @@
 
   function toggleNavGroup(event) {
     if (event && event.preventDefault) event.preventDefault();
+    if (event && event.stopPropagation) event.stopPropagation();
     if (document.body.classList.contains('sidebar-collapsed')) {
       toggleSidebarCollapse();
     }

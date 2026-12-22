@@ -14,9 +14,11 @@
   .pk-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
   .pk-sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
 
-  .pk-tabs-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-radius: 12px; }
-  .pk-tab-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid transparent; background: transparent; transition: all 0.15s ease; }
-  .pk-tab-badge { padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(148, 163, 184, 0.2); }
+  .pk-tabs-card { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 12px; }
+  .pk-tabs-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pk-tabs-divider { border-top: 1px dashed rgba(148, 163, 184, 0.2); padding-top: 8px; }
+  .pk-tab-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(148, 163, 184, 0.08); transition: all 0.15s ease; }
+  .pk-tab-badge { padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(148, 163, 184, 0.2); }
 
   .pk-filter-bar { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px; }
   .pk-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -99,8 +101,10 @@ function openPackingProductionPage() {
         </div>
       </div>
 
-      <div class="pk-tabs-bar" id="pkModelTabsBar" style="display:none;"></div>
-      <div class="pk-tabs-bar" id="pkPantoneTabsBar" style="display:none;"></div>
+      <div class="pk-tabs-card" id="pkTabsCard" style="display:none;">
+        <div class="pk-tabs-bar" id="pkModelTabsBar"></div>
+        <div class="pk-tabs-bar pk-tabs-divider" id="pkPantoneTabsBar" style="display:none;"></div>
+      </div>
 
       <div class="pk-filter-bar">
         <div class="pk-filter-row">
@@ -201,10 +205,19 @@ function openPackingProductionPage() {
   loadPackingProductionData();
 }
 
+function showPackingLoading_() {
+  var container = document.getElementById('pkCardsContainer');
+  if (container) {
+    container.innerHTML = '<div class="pk-plan-card" style="padding:48px; text-align:center; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="font-size:22px; color:#38bdf8;"></i><div style="margin-top:8px; font-size:12.5px;">Loading...</div></div>';
+  }
+}
+
 function loadPackingProductionData(modelOverride) {
   var token = requireSession();
   if (!token) return;
   if (modelOverride !== undefined) packingProductionState.activeModel = modelOverride;
+  showPackingLoading_();
+  renderPackingModelTabs();
   var opts = {
     model: packingProductionState.activeModel || '',
     periodFrom: (document.getElementById('pkPeriodFrom') || {}).value || '',
@@ -238,15 +251,23 @@ function loadPackingProductionData(modelOverride) {
 }
 
 function renderPackingModelTabs() {
+  var card = document.getElementById('pkTabsCard');
   var bar = document.getElementById('pkModelTabsBar');
   if (!bar) return;
   var tabs = packingProductionState.modelTabs || [];
-  bar.style.display = tabs.length ? 'flex' : 'none';
+  if (card) card.style.display = tabs.length ? 'flex' : 'none';
   bar.innerHTML = tabs.map(function(m) {
     var active = m.modelCode === packingProductionState.activeModel ? 'active' : '';
     return '<button type="button" class="pk-tab-btn ' + active + '" onclick="packingProductionState.activePantone=\'ALL\'; loadPackingProductionData(\'' + escapeHtml(m.modelCode) + '\')">' +
       escapeHtml(m.modelCode) + ' <span class="pk-tab-badge">' + m.count + '</span></button>';
   }).join('');
+}
+
+function selectPackingPantone(pantoneCode) {
+  packingProductionState.activePantone = pantoneCode;
+  renderPackingPantoneTabs();
+  showPackingLoading_();
+  setTimeout(function() { renderPackingCards(); }, 30);
 }
 
 function renderPackingPantoneTabs() {
@@ -259,10 +280,10 @@ function renderPackingPantoneTabs() {
     var p = g.pantoneCode || '-';
     counts[p] = (counts[p] || 0) + 1;
   });
-  var html = '<button type="button" class="pk-tab-btn ' + (packingProductionState.activePantone === 'ALL' ? 'active' : '') + '" onclick="packingProductionState.activePantone=\'ALL\'; renderPackingPantoneTabs(); renderPackingCards();">All Pantones <span class="pk-tab-badge">' + groups.length + '</span></button>';
+  var html = '<button type="button" class="pk-tab-btn ' + (packingProductionState.activePantone === 'ALL' ? 'active' : '') + '" onclick="selectPackingPantone(\'ALL\')"><i class="fa-solid fa-layer-group"></i> All Pantones <span class="pk-tab-badge">' + groups.length + '</span></button>';
   Object.keys(counts).sort().forEach(function(p) {
     var active = packingProductionState.activePantone === p ? 'active' : '';
-    html += '<button type="button" class="pk-tab-btn ' + active + '" onclick="packingProductionState.activePantone=\'' + escapeHtml(p) + '\'; renderPackingPantoneTabs(); renderPackingCards();">' + escapeHtml(p) + ' <span class="pk-tab-badge">' + counts[p] + '</span></button>';
+    html += '<button type="button" class="pk-tab-btn ' + active + '" onclick="selectPackingPantone(\'' + escapeHtml(p) + '\')">' + escapeHtml(p) + ' <span class="pk-tab-badge">' + counts[p] + '</span></button>';
   });
   bar.innerHTML = html;
 }
@@ -312,7 +333,6 @@ function renderPackingCards() {
 
   container.innerHTML = filtered.map(function(g) {
     var orderTds = sizes.map(function(s) { var v = g.orderSizes[s.size] || 0; return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
-    var lossTds = sizes.map(function(s) { var v = g.lossSizes[s.size] || 0; return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
     var remainTds = sizes.map(function(s) { var v = g.remainSizes[s.size] || 0; return '<td style="text-align:right;">' + (v !== 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
 
     var shiftRows = (g.entries || []).length > 0 ? g.entries.map(function(ent) {
@@ -338,11 +358,6 @@ function renderPackingCards() {
           '<span>Pantone Code: <b>' + escapeHtml(g.pantoneCode || '-') + '</b></span>' +
           '<span>Separator: <b>' + escapeHtml(g.separator || '-') + '</b></span>' +
           '<span>Fixed ETD: <b>' + escapeHtml(g.fixedETD || '-') + '</b></span>' +
-          '<span class="pk-loss-pill">Loss: ' +
-            '<select class="pk-select" style="height:24px; padding:0 6px;" onchange="changePackingLoss(\'' + escapeHtml(g.planningCode) + '\', this.value)">' +
-              [0, 3, 5, 8, 10, 12, 15].map(function(pct) { return '<option value="' + pct + '"' + (Number(g.lossRate) === pct ? ' selected' : '') + '>' + pct + '%</option>'; }).join('') +
-            '</select>' +
-          '</span>' +
         '</div>' +
         '<div class="pk-plan-actions">' +
           '<select class="pk-select" style="height:30px;" onchange="changePackingStage(\'' + escapeHtml(g.planningCode) + '\', this.value)">' +
@@ -357,7 +372,6 @@ function renderPackingCards() {
         '<thead><tr><th style="min-width:130px;">TYPE / CATEGORY</th><th>PRODUCT DATE</th><th>SHIFT</th><th>NOTE</th><th style="text-align:right;">TOTAL</th>' + thSizes + '</tr></thead>' +
         '<tbody>' +
           '<tr><td><span class="pk-badge-cat pk-badge-order">ORDER</span></td><td>-</td><td>-</td><td>Order List</td><td style="text-align:right; font-weight:800;">' + g.orderTotal.toLocaleString() + '</td>' + orderTds + '</tr>' +
-          '<tr><td><span class="pk-badge-cat pk-badge-loss">LOSS</span></td><td>-</td><td>-</td><td>Rate: ' + g.lossRate + '%</td><td style="text-align:right; font-weight:800;">' + g.lossTotal.toLocaleString() + '</td>' + lossTds + '</tr>' +
           shiftRows +
           '<tr><td><span class="pk-badge-cat pk-badge-remain">REMAIN</span></td><td>-</td><td>-</td><td>Completion rate: ' + g.completionRate + '%</td><td style="text-align:right; font-weight:800;">' + g.remainTotal.toLocaleString() + '</td>' + remainTds + '</tr>' +
         '</tbody>' +
@@ -425,7 +439,6 @@ function renderPackingModalTable(recordId) {
   var isEditShiftB = !existing || existing.shift === 'Ca B';
 
   var orderTds = sizes.map(function(s) { var v = g.orderSizes[s.size] || 0; return '<td style="text-align:center;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
-  var lossTds = sizes.map(function(s) { var v = g.lossSizes[s.size] || 0; return '<td style="text-align:center;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
   var prevTds = sizes.map(function(s) { var v = prevPacked[s.size] || 0; return '<td style="text-align:center;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
 
   var shiftATds = sizes.map(function(s) {
@@ -448,7 +461,6 @@ function renderPackingModalTable(recordId) {
 
   body.innerHTML =
     '<tr><td><span class="pk-badge-cat pk-badge-order">ORDER</span></td>' + orderTds + '</tr>' +
-    '<tr><td><span class="pk-badge-cat pk-badge-loss">LOSS (' + g.lossRate + '%)</span></td>' + lossTds + '</tr>' +
     '<tr><td style="font-size:10.5px; font-weight:700; color:#94a3b8;">PREVIOUSLY PACKED</td>' + prevTds + '</tr>' +
     '<tr><td><span class="pk-badge-cat pk-badge-shifta">Shift A</span></td>' + shiftATds + '</tr>' +
     '<tr><td><span class="pk-badge-cat pk-badge-shiftb">Shift B</span></td>' + shiftBTds + '</tr>' +
@@ -474,7 +486,7 @@ function recalcPackingShiftModal() {
     grandDay += dt;
     var elDt = document.getElementById('pkDayTot_' + s.size);
     if (elDt) elDt.textContent = dt.toLocaleString();
-    var target = (g.orderSizes[s.size] || 0) + (g.lossSizes[s.size] || 0);
+    var target = g.orderSizes[s.size] || 0;
     var est = target - (prev[s.size] || 0) - dt;
     var elRem = document.getElementById('pkEstRem_' + s.size);
     if (elRem) elRem.textContent = est.toLocaleString();
