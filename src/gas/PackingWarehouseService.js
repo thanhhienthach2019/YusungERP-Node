@@ -460,45 +460,44 @@ function pkFetchTransactionsSupabase_(txType) {
 }
 
 function pkLoadMappingDropdowns_(sessionToken) {
+  let models = [];
+  let pantones = [];
+  let separators = [];
+  let customers = [];
+
+  if (typeof getTmMappings_ === 'function' && sessionToken) {
+    try {
+      const tm = getTmMappings_(sessionToken);
+      if (tm) {
+        models = Array.isArray(tm.models) ? tm.models : [];
+        pantones = Array.isArray(tm.pantones) ? tm.pantones : [];
+        separators = Array.isArray(tm.separators) ? tm.separators : [];
+      }
+    } catch (e) {
+      Logger.log('pkLoadMappingDropdowns_ getTmMappings_ err: ' + e.message);
+    }
+  }
+
   if (typeof getSupabaseMappingAllData === 'function' && sessionToken) {
     try {
       const sbData = getSupabaseMappingAllData(sessionToken);
       if (sbData && sbData.status && sbData.data) {
         const d = sbData.data;
-        return {
-          models: Array.from(new Set((d.model || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean))).sort(),
-          pantones: Array.from(new Set((d.pantone || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean))).sort(),
-          separators: Array.from(new Set((d.separator || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean))).sort(),
-          customers: Array.from(new Set((d.customer || []).map(function(it) { return String(it.name || it.code || '').trim(); }).filter(Boolean))).sort()
-        };
+        if (!models.length) models = (d.model || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean);
+        if (!pantones.length) pantones = (d.pantone || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean);
+        if (!separators.length) separators = (d.separator || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean);
+        customers = (d.customer || []).map(function(it) { return String(it.name || it.code || '').trim(); }).filter(Boolean);
       }
     } catch (e) {
-      Logger.log('pkLoadMappingDropdowns_ getSupabaseMappingAllData fallback: ' + e.message);
+      Logger.log('pkLoadMappingDropdowns_ getSupabaseMappingAllData err: ' + e.message);
     }
   }
-  const models = new Set();
-  const pantones = new Set();
-  const separators = new Set();
-  const customers = new Set();
-  try {
-    const res = supabaseFetch_('/rest/v1/master_mapping?select=category,code,name&limit=5000');
-    if (res && Array.isArray(res.json)) {
-      res.json.forEach(function(r) {
-        const cat = String(r.category || '').toLowerCase();
-        const code = String(r.code || '').trim();
-        const name = String(r.name || '').trim();
-        if (cat === 'model' || cat === 'model_code') { if (code) models.add(code); }
-        else if (cat === 'pantone' || cat === 'pantone_code') { if (code) pantones.add(code); }
-        else if (cat === 'separator') { if (code) separators.add(code); }
-        else if (cat === 'customer') { if (name || code) customers.add(name || code); }
-      });
-    }
-  } catch (e) {}
+
   return {
-    models: Array.from(models).sort(),
-    pantones: Array.from(pantones).sort(),
-    separators: Array.from(separators).sort(),
-    customers: Array.from(customers).sort()
+    models: Array.from(new Set(models)).sort(),
+    pantones: Array.from(new Set(pantones)).sort(),
+    separators: Array.from(new Set(separators)).sort(),
+    customers: Array.from(new Set(customers)).sort()
   };
 }
 
