@@ -459,7 +459,23 @@ function pkFetchTransactionsSupabase_(txType) {
   return (res && Array.isArray(res.json)) ? res.json : [];
 }
 
-function pkLoadMappingDropdowns_() {
+function pkLoadMappingDropdowns_(sessionToken) {
+  if (typeof getSupabaseMappingAllData === 'function' && sessionToken) {
+    try {
+      const sbData = getSupabaseMappingAllData(sessionToken);
+      if (sbData && sbData.status && sbData.data) {
+        const d = sbData.data;
+        return {
+          models: Array.from(new Set((d.model || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean))).sort(),
+          pantones: Array.from(new Set((d.pantone || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean))).sort(),
+          separators: Array.from(new Set((d.separator || []).map(function(it) { return String(it.code || '').trim(); }).filter(Boolean))).sort(),
+          customers: Array.from(new Set((d.customer || []).map(function(it) { return String(it.name || it.code || '').trim(); }).filter(Boolean))).sort()
+        };
+      }
+    } catch (e) {
+      Logger.log('pkLoadMappingDropdowns_ getSupabaseMappingAllData fallback: ' + e.message);
+    }
+  }
   const models = new Set();
   const pantones = new Set();
   const separators = new Set();
@@ -613,7 +629,7 @@ function getFgOutboundData(sessionToken, filters) {
           totalPages: totalPages
         },
         stockOptions: stockOptions,
-        mappings: pkLoadMappingDropdowns_(),
+        mappings: pkLoadMappingDropdowns_(sessionToken),
         kpis: {
           todayOut: todayOut,
           totalOut: totalOutAll,
@@ -903,7 +919,7 @@ function getFgInventoryReport(sessionToken, filters) {
         standardSizes: standardSizes,
         summaryRows: summaryRows,
         logs: logs,
-        mappings: pkLoadMappingDropdowns_(),
+        mappings: pkLoadMappingDropdowns_(sessionToken),
         kpis: {
           totalIn: totalIn,
           totalOut: totalOut,
