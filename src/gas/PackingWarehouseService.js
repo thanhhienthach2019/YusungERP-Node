@@ -500,6 +500,8 @@ function getFgOutboundData(sessionToken, filters) {
     const separator = String(filters.separator || '').trim().toUpperCase();
     const customer = String(filters.customer || '').trim().toUpperCase();
     const search = String(filters.search || '').trim().toLowerCase();
+    const page = Math.max(1, Number(filters.page) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(filters.pageSize) || 15));
 
     const standardSizes = IP_STANDARD_SIZES.map(function(sz) {
       return { size: sz, mm: getIpSizeMm(sz) };
@@ -592,12 +594,24 @@ function getFgOutboundData(sessionToken, filters) {
       return (a.modelCode || '').localeCompare(b.modelCode || '') || (a.pantoneCode || '').localeCompare(b.pantoneCode || '');
     });
 
+    const totalCount = outRows.length;
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const offset = (safePage - 1) * pageSize;
+    const pagedRows = outRows.slice(offset, offset + pageSize);
+
     return {
       status: true,
       warning: tableWarning,
       data: {
         standardSizes: standardSizes,
-        rows: outRows,
+        rows: pagedRows,
+        pagination: {
+          page: safePage,
+          pageSize: pageSize,
+          totalCount: totalCount,
+          totalPages: totalPages
+        },
         stockOptions: stockOptions,
         mappings: pkLoadMappingDropdowns_(),
         kpis: {
@@ -675,6 +689,66 @@ function saveFgOutboundTransaction(sessionToken, payload) {
   } catch (err) {
     Logger.log('saveFgOutboundTransaction error: ' + err.message);
     return { status: false, message: 'Lỗi lưu phiếu xuất kho: ' + err.message };
+  }
+}
+
+function saveFgOutboundBatch(sessionToken, rows) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    rows = Array.isArray(rows) ? rows : [];
+    if (!rows.length) {
+      return { status: false, message: 'Không có dòng dữ liệu hợp lệ để lưu.' };
+    }
+    const userName = (session.user && (session.user.fullName || session.user.username)) || 'System';
+    const payloads = [];
+    const nowIso = new Date().toISOString();
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i] || {};
+      const txDate = String(r.txDate || '').trim();
+      const modelCode = String(r.modelCode || '').trim();
+      const pantoneCode = String(r.pantoneCode || '').trim();
+      if (!txDate || !modelCode) {
+        return { status: false, message: 'Dòng ' + (i + 1) + ': Thiếu Ngày hoặc Model Code.' };
+      }
+      const sizeData = pkBuildSizeDbFields_(r.sizes || {});
+      if (sizeData.total <= 0) {
+        return { status: false, message: 'Dòng ' + (i + 1) + ': Tổng số lượng xuất kho phải > 0.' };
+      }
+      const txId = 'OUT-' + txDate.replace(/-/g, '') + '-' + Date.now().toString().slice(-6) + '-' + String(i + 1).padStart(2, '0') + '-' + Math.floor(10 + Math.random() * 89);
+      payloads.push(Object.assign({
+        tx_id: txId,
+        tx_type: 'OUT',
+        source_ref: txId,
+        planning_code: String(r.planningCode || '').trim(),
+        order_type: 'Normal',
+        customer_name: String(r.customerName || '').trim(),
+        model_code: modelCode,
+        pantone_code: pantoneCode,
+        separator: String(r.separator || '').trim(),
+        fixed_etd: '',
+        tx_date: txDate,
+        shift: '',
+        warehouse: 'FG-WH',
+        destination: String(r.destination || '').trim(),
+        total: sizeData.total,
+        note: String(r.note || '').trim(),
+        created_by: userName,
+        updated_at: nowIso
+      }, sizeData.fields));
+    }
+
+    supabaseFetch_('/rest/v1/fg_transactions', {
+      method: 'post',
+      payload: payloads
+    });
+    return { status: true, message: 'Đã lưu ' + payloads.length + ' dòng xuất kho (OUT) thành công!', count: payloads.length };
+  } catch (err) {
+    Logger.log('saveFgOutboundBatch error: ' + err.message);
+    return { status: false, message: 'Lỗi lưu danh sách xuất kho: ' + err.message };
   }
 }
 
