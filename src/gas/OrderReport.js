@@ -2009,9 +2009,14 @@ function getSalesOrderReportData(sessionToken, options) {
 
     groupedRows.sort(function(a, b) {
       if (sortBy === 'model_pantone') {
-        const mc = String(a.modelCode || '').localeCompare(String(b.modelCode || ''), undefined, { numeric: true, sensitivity: 'base' });
-        if (mc !== 0) return mc;
-        return String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+        const ma = String(a.modelCode || '').trim().toUpperCase();
+        const mb = String(b.modelCode || '').trim().toUpperCase();
+        if (ma !== mb) return ma < mb ? -1 : 1;
+        const pa = String(a.pantoneCode || '').trim().toUpperCase();
+        const pb = String(b.pantoneCode || '').trim().toUpperCase();
+        if (pa !== pb) return pa < pb ? -1 : 1;
+        if (a.earliestEtdNum !== b.earliestEtdNum) return a.earliestEtdNum - b.earliestEtdNum;
+        return String(a.planningCode || '').localeCompare(String(b.planningCode || ''), undefined, { sensitivity: 'base' });
       }
       if (sortBy === 'qty_desc') return (b.orderTotal - a.orderTotal) || String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
       if (sortBy === 'qty_asc') return (a.orderTotal - b.orderTotal) || String(a.modelCode || '').localeCompare(String(b.modelCode || ''));

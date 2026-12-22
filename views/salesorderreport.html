@@ -2302,9 +2302,14 @@ function groupSalesOrderItems(items, viewMode, standardSizes) {
   var sortMode = salesOrderReportState.sortBy || 'model_pantone';
   rows.sort(function(a, b) {
     if (sortMode === 'model_pantone') {
-      var mpM = String(a.modelCode || '').localeCompare(String(b.modelCode || ''), undefined, { numeric: true, sensitivity: 'base' });
-      if (mpM !== 0) return mpM;
-      return String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+      var ma = String(a.modelCode || '').trim().toUpperCase();
+      var mb = String(b.modelCode || '').trim().toUpperCase();
+      if (ma !== mb) return ma < mb ? -1 : 1;
+      var pa = String(a.pantoneCode || '').trim().toUpperCase();
+      var pb = String(b.pantoneCode || '').trim().toUpperCase();
+      if (pa !== pb) return pa < pb ? -1 : 1;
+      if (a.earliestEtdNum !== b.earliestEtdNum) return a.earliestEtdNum - b.earliestEtdNum;
+      return String(a.planningCode || '').localeCompare(String(b.planningCode || ''), undefined, { sensitivity: 'base' });
     }
     if (sortMode === 'qty_desc') return (b.orderTotal - a.orderTotal) || a.modelCode.localeCompare(b.modelCode);
     if (sortMode === 'qty_asc') return (a.orderTotal - b.orderTotal) || a.modelCode.localeCompare(b.modelCode);
@@ -2439,9 +2444,10 @@ function buildThreeRecentPeriodSections(filteredItems, standardSizes) {
 
     pRows.sort(function(a, b) {
       if (sortMode === 'model_pantone') {
-        var mCompP = a.modelCode.localeCompare(b.modelCode, undefined, { numeric: true, sensitivity: 'base' });
-        if (mCompP !== 0) return mCompP;
-        return a.customerName.localeCompare(b.customerName, undefined, { numeric: true, sensitivity: 'base' });
+        var maP = String(a.modelCode || '').trim().toUpperCase();
+        var mbP = String(b.modelCode || '').trim().toUpperCase();
+        if (maP !== mbP) return maP < mbP ? -1 : 1;
+        return String(a.customerName || '').trim().toUpperCase().localeCompare(String(b.customerName || '').trim().toUpperCase());
       }
       if (sortMode === 'qty_desc') return (b.orderTotal - a.orderTotal) || a.customerName.localeCompare(b.customerName);
       if (sortMode === 'qty_asc') return (a.orderTotal - b.orderTotal) || a.customerName.localeCompare(b.customerName);
