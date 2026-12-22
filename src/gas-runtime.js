@@ -278,6 +278,7 @@ function createGasContext() {
     'CpProductionService.js',
     'IpProduction.js',
     'TmProductionService.js',
+    'PackingWarehouseService.js',
     'Dashboard.js',
     'Code.js'
   ];

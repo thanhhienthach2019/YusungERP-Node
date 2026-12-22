@@ -92,8 +92,8 @@ function openPackingProductionPage() {
         </div>
       </div>
 
-      <div class="pk-tabs-bar" id="pkModelTabsBar"></div>
-      <div class="pk-tabs-bar" id="pkPantoneTabsBar"></div>
+      <div class="pk-tabs-bar" id="pkModelTabsBar" style="display:none;"></div>
+      <div class="pk-tabs-bar" id="pkPantoneTabsBar" style="display:none;"></div>
 
       <div class="pk-filter-bar">
         <div class="pk-pill-group" id="pkStagePills">
@@ -206,7 +206,9 @@ function loadPackingProductionData(modelOverride) {
 function renderPackingModelTabs() {
   var bar = document.getElementById('pkModelTabsBar');
   if (!bar) return;
-  bar.innerHTML = (packingProductionState.modelTabs || []).map(function(m) {
+  var tabs = packingProductionState.modelTabs || [];
+  bar.style.display = tabs.length ? 'flex' : 'none';
+  bar.innerHTML = tabs.map(function(m) {
     var active = m.modelCode === packingProductionState.activeModel ? 'active' : '';
     return '<button type="button" class="pk-tab-btn ' + active + '" onclick="packingProductionState.activePantone=\'ALL\'; loadPackingProductionData(\'' + escapeHtml(m.modelCode) + '\')">' +
       escapeHtml(m.modelCode) + ' <span class="pk-tab-badge">' + m.count + '</span></button>';
@@ -216,12 +218,14 @@ function renderPackingModelTabs() {
 function renderPackingPantoneTabs() {
   var bar = document.getElementById('pkPantoneTabsBar');
   if (!bar) return;
+  var groups = packingProductionState.groups || [];
+  bar.style.display = groups.length ? 'flex' : 'none';
   var counts = {};
-  (packingProductionState.groups || []).forEach(function(g) {
+  groups.forEach(function(g) {
     var p = g.pantoneCode || '-';
     counts[p] = (counts[p] || 0) + 1;
   });
-  var html = '<button type="button" class="pk-tab-btn ' + (packingProductionState.activePantone === 'ALL' ? 'active' : '') + '" onclick="packingProductionState.activePantone=\'ALL\'; renderPackingPantoneTabs(); renderPackingCards();">All Pantones <span class="pk-tab-badge">' + (packingProductionState.groups || []).length + '</span></button>';
+  var html = '<button type="button" class="pk-tab-btn ' + (packingProductionState.activePantone === 'ALL' ? 'active' : '') + '" onclick="packingProductionState.activePantone=\'ALL\'; renderPackingPantoneTabs(); renderPackingCards();">All Pantones <span class="pk-tab-badge">' + groups.length + '</span></button>';
   Object.keys(counts).sort().forEach(function(p) {
     var active = packingProductionState.activePantone === p ? 'active' : '';
     html += '<button type="button" class="pk-tab-btn ' + active + '" onclick="packingProductionState.activePantone=\'' + escapeHtml(p) + '\'; renderPackingPantoneTabs(); renderPackingCards();">' + escapeHtml(p) + ' <span class="pk-tab-badge">' + counts[p] + '</span></button>';
