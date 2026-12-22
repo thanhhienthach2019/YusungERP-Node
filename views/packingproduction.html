@@ -1,5 +1,5 @@
 <style>
-  .pk-page { display: flex; flex-direction: column; gap: 14px; font-family: 'Inter', system-ui, sans-serif; }
+  .pk-page { display: flex; flex-direction: column; gap: 12px; font-family: 'Inter', system-ui, sans-serif; }
   .pk-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 14px; }
   .pk-title-box { display: flex; align-items: center; gap: 12px; }
   .pk-icon-badge { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #059669, #10b981); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
@@ -12,13 +12,14 @@
   .pk-btn-success { background: #059669; color: #fff; }
   .pk-btn-success:hover { background: #047857; }
   .pk-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
-  .pk-sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .pk-sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
 
   .pk-tabs-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-radius: 12px; }
   .pk-tab-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid transparent; background: transparent; transition: all 0.15s ease; }
   .pk-tab-badge { padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(148, 163, 184, 0.2); }
 
-  .pk-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; }
+  .pk-filter-bar { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px; }
+  .pk-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .pk-pill-group { display: inline-flex; gap: 4px; padding: 3px; border-radius: 9px; }
   .pk-pill-btn { padding: 5px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: none; background: transparent; }
   .pk-input, .pk-select { height: 34px; padding: 0 10px; border-radius: 8px; font-size: 12px; outline: none; }
@@ -41,17 +42,16 @@
   .pk-badge-loss { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
   .pk-badge-pack { background: rgba(16, 185, 129, 0.18); color: #34d399; }
   .pk-badge-remain { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+  .pk-badge-shifta { background: rgba(14, 165, 233, 0.18); color: #38bdf8; }
+  .pk-badge-shiftb { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
 
-  .pk-modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .pk-modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; }
   .pk-modal-overlay.active { display: flex; }
-  .pk-modal-box { width: 100%; max-width: 960px; max-height: 90vh; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .pk-modal-box { width: 100%; max-width: 1260px; max-height: 92vh; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
   .pk-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); font-weight: 800; font-size: 15px; }
   .pk-modal-body { padding: 16px 18px; overflow-y: auto; }
-  .pk-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
-  .pk-size-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 12px; }
-  .pk-size-box { display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.16); }
-  .pk-size-box label { font-size: 10.5px; font-weight: 700; text-align: center; }
-  .pk-size-box input { width: 100%; text-align: center; height: 30px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+  .pk-modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
+  .pk-shift-input { width: 46px; height: 28px; text-align: center; border-radius: 6px; font-weight: 700; font-size: 11.5px; padding: 0 3px; }
 </style>
 
 <script>
@@ -59,10 +59,6 @@ var packingProductionState = {
   activeModel: '',
   activePantone: 'ALL',
   stageFilter: 'ALL',
-  periodFrom: '',
-  periodTo: '',
-  prodDateFrom: '',
-  prodDateTo: '',
   search: '',
   standardSizes: [],
   modelTabs: [],
@@ -70,10 +66,21 @@ var packingProductionState = {
   allGroups: []
 };
 
+function getDefaultPackingPeriodRange_() {
+  var now = new Date();
+  var y1 = now.getFullYear();
+  var m1 = String(now.getMonth() + 1).padStart(2, '0');
+  var next = new Date(y1, now.getMonth() + 1, 1);
+  var y2 = next.getFullYear();
+  var m2 = String(next.getMonth() + 1).padStart(2, '0');
+  return { from: y1 + '-' + m1, to: y2 + '-' + m2 };
+}
+
 function openPackingProductionPage() {
   var c = document.getElementById('mainContent');
   if (!c) return;
   var tr = function(k, fb) { return typeof t === 'function' ? t(k, fb) : fb; };
+  var defPer = getDefaultPackingPeriodRange_();
 
   c.innerHTML = `
     <div class="pk-page">
@@ -82,11 +89,11 @@ function openPackingProductionPage() {
           <div class="pk-icon-badge"><i class="fa-solid fa-box-open"></i></div>
           <div>
             <div class="pk-title" data-i18n="pk_title">${tr('pk_title', 'Packing Production - Daily Entry')}</div>
-            <div class="pk-subtitle" data-i18n="pk_subtitle">${tr('pk_subtitle', 'Record daily packing output by shift & automatically post Inbound (IN) to Warehouse Transactions')}</div>
+            <div class="pk-subtitle" data-i18n="pk_subtitle">${tr('pk_subtitle', 'Record packing output by shift & automatically post Inbound (IN) to Warehouse')}</div>
           </div>
         </div>
         <div class="pk-header-actions">
-          <span class="pk-sync-pill"><i class="fa-solid fa-warehouse"></i> <span data-i18n="pk_auto_inbound">${tr('pk_auto_inbound', 'Auto Inbound → Transactions (IN)')}</span></span>
+          <span class="pk-sync-pill"><i class="fa-solid fa-warehouse"></i> <span data-i18n="pk_auto_inbound">${tr('pk_auto_inbound', 'Auto Inbound (IN)')}</span></span>
           <button type="button" class="pk-btn pk-btn-success" onclick="openPackingModal(null, null)"><i class="fa-solid fa-plus"></i> <span data-i18n="pk_btn_add">${tr('pk_btn_add', 'Add Packing')}</span></button>
           <button type="button" class="pk-btn pk-btn-outline" onclick="loadPackingProductionData()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${tr('btn_refresh', 'Refresh')}</span></button>
         </div>
@@ -96,22 +103,27 @@ function openPackingProductionPage() {
       <div class="pk-tabs-bar" id="pkPantoneTabsBar" style="display:none;"></div>
 
       <div class="pk-filter-bar">
-        <div class="pk-pill-group" id="pkStagePills">
-          <button type="button" class="pk-pill-btn active" onclick="setPackingStageFilter('ALL', this)">All <span id="pkCountAll">0</span></button>
-          <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('PRD', this)">In Production (PRD) <span id="pkCountPrd">0</span></button>
-          <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('COMP', this)">Completed (COMP) <span id="pkCountComp">0</span></button>
-          <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('CLS', this)">Closed (CLS) <span id="pkCountCls">0</span></button>
+        <div class="pk-filter-row">
+          <div class="pk-pill-group" id="pkStagePills">
+            <button type="button" class="pk-pill-btn active" onclick="setPackingStageFilter('ALL', this)">All <span id="pkCountAll">0</span></button>
+            <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('PRD', this)">In Production (PRD) <span id="pkCountPrd">0</span></button>
+            <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('COMP', this)">Completed (COMP) <span id="pkCountComp">0</span></button>
+            <button type="button" class="pk-pill-btn" onclick="setPackingStageFilter('CLS', this)">Closed (CLS) <span id="pkCountCls">0</span></button>
+          </div>
+          <input type="text" id="pkSearchInput" class="pk-input" style="min-width:240px; flex:1; max-width:340px;" placeholder="Search Planning, Model, Customer..." oninput="packingProductionState.search=this.value.trim().toLowerCase(); renderPackingCards();">
         </div>
-        <input type="text" id="pkSearchInput" class="pk-input" style="min-width:210px;" placeholder="Search Planning, Model, Customer..." oninput="packingProductionState.search=this.value.trim().toLowerCase(); renderPackingCards();">
-        <span style="font-size:11.5px; color:#94a3b8;" data-i18n="lbl_period_month">Period (Month)</span>
-        <input type="month" id="pkPeriodFrom" class="pk-input" onchange="loadPackingProductionData()">
-        <span>~</span>
-        <input type="month" id="pkPeriodTo" class="pk-input" onchange="loadPackingProductionData()">
-        <span style="font-size:11.5px; color:#94a3b8;" data-i18n="lbl_prod_date">Prod Date:</span>
-        <input type="date" id="pkProdDateFrom" class="pk-input" onchange="loadPackingProductionData()">
-        <span>-</span>
-        <input type="date" id="pkProdDateTo" class="pk-input" onchange="loadPackingProductionData()">
-        <button type="button" class="pk-btn pk-btn-success" onclick="exportPackingExcel()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">Export Excel (.xlsx)</span></button>
+        <div class="pk-filter-row">
+          <span style="font-size:11.5px; color:#94a3b8; font-weight:600;" data-i18n="lbl_period_month">${tr('lbl_period_month', 'Period (Month):')}</span>
+          <input type="month" id="pkPeriodFrom" class="pk-input" value="${defPer.from}" onchange="loadPackingProductionData()">
+          <span style="color:#64748b;">~</span>
+          <input type="month" id="pkPeriodTo" class="pk-input" value="${defPer.to}" onchange="loadPackingProductionData()">
+          <span style="font-size:11.5px; color:#94a3b8; font-weight:600; margin-left:6px;" data-i18n="lbl_prod_date">${tr('lbl_prod_date', 'Prod Date:')}</span>
+          <input type="date" id="pkProdDateFrom" class="pk-input" onchange="loadPackingProductionData()">
+          <span style="color:#64748b;">-</span>
+          <input type="date" id="pkProdDateTo" class="pk-input" onchange="loadPackingProductionData()">
+          <button type="button" class="pk-btn pk-btn-success" onclick="exportPackingExcel()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">${tr('btn_export_excel', 'Export Excel (.xlsx)')}</span></button>
+          <button type="button" class="pk-btn pk-btn-primary" onclick="printPackingReport()"><i class="fa-solid fa-print"></i> <span data-i18n="btn_print_report">${tr('btn_print_report', 'Print Report')}</span></button>
+        </div>
       </div>
 
       <div id="pkCardsContainer">
@@ -119,45 +131,67 @@ function openPackingProductionPage() {
       </div>
     </div>
 
+    <!-- Daily Packing Entry (Shift A & B) Modal -->
     <div class="pk-modal-overlay" id="pkEntryModal">
       <div class="pk-modal-box">
         <div class="pk-modal-head">
-          <span><i class="fa-solid fa-box-open" style="color:#10b981; margin-right:8px;"></i><span id="pkModalTitle">Add Packing Entry</span></span>
+          <span><i class="fa-solid fa-box-open" style="color:#10b981; margin-right:8px;"></i><span id="pkModalTitle">Daily Packing Entry (Shift A & B)</span></span>
           <button type="button" class="pk-btn pk-btn-outline" style="padding:4px 10px;" onclick="closePackingModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="pk-modal-body">
           <input type="hidden" id="pkEditRecordId">
-          <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px;">
+          <input type="hidden" id="pkEditSingleShift">
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap:10px;">
             <div>
-              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Planning Code *</label>
-              <select id="pkModalPlanning" class="pk-select" style="width:100%;" onchange="onPackingModalPlanChange()"></select>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Planning Code</label>
+              <select id="pkModalPlanning" class="pk-select" style="width:100%;" onchange="renderPackingModalTable()"></select>
             </div>
             <div>
-              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Product Date *</label>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Customer Name</label>
+              <input type="text" id="pkModalCustomer" class="pk-input" style="width:100%;" readonly>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Model Code</label>
+              <input type="text" id="pkModalModel" class="pk-input" style="width:100%;" readonly>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Pantone</label>
+              <input type="text" id="pkModalPantone" class="pk-input" style="width:100%;" readonly>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Product Date</label>
               <input type="date" id="pkModalDate" class="pk-input" style="width:100%;">
             </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px; margin-top:10px;">
             <div>
-              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Shift *</label>
-              <select id="pkModalShift" class="pk-select" style="width:100%;">
-                <option value="Ca A">Shift A (Ca A)</option>
-                <option value="Ca B">Shift B (Ca B)</option>
-              </select>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Today's Total Packed</label>
+              <input type="text" id="pkModalTotalQty" class="pk-input" style="width:100%; font-weight:800; color:#34d399; border-color:rgba(16,185,129,0.4) !important;" value="0" readonly>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Note</label>
+              <input type="text" id="pkModalNote" class="pk-input" style="width:100%;" placeholder="Optional packing / warehouse note...">
             </div>
           </div>
-          <div id="pkModalMetaInfo" style="margin-top:8px; font-size:12px; color:#94a3b8;"></div>
-          <div style="margin-top:10px;">
-            <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Note</label>
-            <input type="text" id="pkModalNote" class="pk-input" style="width:100%;" placeholder="Optional note...">
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; margin-bottom:6px;">
+            <strong style="font-size:12.5px;"><i class="fa-solid fa-table-cells" style="color:#60a5fa; margin-right:6px;"></i>Enter packing quantity by shift:</strong>
+            <span style="font-size:11.5px; color:#94a3b8;">(Press Tab to jump between Shift A & Shift B cells)</span>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-            <strong style="font-size:12.5px;">Quantities by Size (Total: <span id="pkModalTotalQty" style="color:#10b981;">0</span> prs)</strong>
-            <button type="button" class="pk-btn pk-btn-outline" style="padding:4px 10px; font-size:11.5px;" onclick="fillPackingRemainToModal()">Fill Remain</button>
+          <div class="pk-table-wrap" style="border:1px solid rgba(148,163,184,0.16); border-radius:10px;">
+            <table class="pk-table" id="pkModalShiftTable">
+              <thead id="pkModalShiftHead"></thead>
+              <tbody id="pkModalShiftBody"></tbody>
+            </table>
           </div>
-          <div class="pk-size-grid" id="pkModalSizeGrid"></div>
         </div>
         <div class="pk-modal-foot">
-          <button type="button" class="pk-btn pk-btn-outline" onclick="closePackingModal()">Cancel</button>
-          <button type="button" class="pk-btn pk-btn-success" id="pkBtnSaveEntry" onclick="submitPackingEntry()"><i class="fa-solid fa-floppy-disk"></i> Save & Post Inbound (IN)</button>
+          <span style="font-size:11.5px; color:#94a3b8;">System will save Shift A and Shift B as separate rows and auto-post Inbound (IN) to fg_transactions.</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="pk-btn pk-btn-outline" onclick="closePackingModal()">Cancel</button>
+            <button type="button" class="pk-btn pk-btn-primary" id="pkBtnSaveEntry" onclick="submitPackingEntry()"><i class="fa-solid fa-floppy-disk"></i> Save Packing (Shift A & B)</button>
+          </div>
         </div>
       </div>
     </div>
@@ -294,14 +328,14 @@ function renderPackingCards() {
         '<td style="text-align:right; font-weight:800; color:#34d399;">' + Number(ent.total || 0).toLocaleString() + '</td>' +
         tds +
       '</tr>';
-    }).join('') : '<tr><td colspan="' + (5 + sizes.length) + '" style="text-align:center; color:#94a3b8; font-style:italic;">No packing shifts recorded yet. Click "+ Add Shift" above.</td></tr>';
+    }).join('') : '<tr><td colspan="' + (5 + sizes.length) + '" style="text-align:center; color:#94a3b8; font-style:italic;">No packing shifts recorded yet. Click "+ Add Shift (Shift A & B)" above.</td></tr>';
 
     return '<div class="pk-plan-card">' +
       '<div class="pk-plan-head">' +
         '<div class="pk-plan-meta">' +
-          '<span>Customer: <b>' + escapeHtml(g.customerName || '-') + '</b></span>' +
-          '<span>Model: <b>' + escapeHtml(g.modelCode) + '</b></span>' +
-          '<span>Pantone: <b>' + escapeHtml(g.pantoneCode || '-') + '</b></span>' +
+          '<span>Customer Name: <b>' + escapeHtml(g.customerName || '-') + '</b></span>' +
+          '<span>Model Code: <b>' + escapeHtml(g.modelCode) + '</b></span>' +
+          '<span>Pantone Code: <b>' + escapeHtml(g.pantoneCode || '-') + '</b></span>' +
           '<span>Separator: <b>' + escapeHtml(g.separator || '-') + '</b></span>' +
           '<span>Fixed ETD: <b>' + escapeHtml(g.fixedETD || '-') + '</b></span>' +
           '<span class="pk-loss-pill">Loss: ' +
@@ -325,7 +359,7 @@ function renderPackingCards() {
           '<tr><td><span class="pk-badge-cat pk-badge-order">ORDER</span></td><td>-</td><td>-</td><td>Order List</td><td style="text-align:right; font-weight:800;">' + g.orderTotal.toLocaleString() + '</td>' + orderTds + '</tr>' +
           '<tr><td><span class="pk-badge-cat pk-badge-loss">LOSS</span></td><td>-</td><td>-</td><td>Rate: ' + g.lossRate + '%</td><td style="text-align:right; font-weight:800;">' + g.lossTotal.toLocaleString() + '</td>' + lossTds + '</tr>' +
           shiftRows +
-          '<tr><td><span class="pk-badge-cat pk-badge-remain">REMAIN</span></td><td>-</td><td>-</td><td>Completion: ' + g.completionRate + '%</td><td style="text-align:right; font-weight:800;">' + g.remainTotal.toLocaleString() + '</td>' + remainTds + '</tr>' +
+          '<tr><td><span class="pk-badge-cat pk-badge-remain">REMAIN</span></td><td>-</td><td>-</td><td>Completion rate: ' + g.completionRate + '%</td><td style="text-align:right; font-weight:800;">' + g.remainTotal.toLocaleString() + '</td>' + remainTds + '</tr>' +
         '</tbody>' +
       '</table></div>' +
     '</div>';
@@ -339,36 +373,114 @@ function openPackingModal(planningCode, recordId) {
 
   var groups = packingProductionState.groups || [];
   sel.innerHTML = groups.map(function(g) {
-    return '<option value="' + escapeHtml(g.planningCode) + '">' + escapeHtml(g.modelCode + ' | ' + (g.pantoneCode || '-') + ' | ' + g.customerName + ' (' + g.fixedETD + ')') + '</option>';
+    return '<option value="' + escapeHtml(g.planningCode) + '">' + escapeHtml(g.planningCode + ' (' + g.modelCode + ' - ' + g.customerName + ')') + '</option>';
   }).join('');
 
   if (planningCode) sel.value = planningCode;
   document.getElementById('pkEditRecordId').value = recordId || '';
+  document.getElementById('pkEditSingleShift').value = '';
   document.getElementById('pkModalDate').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('pkModalShift').value = 'Ca A';
   document.getElementById('pkModalNote').value = '';
+
+  renderPackingModalTable(recordId);
+  modal.classList.add('active');
+}
+
+function renderPackingModalTable(recordId) {
+  var pCode = (document.getElementById('pkModalPlanning') || {}).value || '';
+  var g = (packingProductionState.groups || []).find(function(x) { return x.planningCode === pCode; });
+  if (!g) return;
+
+  document.getElementById('pkModalCustomer').value = g.customerName || '';
+  document.getElementById('pkModalModel').value = g.modelCode || '';
+  document.getElementById('pkModalPantone').value = g.pantoneCode || '';
 
   var existing = null;
   if (recordId) {
-    var grp = groups.find(function(x) { return x.planningCode === sel.value; });
-    if (grp) existing = (grp.entries || []).find(function(e) { return e.recordId === recordId; });
+    existing = (g.entries || []).find(function(e) { return e.recordId === recordId; });
   }
   if (existing) {
     document.getElementById('pkModalDate').value = existing.productDate || new Date().toISOString().slice(0, 10);
-    document.getElementById('pkModalShift').value = existing.shift || 'Ca A';
     document.getElementById('pkModalNote').value = existing.note || '';
+    document.getElementById('pkEditSingleShift').value = existing.shift || 'Ca A';
   }
 
-  var sizeGrid = document.getElementById('pkModalSizeGrid');
-  sizeGrid.innerHTML = (packingProductionState.standardSizes || []).map(function(s) {
-    var val = existing && existing.sizes && existing.sizes[s.size] ? existing.sizes[s.size] : '';
-    return '<div class="pk-size-box"><label>' + escapeHtml(s.size) + ' (' + escapeHtml(s.mm) + ')</label>' +
-      '<input type="number" min="0" class="pk-input pk-modal-size-inp" data-size="' + escapeHtml(s.size) + '" value="' + escapeHtml(val) + '" oninput="recalcPackingModalTotal()"></div>';
+  var sizes = packingProductionState.standardSizes || [];
+  var prevPacked = {};
+  sizes.forEach(function(s) { prevPacked[s.size] = 0; });
+  (g.entries || []).forEach(function(ent) {
+    if (existing && ent.recordId === existing.recordId) return;
+    sizes.forEach(function(s) {
+      prevPacked[s.size] += Number((ent.sizes && ent.sizes[s.size]) || 0);
+    });
+  });
+
+  var head = document.getElementById('pkModalShiftHead');
+  var body = document.getElementById('pkModalShiftBody');
+  head.innerHTML = '<tr><th style="min-width:155px;">SHIFT / CATEGORY</th>' +
+    sizes.map(function(s) { return '<th class="pk-size-th"><div class="pk-size-num">' + escapeHtml(s.size) + '</div><div class="pk-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('') +
+    '</tr>';
+
+  var isEditShiftA = !existing || existing.shift === 'Ca A';
+  var isEditShiftB = !existing || existing.shift === 'Ca B';
+
+  var orderTds = sizes.map(function(s) { var v = g.orderSizes[s.size] || 0; return '<td style="text-align:center;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
+  var lossTds = sizes.map(function(s) { var v = g.lossSizes[s.size] || 0; return '<td style="text-align:center;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
+  var prevTds = sizes.map(function(s) { var v = prevPacked[s.size] || 0; return '<td style="text-align:center;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('');
+
+  var shiftATds = sizes.map(function(s) {
+    var val = (existing && existing.shift === 'Ca A' && existing.sizes && existing.sizes[s.size]) ? existing.sizes[s.size] : 0;
+    return '<td style="text-align:center;"><input type="number" min="0" class="pk-input pk-shift-input pk-shifta-inp" data-size="' + escapeHtml(s.size) + '" value="' + val + '" ' + (isEditShiftA ? '' : 'disabled') + ' onfocus="this.select()" oninput="recalcPackingShiftModal()"></td>';
   }).join('');
 
-  onPackingModalPlanChange();
-  recalcPackingModalTotal();
-  modal.classList.add('active');
+  var shiftBTds = sizes.map(function(s) {
+    var val = (existing && existing.shift === 'Ca B' && existing.sizes && existing.sizes[s.size]) ? existing.sizes[s.size] : 0;
+    return '<td style="text-align:center;"><input type="number" min="0" class="pk-input pk-shift-input pk-shiftb-inp" data-size="' + escapeHtml(s.size) + '" value="' + val + '" ' + (isEditShiftB ? '' : 'disabled') + ' onfocus="this.select()" oninput="recalcPackingShiftModal()"></td>';
+  }).join('');
+
+  var dayTotTds = sizes.map(function(s) {
+    return '<td style="text-align:center; font-weight:800; color:#34d399;" id="pkDayTot_' + escapeHtml(s.size) + '">0</td>';
+  }).join('');
+
+  var remTds = sizes.map(function(s) {
+    return '<td style="text-align:center; font-weight:800; color:#fbbf24;" id="pkEstRem_' + escapeHtml(s.size) + '">0</td>';
+  }).join('');
+
+  body.innerHTML =
+    '<tr><td><span class="pk-badge-cat pk-badge-order">ORDER</span></td>' + orderTds + '</tr>' +
+    '<tr><td><span class="pk-badge-cat pk-badge-loss">LOSS (' + g.lossRate + '%)</span></td>' + lossTds + '</tr>' +
+    '<tr><td style="font-size:10.5px; font-weight:700; color:#94a3b8;">PREVIOUSLY PACKED</td>' + prevTds + '</tr>' +
+    '<tr><td><span class="pk-badge-cat pk-badge-shifta">Shift A</span></td>' + shiftATds + '</tr>' +
+    '<tr><td><span class="pk-badge-cat pk-badge-shiftb">Shift B</span></td>' + shiftBTds + '</tr>' +
+    '<tr><td style="font-weight:800; color:#34d399;">DAY TOTAL (A+B)</td>' + dayTotTds + '</tr>' +
+    '<tr><td style="font-weight:800; color:#fbbf24;">ESTIMATED REMAIN</td>' + remTds + '</tr>';
+
+  packingProductionState._modalPrevPacked = prevPacked;
+  packingProductionState._modalGroup = g;
+  recalcPackingShiftModal();
+}
+
+function recalcPackingShiftModal() {
+  var g = packingProductionState._modalGroup;
+  var prev = packingProductionState._modalPrevPacked || {};
+  if (!g) return;
+  var grandDay = 0;
+  (packingProductionState.standardSizes || []).forEach(function(s) {
+    var inpA = document.querySelector('.pk-shifta-inp[data-size="' + s.size + '"]');
+    var inpB = document.querySelector('.pk-shiftb-inp[data-size="' + s.size + '"]');
+    var a = Math.max(0, Number(inpA ? inpA.value : 0) || 0);
+    var b = Math.max(0, Number(inpB ? inpB.value : 0) || 0);
+    var dt = a + b;
+    grandDay += dt;
+    var elDt = document.getElementById('pkDayTot_' + s.size);
+    if (elDt) elDt.textContent = dt.toLocaleString();
+    var target = (g.orderSizes[s.size] || 0) + (g.lossSizes[s.size] || 0);
+    var est = target - (prev[s.size] || 0) - dt;
+    var elRem = document.getElementById('pkEstRem_' + s.size);
+    if (elRem) elRem.textContent = est.toLocaleString();
+  });
+  var totEl = document.getElementById('pkModalTotalQty');
+  if (totEl) totEl.value = grandDay.toLocaleString();
 }
 
 function closePackingModal() {
@@ -376,73 +488,78 @@ function closePackingModal() {
   if (modal) modal.classList.remove('active');
 }
 
-function onPackingModalPlanChange() {
-  var pCode = (document.getElementById('pkModalPlanning') || {}).value || '';
-  var g = (packingProductionState.groups || []).find(function(x) { return x.planningCode === pCode; });
-  var info = document.getElementById('pkModalMetaInfo');
-  if (info && g) {
-    info.innerHTML = 'Customer: <b>' + escapeHtml(g.customerName) + '</b> • Model: <b>' + escapeHtml(g.modelCode) + '</b> • Pantone: <b>' + escapeHtml(g.pantoneCode) + '</b> • Order+Loss: <b>' + (g.orderTotal + g.lossTotal).toLocaleString() + '</b> • Remain: <b style="color:#fb923c;">' + g.remainTotal.toLocaleString() + '</b>';
-  }
-}
-
-function fillPackingRemainToModal() {
-  var pCode = (document.getElementById('pkModalPlanning') || {}).value || '';
-  var g = (packingProductionState.groups || []).find(function(x) { return x.planningCode === pCode; });
-  if (!g) return;
-  document.querySelectorAll('.pk-modal-size-inp').forEach(function(inp) {
-    var sz = inp.getAttribute('data-size');
-    var rem = Number((g.remainSizes && g.remainSizes[sz]) || 0);
-    inp.value = rem > 0 ? rem : '';
-  });
-  recalcPackingModalTotal();
-}
-
-function recalcPackingModalTotal() {
-  var sum = 0;
-  document.querySelectorAll('.pk-modal-size-inp').forEach(function(inp) { sum += Math.max(0, Number(inp.value) || 0); });
-  var el = document.getElementById('pkModalTotalQty');
-  if (el) el.textContent = sum.toLocaleString();
-}
-
 function submitPackingEntry() {
   var token = requireSession();
   if (!token) return;
-  var pCode = (document.getElementById('pkModalPlanning') || {}).value || '';
-  var g = (packingProductionState.groups || []).find(function(x) { return x.planningCode === pCode; });
+  var g = packingProductionState._modalGroup;
   if (!g) return;
 
-  var sizes = {};
-  document.querySelectorAll('.pk-modal-size-inp').forEach(function(inp) {
-    var v = Math.max(0, Number(inp.value) || 0);
-    if (v > 0) sizes[inp.getAttribute('data-size')] = v;
+  var editRecordId = (document.getElementById('pkEditRecordId') || {}).value || '';
+  var productDate = (document.getElementById('pkModalDate') || {}).value || '';
+  var note = (document.getElementById('pkModalNote') || {}).value || '';
+
+  var sizesA = {}; var totalA = 0;
+  var sizesB = {}; var totalB = 0;
+  (packingProductionState.standardSizes || []).forEach(function(s) {
+    var inpA = document.querySelector('.pk-shifta-inp[data-size="' + s.size + '"]');
+    var inpB = document.querySelector('.pk-shiftb-inp[data-size="' + s.size + '"]');
+    var va = Math.max(0, Number(inpA ? inpA.value : 0) || 0);
+    var vb = Math.max(0, Number(inpB ? inpB.value : 0) || 0);
+    if (va > 0) { sizesA[s.size] = va; totalA += va; }
+    if (vb > 0) { sizesB[s.size] = vb; totalB += vb; }
   });
 
-  var payload = {
-    recordId: (document.getElementById('pkEditRecordId') || {}).value || '',
-    planningCode: pCode,
-    orderType: g.orderType,
-    customerName: g.customerName,
-    modelCode: g.modelCode,
-    pantoneCode: g.pantoneCode,
-    separator: g.separator,
-    fixedETD: g.fixedETD,
-    productDate: (document.getElementById('pkModalDate') || {}).value || '',
-    shift: (document.getElementById('pkModalShift') || {}).value || 'Ca A',
-    note: (document.getElementById('pkModalNote') || {}).value || '',
-    sizes: sizes
-  };
+  if (totalA === 0 && totalB === 0) {
+    if (typeof showToast === 'function') showToast('Please enter quantity for Shift A or Shift B');
+    return;
+  }
 
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.status) {
-        if (typeof showToast === 'function') showToast(res.message || 'Saved & posted Inbound (IN)');
-        closePackingModal();
-        loadPackingProductionData();
-      } else {
-        if (typeof showToast === 'function') showToast((res && res.message) || 'Error saving packing entry');
-      }
-    })
-    .savePackingDailyProduction(token, payload);
+  var calls = [];
+  if (editRecordId) {
+    var singleShift = (document.getElementById('pkEditSingleShift') || {}).value || 'Ca A';
+    calls.push({
+      recordId: editRecordId,
+      shift: singleShift,
+      sizes: singleShift === 'Ca B' ? sizesB : sizesA
+    });
+  } else {
+    if (totalA > 0) calls.push({ recordId: '', shift: 'Ca A', sizes: sizesA });
+    if (totalB > 0) calls.push({ recordId: '', shift: 'Ca B', sizes: sizesB });
+  }
+
+  var idx = 0;
+  function runNext() {
+    if (idx >= calls.length) {
+      if (typeof showToast === 'function') showToast('Saved Packing & Auto-posted Inbound (IN)!');
+      closePackingModal();
+      loadPackingProductionData();
+      return;
+    }
+    var item = calls[idx++];
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.status) {
+          if (typeof showToast === 'function') showToast((res && res.message) || 'Save error');
+          return;
+        }
+        runNext();
+      })
+      .savePackingDailyProduction(token, {
+        recordId: item.recordId,
+        planningCode: g.planningCode,
+        orderType: g.orderType,
+        customerName: g.customerName,
+        modelCode: g.modelCode,
+        pantoneCode: g.pantoneCode,
+        separator: g.separator,
+        fixedETD: g.fixedETD,
+        productDate: productDate,
+        shift: item.shift,
+        note: note || item.shift,
+        sizes: item.sizes
+      });
+  }
+  runNext();
 }
 
 function deletePackingEntry(recordId) {
@@ -501,5 +618,35 @@ function exportPackingExcel() {
   var wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Packing');
   XLSX.writeFile(wb, 'Packing_Production_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+
+function printPackingReport() {
+  var groups = packingProductionState.groups || [];
+  var sizes = packingProductionState.standardSizes || [];
+  if (!groups.length) {
+    if (typeof showToast === 'function') showToast('No data to print');
+    return;
+  }
+  var bodyHtml = groups.map(function(g) {
+    var rowsHtml = '<tr><td><b>ORDER</b></td><td>-</td><td>-</td><td style="text-align:right;"><b>' + g.orderTotal + '</b></td>' +
+      sizes.map(function(s) { return '<td style="text-align:right;">' + (g.orderSizes[s.size] || '-') + '</td>'; }).join('') + '</tr>';
+    (g.entries || []).forEach(function(e) {
+      rowsHtml += '<tr><td>PACKED</td><td>' + escapeHtml(e.productDate) + '</td><td>' + escapeHtml(e.shift) + '</td><td style="text-align:right;"><b>' + e.total + '</b></td>' +
+        sizes.map(function(s) { return '<td style="text-align:right;">' + ((e.sizes && e.sizes[s.size]) || '-') + '</td>'; }).join('') + '</tr>';
+    });
+    rowsHtml += '<tr><td><b>REMAIN</b></td><td>-</td><td>-</td><td style="text-align:right;"><b>' + g.remainTotal + '</b></td>' +
+      sizes.map(function(s) { return '<td style="text-align:right;">' + (g.remainSizes[s.size] || '-') + '</td>'; }).join('') + '</tr>';
+    return '<div style="margin-bottom:14px;">' +
+      '<div style="font-size:11px; margin-bottom:4px;"><b>Customer:</b> ' + escapeHtml(g.customerName) + ' | <b>Model:</b> ' + escapeHtml(g.modelCode) + ' | <b>Pantone:</b> ' + escapeHtml(g.pantoneCode) + ' | <b>ETD:</b> ' + escapeHtml(g.fixedETD) + '</div>' +
+      '<table style="width:100%; border-collapse:collapse; font-size:9px;" border="1" cellpadding="3">' +
+        '<thead><tr><th>TYPE</th><th>DATE</th><th>SHIFT</th><th>TOTAL</th>' + sizes.map(function(s) { return '<th>' + s.size + '</th>'; }).join('') + '</tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody></table></div>';
+  }).join('');
+
+  var w = window.open('', '_blank');
+  if (!w) return;
+  w.document.write('<html><head><title>Packing Report</title><style>@page{size:A4 landscape;margin:10mm;}body{font-family:Arial,sans-serif;}</style></head><body><h2>YUSUNG TECH - PACKING PRODUCTION REPORT</h2>' + bodyHtml + '</body></html>');
+  w.document.close();
+  setTimeout(function() { w.print(); }, 300);
 }
 </script>
