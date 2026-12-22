@@ -10,18 +10,31 @@
   .fgi-kpi-card { padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
   .fgi-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; }
   .fgi-kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
   .fgi-filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 16px; border-radius: 14px; align-items: end; }
   @media (max-width: 1000px) { .fgi-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .fgi-filter-item label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
   .fgi-input, .fgi-select { width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box; }
+  .fgi-searchable-box { position: relative; width: 100%; }
+  .fgi-searchable-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 220px; overflow-y: auto; border-radius: 9px; z-index: 90; padding: 4px; display: none; }
+  .fgi-searchable-item { padding: 6px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; }
+
   .fgi-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
   .fgi-btn-primary { background: #2563eb; color: #fff; }
   .fgi-btn-success { background: #059669; color: #fff; }
+  .fgi-btn-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .fgi-btn-amber:hover { background: #f59e0b; color: #111116; }
   .fgi-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
-  .fgi-tabs-bar { display: flex; gap: 6px; padding: 5px; border-radius: 12px; width: fit-content; }
+
+  .fgi-tabs-card { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-radius: 12px; align-items: center; }
+  .fgi-model-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.18); background: rgba(148, 163, 184, 0.08); color: #94a3b8; transition: all 0.15s ease; }
+  .fgi-model-btn.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border-color: #2563eb; }
+  .fgi-model-badge { padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(148, 163, 184, 0.22); }
+
+  .fgi-tabs-bar { display: flex; gap: 6px; padding: 5px; border-radius: 12px; width: fit-content; flex-wrap: wrap; }
   .fgi-tab-btn { padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; background: transparent; }
   .fgi-card { border-radius: 14px; overflow: hidden; }
-  .fgi-table-wrap { overflow-x: auto; max-height: 540px; }
+  .fgi-table-wrap { overflow-x: auto; max-height: 520px; }
   .fgi-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .fgi-table th, .fgi-table td { padding: 7px 9px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); white-space: nowrap; }
   .fgi-table th { position: sticky; top: 0; z-index: 15; font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
@@ -31,15 +44,37 @@
   .fgi-size-mm { font-size: 9.5px; color: #64748b; }
   .fgi-badge-in { padding: 2px 8px; border-radius: 6px; background: rgba(16, 185, 129, 0.16); color: #34d399; font-weight: 800; font-size: 11px; }
   .fgi-badge-out { padding: 2px 8px; border-radius: 6px; background: rgba(99, 102, 241, 0.18); color: #a78bfa; font-weight: 800; font-size: 11px; }
+  .fgi-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 12px; }
+
+  .fgi-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 960px) { .fgi-charts-grid { grid-template-columns: 1fr; } }
+  .fgi-chart-card { padding: 16px; border-radius: 14px; }
+  .fgi-chart-title { font-size: 13px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .fgi-chart-wrap { position: relative; height: 280px; }
+
+  .fgi-modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .fgi-modal-overlay.active { display: flex; }
+  .fgi-modal-box { width: 100%; max-width: 1180px; max-height: 92vh; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .fgi-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); font-weight: 800; font-size: 15px; }
+  .fgi-modal-body { padding: 16px 18px; overflow-y: auto; }
+  .fgi-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
+  .fgi-adj-inp { width: 46px; height: 28px; text-align: center; border-radius: 6px; font-weight: 700; font-size: 11.5px; padding: 0 3px; }
 </style>
 
 <script>
 var fgInventoryState = {
   activeTab: 'summary',
+  activeModel: '',
+  modelTabs: [],
+  totalAllCount: 0,
   standardSizes: [],
   summaryRows: [],
   logs: [],
-  mappings: { models: [], pantones: [], separators: [], customers: [] }
+  logsPagination: { page: 1, pageSize: 15, totalCount: 0, totalPages: 1 },
+  chartData: { modelBalances: [], dailyFlow: {} },
+  charts: { ioDonut: null, topModels: null, dailyFlow: null },
+  mappings: { models: [], pantones: [], separators: [], customers: [] },
+  _adjustRow: null
 };
 
 function openFgInventoryReportPage() {
@@ -59,24 +94,50 @@ function openFgInventoryReportPage() {
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="fgi-btn fgi-btn-success" onclick="exportFgInventoryExcel()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">Export Excel (.xlsx)</span></button>
-          <button type="button" class="fgi-btn fgi-btn-outline" onclick="loadFgInventoryReport()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Refresh</span></button>
+          <button type="button" class="fgi-btn fgi-btn-outline" onclick="toggleFgiFilterBar()"><i class="fa-solid fa-filter"></i> <span data-i18n="btn_filters">Filters</span></button>
+          <button type="button" class="fgi-btn fgi-btn-success" onclick="exportFgInventoryExcel()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">${tr('btn_export_excel', 'Export Excel (.xlsx)')}</span></button>
+          <button type="button" class="fgi-btn fgi-btn-outline" onclick="loadFgInventoryReport(1)"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${tr('btn_refresh', 'Refresh')}</span></button>
         </div>
       </div>
 
       <div class="fgi-kpi-grid">
-        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_in">Total Inbound (Packing IN)</div><div class="fgi-kpi-val" id="fgiKpiIn" style="color:#34d399;">0</div></div><i class="fa-solid fa-download" style="font-size:22px; color:#34d399;"></i></div>
-        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_out">Total Outbound (OUT)</div><div class="fgi-kpi-val" id="fgiKpiOut" style="color:#a78bfa;">0</div></div><i class="fa-solid fa-upload" style="font-size:22px; color:#a78bfa;"></i></div>
-        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_bal">Current Stock Balance</div><div class="fgi-kpi-val" id="fgiKpiBal" style="color:#fbbf24;">0</div></div><i class="fa-solid fa-boxes-stacked" style="font-size:22px; color:#fbbf24;"></i></div>
-        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_models">Active Models in Stock</div><div class="fgi-kpi-val" id="fgiKpiModels" style="color:#60a5fa;">0</div></div><i class="fa-solid fa-shoe-prints" style="font-size:22px; color:#60a5fa;"></i></div>
+        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_in">${tr('fgi_kpi_in', 'Total Inbound (Packing IN)')}</div><div class="fgi-kpi-val" id="fgiKpiIn" style="color:#34d399;">0</div></div><i class="fa-solid fa-download" style="font-size:22px; color:#34d399;"></i></div>
+        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_out">${tr('fgi_kpi_out', 'Total Outbound (OUT)')}</div><div class="fgi-kpi-val" id="fgiKpiOut" style="color:#a78bfa;">0</div></div><i class="fa-solid fa-upload" style="font-size:22px; color:#a78bfa;"></i></div>
+        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_bal">${tr('fgi_kpi_bal', 'Current Stock Balance')}</div><div class="fgi-kpi-val" id="fgiKpiBal" style="color:#fbbf24;">0</div></div><i class="fa-solid fa-boxes-stacked" style="font-size:22px; color:#fbbf24;"></i></div>
+        <div class="fgi-kpi-card"><div><div class="fgi-kpi-label" data-i18n="fgi_kpi_models">${tr('fgi_kpi_models', 'Active Models in Stock')}</div><div class="fgi-kpi-val" id="fgiKpiModels" style="color:#60a5fa;">0</div></div><i class="fa-solid fa-shoe-prints" style="font-size:22px; color:#60a5fa;"></i></div>
       </div>
 
-      <div class="fgi-filter-bar">
+      <!-- Hidden by default Filter Bar -->
+      <div class="fgi-filter-bar" id="fgiFilterBar" style="display:none;">
         <div class="fgi-filter-item"><label data-i18n="lbl_report_date">As of Date</label><input type="date" id="fgiReportDate" class="fgi-input" value="${todayIso}"></div>
-        <div class="fgi-filter-item"><label>Model Code</label><input type="text" id="fgiModel" class="fgi-input" list="fgiModelList" placeholder="Model..."></div>
-        <div class="fgi-filter-item"><label>Pantone Code</label><input type="text" id="fgiPantone" class="fgi-input" list="fgiPantoneList" placeholder="Pantone..."></div>
-        <div class="fgi-filter-item"><label>Separator</label><input type="text" id="fgiSep" class="fgi-input" list="fgiSepList" placeholder="Separator..."></div>
-        <div class="fgi-filter-item"><label>Customer</label><input type="text" id="fgiCustomer" class="fgo-input fgi-input" list="fgiCustList" placeholder="Customer..."></div>
+        <div class="fgi-filter-item">
+          <label>Model Code</label>
+          <div class="fgi-searchable-box">
+            <input type="text" id="fgiModel" class="fgi-input" placeholder="Select or type Model..." autocomplete="off" onfocus="filterFgiDropdown('fgiModel','fgiModelDd','models')" oninput="filterFgiDropdown('fgiModel','fgiModelDd','models')">
+            <div id="fgiModelDd" class="fgi-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div class="fgi-filter-item">
+          <label>Pantone Code</label>
+          <div class="fgi-searchable-box">
+            <input type="text" id="fgiPantone" class="fgi-input" placeholder="Select or type Pantone..." autocomplete="off" onfocus="filterFgiDropdown('fgiPantone','fgiPantoneDd','pantones')" oninput="filterFgiDropdown('fgiPantone','fgiPantoneDd','pantones')">
+            <div id="fgiPantoneDd" class="fgi-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div class="fgi-filter-item">
+          <label>Separator</label>
+          <div class="fgi-searchable-box">
+            <input type="text" id="fgiSep" class="fgi-input" placeholder="Select or type Separator..." autocomplete="off" onfocus="filterFgiDropdown('fgiSep','fgiSepDd','separators')" oninput="filterFgiDropdown('fgiSep','fgiSepDd','separators')">
+            <div id="fgiSepDd" class="fgi-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div class="fgi-filter-item">
+          <label>Customer</label>
+          <div class="fgi-searchable-box">
+            <input type="text" id="fgiCustomer" class="fgi-input" placeholder="Select or type Customer..." autocomplete="off" onfocus="filterFgiDropdown('fgiCustomer','fgiCustDd','customers')" oninput="filterFgiDropdown('fgiCustomer','fgiCustDd','customers')">
+            <div id="fgiCustDd" class="fgi-searchable-dropdown"></div>
+          </div>
+        </div>
         <div class="fgi-filter-item"><label>Transaction Type</label>
           <select id="fgiTxType" class="fgi-select">
             <option value="ALL">All (IN + OUT)</option>
@@ -86,51 +147,144 @@ function openFgInventoryReportPage() {
         </div>
         <div class="fgi-filter-item"><label>Search</label><input type="text" id="fgiSearch" class="fgi-input" placeholder="TX ID, Model, Note..."></div>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="fgi-btn fgi-btn-primary" style="flex:1;" onclick="loadFgInventoryReport()"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_view_report">View Report</span></button>
+          <button type="button" class="fgi-btn fgi-btn-primary" style="flex:1;" onclick="loadFgInventoryReport(1)"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_view_report">View Report</span></button>
           <button type="button" class="fgi-btn fgi-btn-outline" style="flex:1;" onclick="clearFgInventoryFilters()"><i class="fa-solid fa-eraser"></i> <span data-i18n="btn_clear_filter">Clear</span></button>
         </div>
       </div>
 
-      <datalist id="fgiModelList"></datalist>
-      <datalist id="fgiPantoneList"></datalist>
-      <datalist id="fgiSepList"></datalist>
-      <datalist id="fgiCustList"></datalist>
+      <!-- Model Code Tabs -->
+      <div class="fgi-tabs-card" id="fgiModelTabsCard" style="display:none;"></div>
 
+      <!-- Main Tabs -->
       <div class="fgi-tabs-bar">
-        <button type="button" class="fgi-tab-btn active" id="fgiTabSummaryBtn" onclick="switchFgInventoryTab('summary')"><i class="fa-solid fa-table-cells"></i> <span data-i18n="fgi_tab_summary">1. Stock Balance Summary</span></button>
-        <button type="button" class="fgi-tab-btn" id="fgiTabLogsBtn" onclick="switchFgInventoryTab('logs')"><i class="fa-solid fa-list-check"></i> <span data-i18n="fgi_tab_logs">2. Transactions Ledger (IN / OUT)</span></button>
+        <button type="button" class="fgi-tab-btn active" id="fgiTabSummaryBtn" onclick="switchFgInventoryTab('summary')"><i class="fa-solid fa-table-cells"></i> <span data-i18n="fgi_tab_summary">${tr('fgi_tab_summary', '1. Stock Balance Summary')}</span></button>
+        <button type="button" class="fgi-tab-btn" id="fgiTabLogsBtn" onclick="switchFgInventoryTab('logs')"><i class="fa-solid fa-list-check"></i> <span data-i18n="fgi_tab_logs">${tr('fgi_tab_logs', '2. Transactions Ledger (IN / OUT)')}</span></button>
+        <button type="button" class="fgi-tab-btn" id="fgiTabChartsBtn" onclick="switchFgInventoryTab('charts')"><i class="fa-solid fa-chart-line"></i> <span data-i18n="tmr_tab_charts">${tr('tmr_tab_charts', '3. Visual Charts & Analytics')}</span></button>
       </div>
 
+      <!-- Tab 1: Stock Balance Summary -->
       <div class="fgi-card" id="fgiPaneSummary">
         <div class="fgi-table-wrap">
           <table class="fgi-table">
             <thead><tr id="fgiSumHead"></tr></thead>
-            <tbody id="fgiSumBody"><tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;">Click [View Report] to query inventory balance.</td></tr></tbody>
+            <tbody id="fgiSumBody"><tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Loading inventory...</td></tr></tbody>
             <tfoot><tr id="fgiSumFoot"></tr></tfoot>
           </table>
         </div>
       </div>
 
+      <!-- Tab 2: Transactions Ledger (Paginated) -->
       <div class="fgi-card" id="fgiPaneLogs" style="display:none;">
         <div class="fgi-table-wrap">
           <table class="fgi-table">
             <thead><tr id="fgiLogHead"></tr></thead>
-            <tbody id="fgiLogBody"><tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;">Click [View Report] to view transactions.</td></tr></tbody>
+            <tbody id="fgiLogBody"><tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;">Loading transactions...</td></tr></tbody>
           </table>
+        </div>
+        <div class="fgi-pager" id="fgiLogsPager"></div>
+      </div>
+
+      <!-- Tab 3: Visual Charts & Analytics -->
+      <div id="fgiPaneCharts" style="display:none;">
+        <div class="fgi-charts-grid">
+          <div class="fgi-chart-card">
+            <div class="fgi-chart-title"><i class="fa-solid fa-chart-pie" style="color:#34d399;"></i> <span>Warehouse Inbound (IN) vs Outbound (OUT)</span></div>
+            <div class="fgi-chart-wrap"><canvas id="fgiChartIoDonut"></canvas></div>
+          </div>
+          <div class="fgi-chart-card">
+            <div class="fgi-chart-title"><i class="fa-solid fa-chart-column" style="color:#fbbf24;"></i> <span>Top 10 Models by Stock Balance</span></div>
+            <div class="fgi-chart-wrap"><canvas id="fgiChartTopModels"></canvas></div>
+          </div>
+          <div class="fgi-chart-card" style="grid-column: 1 / -1;">
+            <div class="fgi-chart-title"><i class="fa-solid fa-chart-line" style="color:#60a5fa;"></i> <span>Daily Warehouse Flow (Inbound IN vs Outbound OUT)</span></div>
+            <div class="fgi-chart-wrap" style="height:300px;"><canvas id="fgiChartDailyFlow"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock Adjustment Modal -->
+    <div class="fgi-modal-overlay" id="fgiAdjustModal">
+      <div class="fgi-modal-box">
+        <div class="fgi-modal-head">
+          <span><i class="fa-solid fa-sliders" style="color:#fbbf24; margin-right:8px;"></i><span>Adjust Finished Goods Stock</span></span>
+          <button type="button" class="fgi-btn fgi-btn-outline" style="height:28px; padding:0 10px;" onclick="closeFgiAdjustModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="fgi-modal-body">
+          <div id="fgiAdjustMeta" style="font-size:12.5px; color:#94a3b8; margin-bottom:12px;"></div>
+          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px; margin-bottom:12px;">
+            <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Adjustment Date</label><input type="date" id="fgiAdjDate" class="fgi-input" value="${todayIso}"></div>
+            <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Reason / Note</label><input type="text" id="fgiAdjNote" class="fgi-input" placeholder="e.g. Physical inventory count adjustment..."></div>
+          </div>
+          <div class="fgi-table-wrap" style="border:1px solid rgba(148,163,184,0.16); border-radius:10px;">
+            <table class="fgi-table" id="fgiAdjTable">
+              <thead id="fgiAdjHead"></thead>
+              <tbody id="fgiAdjBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="fgi-modal-foot">
+          <button type="button" class="fgi-btn fgi-btn-outline" onclick="closeFgiAdjustModal()">Cancel</button>
+          <button type="button" class="fgi-btn fgi-btn-primary" onclick="submitFgiAdjustment()"><i class="fa-solid fa-floppy-disk"></i> Save Adjustment Transaction</button>
         </div>
       </div>
     </div>
   `;
 
+  document.removeEventListener('click', handleFgiOutsideClick_);
+  document.addEventListener('click', handleFgiOutsideClick_);
+
   if (typeof applyTranslations === 'function') applyTranslations(c);
+  fgInventoryState.activeModel = '';
+  loadFgInventoryReport(1);
+}
+
+function handleFgiOutsideClick_(e) {
+  if (!e.target.closest('.fgi-searchable-box')) {
+    document.querySelectorAll('.fgi-searchable-dropdown').forEach(function(el) { el.style.display = 'none'; });
+  }
+}
+
+function filterFgiDropdown(inputId, ddId, mapKey) {
+  document.querySelectorAll('.fgi-searchable-dropdown').forEach(function(el) {
+    if (el.id !== ddId) el.style.display = 'none';
+  });
+  var inp = document.getElementById(inputId);
+  var dd = document.getElementById(ddId);
+  if (!inp || !dd) return;
+  var q = String(inp.value || '').trim().toLowerCase();
+  var list = (fgInventoryState.mappings && fgInventoryState.mappings[mapKey]) || [];
+  var filtered = q ? list.filter(function(v) { return String(v).toLowerCase().indexOf(q) !== -1; }) : list;
+  var sliced = filtered.slice(0, 60);
+  if (!sliced.length) { dd.style.display = 'none'; return; }
+  dd.innerHTML = sliced.map(function(v) {
+    return '<div class="fgi-searchable-item" onclick="selectFgiDropdownValue(\'' + inputId + '\',\'' + ddId + '\',\'' + escapeHtml(v).replace(/'/g, "\\'") + '\')">' + escapeHtml(v) + '</div>';
+  }).join('');
+  dd.style.display = 'block';
+}
+
+function selectFgiDropdownValue(inputId, ddId, val) {
+  var inp = document.getElementById(inputId);
+  var dd = document.getElementById(ddId);
+  if (inp) inp.value = val;
+  if (dd) dd.style.display = 'none';
+}
+
+function toggleFgiFilterBar() {
+  var bar = document.getElementById('fgiFilterBar');
+  if (!bar) return;
+  bar.style.display = (bar.style.display === 'none' || !bar.style.display) ? 'grid' : 'none';
 }
 
 function switchFgInventoryTab(tab) {
   fgInventoryState.activeTab = tab;
   document.getElementById('fgiTabSummaryBtn').classList.toggle('active', tab === 'summary');
   document.getElementById('fgiTabLogsBtn').classList.toggle('active', tab === 'logs');
+  document.getElementById('fgiTabChartsBtn').classList.toggle('active', tab === 'charts');
   document.getElementById('fgiPaneSummary').style.display = tab === 'summary' ? 'block' : 'none';
   document.getElementById('fgiPaneLogs').style.display = tab === 'logs' ? 'block' : 'none';
+  document.getElementById('fgiPaneCharts').style.display = tab === 'charts' ? 'block' : 'none';
+  if (tab === 'charts') renderFgInventoryCharts();
 }
 
 function clearFgInventoryFilters() {
@@ -138,11 +292,28 @@ function clearFgInventoryFilters() {
     var el = document.getElementById(id); if (el) el.value = '';
   });
   var txSel = document.getElementById('fgiTxType'); if (txSel) txSel.value = 'ALL';
+  fgInventoryState.activeModel = '';
+  loadFgInventoryReport(1);
 }
 
-function loadFgInventoryReport() {
+function selectFgiModelTab(modelCode) {
+  fgInventoryState.activeModel = modelCode;
+  loadFgInventoryReport(1);
+}
+
+function changeFgiLogsPageSize(sz) {
+  fgInventoryState.logsPagination.pageSize = Number(sz) || 15;
+  loadFgInventoryReport(1);
+}
+
+function loadFgInventoryReport(logPage) {
   var token = requireSession();
   if (!token) return;
+  var p = Math.max(1, Number(logPage) || fgInventoryState.logsPagination.page || 1);
+
+  var sumBody = document.getElementById('fgiSumBody');
+  if (sumBody) sumBody.innerHTML = '<tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="color:#38bdf8;"></i> Loading...</td></tr>';
+
   var filters = {
     reportDate: (document.getElementById('fgiReportDate') || {}).value || '',
     model: (document.getElementById('fgiModel') || {}).value || '',
@@ -150,8 +321,12 @@ function loadFgInventoryReport() {
     separator: (document.getElementById('fgiSep') || {}).value || '',
     customer: (document.getElementById('fgiCustomer') || {}).value || '',
     txType: (document.getElementById('fgiTxType') || {}).value || 'ALL',
-    search: (document.getElementById('fgiSearch') || {}).value || ''
+    search: (document.getElementById('fgiSearch') || {}).value || '',
+    activeModel: fgInventoryState.activeModel || '',
+    logPage: p,
+    logPageSize: fgInventoryState.logsPagination.pageSize || 15
   };
+
   google.script.run
     .withSuccessHandler(function(res) {
       if (!res || !res.status) {
@@ -160,9 +335,14 @@ function loadFgInventoryReport() {
       }
       var d = res.data || {};
       fgInventoryState.standardSizes = d.standardSizes || [];
+      fgInventoryState.activeModel = d.activeModel || 'ALL';
+      fgInventoryState.modelTabs = d.modelTabs || [];
+      fgInventoryState.totalAllCount = Number(d.totalAllCount || 0);
       fgInventoryState.summaryRows = d.summaryRows || [];
       fgInventoryState.logs = d.logs || [];
-      fgInventoryState.mappings = d.mappings || {};
+      fgInventoryState.logsPagination = d.logsPagination || { page: 1, pageSize: 15, totalCount: 0, totalPages: 1 };
+      fgInventoryState.chartData = d.chartData || { modelBalances: [], dailyFlow: {} };
+      fgInventoryState.mappings = d.mappings || { models: [], pantones: [], separators: [], customers: [] };
 
       var k = d.kpis || {};
       if (document.getElementById('fgiKpiIn')) document.getElementById('fgiKpiIn').textContent = (k.totalIn || 0).toLocaleString();
@@ -170,22 +350,33 @@ function loadFgInventoryReport() {
       if (document.getElementById('fgiKpiBal')) document.getElementById('fgiKpiBal').textContent = (k.totalBalance || 0).toLocaleString();
       if (document.getElementById('fgiKpiModels')) document.getElementById('fgiKpiModels').textContent = (k.activeModels || 0).toLocaleString();
 
-      var fillDl = function(id, arr) {
-        var dl = document.getElementById(id);
-        if (dl) dl.innerHTML = (arr || []).map(function(v) { return '<option value="' + escapeHtml(v) + '">'; }).join('');
-      };
-      fillDl('fgiModelList', fgInventoryState.mappings.models);
-      fillDl('fgiPantoneList', fgInventoryState.mappings.pantones);
-      fillDl('fgiSepList', fgInventoryState.mappings.separators);
-      fillDl('fgiCustList', fgInventoryState.mappings.customers);
-
       if (res.warning === 'TABLE_NOT_FOUND' && typeof showToast === 'function') {
         showToast('Database table fg_transactions not found. Please run database/packing_warehouse_schema.sql in Supabase.');
       }
+
+      renderFgiModelTabs();
       renderFgInventorySummary();
       renderFgInventoryLogs();
+      if (fgInventoryState.activeTab === 'charts') renderFgInventoryCharts();
     })
     .getFgInventoryReport(token, filters);
+}
+
+function renderFgiModelTabs() {
+  var card = document.getElementById('fgiModelTabsCard');
+  if (!card) return;
+  var tabs = fgInventoryState.modelTabs || [];
+  if (!tabs.length) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'flex';
+  var html = '<button type="button" class="fgi-model-btn ' + (fgInventoryState.activeModel === 'ALL' ? 'active' : '') + '" onclick="selectFgiModelTab(\'ALL\')">All Models <span class="fgi-model-badge">' + fgInventoryState.totalAllCount + '</span></button>';
+  tabs.forEach(function(t) {
+    var active = t.modelCode === fgInventoryState.activeModel ? 'active' : '';
+    html += '<button type="button" class="fgi-model-btn ' + active + '" onclick="selectFgiModelTab(\'' + escapeHtml(t.modelCode) + '\')">' + escapeHtml(t.modelCode) + ' <span class="fgi-model-badge">' + t.count + '</span></button>';
+  });
+  card.innerHTML = html;
 }
 
 function renderFgInventorySummary() {
@@ -196,11 +387,12 @@ function renderFgInventorySummary() {
 
   var sizes = fgInventoryState.standardSizes || [];
   head.innerHTML = '<th>NO.</th><th>CUSTOMER</th><th>MODEL CODE</th><th>PANTONE</th><th>SEPARATOR</th><th style="text-align:right; color:#34d399;">INBOUND (IN)</th><th style="text-align:right; color:#a78bfa;">OUTBOUND (OUT)</th><th style="text-align:right; color:#fbbf24;">STOCK BALANCE</th>' +
-    sizes.map(function(s) { return '<th class="fgi-size-th"><div class="fgi-size-num">' + escapeHtml(s.size) + '</div><div class="fgi-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('');
+    sizes.map(function(s) { return '<th class="fgi-size-th"><div class="fgi-size-num">' + escapeHtml(s.size) + '</div><div class="fgi-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('') +
+    '<th style="text-align:center;">ACTIONS</th>';
 
   var rows = fgInventoryState.summaryRows || [];
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="' + (8 + sizes.length) + '" style="text-align:center; padding:36px; color:#94a3b8;">No inventory stock data found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="' + (9 + sizes.length) + '" style="text-align:center; padding:36px; color:#94a3b8;">No inventory stock data found.</td></tr>';
     foot.innerHTML = '';
     return;
   }
@@ -225,6 +417,7 @@ function renderFgInventorySummary() {
       '<td style="text-align:right; font-weight:700; color:#a78bfa;">' + r.totalOut.toLocaleString() + '</td>' +
       '<td style="text-align:right; font-weight:800; color:#fbbf24;">' + r.balance.toLocaleString() + '</td>' +
       tds +
+      '<td style="text-align:center;"><button type="button" class="fgi-btn fgi-btn-amber" style="height:26px; padding:0 10px; font-size:11px;" onclick="openFgiAdjustModal(' + idx + ')"><i class="fa-solid fa-sliders"></i> Adjust</button></td>' +
     '</tr>';
   }).join('');
 
@@ -232,12 +425,99 @@ function renderFgInventorySummary() {
     '<th style="text-align:right; color:#34d399;">' + totIn.toLocaleString() + '</th>' +
     '<th style="text-align:right; color:#a78bfa;">' + totOut.toLocaleString() + '</th>' +
     '<th style="text-align:right; color:#fbbf24;">' + totBal.toLocaleString() + '</th>' +
-    sizes.map(function(s) { return '<th style="text-align:right;">' + (szTot[s.size] !== 0 ? szTot[s.size].toLocaleString() : '-') + '</th>'; }).join('');
+    sizes.map(function(s) { return '<th style="text-align:right;">' + (szTot[s.size] !== 0 ? szTot[s.size].toLocaleString() : '-') + '</th>'; }).join('') +
+    '<th></th>';
+}
+
+function openFgiAdjustModal(rowIdx) {
+  var r = (fgInventoryState.summaryRows || [])[rowIdx];
+  if (!r) return;
+  fgInventoryState._adjustRow = r;
+  var sizes = fgInventoryState.standardSizes || [];
+  document.getElementById('fgiAdjustMeta').innerHTML =
+    'Customer: <b>' + escapeHtml(r.customerName) + '</b> &nbsp;|&nbsp; Model: <b>' + escapeHtml(r.modelCode) + '</b> &nbsp;|&nbsp; Pantone: <b>' + escapeHtml(r.pantoneCode) + '</b> &nbsp;|&nbsp; Separator: <b>' + escapeHtml(r.separator) + '</b>';
+  document.getElementById('fgiAdjNote').value = '';
+
+  document.getElementById('fgiAdjHead').innerHTML = '<tr><th style="min-width:130px;">CATEGORY</th>' +
+    sizes.map(function(s) { return '<th class="fgi-size-th"><div class="fgi-size-num">' + escapeHtml(s.size) + '</div><div class="fgi-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('') + '</tr>';
+
+  var curTds = sizes.map(function(s) {
+    var v = (r.sizeBalance && r.sizeBalance[s.size]) || 0;
+    return '<td style="text-align:center; font-weight:700;">' + v.toLocaleString() + '</td>';
+  }).join('');
+
+  var tgtTds = sizes.map(function(s) {
+    var v = (r.sizeBalance && r.sizeBalance[s.size]) || 0;
+    return '<td style="text-align:center;"><input type="text" inputmode="numeric" class="fgi-input fgi-adj-inp" data-size="' + escapeHtml(s.size) + '" value="' + v + '" oninput="recalcFgiAdjRow(this,\'' + escapeHtml(s.size) + '\')"></td>';
+  }).join('');
+
+  var diffTds = sizes.map(function(s) {
+    return '<td style="text-align:center; font-weight:800;" id="fgiAdjDiff_' + escapeHtml(s.size) + '">0</td>';
+  }).join('');
+
+  document.getElementById('fgiAdjBody').innerHTML =
+    '<tr><td style="font-weight:700; color:#94a3b8;">CURRENT STOCK</td>' + curTds + '</tr>' +
+    '<tr><td style="font-weight:700; color:#60a5fa;">NEW STOCK</td>' + tgtTds + '</tr>' +
+    '<tr><td style="font-weight:700; color:#fbbf24;">ADJUST DIFF (+/-)</td>' + diffTds + '</tr>';
+
+  document.getElementById('fgiAdjustModal').classList.add('active');
+}
+
+function closeFgiAdjustModal() {
+  document.getElementById('fgiAdjustModal').classList.remove('active');
+  fgInventoryState._adjustRow = null;
+}
+
+function recalcFgiAdjRow(inp, sz) {
+  var clean = String(inp.value || '').replace(/[^\d]/g, '');
+  if (inp.value !== clean) inp.value = clean;
+  var r = fgInventoryState._adjustRow;
+  if (!r) return;
+  var cur = Number((r.sizeBalance && r.sizeBalance[sz]) || 0);
+  var tgt = parseInt(clean, 10) || 0;
+  var diff = tgt - cur;
+  var el = document.getElementById('fgiAdjDiff_' + sz);
+  if (el) {
+    el.textContent = (diff > 0 ? '+' : '') + diff;
+    el.style.color = diff > 0 ? '#34d399' : (diff < 0 ? '#ef4444' : '#94a3b8');
+  }
+}
+
+function submitFgiAdjustment() {
+  var token = requireSession();
+  var r = fgInventoryState._adjustRow;
+  if (!token || !r) return;
+  var targetSizes = {};
+  document.querySelectorAll('.fgi-adj-inp').forEach(function(inp) {
+    targetSizes[inp.getAttribute('data-size')] = parseInt(inp.value, 10) || 0;
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status) {
+        if (typeof showToast === 'function') showToast(res.message || 'Stock adjusted!');
+        closeFgiAdjustModal();
+        loadFgInventoryReport(1);
+      } else {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Adjust error');
+      }
+    })
+    .adjustFgInventoryStock(token, {
+      customerName: r.customerName,
+      modelCode: r.modelCode,
+      pantoneCode: r.pantoneCode,
+      separator: r.separator,
+      txDate: (document.getElementById('fgiAdjDate') || {}).value || new Date().toISOString().slice(0, 10),
+      note: (document.getElementById('fgiAdjNote') || {}).value || 'Stock Adjustment',
+      currentSizes: r.sizeBalance || {},
+      targetSizes: targetSizes
+    });
 }
 
 function renderFgInventoryLogs() {
   var head = document.getElementById('fgiLogHead');
   var body = document.getElementById('fgiLogBody');
+  var pager = document.getElementById('fgiLogsPager');
   if (!head || !body) return;
   var sizes = fgInventoryState.standardSizes || [];
   head.innerHTML = '<th>NO.</th><th>TYPE</th><th>TX ID</th><th>DATE</th><th>CUSTOMER</th><th>MODEL</th><th>PANTONE</th><th>SEP</th><th>SHIFT / DEST</th><th style="text-align:right;">TOTAL</th>' +
@@ -245,46 +525,186 @@ function renderFgInventoryLogs() {
     '<th>NOTE</th><th>USER</th>';
 
   var logs = fgInventoryState.logs || [];
+  var pg = fgInventoryState.logsPagination || { page: 1, pageSize: 15, totalCount: 0, totalPages: 1 };
+  var offset = (pg.page - 1) * pg.pageSize;
+
   if (!logs.length) {
     body.innerHTML = '<tr><td colspan="' + (12 + sizes.length) + '" style="text-align:center; padding:36px; color:#94a3b8;">No transactions found.</td></tr>';
-    return;
+  } else {
+    body.innerHTML = logs.map(function(l, idx) {
+      var badge = l.txType === 'IN' ? '<span class="fgi-badge-in">IN</span>' : '<span class="fgi-badge-out">OUT</span>';
+      var tds = sizes.map(function(s) {
+        var v = (l.sizes && l.sizes[s.size]) || 0;
+        return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
+      }).join('');
+      return '<tr>' +
+        '<td style="text-align:center;">' + (offset + idx + 1) + '</td>' +
+        '<td>' + badge + '</td>' +
+        '<td style="font-weight:700;">' + escapeHtml(l.txId) + '</td>' +
+        '<td>' + escapeHtml(l.txDate) + '</td>' +
+        '<td>' + escapeHtml(l.customerName) + '</td>' +
+        '<td style="font-weight:700;">' + escapeHtml(l.modelCode) + '</td>' +
+        '<td>' + escapeHtml(l.pantoneCode) + '</td>' +
+        '<td>' + escapeHtml(l.separator) + '</td>' +
+        '<td>' + escapeHtml(l.txType === 'IN' ? (l.shift || 'Packing') : (l.destination || '-')) + '</td>' +
+        '<td style="text-align:right; font-weight:800;">' + Number(l.total || 0).toLocaleString() + '</td>' +
+        tds +
+        '<td>' + escapeHtml(l.note || '-') + '</td>' +
+        '<td>' + escapeHtml(l.createdBy || '-') + '</td>' +
+      '</tr>';
+    }).join('');
   }
 
-  body.innerHTML = logs.map(function(l, idx) {
-    var badge = l.txType === 'IN' ? '<span class="fgi-badge-in">IN</span>' : '<span class="fgi-badge-out">OUT</span>';
-    var tds = sizes.map(function(s) {
-      var v = (l.sizes && l.sizes[s.size]) || 0;
-      return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
-    }).join('');
-    return '<tr>' +
-      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-      '<td>' + badge + '</td>' +
-      '<td style="font-weight:700;">' + escapeHtml(l.txId) + '</td>' +
-      '<td>' + escapeHtml(l.txDate) + '</td>' +
-      '<td>' + escapeHtml(l.customerName) + '</td>' +
-      '<td style="font-weight:700;">' + escapeHtml(l.modelCode) + '</td>' +
-      '<td>' + escapeHtml(l.pantoneCode) + '</td>' +
-      '<td>' + escapeHtml(l.separator) + '</td>' +
-      '<td>' + escapeHtml(l.txType === 'IN' ? (l.shift || 'Packing') : (l.destination || '-')) + '</td>' +
-      '<td style="text-align:right; font-weight:800;">' + Number(l.total || 0).toLocaleString() + '</td>' +
-      tds +
-      '<td>' + escapeHtml(l.note || '-') + '</td>' +
-      '<td>' + escapeHtml(l.createdBy || '-') + '</td>' +
-    '</tr>';
-  }).join('');
+  if (pager) {
+    pager.innerHTML =
+      '<div style="color:#94a3b8;">Page <b>' + pg.page + ' / ' + pg.totalPages + '</b> (Total: <b>' + pg.totalCount + '</b>)</div>' +
+      '<div style="display:flex; align-items:center; gap:8px;">' +
+        '<select class="fgi-select" style="width:auto; height:30px;" onchange="changeFgiLogsPageSize(this.value)">' +
+          [15, 30, 50].map(function(sz) { return '<option value="' + sz + '"' + (pg.pageSize === sz ? ' selected' : '') + '>' + sz + ' / page</option>'; }).join('') +
+        '</select>' +
+        '<button type="button" class="fgi-btn fgi-btn-outline" style="height:30px; padding:0 10px;" ' + (pg.page <= 1 ? 'disabled' : '') + ' onclick="loadFgInventoryReport(' + (pg.page - 1) + ')"><i class="fa-solid fa-chevron-left"></i> Prev</button>' +
+        '<button type="button" class="fgi-btn fgi-btn-outline" style="height:30px; padding:0 10px;" ' + (pg.page >= pg.totalPages ? 'disabled' : '') + ' onclick="loadFgInventoryReport(' + (pg.page + 1) + ')">Next <i class="fa-solid fa-chevron-right"></i></button>' +
+      '</div>';
+  }
+}
+
+function renderFgInventoryCharts() {
+  if (typeof Chart === 'undefined') return;
+  var totalIn = 0, totalOut = 0;
+  (fgInventoryState.summaryRows || []).forEach(function(r) { totalIn += r.totalIn; totalOut += r.totalOut; });
+
+  var c1 = document.getElementById('fgiChartIoDonut');
+  if (c1) {
+    if (fgInventoryState.charts.ioDonut) fgInventoryState.charts.ioDonut.destroy();
+    fgInventoryState.charts.ioDonut = new Chart(c1, {
+      type: 'doughnut',
+      data: {
+        labels: ['Inbound (IN)', 'Outbound (OUT)'],
+        datasets: [{ data: [totalIn, totalOut], backgroundColor: ['#10b981', '#6366f1'], borderWidth: 2, borderColor: document.body.classList.contains('theme-dark') ? '#111116' : '#ffffff' }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+
+  var c2 = document.getElementById('fgiChartTopModels');
+  if (c2) {
+    if (fgInventoryState.charts.topModels) fgInventoryState.charts.topModels.destroy();
+    var mMap = {};
+    ((fgInventoryState.chartData && fgInventoryState.chartData.modelBalances) || []).forEach(function(item) {
+      mMap[item.modelCode] = (mMap[item.modelCode] || 0) + Number(item.balance || 0);
+    });
+    var top = Object.keys(mMap).map(function(k) { return { m: k, v: mMap[k] }; }).sort(function(a, b) { return b.v - a.v; }).slice(0, 10);
+    fgInventoryState.charts.topModels = new Chart(c2, {
+      type: 'bar',
+      data: { labels: top.map(function(x) { return x.m; }), datasets: [{ label: 'Stock Balance', data: top.map(function(x) { return x.v; }), backgroundColor: '#f59e0b', borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+  }
+
+  var c3 = document.getElementById('fgiChartDailyFlow');
+  if (c3) {
+    if (fgInventoryState.charts.dailyFlow) fgInventoryState.charts.dailyFlow.destroy();
+    var daily = (fgInventoryState.chartData && fgInventoryState.chartData.dailyFlow) || {};
+    var days = Object.keys(daily).sort();
+    fgInventoryState.charts.dailyFlow = new Chart(c3, {
+      type: 'bar',
+      data: {
+        labels: days,
+        datasets: [
+          { label: 'Inbound (IN)', data: days.map(function(d) { return daily[d].inQty || 0; }), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4 },
+          { label: 'Outbound (OUT)', data: days.map(function(d) { return daily[d].outQty || 0; }), backgroundColor: 'rgba(99, 102, 241, 0.85)', borderRadius: 4 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+    });
+  }
+}
+
+function getFgiLogoBase64_(cb) {
+  if (fgInventoryState._logoB64) { cb(fgInventoryState._logoB64); return; }
+  fetch(window.location.origin + '/image/logo.jpeg')
+    .then(function(r) { return r.ok ? r.blob() : null; })
+    .then(function(blob) {
+      if (!blob) { cb(''); return; }
+      var fr = new FileReader();
+      fr.onload = function() { fgInventoryState._logoB64 = String(fr.result || ''); cb(fgInventoryState._logoB64); };
+      fr.readAsDataURL(blob);
+    }).catch(function() { cb(''); });
 }
 
 function exportFgInventoryExcel() {
-  if (typeof XLSX === 'undefined') return;
+  var rows = fgInventoryState.summaryRows || [];
   var sizes = fgInventoryState.standardSizes || [];
-  var header = ['Customer', 'Model', 'Pantone', 'Separator', 'Inbound (IN)', 'Outbound (OUT)', 'Stock Balance'].concat(sizes.map(function(s) { return s.size; }));
-  var rows = [header];
-  (fgInventoryState.summaryRows || []).forEach(function(r) {
-    rows.push([r.customerName, r.modelCode, r.pantoneCode, r.separator, r.totalIn, r.totalOut, r.balance].concat(sizes.map(function(s) { return (r.sizeBalance && r.sizeBalance[s.size]) || 0; })));
+  if (!rows.length) {
+    if (typeof showToast === 'function') showToast('No inventory data to export.');
+    return;
+  }
+  if (typeof ExcelJS === 'undefined') {
+    if (typeof XLSX === 'undefined') return;
+    var header = ['Customer', 'Model', 'Pantone', 'Separator', 'Inbound (IN)', 'Outbound (OUT)', 'Stock Balance'].concat(sizes.map(function(s) { return s.size; }));
+    var aoa = [header];
+    rows.forEach(function(r) {
+      aoa.push([r.customerName, r.modelCode, r.pantoneCode, r.separator, r.totalIn, r.totalOut, r.balance].concat(sizes.map(function(s) { return (r.sizeBalance && r.sizeBalance[s.size]) || 0; })));
+    });
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'FG_Inventory');
+    XLSX.writeFile(wb, 'FG_Inventory_Report_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    return;
+  }
+
+  getFgiLogoBase64_(function(logoB64) {
+    var wb = new ExcelJS.Workbook();
+    var ws = wb.addWorksheet('FG Inventory', { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+    var totalCols = 8 + sizes.length;
+
+    ws.mergeCells(1, 1, 1, totalCols - 4);
+    var r1 = ws.getCell(1, 1); r1.value = 'YUSUNG ADVANCED TECH CO., LTD.';
+    r1.font = { name: 'Arial', size: 15, bold: true, color: { argb: 'FF1E3A8A' } };
+    ws.mergeCells(2, 1, 2, totalCols - 4);
+    var r2 = ws.getCell(2, 1); r2.value = 'FINISHED GOODS INVENTORY BALANCE REPORT';
+    r2.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FF0F172A' } };
+    ws.mergeCells(3, 1, 3, totalCols - 4);
+    var r3 = ws.getCell(3, 1); r3.value = 'Model Tab: ' + (fgInventoryState.activeModel || 'ALL') + '  |  Exported: ' + new Date().toISOString().slice(0, 10);
+    r3.font = { name: 'Arial', size: 9.5, italic: true, color: { argb: 'FF475569' } };
+    ws.getRow(1).height = 24; ws.getRow(2).height = 20; ws.getRow(3).height = 18;
+
+    if (logoB64 && logoB64.indexOf('base64,') !== -1) {
+      try {
+        var imgId = wb.addImage({ base64: logoB64.split('base64,')[1], extension: 'jpeg' });
+        ws.addImage(imgId, { tl: { col: totalCols - 4, row: 0 }, ext: { width: 150, height: 48 } });
+      } catch (_) {}
+    }
+
+    var hdrRow = ws.getRow(5);
+    hdrRow.values = ['NO.', 'CUSTOMER', 'MODEL', 'PANTONE', 'SEPARATOR', 'INBOUND (IN)', 'OUTBOUND (OUT)', 'BALANCE'].concat(sizes.map(function(s) { return s.size; }));
+    hdrRow.height = 22;
+    hdrRow.eachCell(function(cell) {
+      cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+    });
+
+    var rowIdx = 6;
+    rows.forEach(function(r, idx) {
+      var vals = [idx + 1, r.customerName, r.modelCode, r.pantoneCode, r.separator, r.totalIn, r.totalOut, r.balance].concat(sizes.map(function(s) { return (r.sizeBalance && r.sizeBalance[s.size]) || 0; }));
+      var row = ws.getRow(rowIdx++);
+      row.values = vals; row.height = 18;
+      row.eachCell(function(cell, colNum) {
+        cell.font = { name: 'Arial', size: 9, bold: colNum === 8 };
+        cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+        if (colNum >= 6) { cell.alignment = { horizontal: 'right', vertical: 'middle' }; if (typeof cell.value === 'number') cell.numFmt = '#,##0'; }
+      });
+    });
+
+    for (var c = 1; c <= totalCols; c++) ws.getColumn(c).width = c === 1 ? 6 : (c <= 5 ? 14 : (c <= 8 ? 12 : 6.5));
+    wb.xlsx.writeBuffer().then(function(buf) {
+      var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'FG_Inventory_Report_' + (fgInventoryState.activeModel || 'ALL') + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+      a.click();
+    });
   });
-  var ws = XLSX.utils.aoa_to_sheet(rows);
-  var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'FG_Inventory');
-  XLSX.writeFile(wb, 'FG_Inventory_Report_' + new Date().toISOString().slice(0, 10) + '.xlsx');
 }
 </script>

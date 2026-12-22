@@ -8721,14 +8721,27 @@
     body.theme-dark #mainContent .fgo-modal-foot {
       background: #16161d !important;
     }
-    body.theme-dark #mainContent .fgo-searchable-dropdown {
+    body.theme-dark #mainContent .fgo-searchable-dropdown,
+    body.theme-dark #mainContent .fgi-searchable-dropdown {
       background: #18181f !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
       color: #f8fafc !important;
     }
-    body.theme-dark #mainContent .fgo-searchable-item:hover {
+    body.theme-dark #mainContent .fgo-searchable-item:hover,
+    body.theme-dark #mainContent .fgi-searchable-item:hover {
       background: #252530 !important;
+    }
+    body.theme-dark #mainContent .fgi-tabs-card,
+    body.theme-dark #mainContent .fgi-chart-card,
+    body.theme-dark #mainContent .fgi-modal-box {
+      background: #111116 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #f8fafc !important;
+    }
+    body.theme-dark #mainContent .fgi-modal-head,
+    body.theme-dark #mainContent .fgi-modal-foot {
+      background: #16161d !important;
     }
 
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-header,
@@ -8782,14 +8795,23 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-plan-head {
       background: #f8fafc !important;
     }
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-searchable-dropdown {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-searchable-dropdown,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-searchable-dropdown {
       background: #ffffff !important;
       border: 1px solid #cbd5e1 !important;
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1) !important;
       color: #0f172a !important;
     }
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-searchable-item:hover {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-searchable-item:hover,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-searchable-item:hover {
       background: #f1f5f9 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-tabs-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-chart-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-modal-box {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #0f172a !important;
     }
   </style>
 </head>
@@ -9110,14 +9132,10 @@
             <i class="fa-solid fa-dolly"></i>
             <span data-i18n="nav_fg_outbound">Warehouse Outbound</span>
           </a>
-          <a href="/fg-inventory-report" data-page="fg-inventory-report" onclick="openFgInventoryReport(event)">
-            <i class="fa-solid fa-warehouse"></i>
-            <span data-i18n="nav_fg_inventory_report">Inventory Report</span>
-          </a>
         </div>
       </div>
 
-      <a href="#" data-page="inventory">
+      <a href="/fg-inventory-report" data-page="fg-inventory-report" onclick="openFgInventoryReport(event)">
         <i class="fa-solid fa-boxes-stacked"></i>
         <span data-i18n="nav_inventory">Inventory</span>
       </a>
@@ -12032,7 +12050,6 @@
     if (!canAccessMenu('fg-inventory-report')) { showAccessDeniedModal('fg-inventory-report'); return; }
     erpSetModuleUrl('/fg-inventory-report');
     document.body.classList.remove('sidebar-open');
-    var g = document.getElementById('packingNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="fg-inventory-report"]'); if (target) target.classList.add('active');
     loadModuleAndExecute('fginventoryreport', function() {

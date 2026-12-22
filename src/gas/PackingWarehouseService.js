@@ -802,6 +802,9 @@ function getFgInventoryReport(sessionToken, filters) {
     const customer = String(filters.customer || '').trim().toUpperCase();
     const txTypeFilter = String(filters.txType || 'ALL').trim().toUpperCase();
     const search = String(filters.search || '').trim().toLowerCase();
+    const requestedActiveModel = filters.activeModel !== undefined ? String(filters.activeModel || '').trim() : '';
+    const logPage = Math.max(1, Number(filters.logPage) || 1);
+    const logPageSize = Math.min(100, Math.max(1, Number(filters.logPageSize) || 15));
 
     const standardSizes = IP_STANDARD_SIZES.map(function(sz) {
       return { size: sz, mm: getIpSizeMm(sz) };
@@ -820,11 +823,9 @@ function getFgInventoryReport(sessionToken, filters) {
       }
     }
 
-    const groupMap = {};
-    const logs = [];
-    let totalIn = 0;
-    let totalOut = 0;
-    const modelSet = new Set();
+    const baseGroupMap = {};
+    const baseLogs = [];
+    const modelGroupCounts = {};
 
     allTx.forEach(function(r) {
       const d = String(r.tx_date || '');
@@ -844,13 +845,12 @@ function getFgInventoryReport(sessionToken, filters) {
       const mCode = String(r.model_code || '').trim() || '-';
       const pCode = String(r.pantone_code || '').trim() || '-';
       const sep = String(r.separator || '').trim() || '-';
-      if (mCode !== '-') modelSet.add(mCode);
 
       const gKey = [cName.toUpperCase(), mCode.toUpperCase(), pCode.toUpperCase(), sep.toUpperCase()].join('|||');
-      if (!groupMap[gKey]) {
+      if (!baseGroupMap[gKey]) {
         const sIn = {}; const sOut = {}; const sBal = {};
         IP_STANDARD_SIZES.forEach(function(sz) { sIn[sz] = 0; sOut[sz] = 0; sBal[sz] = 0; });
-        groupMap[gKey] = {
+        baseGroupMap[gKey] = {
           customerName: cName,
           modelCode: mCode,
           pantoneCode: pCode,
@@ -862,16 +862,15 @@ function getFgInventoryReport(sessionToken, filters) {
           sizeOut: sOut,
           sizeBalance: sBal
         };
+        if (mCode !== '-') modelGroupCounts[mCode] = (modelGroupCounts[mCode] || 0) + 1;
       }
-      const g = groupMap[gKey];
+      const g = baseGroupMap[gKey];
       if (tType === 'IN') {
-        totalIn += extracted.total;
         g.totalIn += extracted.total;
         IP_STANDARD_SIZES.forEach(function(sz) {
           g.sizeIn[sz] += Number(extracted.sizes[sz] || 0);
         });
       } else if (tType === 'OUT') {
-        totalOut += extracted.total;
         g.totalOut += extracted.total;
         IP_STANDARD_SIZES.forEach(function(sz) {
           g.sizeOut[sz] += Number(extracted.sizes[sz] || 0);
@@ -879,7 +878,7 @@ function getFgInventoryReport(sessionToken, filters) {
       }
 
       if (txTypeFilter === 'ALL' || txTypeFilter === tType) {
-        logs.push({
+        baseLogs.push({
           txId: r.tx_id,
           txType: tType,
           sourceRef: r.source_ref || '',
@@ -899,17 +898,59 @@ function getFgInventoryReport(sessionToken, filters) {
       }
     });
 
-    const summaryRows = Object.keys(groupMap).map(function(k) {
-      const g = groupMap[k];
+    const sortedModels = Object.keys(modelGroupCounts).sort();
+    const modelTabs = sortedModels.map(function(m) {
+      return { modelCode: m, count: modelGroupCounts[m] || 0 };
+    });
+
+    let activeModel = requestedActiveModel;
+    if (!activeModel) {
+      activeModel = sortedModels.length > 0 ? sortedModels[0] : 'ALL';
+    } else if (activeModel !== 'ALL' && sortedModels.indexOf(activeModel) === -1) {
+      activeModel = sortedModels.length > 0 ? sortedModels[0] : 'ALL';
+    }
+
+    let totalIn = 0;
+    let totalOut = 0;
+    const summaryRows = [];
+    const chartAllGroups = [];
+    Object.keys(baseGroupMap).forEach(function(k) {
+      const g = baseGroupMap[k];
       g.balance = g.totalIn - g.totalOut;
       IP_STANDARD_SIZES.forEach(function(sz) {
         g.sizeBalance[sz] = (g.sizeIn[sz] || 0) - (g.sizeOut[sz] || 0);
       });
-      return g;
-    }).sort(function(a, b) {
+      chartAllGroups.push({ modelCode: g.modelCode, balance: g.balance });
+      if (activeModel === 'ALL' || g.modelCode === activeModel) {
+        totalIn += g.totalIn;
+        totalOut += g.totalOut;
+        summaryRows.push(g);
+      }
+    });
+
+    summaryRows.sort(function(a, b) {
       return (a.modelCode || '').localeCompare(b.modelCode || '') ||
              (a.pantoneCode || '').localeCompare(b.pantoneCode || '') ||
              (a.customerName || '').localeCompare(b.customerName || '');
+    });
+
+    const filteredLogs = (activeModel === 'ALL')
+      ? baseLogs
+      : baseLogs.filter(function(l) { return l.modelCode === activeModel; });
+
+    const logTotalCount = filteredLogs.length;
+    const logTotalPages = Math.max(1, Math.ceil(logTotalCount / logPageSize));
+    const safeLogPage = Math.min(logPage, logTotalPages);
+    const logOffset = (safeLogPage - 1) * logPageSize;
+    const pagedLogs = filters.exportAll ? filteredLogs : filteredLogs.slice(logOffset, logOffset + logPageSize);
+
+    // Daily flow summary for Chart 3
+    const dailyMap = {};
+    filteredLogs.forEach(function(l) {
+      const d = l.txDate || 'Unknown';
+      if (!dailyMap[d]) dailyMap[d] = { inQty: 0, outQty: 0 };
+      if (l.txType === 'IN') dailyMap[d].inQty += Number(l.total || 0);
+      else if (l.txType === 'OUT') dailyMap[d].outQty += Number(l.total || 0);
     });
 
     return {
@@ -917,19 +958,137 @@ function getFgInventoryReport(sessionToken, filters) {
       warning: tableWarning,
       data: {
         standardSizes: standardSizes,
+        activeModel: activeModel,
+        modelTabs: modelTabs,
+        totalAllCount: Object.keys(baseGroupMap).length,
         summaryRows: summaryRows,
-        logs: logs,
+        logs: pagedLogs,
+        logsPagination: {
+          page: safeLogPage,
+          pageSize: logPageSize,
+          totalCount: logTotalCount,
+          totalPages: logTotalPages
+        },
+        chartData: {
+          modelBalances: chartAllGroups,
+          dailyFlow: dailyMap
+        },
         mappings: pkLoadMappingDropdowns_(sessionToken),
         kpis: {
           totalIn: totalIn,
           totalOut: totalOut,
           totalBalance: totalIn - totalOut,
-          activeModels: modelSet.size
+          activeModels: sortedModels.length
         }
       }
     };
   } catch (err) {
     Logger.log('getFgInventoryReport error: ' + err.message);
     return { status: false, message: 'Lỗi tải báo cáo tồn kho: ' + err.message };
+  }
+}
+
+function adjustFgInventoryStock(sessionToken, payload) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Phiên làm việc đã hết hạn.' };
+  }
+  try {
+    payload = payload || {};
+    const userName = (session.user && (session.user.fullName || session.user.username)) || 'System';
+    const customerName = String(payload.customerName || '').trim();
+    const modelCode = String(payload.modelCode || '').trim();
+    const pantoneCode = String(payload.pantoneCode || '').trim();
+    const separator = String(payload.separator || '').trim();
+    const txDate = String(payload.txDate || new Date().toISOString().slice(0, 10)).trim();
+    const note = String(payload.note || 'Inventory Stock Adjustment').trim();
+    const currentSizes = payload.currentSizes || {};
+    const targetSizes = payload.targetSizes || {};
+
+    if (!modelCode) {
+      return { status: false, message: 'Thiếu Model Code để điều chỉnh tồn kho.' };
+    }
+
+    const inSizes = {}; let inTotal = 0;
+    const outSizes = {}; let outTotal = 0;
+
+    IP_STANDARD_SIZES.forEach(function(sz) {
+      const cur = Number(currentSizes[sz] || 0);
+      const tgt = Math.max(0, Number(targetSizes[sz] !== undefined ? targetSizes[sz] : cur) || 0);
+      const diff = tgt - cur;
+      if (diff > 0) {
+        inSizes[sz] = diff;
+        inTotal += diff;
+      } else if (diff < 0) {
+        outSizes[sz] = Math.abs(diff);
+        outTotal += Math.abs(diff);
+      }
+    });
+
+    if (inTotal === 0 && outTotal === 0) {
+      return { status: false, message: 'Không có thay đổi số lượng nào để điều chỉnh.' };
+    }
+
+    const toInsert = [];
+    const nowIso = new Date().toISOString();
+    const stamp = txDate.replace(/-/g, '') + '-' + Date.now().toString().slice(-6);
+
+    if (inTotal > 0) {
+      const inFields = pkBuildSizeDbFields_(inSizes);
+      toInsert.push(Object.assign({
+        tx_id: 'ADJ-IN-' + stamp,
+        tx_type: 'IN',
+        source_ref: 'ADJUST',
+        planning_code: '',
+        order_type: 'Adjust',
+        customer_name: customerName === '-' ? '' : customerName,
+        model_code: modelCode,
+        pantone_code: pantoneCode === '-' ? '' : pantoneCode,
+        separator: separator === '-' ? '' : separator,
+        fixed_etd: '',
+        tx_date: txDate,
+        shift: 'Adjust (+)',
+        warehouse: 'FG-WH',
+        destination: 'Inventory Adjust (+)',
+        total: inFields.total,
+        note: note,
+        created_by: userName,
+        updated_at: nowIso
+      }, inFields.fields));
+    }
+
+    if (outTotal > 0) {
+      const outFields = pkBuildSizeDbFields_(outSizes);
+      toInsert.push(Object.assign({
+        tx_id: 'ADJ-OUT-' + stamp,
+        tx_type: 'OUT',
+        source_ref: 'ADJUST',
+        planning_code: '',
+        order_type: 'Adjust',
+        customer_name: customerName === '-' ? '' : customerName,
+        model_code: modelCode,
+        pantone_code: pantoneCode === '-' ? '' : pantoneCode,
+        separator: separator === '-' ? '' : separator,
+        fixed_etd: '',
+        tx_date: txDate,
+        shift: 'Adjust (-)',
+        warehouse: 'FG-WH',
+        destination: 'Inventory Adjust (-)',
+        total: outFields.total,
+        note: note,
+        created_by: userName,
+        updated_at: nowIso
+      }, outFields.fields));
+    }
+
+    supabaseFetch_('/rest/v1/fg_transactions', {
+      method: 'post',
+      payload: toInsert
+    });
+
+    return { status: true, message: 'Đã điều chỉnh tồn kho & ghi giao dịch thành công!' };
+  } catch (err) {
+    Logger.log('adjustFgInventoryStock error: ' + err.message);
+    return { status: false, message: 'Lỗi điều chỉnh tồn kho: ' + err.message };
   }
 }
