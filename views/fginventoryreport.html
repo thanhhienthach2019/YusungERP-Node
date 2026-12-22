@@ -386,22 +386,22 @@ function renderFgInventorySummary() {
   if (!head || !body || !foot) return;
 
   var sizes = fgInventoryState.standardSizes || [];
-  head.innerHTML = '<th>NO.</th><th>CUSTOMER</th><th>MODEL CODE</th><th>PANTONE</th><th>SEPARATOR</th><th style="text-align:right; color:#34d399;">INBOUND (IN)</th><th style="text-align:right; color:#a78bfa;">OUTBOUND (OUT)</th><th style="text-align:right; color:#fbbf24;">STOCK BALANCE</th>' +
+  head.innerHTML = '<th>NO.</th><th>MODEL CODE</th><th>PANTONE</th><th>SEPARATOR</th><th style="text-align:right; color:#fbbf24;">TOTAL</th>' +
     sizes.map(function(s) { return '<th class="fgi-size-th"><div class="fgi-size-num">' + escapeHtml(s.size) + '</div><div class="fgi-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('') +
     '<th style="text-align:center;">ACTIONS</th>';
 
   var rows = fgInventoryState.summaryRows || [];
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="' + (9 + sizes.length) + '" style="text-align:center; padding:36px; color:#94a3b8;">No inventory stock data found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="' + (6 + sizes.length) + '" style="text-align:center; padding:36px; color:#94a3b8;">No inventory stock data found.</td></tr>';
     foot.innerHTML = '';
     return;
   }
 
-  var totIn = 0, totOut = 0, totBal = 0;
+  var totBal = 0;
   var szTot = {}; sizes.forEach(function(s) { szTot[s.size] = 0; });
 
   body.innerHTML = rows.map(function(r, idx) {
-    totIn += r.totalIn; totOut += r.totalOut; totBal += r.balance;
+    totBal += r.balance;
     var tds = sizes.map(function(s) {
       var v = (r.sizeBalance && r.sizeBalance[s.size]) || 0;
       szTot[s.size] += v;
@@ -409,21 +409,16 @@ function renderFgInventorySummary() {
     }).join('');
     return '<tr>' +
       '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-      '<td>' + escapeHtml(r.customerName) + '</td>' +
       '<td style="font-weight:700;">' + escapeHtml(r.modelCode) + '</td>' +
       '<td>' + escapeHtml(r.pantoneCode) + '</td>' +
       '<td>' + escapeHtml(r.separator) + '</td>' +
-      '<td style="text-align:right; font-weight:700; color:#34d399;">' + r.totalIn.toLocaleString() + '</td>' +
-      '<td style="text-align:right; font-weight:700; color:#a78bfa;">' + r.totalOut.toLocaleString() + '</td>' +
       '<td style="text-align:right; font-weight:800; color:#fbbf24;">' + r.balance.toLocaleString() + '</td>' +
       tds +
       '<td style="text-align:center;"><button type="button" class="fgi-btn fgi-btn-amber" style="height:26px; padding:0 10px; font-size:11px;" onclick="openFgiAdjustModal(' + idx + ')"><i class="fa-solid fa-sliders"></i> Adjust</button></td>' +
     '</tr>';
   }).join('');
 
-  foot.innerHTML = '<th></th><th colspan="4" style="text-align:left;">TOTAL (' + rows.length + ' groups)</th>' +
-    '<th style="text-align:right; color:#34d399;">' + totIn.toLocaleString() + '</th>' +
-    '<th style="text-align:right; color:#a78bfa;">' + totOut.toLocaleString() + '</th>' +
+  foot.innerHTML = '<th></th><th colspan="3" style="text-align:left;">TOTAL (' + rows.length + ' items)</th>' +
     '<th style="text-align:right; color:#fbbf24;">' + totBal.toLocaleString() + '</th>' +
     sizes.map(function(s) { return '<th style="text-align:right;">' + (szTot[s.size] !== 0 ? szTot[s.size].toLocaleString() : '-') + '</th>'; }).join('') +
     '<th></th>';
@@ -435,7 +430,7 @@ function openFgiAdjustModal(rowIdx) {
   fgInventoryState._adjustRow = r;
   var sizes = fgInventoryState.standardSizes || [];
   document.getElementById('fgiAdjustMeta').innerHTML =
-    'Customer: <b>' + escapeHtml(r.customerName) + '</b> &nbsp;|&nbsp; Model: <b>' + escapeHtml(r.modelCode) + '</b> &nbsp;|&nbsp; Pantone: <b>' + escapeHtml(r.pantoneCode) + '</b> &nbsp;|&nbsp; Separator: <b>' + escapeHtml(r.separator) + '</b>';
+    'Model: <b>' + escapeHtml(r.modelCode) + '</b> &nbsp;|&nbsp; Pantone: <b>' + escapeHtml(r.pantoneCode) + '</b> &nbsp;|&nbsp; Separator: <b>' + escapeHtml(r.separator) + '</b>';
   document.getElementById('fgiAdjNote').value = '';
 
   document.getElementById('fgiAdjHead').innerHTML = '<tr><th style="min-width:130px;">CATEGORY</th>' +
@@ -503,7 +498,7 @@ function submitFgiAdjustment() {
       }
     })
     .adjustFgInventoryStock(token, {
-      customerName: r.customerName,
+      customerName: '',
       modelCode: r.modelCode,
       pantoneCode: r.pantoneCode,
       separator: r.separator,
@@ -641,10 +636,10 @@ function exportFgInventoryExcel() {
   }
   if (typeof ExcelJS === 'undefined') {
     if (typeof XLSX === 'undefined') return;
-    var header = ['Customer', 'Model', 'Pantone', 'Separator', 'Inbound (IN)', 'Outbound (OUT)', 'Stock Balance'].concat(sizes.map(function(s) { return s.size; }));
+    var header = ['Model', 'Pantone', 'Separator', 'Total'].concat(sizes.map(function(s) { return s.size; }));
     var aoa = [header];
     rows.forEach(function(r) {
-      aoa.push([r.customerName, r.modelCode, r.pantoneCode, r.separator, r.totalIn, r.totalOut, r.balance].concat(sizes.map(function(s) { return (r.sizeBalance && r.sizeBalance[s.size]) || 0; })));
+      aoa.push([r.modelCode, r.pantoneCode, r.separator, r.balance].concat(sizes.map(function(s) { return (r.sizeBalance && r.sizeBalance[s.size]) || 0; })));
     });
     var ws = XLSX.utils.aoa_to_sheet(aoa);
     var wb = XLSX.utils.book_new();
@@ -656,7 +651,7 @@ function exportFgInventoryExcel() {
   getFgiLogoBase64_(function(logoB64) {
     var wb = new ExcelJS.Workbook();
     var ws = wb.addWorksheet('FG Inventory', { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-    var totalCols = 8 + sizes.length;
+    var totalCols = 5 + sizes.length;
 
     ws.mergeCells(1, 1, 1, totalCols - 4);
     var r1 = ws.getCell(1, 1); r1.value = 'YUSUNG ADVANCED TECH CO., LTD.';
@@ -677,7 +672,7 @@ function exportFgInventoryExcel() {
     }
 
     var hdrRow = ws.getRow(5);
-    hdrRow.values = ['NO.', 'CUSTOMER', 'MODEL', 'PANTONE', 'SEPARATOR', 'INBOUND (IN)', 'OUTBOUND (OUT)', 'BALANCE'].concat(sizes.map(function(s) { return s.size; }));
+    hdrRow.values = ['NO.', 'MODEL', 'PANTONE', 'SEPARATOR', 'TOTAL'].concat(sizes.map(function(s) { return s.size; }));
     hdrRow.height = 22;
     hdrRow.eachCell(function(cell) {
       cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
@@ -688,17 +683,17 @@ function exportFgInventoryExcel() {
 
     var rowIdx = 6;
     rows.forEach(function(r, idx) {
-      var vals = [idx + 1, r.customerName, r.modelCode, r.pantoneCode, r.separator, r.totalIn, r.totalOut, r.balance].concat(sizes.map(function(s) { return (r.sizeBalance && r.sizeBalance[s.size]) || 0; }));
+      var vals = [idx + 1, r.modelCode, r.pantoneCode, r.separator, r.balance].concat(sizes.map(function(s) { return (r.sizeBalance && r.sizeBalance[s.size]) || 0; }));
       var row = ws.getRow(rowIdx++);
       row.values = vals; row.height = 18;
       row.eachCell(function(cell, colNum) {
-        cell.font = { name: 'Arial', size: 9, bold: colNum === 8 };
+        cell.font = { name: 'Arial', size: 9, bold: colNum === 5 };
         cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
-        if (colNum >= 6) { cell.alignment = { horizontal: 'right', vertical: 'middle' }; if (typeof cell.value === 'number') cell.numFmt = '#,##0'; }
+        if (colNum >= 5) { cell.alignment = { horizontal: 'right', vertical: 'middle' }; if (typeof cell.value === 'number') cell.numFmt = '#,##0'; }
       });
     });
 
-    for (var c = 1; c <= totalCols; c++) ws.getColumn(c).width = c === 1 ? 6 : (c <= 5 ? 14 : (c <= 8 ? 12 : 6.5));
+    for (var c = 1; c <= totalCols; c++) ws.getColumn(c).width = c === 1 ? 6 : (c <= 4 ? 14 : (c === 5 ? 11 : 6.5));
     wb.xlsx.writeBuffer().then(function(buf) {
       var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob);

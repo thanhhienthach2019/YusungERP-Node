@@ -846,12 +846,11 @@ function getFgInventoryReport(sessionToken, filters) {
       const pCode = String(r.pantone_code || '').trim() || '-';
       const sep = String(r.separator || '').trim() || '-';
 
-      const gKey = [cName.toUpperCase(), mCode.toUpperCase(), pCode.toUpperCase(), sep.toUpperCase()].join('|||');
+      const gKey = [mCode.toUpperCase(), pCode.toUpperCase(), sep.toUpperCase()].join('|||');
       if (!baseGroupMap[gKey]) {
         const sIn = {}; const sOut = {}; const sBal = {};
         IP_STANDARD_SIZES.forEach(function(sz) { sIn[sz] = 0; sOut[sz] = 0; sBal[sz] = 0; });
         baseGroupMap[gKey] = {
-          customerName: cName,
           modelCode: mCode,
           pantoneCode: pCode,
           separator: sep,
@@ -931,7 +930,7 @@ function getFgInventoryReport(sessionToken, filters) {
     summaryRows.sort(function(a, b) {
       return (a.modelCode || '').localeCompare(b.modelCode || '') ||
              (a.pantoneCode || '').localeCompare(b.pantoneCode || '') ||
-             (a.customerName || '').localeCompare(b.customerName || '');
+             (a.separator || '').localeCompare(b.separator || '');
     });
 
     const filteredLogs = (activeModel === 'ALL')
