@@ -611,25 +611,136 @@ function changePackingLoss(planningCode, rate) {
   }).savePackingLossRate(token, planningCode, rate);
 }
 
+function getPackingLogoUrl_() {
+  return window.location.origin + '/image/logo.jpeg';
+}
+
+function getPackingLogoBase64_(cb) {
+  if (packingProductionState._logoB64) { cb(packingProductionState._logoB64); return; }
+  fetch(getPackingLogoUrl_())
+    .then(function(r) { return r.ok ? r.blob() : null; })
+    .then(function(blob) {
+      if (!blob) { cb(''); return; }
+      var fr = new FileReader();
+      fr.onload = function() {
+        packingProductionState._logoB64 = String(fr.result || '');
+        cb(packingProductionState._logoB64);
+      };
+      fr.readAsDataURL(blob);
+    })
+    .catch(function() { cb(''); });
+}
+
 function exportPackingExcel() {
-  if (typeof XLSX === 'undefined') {
-    if (typeof showToast === 'function') showToast('XLSX library not loaded');
+  var groups = packingProductionState.groups || [];
+  var sizes = packingProductionState.standardSizes || [];
+  if (!groups.length) {
+    if (typeof showToast === 'function') showToast('No data to export');
     return;
   }
-  var sizes = packingProductionState.standardSizes || [];
-  var header = ['Customer', 'Model', 'Pantone', 'Separator', 'Fixed ETD', 'Type', 'Date', 'Shift', 'Total'].concat(sizes.map(function(s) { return s.size; }));
-  var rows = [header];
-  (packingProductionState.groups || []).forEach(function(g) {
-    rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'ORDER', '-', '-', g.orderTotal].concat(sizes.map(function(s) { return g.orderSizes[s.size] || 0; })));
-    (g.entries || []).forEach(function(e) {
-      rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'PACKED', e.productDate, e.shift, e.total].concat(sizes.map(function(s) { return (e.sizes && e.sizes[s.size]) || 0; })));
+
+  if (typeof ExcelJS === 'undefined') {
+    if (typeof XLSX === 'undefined') {
+      if (typeof showToast === 'function') showToast('Excel library not loaded');
+      return;
+    }
+    var header = ['Customer', 'Model', 'Pantone', 'Separator', 'Fixed ETD', 'Type', 'Date', 'Shift', 'Total'].concat(sizes.map(function(s) { return s.size; }));
+    var rows = [header];
+    groups.forEach(function(g) {
+      rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'ORDER', '-', '-', g.orderTotal].concat(sizes.map(function(s) { return g.orderSizes[s.size] || 0; })));
+      (g.entries || []).forEach(function(e) {
+        rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'PACKED', e.productDate, e.shift, e.total].concat(sizes.map(function(s) { return (e.sizes && e.sizes[s.size]) || 0; })));
+      });
+      rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'REMAIN', '-', '-', g.remainTotal].concat(sizes.map(function(s) { return g.remainSizes[s.size] || 0; })));
     });
-    rows.push([g.customerName, g.modelCode, g.pantoneCode, g.separator, g.fixedETD, 'REMAIN', '-', '-', g.remainTotal].concat(sizes.map(function(s) { return g.remainSizes[s.size] || 0; })));
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Packing');
+    XLSX.writeFile(wb, 'Packing_Production_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    return;
+  }
+
+  getPackingLogoBase64_(function(logoB64) {
+    var wb = new ExcelJS.Workbook();
+    var ws = wb.addWorksheet('Packing Production', { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+    var totalCols = 9 + sizes.length;
+
+    ws.mergeCells(1, 1, 1, totalCols - 4);
+    var r1 = ws.getCell(1, 1);
+    r1.value = 'YUSUNG ADVANCED TECH CO., LTD.';
+    r1.font = { name: 'Arial', size: 15, bold: true, color: { argb: 'FF1E3A8A' } };
+    r1.alignment = { vertical: 'middle', horizontal: 'left' };
+
+    ws.mergeCells(2, 1, 2, totalCols - 4);
+    var r2 = ws.getCell(2, 1);
+    r2.value = 'PACKING PRODUCTION & WAREHOUSE INBOUND REPORT';
+    r2.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FF0F172A' } };
+
+    ws.mergeCells(3, 1, 3, totalCols - 4);
+    var r3 = ws.getCell(3, 1);
+    r3.value = 'Model: ' + (packingProductionState.activeModel || 'ALL') + '  |  Export Date: ' + new Date().toISOString().slice(0, 10);
+    r3.font = { name: 'Arial', size: 10, italic: true, color: { argb: 'FF475569' } };
+    ws.getRow(1).height = 24;
+    ws.getRow(2).height = 20;
+    ws.getRow(3).height = 18;
+
+    if (logoB64 && logoB64.indexOf('base64,') !== -1) {
+      try {
+        var imgId = wb.addImage({ base64: logoB64.split('base64,')[1], extension: 'jpeg' });
+        ws.addImage(imgId, { tl: { col: totalCols - 4, row: 0 }, ext: { width: 150, height: 48 } });
+      } catch (_) {}
+    }
+
+    var hdrRowIdx = 5;
+    var hdrValues = ['Customer', 'Model', 'Pantone', 'Separator', 'Fixed ETD', 'Type', 'Date', 'Shift', 'Total'].concat(sizes.map(function(s) { return s.size; }));
+    var hdrRow = ws.getRow(hdrRowIdx);
+    hdrRow.values = hdrValues;
+    hdrRow.height = 22;
+    hdrRow.eachCell(function(cell) {
+      cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+    });
+
+    var rowIdx = hdrRowIdx + 1;
+    var pushStyledRow = function(vals, fillArgb, bold) {
+      var row = ws.getRow(rowIdx++);
+      row.values = vals;
+      row.height = 18;
+      row.eachCell(function(cell, colNum) {
+        cell.font = { name: 'Arial', size: 9, bold: Boolean(bold || colNum === 9) };
+        if (fillArgb) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+        cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+        if (colNum >= 9) {
+          cell.alignment = { horizontal: 'right', vertical: 'middle' };
+          if (typeof cell.value === 'number') cell.numFmt = '#,##0';
+        } else {
+          cell.alignment = { horizontal: colNum >= 5 && colNum <= 8 ? 'center' : 'left', vertical: 'middle' };
+        }
+      });
+    };
+
+    groups.forEach(function(g) {
+      pushStyledRow([g.customerName, g.modelCode, g.pantoneCode, g.separator || '-', g.fixedETD, 'ORDER', '-', '-', g.orderTotal].concat(sizes.map(function(s) { return g.orderSizes[s.size] || 0; })), 'FFEFF6FF', true);
+      (g.entries || []).forEach(function(e) {
+        pushStyledRow([g.customerName, g.modelCode, g.pantoneCode, g.separator || '-', g.fixedETD, 'PACKED', e.productDate, e.shift, e.total].concat(sizes.map(function(s) { return (e.sizes && e.sizes[s.size]) || 0; })), 'FFECFDF5', false);
+      });
+      pushStyledRow([g.customerName, g.modelCode, g.pantoneCode, g.separator || '-', g.fixedETD, 'REMAIN', '-', '-', g.remainTotal].concat(sizes.map(function(s) { return g.remainSizes[s.size] || 0; })), 'FFFFF7ED', true);
+    });
+
+    for (var c = 1; c <= totalCols; c++) {
+      ws.getColumn(c).width = c === 1 ? 16 : (c <= 5 ? 13 : (c <= 8 ? 10 : (c === 9 ? 10 : 6.5)));
+    }
+
+    wb.xlsx.writeBuffer().then(function(buf) {
+      var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Packing_Production_' + (packingProductionState.activeModel || 'ALL') + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+      a.click();
+    });
   });
-  var ws = XLSX.utils.aoa_to_sheet(rows);
-  var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Packing');
-  XLSX.writeFile(wb, 'Packing_Production_' + new Date().toISOString().slice(0, 10) + '.xlsx');
 }
 
 function printPackingReport() {
@@ -639,26 +750,62 @@ function printPackingReport() {
     if (typeof showToast === 'function') showToast('No data to print');
     return;
   }
-  var bodyHtml = groups.map(function(g) {
-    var rowsHtml = '<tr><td><b>ORDER</b></td><td>-</td><td>-</td><td style="text-align:right;"><b>' + g.orderTotal + '</b></td>' +
-      sizes.map(function(s) { return '<td style="text-align:right;">' + (g.orderSizes[s.size] || '-') + '</td>'; }).join('') + '</tr>';
-    (g.entries || []).forEach(function(e) {
-      rowsHtml += '<tr><td>PACKED</td><td>' + escapeHtml(e.productDate) + '</td><td>' + escapeHtml(e.shift) + '</td><td style="text-align:right;"><b>' + e.total + '</b></td>' +
-        sizes.map(function(s) { return '<td style="text-align:right;">' + ((e.sizes && e.sizes[s.size]) || '-') + '</td>'; }).join('') + '</tr>';
-    });
-    rowsHtml += '<tr><td><b>REMAIN</b></td><td>-</td><td>-</td><td style="text-align:right;"><b>' + g.remainTotal + '</b></td>' +
-      sizes.map(function(s) { return '<td style="text-align:right;">' + (g.remainSizes[s.size] || '-') + '</td>'; }).join('') + '</tr>';
-    return '<div style="margin-bottom:14px;">' +
-      '<div style="font-size:11px; margin-bottom:4px;"><b>Customer:</b> ' + escapeHtml(g.customerName) + ' | <b>Model:</b> ' + escapeHtml(g.modelCode) + ' | <b>Pantone:</b> ' + escapeHtml(g.pantoneCode) + ' | <b>ETD:</b> ' + escapeHtml(g.fixedETD) + '</div>' +
-      '<table style="width:100%; border-collapse:collapse; font-size:9px;" border="1" cellpadding="3">' +
-        '<thead><tr><th>TYPE</th><th>DATE</th><th>SHIFT</th><th>TOTAL</th>' + sizes.map(function(s) { return '<th>' + s.size + '</th>'; }).join('') + '</tr></thead>' +
-        '<tbody>' + rowsHtml + '</tbody></table></div>';
-  }).join('');
 
-  var w = window.open('', '_blank');
-  if (!w) return;
-  w.document.write('<html><head><title>Packing Report</title><style>@page{size:A4 landscape;margin:10mm;}body{font-family:Arial,sans-serif;}</style></head><body><h2>YUSUNG TECH - PACKING PRODUCTION REPORT</h2>' + bodyHtml + '</body></html>');
-  w.document.close();
-  setTimeout(function() { w.print(); }, 300);
+  getPackingLogoBase64_(function(logoB64) {
+    var logoHtml = logoB64
+      ? '<img src="' + logoB64 + '" alt="YUSUNG" style="height:46px; max-width:190px; object-fit:contain;" />'
+      : '<div style="font-weight:900; font-size:15px; color:#1e3a8a;">YUSUNG ADVANCED TECH</div>';
+
+    var userStr = '';
+    try {
+      var u = typeof getLoggedInUser === 'function' ? getLoggedInUser() : null;
+      userStr = (u && (u.fullName || u.username)) || '';
+    } catch (_) {}
+
+    var bodyHtml = groups.map(function(g) {
+      var rowsHtml = '<tr style="background:#eff6ff; font-weight:700;"><td>ORDER</td><td>-</td><td>-</td><td style="text-align:right;">' + g.orderTotal.toLocaleString() + '</td>' +
+        sizes.map(function(s) { var v = g.orderSizes[s.size] || 0; return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('') + '</tr>';
+      (g.entries || []).forEach(function(e) {
+        rowsHtml += '<tr style="background:#ecfdf5;"><td>PACKED</td><td>' + escapeHtml(e.productDate) + '</td><td>' + escapeHtml(e.shift) + '</td><td style="text-align:right; font-weight:700;">' + Number(e.total || 0).toLocaleString() + '</td>' +
+          sizes.map(function(s) { var v = (e.sizes && e.sizes[s.size]) || 0; return '<td style="text-align:right;">' + (v > 0 ? v.toLocaleString() : '-') + '</td>'; }).join('') + '</tr>';
+      });
+      rowsHtml += '<tr style="background:#fff7ed; font-weight:700;"><td>REMAIN</td><td>-</td><td>-</td><td style="text-align:right;">' + g.remainTotal.toLocaleString() + '</td>' +
+        sizes.map(function(s) { var v = g.remainSizes[s.size] || 0; return '<td style="text-align:right;">' + (v !== 0 ? v.toLocaleString() : '-') + '</td>'; }).join('') + '</tr>';
+
+      return '<div style="margin-bottom:10px; page-break-inside:avoid;">' +
+        '<div style="font-size:10px; padding:4px 6px; background:#f1f5f9; border:1px solid #cbd5e1; border-bottom:none; font-weight:700;">' +
+          'Customer: ' + escapeHtml(g.customerName) + ' &nbsp;|&nbsp; Model: ' + escapeHtml(g.modelCode) + ' &nbsp;|&nbsp; Pantone: ' + escapeHtml(g.pantoneCode || '-') + ' &nbsp;|&nbsp; Sep: ' + escapeHtml(g.separator || '-') + ' &nbsp;|&nbsp; Fixed ETD: ' + escapeHtml(g.fixedETD || '-') +
+        '</div>' +
+        '<table style="width:100%; border-collapse:collapse; font-size:8.5px;" border="1" cellpadding="2">' +
+          '<thead><tr style="background:#1e3a8a; color:#fff;"><th>TYPE</th><th>DATE</th><th>SHIFT</th><th>TOTAL</th>' + sizes.map(function(s) { return '<th>' + s.size + '</th>'; }).join('') + '</tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody></table></div>';
+    }).join('');
+
+    var html = '<html><head><title>Packing Production Report</title><style>@page{size:A4 landscape;margin:8mm;}body{font-family:Arial,sans-serif;color:#0f172a;}table,th,td{border:1px solid #cbd5e1;}</style></head><body>' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1e3a8a; padding-bottom:6px; margin-bottom:10px;">' +
+        '<div><div style="font-size:15px; font-weight:900; color:#1e3a8a;">YUSUNG ADVANCED TECH CO., LTD.</div>' +
+        '<div style="font-size:13px; font-weight:800; margin-top:2px;">PACKING PRODUCTION REPORT (WAREHOUSE INBOUND)</div>' +
+        '<div style="font-size:10px; color:#475569; margin-top:2px;">Model: ' + escapeHtml(packingProductionState.activeModel || 'ALL') + ' &nbsp;|&nbsp; Date: ' + new Date().toISOString().slice(0, 10) + (userStr ? ' &nbsp;|&nbsp; Prepared By: ' + escapeHtml(userStr) : '') + '</div></div>' +
+        '<div>' + logoHtml + '</div>' +
+      '</div>' +
+      bodyHtml +
+      '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:18px; text-align:center; font-size:10px;">' +
+        '<div><b>Prepared By</b><br><br><br>' + escapeHtml(userStr || '________________') + '</div>' +
+        '<div><b>Checked By</b><br><br><br>________________</div>' +
+        '<div><b>Approved By</b><br><br><br>________________</div>' +
+      '</div>' +
+    '</body></html>';
+
+    var frame = document.getElementById('pkPrintIframe');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = 'pkPrintIframe';
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      document.body.appendChild(frame);
+    }
+    var doc = frame.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    setTimeout(function() { frame.contentWindow.focus(); frame.contentWindow.print(); }, 350);
+  });
 }
 </script>

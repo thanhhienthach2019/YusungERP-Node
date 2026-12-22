@@ -10646,7 +10646,7 @@
     navLinks.forEach(function(link) {
       var pageKey = link.getAttribute('data-page');
       if (!pageKey) return;
-      if (pageKey === 'manufacturing' || pageKey === 'cp-mfg' || pageKey === 'compound' || pageKey === 'sales' || pageKey === 'tm-mfg') return;
+      if (pageKey === 'manufacturing' || pageKey === 'cp-mfg' || pageKey === 'compound' || pageKey === 'sales' || pageKey === 'tm-mfg' || pageKey === 'packing-warehouse' || link.classList.contains('nav-parent')) return;
 
       var permKey = pageKey;
       if (pageKey === 'users') permKey = 'user-management';
@@ -10814,7 +10814,7 @@
     if (!link) return;
 
     var pageKey = link.getAttribute('data-page');
-    if (!pageKey || pageKey === 'manufacturing' || pageKey === 'cp-mfg' || pageKey === 'tm-mfg' || pageKey === 'compound' || pageKey === 'sales') {
+    if (!pageKey || pageKey === 'manufacturing' || pageKey === 'cp-mfg' || pageKey === 'tm-mfg' || pageKey === 'compound' || pageKey === 'sales' || pageKey === 'packing-warehouse' || link.classList.contains('nav-parent')) {
       return;
     }
 
