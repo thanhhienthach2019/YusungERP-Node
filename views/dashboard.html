@@ -8770,18 +8770,22 @@
     body.theme-dark #mainContent .fgi-modal-foot {
       background: #16161d !important;
     }
-    body.theme-dark #mainContent .fgi-table thead th.fgi-sticky {
+    body.theme-dark #mainContent .fgi-table thead th.fgi-sticky,
+    body.theme-dark #mainContent .qcs-table thead th.qcs-sticky {
       background: #18181f !important;
       z-index: 25 !important;
     }
-    body.theme-dark #mainContent .fgi-table tbody td.fgi-sticky {
+    body.theme-dark #mainContent .fgi-table tbody td.fgi-sticky,
+    body.theme-dark #mainContent .qcs-table tbody td.qcs-sticky {
       background: #111116 !important;
       z-index: 12 !important;
     }
-    body.theme-dark #mainContent .fgi-table tbody tr:hover td.fgi-sticky {
+    body.theme-dark #mainContent .fgi-table tbody tr:hover td.fgi-sticky,
+    body.theme-dark #mainContent .qcs-table tbody tr:hover td.qcs-sticky {
       background: #181820 !important;
     }
-    body.theme-dark #mainContent .fgi-table tfoot th.fgi-sticky {
+    body.theme-dark #mainContent .fgi-table tfoot th.fgi-sticky,
+    body.theme-dark #mainContent .qcs-table tfoot th.qcs-sticky {
       background: #16161d !important;
       z-index: 22 !important;
     }
@@ -8850,7 +8854,21 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-toolbar,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-toolbar,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-table tfoot th,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-toolbar,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-toolbar {
+      background: #f8fafc !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-table thead th.qcs-sticky {
+      background: #f8fafc !important;
+      z-index: 25 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-table tbody td.qcs-sticky {
+      background: #ffffff !important;
+      z-index: 12 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-table tfoot th.qcs-sticky {
+      background: #f8fafc !important;
+      z-index: 22 !important;
+    }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-plan-head {
       background: #f8fafc !important;
     }

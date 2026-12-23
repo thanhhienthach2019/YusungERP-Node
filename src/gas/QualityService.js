@@ -241,18 +241,18 @@ function seedDefaultQcDefectCodes(sessionToken) {
       { defect_code: 'DF-003', defect_name: 'Liệu chết', defect_name_en: 'Death material', category: 'IP', sort_order: 3, note: '원료찌꺼기' },
       { defect_code: 'DF-004', defect_name: 'Thiếu liệu', defect_name_en: 'Lacking material', category: 'IP', sort_order: 4, note: '양부족' },
       { defect_code: 'DF-005', defect_name: 'Cấn khuôn, dính khuôn', defect_name_en: 'Mold stick', category: 'IP', sort_order: 5, note: '몰드 자국 및 몰드 달라붙음' },
-      { defect_code: 'DF-006', defect_name: 'Múm biên, bể biên', defect_name_en: 'Border group, border tank', category: 'TM', sort_order: 6, note: '터짐' },
+      { defect_code: 'DF-006', defect_name: 'Múm biên, bể biên', defect_name_en: 'Border / Tank', category: 'TM', sort_order: 6, note: '터짐' },
       { defect_code: 'DF-007', defect_name: 'Lem màu, loan màu, khác màu', defect_name_en: 'Color issue', category: 'General', sort_order: 7, note: '칼라오염/칼라이색' },
       { defect_code: 'DF-008', defect_name: 'Cháy', defect_name_en: 'Burnt', category: 'IP', sort_order: 8, note: '에어' },
       { defect_code: 'DF-009', defect_name: 'Tét', defect_name_en: 'Tearing', category: 'General', sort_order: 9, note: '찢어짐' },
       { defect_code: 'DF-010', defect_name: 'Biến dạng, xước khuôn', defect_name_en: 'Deform', category: 'IP', sort_order: 10, note: '변형' },
       { defect_code: 'DF-011', defect_name: 'Cấn nước', defect_name_en: 'Dented', category: 'IP', sort_order: 11, note: '이형제' },
       { defect_code: 'DF-012', defect_name: 'Ngắn phế', defect_name_en: 'Too short', category: 'General', sort_order: 12, note: '사이즈' },
-      { defect_code: 'DF-013', defect_name: 'Mài phạm - Phạm biên', defect_name_en: 'Grinding over / Edge over', category: 'TM', sort_order: 13, note: '' },
+      { defect_code: 'DF-013', defect_name: 'Mài phạm - Phạm biên', defect_name_en: 'Grinding over', category: 'TM', sort_order: 13, note: '' },
       { defect_code: 'DF-014', defect_name: 'Ngắn - Dài', defect_name_en: 'Short / Long', category: 'General', sort_order: 14, note: '' },
-      { defect_code: 'DF-015', defect_name: 'Phế test liệu', defect_name_en: 'Test material scrap', category: 'CP', sort_order: 15, note: '' },
-      { defect_code: 'DF-016', defect_name: 'Khuôn dơ - Lỗi khuôn', defect_name_en: 'Dirty mold - Mold defect', category: 'IP', sort_order: 16, note: '' },
-      { defect_code: 'DF-017', defect_name: 'Thay khuôn - Đổi màu', defect_name_en: 'Mold change - Color change', category: 'IP', sort_order: 17, note: '' },
+      { defect_code: 'DF-015', defect_name: 'Phế test liệu', defect_name_en: 'Test scrap', category: 'CP', sort_order: 15, note: '' },
+      { defect_code: 'DF-016', defect_name: 'Khuôn dơ - Lỗi khuôn', defect_name_en: 'Dirty mold', category: 'IP', sort_order: 16, note: '' },
+      { defect_code: 'DF-017', defect_name: 'Thay khuôn - Đổi màu', defect_name_en: 'Mold change', category: 'IP', sort_order: 17, note: '' },
       { defect_code: 'DF-018', defect_name: 'Hẹp RB', defect_name_en: 'Narrow RB', category: 'General', sort_order: 18, note: '' }
     ];
     const existing = qcFetchAllDefectCodes_(false);
@@ -289,6 +289,7 @@ function getQcScrapData(sessionToken, filters) {
     filters = filters || {};
     const dateFrom = String(filters.dateFrom || '').trim();
     const dateTo = String(filters.dateTo || '').trim();
+    const locationFilter = String(filters.location || '').trim().toUpperCase();
     const modelFilter = String(filters.model || '').trim().toUpperCase();
     const pantoneFilter = String(filters.pantone || '').trim().toUpperCase();
     const sepFilter = String(filters.separator || '').trim().toUpperCase();
@@ -338,11 +339,13 @@ function getQcScrapData(sessionToken, filters) {
     // Apply top filter bar first (except model tab) to compute Model Tabs counts accurately
     const preTabRows = allScrap.filter(function(r) {
       const sDate = String(r.scrap_date || '').trim();
+      const loc = String(r.location || '').trim().toUpperCase();
       const mCode = String(r.model_code || '').trim().toUpperCase();
       const pCode = String(r.pantone_code || '').trim().toUpperCase();
       const sep = String(r.separator || '').trim().toUpperCase();
       if (dateFrom && sDate < dateFrom) return false;
       if (dateTo && sDate > dateTo) return false;
+      if (locationFilter && loc !== locationFilter) return false;
       if (modelFilter && mCode !== modelFilter) return false;
       if (pantoneFilter && pCode !== pantoneFilter) return false;
       if (sepFilter && sep !== sepFilter) return false;
@@ -398,6 +401,7 @@ function getQcScrapData(sessionToken, filters) {
         id: r.id,
         recordId: String(r.record_id || ''),
         scrapDate: String(r.scrap_date || ''),
+        location: String(r.location || 'YS1'),
         modelCode: String(r.model_code || ''),
         pantoneCode: String(r.pantone_code || ''),
         separator: String(r.separator || ''),
@@ -461,12 +465,16 @@ function saveQcScrapRows(sessionToken, rows) {
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i] || {};
       const scrapDate = String(r.scrapDate || '').trim();
+      const locRaw = String(r.location || '').trim().toUpperCase();
       const mRaw = String(r.modelCode || '').trim();
       const pRaw = String(r.pantoneCode || '').trim();
       const sRaw = String(r.separator || '').trim();
 
       if (!scrapDate || !mRaw) {
         return { status: false, message: 'Row ' + (i + 1) + ': Date and Model Code are required.' };
+      }
+      if (locRaw !== 'YS1' && locRaw !== 'YS2') {
+        return { status: false, message: 'Row ' + (i + 1) + ': Location must be YS1 or YS2.' };
       }
       if (!validModels[mRaw.toUpperCase()]) {
         return { status: false, message: 'Row ' + (i + 1) + ': Invalid Model Code "' + mRaw + '".' };
@@ -502,6 +510,7 @@ function saveQcScrapRows(sessionToken, rows) {
           id: Number(r.id),
           payload: {
             scrap_date: scrapDate,
+            location: locRaw,
             model_code: canonicalModel,
             pantone_code: canonicalPantone,
             separator: canonicalSep,
@@ -516,6 +525,7 @@ function saveQcScrapRows(sessionToken, rows) {
         toInsert.push({
           record_id: 'QC-' + dateTag + '-' + Date.now().toString().slice(-4) + '-' + rand + '-' + (i + 1),
           scrap_date: scrapDate,
+          location: locRaw,
           model_code: canonicalModel,
           pantone_code: canonicalPantone,
           separator: canonicalSep,

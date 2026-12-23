@@ -34,14 +34,21 @@
   .qcs-table th, .qcs-table td { padding: 0; border: 1px solid rgba(148, 163, 184, 0.12); white-space: nowrap; height: 34px; }
   .qcs-table thead th { position: sticky; top: 0; z-index: 20; font-size: 10.5px; font-weight: 800; text-transform: uppercase; padding: 6px 8px; }
   .qcs-table tfoot th, .qcs-table tfoot td { position: sticky; bottom: 0; z-index: 18; font-weight: 800; height: 36px; padding: 6px 8px; }
-  .qcs-def-th { text-align: center; min-width: 92px !important; padding: 5px 8px !important; }
-  .qcs-def-name { font-weight: 800; color: #38bdf8; font-size: 11px; }
-  .qcs-def-code { font-size: 9.5px; color: #64748b; font-family: monospace; }
+  .qcs-def-th { text-align: center; width: 112px !important; min-width: 112px !important; max-width: 112px !important; padding: 6px 6px !important; white-space: normal !important; line-height: 1.2; vertical-align: middle; }
+  .qcs-def-td { width: 112px !important; min-width: 112px !important; max-width: 112px !important; }
+  .qcs-def-vi { font-weight: 800; color: #38bdf8; font-size: 11px; }
+  .qcs-def-en { font-size: 10px; color: #94a3b8; margin-top: 2px; font-weight: 600; }
 
-  .qcs-col-select, .qcs-cell-select { position: sticky; left: 0; width: 36px; min-width: 36px; max-width: 36px; text-align: center; z-index: 12; }
-  .qcs-col-no, .qcs-cell-no { position: sticky; left: 36px; width: 56px; min-width: 56px; max-width: 56px; text-align: center; z-index: 12; }
-  .qcs-table thead th.qcs-col-select, .qcs-table thead th.qcs-col-no { z-index: 25; }
-  .qcs-table tfoot th.qcs-col-select, .qcs-table tfoot th.qcs-col-no { z-index: 22; }
+  .qcs-sticky { position: sticky; z-index: 12; }
+  .qcs-col-select { left: 0; width: 36px; min-width: 36px; max-width: 36px; text-align: center; }
+  .qcs-col-no { left: 36px; width: 56px; min-width: 56px; max-width: 56px; text-align: center; }
+  .qcs-col-date { left: 92px; width: 120px; min-width: 120px; max-width: 120px; }
+  .qcs-col-loc { left: 212px; width: 88px; min-width: 88px; max-width: 88px; }
+  .qcs-col-model { left: 300px; width: 130px; min-width: 130px; max-width: 130px; }
+  .qcs-col-pantone { left: 430px; width: 130px; min-width: 130px; max-width: 130px; }
+  .qcs-col-sep { left: 560px; width: 110px; min-width: 110px; max-width: 110px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
+  .qcs-table thead th.qcs-sticky { z-index: 25; }
+  .qcs-table tfoot th.qcs-sticky { z-index: 22; }
   .qcs-no-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .qcs-row-del-btn { border: none; background: transparent; color: #ef4444; cursor: pointer; font-size: 12px; width: 16px; height: 16px; border-radius: 4px; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: 0.85; }
   .qcs-row-del-btn:hover { background: rgba(239, 68, 68, 0.16); color: #f87171; opacity: 1; }
@@ -105,6 +112,7 @@ function createEmptyQcScrapRow_(defaultModel) {
     recordId: '',
     isNew: true,
     scrapDate: new Date().toISOString().slice(0, 10),
+    location: 'YS1',
     modelCode: defaultModel || '',
     pantoneCode: '',
     separator: '',
@@ -112,6 +120,21 @@ function createEmptyQcScrapRow_(defaultModel) {
     defectDetails: {},
     note: ''
   };
+}
+
+function qcsShortEn_(enName) {
+  var s = String(enName || '').trim();
+  if (!s) return '-';
+  var map = {
+    'Border group, border tank': 'Border / Tank',
+    'Grinding over / Edge over': 'Grinding over',
+    'Test material scrap': 'Test scrap',
+    'Dirty mold - Mold defect': 'Dirty mold',
+    'Mold change - Color change': 'Mold change'
+  };
+  if (map[s]) return map[s];
+  if (s.length > 16) return s.slice(0, 15) + '…';
+  return s;
 }
 
 function openQualityScrapPage() {
@@ -152,6 +175,14 @@ function openQualityScrapPage() {
           <input type="date" id="qcsDateTo" class="qcs-input" value="${todayIso}" />
         </div>
         <div class="qcs-filter-item">
+          <label data-i18n="qcs_col_location">${qcsTr_('qcs_col_location', 'Location')}</label>
+          <select id="qcsLocation" class="qcs-select">
+            <option value="">All (YS1 / YS2)</option>
+            <option value="YS1">YS1</option>
+            <option value="YS2">YS2</option>
+          </select>
+        </div>
+        <div class="qcs-filter-item">
           <label data-i18n="qcs_col_model">${qcsTr_('qcs_col_model', 'Model Code')}</label>
           <div class="qcs-searchable-box">
             <input type="text" id="qcsModel" class="qcs-input" placeholder="${qcsTr_('qcs_ph_model', 'Select or type Model...')}" autocomplete="off" onfocus="openQcsFilterDropdown('model')" oninput="openQcsFilterDropdown('model')" />
@@ -176,7 +207,7 @@ function openQualityScrapPage() {
           <label data-i18n="lbl_search">${qcsTr_('lbl_search', 'Search')}</label>
           <input type="text" id="qcsSearch" class="qcs-input" placeholder="${qcsTr_('qcs_search_ph', 'Record ID, Model, Note...')}" />
         </div>
-        <div style="display:flex; gap:8px; grid-column: span 2;">
+        <div style="display:flex; gap:8px;">
           <button type="button" class="qcs-btn qcs-btn-primary" style="flex:1;" onclick="loadQcScrapData(1)">
             <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_apply_filters">${qcsTr_('btn_apply_filters', 'Apply Filters')}</span>
           </button>
@@ -252,6 +283,7 @@ function resetQcsFilters() {
   var todayIso = new Date().toISOString().slice(0, 10);
   if (document.getElementById('qcsDateFrom')) document.getElementById('qcsDateFrom').value = todayIso;
   if (document.getElementById('qcsDateTo')) document.getElementById('qcsDateTo').value = todayIso;
+  if (document.getElementById('qcsLocation')) document.getElementById('qcsLocation').value = '';
   if (document.getElementById('qcsModel')) document.getElementById('qcsModel').value = '';
   if (document.getElementById('qcsPantone')) document.getElementById('qcsPantone').value = '';
   if (document.getElementById('qcsSep')) document.getElementById('qcsSep').value = '';
@@ -315,6 +347,7 @@ function loadQcScrapData(page) {
   var filters = {
     dateFrom: (document.getElementById('qcsDateFrom') || {}).value || '',
     dateTo: (document.getElementById('qcsDateTo') || {}).value || '',
+    location: (document.getElementById('qcsLocation') || {}).value || '',
     model: (document.getElementById('qcsModel') || {}).value || '',
     pantone: (document.getElementById('qcsPantone') || {}).value || '',
     separator: (document.getElementById('qcsSep') || {}).value || '',
@@ -391,6 +424,7 @@ function changeQcsPage(delta) {
 
 function isValidQcsMapping_(kind, val) {
   var v = String(val || '').trim().toUpperCase();
+  if (kind === 'location') return v === 'YS1' || v === 'YS2';
   if (!v) return kind !== 'model';
   var list = kind === 'model' ? (qcScrapState.mappings.models || []) :
              kind === 'pantone' ? (qcScrapState.mappings.pantones || []) :
@@ -410,19 +444,21 @@ function renderQcsGrid() {
   };
 
   var headHtml = '<tr>' +
-    '<th class="qcs-col-select"><input type="checkbox" id="qcsSelectAll" onchange="toggleAllQcsCheckboxes(this.checked)" /></th>' +
-    '<th class="qcs-col-no">NO.</th>' +
-    '<th style="min-width:125px;">' + qcsTr_('qcs_col_date', 'DATE') + '</th>' +
-    '<th style="min-width:150px;">' + qcsTr_('qcs_col_model', 'MODEL CODE') + '</th>' +
-    '<th style="min-width:150px;">' + qcsTr_('qcs_col_pantone', 'PANTONE CODE') + '</th>' +
-    '<th style="min-width:120px;">' + qcsTr_('qcs_col_separator', 'SEPARATOR') + '</th>' +
-    '<th style="min-width:85px;text-align:right;">' + qcsTr_('qcs_col_total', 'TOTAL') + '</th>';
+    '<th class="qcs-sticky qcs-col-select"><input type="checkbox" id="qcsSelectAll" onchange="toggleAllQcsCheckboxes(this.checked)" /></th>' +
+    '<th class="qcs-sticky qcs-col-no">NO.</th>' +
+    '<th class="qcs-sticky qcs-col-date">' + qcsTr_('qcs_col_date', 'DATE') + '</th>' +
+    '<th class="qcs-sticky qcs-col-loc">' + qcsTr_('qcs_col_location', 'LOCATION') + '</th>' +
+    '<th class="qcs-sticky qcs-col-model">' + qcsTr_('qcs_col_model', 'MODEL CODE') + '</th>' +
+    '<th class="qcs-sticky qcs-col-pantone">' + qcsTr_('qcs_col_pantone', 'PANTONE CODE') + '</th>' +
+    '<th class="qcs-sticky qcs-col-sep">' + qcsTr_('qcs_col_separator', 'SEPARATOR') + '</th>' +
+    '<th style="min-width:85px;width:85px;text-align:right;">' + qcsTr_('qcs_col_total', 'TOTAL') + '</th>';
 
   defs.forEach(function(d) {
-    var dName = qcsGetDefectDisplayName_(d);
-    headHtml += '<th class="qcs-def-th" title="' + esc(dName + ' (' + d.defectCode + ')') + '">' +
-      '<div class="qcs-def-name">' + esc(dName) + '</div>' +
-      '<div class="qcs-def-code">' + esc(d.defectCode) + '</div>' +
+    var viName = d.defectName || d.defectCode;
+    var enName = qcsShortEn_(d.defectNameEn || '');
+    headHtml += '<th class="qcs-def-th" title="' + esc(viName + ' / ' + (d.defectNameEn || '') + ' (' + d.defectCode + ')') + '">' +
+      '<div class="qcs-def-vi">' + esc(viName) + '</div>' +
+      '<div class="qcs-def-en">' + esc(enName) + '</div>' +
     '</th>';
   });
   headHtml += '</tr>';
@@ -433,9 +469,10 @@ function renderQcsGrid() {
     var msg = defs.length === 0
       ? qcsTr_('qcs_no_defects_msg', 'No active defect codes found. Please add defect codes first.')
       : qcsTr_('qcs_empty_grid', 'No scrap records found. Click [+ Add Row] to enter scrap quantities.');
-    tbody.innerHTML = '<tr><td colspan="' + (7 + defs.length) + '" style="text-align:center; padding:26px; color:#94a3b8;">' + msg + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="' + (8 + defs.length) + '" style="text-align:center; padding:26px; color:#94a3b8;">' + msg + '</td></tr>';
   } else {
     tbody.innerHTML = rows.map(function(r, idx) {
+      var lValid = isValidQcsMapping_('location', r.location);
       var mValid = isValidQcsMapping_('model', r.modelCode);
       var pValid = isValidQcsMapping_('pantone', r.pantoneCode);
       var sValid = isValidQcsMapping_('separator', r.separator);
@@ -444,26 +481,30 @@ function renderQcsGrid() {
         : '';
 
       var rowHtml = '<tr data-row-idx="' + idx + '">' +
-        '<td class="qcs-cell-select"><input type="checkbox" class="qcs-row-chk" data-idx="' + idx + '" /></td>' +
-        '<td class="qcs-cell-no"><div class="qcs-no-wrap"><span>' + (idx + 1) + '</span>' + delBtn + '</div></td>' +
-        '<td><input type="date" class="qcs-cell-input" value="' + esc(r.scrapDate) + '" onchange="onQcsFieldChange(' + idx + ', \'scrapDate\', this.value)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 0)" /></td>' +
-        '<td class="qcs-combo-cell ' + (mValid ? '' : 'qcs-invalid') + '" title="' + (mValid ? '' : qcsTr_('qcs_err_invalid_model', 'Invalid Model Code')) + '">' +
-          '<input type="text" class="qcs-cell-input" value="' + esc(r.modelCode) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'model\')" oninput="onQcsComboInput(this, ' + idx + ', \'model\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 1)" />' +
+        '<td class="qcs-sticky qcs-col-select"><input type="checkbox" class="qcs-row-chk" data-idx="' + idx + '" /></td>' +
+        '<td class="qcs-sticky qcs-col-no"><div class="qcs-no-wrap"><span>' + (idx + 1) + '</span>' + delBtn + '</div></td>' +
+        '<td class="qcs-sticky qcs-col-date"><input type="date" class="qcs-cell-input" value="' + esc(r.scrapDate) + '" onchange="onQcsFieldChange(' + idx + ', \'scrapDate\', this.value)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 0)" /></td>' +
+        '<td class="qcs-sticky qcs-col-loc qcs-combo-cell ' + (lValid ? '' : 'qcs-invalid') + '">' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.location || 'YS1') + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'location\')" oninput="onQcsComboInput(this, ' + idx + ', \'location\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 1)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
-        '<td class="qcs-combo-cell ' + (pValid ? '' : 'qcs-invalid') + '" title="' + (pValid ? '' : qcsTr_('qcs_err_invalid_pantone', 'Invalid Pantone Code')) + '">' +
-          '<input type="text" class="qcs-cell-input" value="' + esc(r.pantoneCode) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'pantone\')" oninput="onQcsComboInput(this, ' + idx + ', \'pantone\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 2)" />' +
+        '<td class="qcs-sticky qcs-col-model qcs-combo-cell ' + (mValid ? '' : 'qcs-invalid') + '" title="' + (mValid ? '' : qcsTr_('qcs_err_invalid_model', 'Invalid Model Code')) + '">' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.modelCode) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'model\')" oninput="onQcsComboInput(this, ' + idx + ', \'model\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 2)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
-        '<td class="qcs-combo-cell ' + (sValid ? '' : 'qcs-invalid') + '" title="' + (sValid ? '' : qcsTr_('qcs_err_invalid_sep', 'Invalid Separator')) + '">' +
-          '<input type="text" class="qcs-cell-input" value="' + esc(r.separator) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'separator\')" oninput="onQcsComboInput(this, ' + idx + ', \'separator\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 3)" />' +
+        '<td class="qcs-sticky qcs-col-pantone qcs-combo-cell ' + (pValid ? '' : 'qcs-invalid') + '" title="' + (pValid ? '' : qcsTr_('qcs_err_invalid_pantone', 'Invalid Pantone Code')) + '">' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.pantoneCode) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'pantone\')" oninput="onQcsComboInput(this, ' + idx + ', \'pantone\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 3)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
-        '<td id="qcsRowTotal_' + idx + '" style="text-align:right; padding:0 8px; font-weight:800;">' + (r.totalQty || 0) + '</td>';
+        '<td class="qcs-sticky qcs-col-sep qcs-combo-cell ' + (sValid ? '' : 'qcs-invalid') + '" title="' + (sValid ? '' : qcsTr_('qcs_err_invalid_sep', 'Invalid Separator')) + '">' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.separator) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'separator\')" oninput="onQcsComboInput(this, ' + idx + ', \'separator\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 4)" />' +
+          '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
+        '</td>' +
+        '<td id="qcsRowTotal_' + idx + '" style="text-align:right; padding:0 8px; font-weight:800; width:85px; min-width:85px;">' + (r.totalQty || 0) + '</td>';
 
       defs.forEach(function(d, dIdx) {
         var val = (r.defectDetails && r.defectDetails[d.defectCode]) ? r.defectDetails[d.defectCode] : '';
-        rowHtml += '<td><input type="text" inputmode="numeric" class="qcs-cell-input qcs-cell-num" value="' + val + '" oninput="onQcsDefectQtyInput(' + idx + ', \'' + esc(d.defectCode) + '\', this)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', ' + (4 + dIdx) + ')" /></td>';
+        rowHtml += '<td class="qcs-def-td"><input type="text" inputmode="numeric" class="qcs-cell-input qcs-cell-num" value="' + val + '" oninput="onQcsDefectQtyInput(' + idx + ', \'' + esc(d.defectCode) + '\', this)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', ' + (5 + dIdx) + ')" /></td>';
       });
       rowHtml += '</tr>';
       return rowHtml;
@@ -490,13 +531,17 @@ function renderQcsFooter() {
   });
 
   var html = '<tr>' +
-    '<th class="qcs-col-select"></th>' +
-    '<th class="qcs-col-no"></th>' +
-    '<th colspan="4" style="text-align:left; padding:0 10px;">TOTAL: ' + rows.length + ' ROWS | ' + grand + ' PCS</th>' +
+    '<th class="qcs-sticky qcs-col-select"></th>' +
+    '<th class="qcs-sticky qcs-col-no"></th>' +
+    '<th class="qcs-sticky qcs-col-date" style="text-align:left; padding:0 10px;">TOTAL: ' + rows.length + '</th>' +
+    '<th class="qcs-sticky qcs-col-loc"></th>' +
+    '<th class="qcs-sticky qcs-col-model"></th>' +
+    '<th class="qcs-sticky qcs-col-pantone"></th>' +
+    '<th class="qcs-sticky qcs-col-sep"></th>' +
     '<th style="text-align:right; padding:0 8px;">' + grand + '</th>';
   defs.forEach(function(d) {
     var v = colTotals[d.defectCode] || 0;
-    html += '<th style="text-align:right; padding:0 8px;">' + (v > 0 ? v : '-') + '</th>';
+    html += '<th class="qcs-def-td" style="text-align:right; padding:0 8px;">' + (v > 0 ? v : '-') + '</th>';
   });
   html += '</tr>';
   tfoot.innerHTML = html;
@@ -528,7 +573,8 @@ function onQcsDefectQtyInput(idx, defectCode, inp) {
 function onQcsComboInput(inp, idx, kind) {
   var val = String(inp.value || '');
   if (!qcScrapState.rows[idx]) return;
-  if (kind === 'model') qcScrapState.rows[idx].modelCode = val;
+  if (kind === 'location') qcScrapState.rows[idx].location = val.toUpperCase();
+  else if (kind === 'model') qcScrapState.rows[idx].modelCode = val;
   else if (kind === 'pantone') qcScrapState.rows[idx].pantoneCode = val;
   else qcScrapState.rows[idx].separator = val;
 
@@ -551,10 +597,11 @@ function closeAllQcsCellDropdowns_() {
 
 function openQcsCellDropdown(inp, idx, kind) {
   closeAllQcsCellDropdowns_();
-  var list = kind === 'model' ? (qcScrapState.mappings.models || []) :
+  var list = kind === 'location' ? [{ code: 'YS1', name: '' }, { code: 'YS2', name: '' }] :
+             kind === 'model' ? (qcScrapState.mappings.models || []) :
              kind === 'pantone' ? (qcScrapState.mappings.pantones || []) :
              (qcScrapState.mappings.separators || []);
-  var q = String(inp.value || '').trim().toLowerCase();
+  var q = kind === 'location' ? '' : String(inp.value || '').trim().toLowerCase();
   var filtered = list.filter(function(x) {
     return !q || String(x.code || '').toLowerCase().indexOf(q) !== -1 || String(x.name || '').toLowerCase().indexOf(q) !== -1;
   }).slice(0, 60);
@@ -590,7 +637,8 @@ function openQcsCellDropdown(inp, idx, kind) {
 function pickQcsCellOption(idx, kind, code) {
   var row = qcScrapState.rows[idx];
   if (!row) return;
-  if (kind === 'model') row.modelCode = code;
+  if (kind === 'location') row.location = code;
+  else if (kind === 'model') row.modelCode = code;
   else if (kind === 'pantone') row.pantoneCode = code;
   else row.separator = code;
   closeAllQcsCellDropdowns_();
@@ -600,7 +648,7 @@ function pickQcsCellOption(idx, kind, code) {
 function onQcsGridKeyDown(e, rowIdx, colIdx) {
   if (e.key === 'Tab' || e.key === 'Enter') {
     closeAllQcsCellDropdowns_();
-    var totalCols = 4 + (qcScrapState.defectCodes || []).length;
+    var totalCols = 5 + (qcScrapState.defectCodes || []).length;
     var nextRow = rowIdx;
     var nextCol = colIdx + (e.shiftKey ? -1 : 1);
     if (nextCol >= totalCols) { nextCol = 0; nextRow++; }
@@ -684,8 +732,8 @@ function saveQcsGridRows() {
       if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_req_fields', 'Date and Model Code are required.'));
       return;
     }
-    if (!isValidQcsMapping_('model', r.modelCode) || !isValidQcsMapping_('pantone', r.pantoneCode) || !isValidQcsMapping_('separator', r.separator)) {
-      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_invalid_mapping', 'Invalid Model Code, Pantone Code, or Separator.'));
+    if (!isValidQcsMapping_('location', r.location) || !isValidQcsMapping_('model', r.modelCode) || !isValidQcsMapping_('pantone', r.pantoneCode) || !isValidQcsMapping_('separator', r.separator)) {
+      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_invalid_mapping', 'Invalid Location, Model Code, Pantone Code, or Separator.'));
       return;
     }
     if (Number(r.totalQty || 0) <= 0) {
@@ -770,6 +818,7 @@ function exportQcScrapExcel() {
     exportAll: true,
     dateFrom: (document.getElementById('qcsDateFrom') || {}).value || '',
     dateTo: (document.getElementById('qcsDateTo') || {}).value || '',
+    location: (document.getElementById('qcsLocation') || {}).value || '',
     model: (document.getElementById('qcsModel') || {}).value || '',
     pantone: (document.getElementById('qcsPantone') || {}).value || '',
     separator: (document.getElementById('qcsSep') || {}).value || '',
@@ -835,7 +884,7 @@ function exportQcScrapExcel() {
         }
 
         var hdrRow = ws.getRow(5);
-        hdrRow.values = ['NO.', 'DATE', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'TOTAL'].concat(defs.map(function(x) { return qcsGetDefectDisplayName_(x) + '\n(' + x.defectCode + ')'; }));
+        hdrRow.values = ['NO.', 'DATE', 'LOCATION', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcsShortEn_(x.defectNameEn || '') + ')'; }));
         hdrRow.height = 28;
         hdrRow.eachCell(function(cell) {
           cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
@@ -849,7 +898,7 @@ function exportQcScrapExcel() {
         var rowIdx = 6;
         exportRows.forEach(function(r, idx) {
           grand += Number(r.totalQty || 0);
-          var vals = [idx + 1, r.scrapDate, r.modelCode, r.pantoneCode || '-', r.separator || '-', Number(r.totalQty || 0)];
+          var vals = [idx + 1, r.scrapDate, r.location || 'YS1', r.modelCode, r.pantoneCode || '-', r.separator || '-', Number(r.totalQty || 0)];
           defs.forEach(function(x) {
             var v = Number((r.defectDetails && r.defectDetails[x.defectCode]) || 0);
             defTot[x.defectCode] += v;
@@ -859,33 +908,33 @@ function exportQcScrapExcel() {
           row.values = vals;
           row.height = 19;
           row.eachCell(function(cell, colNum) {
-            cell.font = { name: 'Arial', size: 9, bold: colNum === 6 };
+            cell.font = { name: 'Arial', size: 9, bold: colNum === 7 };
             if (idx % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
             cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
-            if (colNum >= 6) {
+            if (colNum >= 7) {
               cell.alignment = { horizontal: 'right', vertical: 'middle' };
               if (typeof cell.value === 'number') cell.numFmt = '#,##0';
             } else {
-              cell.alignment = { horizontal: (colNum === 1 || colNum === 2 || colNum === 5) ? 'center' : 'left', vertical: 'middle' };
+              cell.alignment = { horizontal: (colNum <= 3 || colNum === 6) ? 'center' : 'left', vertical: 'middle' };
             }
           });
         });
 
         var totRow = ws.getRow(rowIdx);
-        totRow.values = ['', 'TOTAL (' + exportRows.length + ' rows)', '', '', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
+        totRow.values = ['', 'TOTAL (' + exportRows.length + ' rows)', '', '', '', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
         totRow.height = 22;
         totRow.eachCell(function(cell, colNum) {
           cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FF0F172A' } };
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
           cell.border = { top: { style: 'medium', color: { argb: 'FFBE123C' } }, bottom: { style: 'medium', color: { argb: 'FFBE123C' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
-          if (colNum >= 6) {
+          if (colNum >= 7) {
             cell.alignment = { horizontal: 'right', vertical: 'middle' };
             if (typeof cell.value === 'number') cell.numFmt = '#,##0';
           }
         });
 
-        for (var c = 1; c <= 6 + defs.length; c++) {
-          ws.getColumn(c).width = c === 1 ? 6 : (c === 2 ? 12 : (c <= 4 ? 15 : (c === 5 ? 11 : (c === 6 ? 10 : 14))));
+        for (var c = 1; c <= 7 + defs.length; c++) {
+          ws.getColumn(c).width = c === 1 ? 6 : (c === 2 ? 12 : (c === 3 ? 10 : (c <= 5 ? 15 : (c === 6 ? 11 : (c === 7 ? 10 : 14)))));
         }
 
         wb.xlsx.writeBuffer().then(function(buf) {
