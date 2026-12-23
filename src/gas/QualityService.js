@@ -72,10 +72,27 @@ function getQcDefectCodes(sessionToken, options) {
         throw eTbl;
       }
     }
+    let maxSort = 0;
+    let maxCodeNum = 0;
+    rows.forEach(function(r) {
+      const s = Number(r.sort_order || 0);
+      if (s > maxSort) maxSort = s;
+      const m = /^DF-(\d+)$/i.exec(String(r.defect_code || '').trim());
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxCodeNum) maxCodeNum = n;
+      }
+    });
+    const nextNum = Math.max(maxCodeNum + 1, rows.length + 1);
+    const nextDefectCode = 'DF-' + String(nextNum).padStart(3, '0');
+    const nextSortOrder = maxSort + 1;
+
     return {
       status: true,
       warning: tableWarning,
       data: {
+        nextDefectCode: nextDefectCode,
+        nextSortOrder: nextSortOrder,
         rows: rows.map(function(r) {
           return {
             id: r.id,
@@ -108,17 +125,38 @@ function saveQcDefectCode(sessionToken, payload) {
   try {
     payload = payload || {};
     const id = payload.id ? Number(payload.id) : null;
-    const defectCode = String(payload.defectCode || '').trim().toUpperCase();
+    let defectCode = String(payload.defectCode || '').trim().toUpperCase();
     const defectName = String(payload.defectName || '').trim();
     const defectNameEn = String(payload.defectNameEn || '').trim();
     const category = String(payload.category || 'General').trim() || 'General';
-    const sortOrder = Math.max(0, parseInt(payload.sortOrder, 10) || 0);
+    let sortOrder = parseInt(payload.sortOrder, 10);
     const isActive = payload.isActive !== false;
     const note = String(payload.note || '').trim();
     const userName = (session.user && (session.user.fullName || session.user.username)) || '';
 
-    if (!defectCode || !defectName) {
-      return { status: false, message: 'Defect Code and Defect Name are required.' };
+    if (!defectName) {
+      return { status: false, message: 'Defect Name is required.' };
+    }
+
+    if (!defectCode || isNaN(sortOrder) || sortOrder <= 0) {
+      const existingAll = qcFetchAllDefectCodes_(false);
+      let maxSort = 0;
+      let maxCodeNum = 0;
+      existingAll.forEach(function(r) {
+        const s = Number(r.sort_order || 0);
+        if (s > maxSort) maxSort = s;
+        const m = /^DF-(\d+)$/i.exec(String(r.defect_code || '').trim());
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxCodeNum) maxCodeNum = n;
+        }
+      });
+      if (!defectCode) {
+        defectCode = 'DF-' + String(Math.max(maxCodeNum + 1, existingAll.length + 1)).padStart(3, '0');
+      }
+      if (isNaN(sortOrder) || sortOrder <= 0) {
+        sortOrder = maxSort + 1;
+      }
     }
 
     const dupCheck = supabaseFetch_('/rest/v1/qc_defect_codes?defect_code=eq.' + encodeURIComponent(defectCode) + '&select=id');
@@ -184,6 +222,57 @@ function deleteQcDefectCode(sessionToken, id) {
     supabaseFetch_('/rest/v1/qc_defect_codes?id=eq.' + numId, { method: 'delete' });
     return { status: true, message: 'Deleted defect code.' };
   } catch (e) {
+    return { status: false, message: e.message };
+  }
+}
+
+/**
+ * 3b. Seed 18 Standard Defect Codes (idempotent)
+ */
+function seedDefaultQcDefectCodes(sessionToken) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Session expired.' };
+  }
+  try {
+    const defaults = [
+      { defect_code: 'DF-001', defect_name: 'Tạp chất', defect_name_en: 'Impurity', category: 'General', sort_order: 1, note: '오염' },
+      { defect_code: 'DF-002', defect_name: 'Lỗ hơi, bong bóng', defect_name_en: 'Bubbles', category: 'General', sort_order: 2, note: '기포' },
+      { defect_code: 'DF-003', defect_name: 'Liệu chết', defect_name_en: 'Death material', category: 'IP', sort_order: 3, note: '원료찌꺼기' },
+      { defect_code: 'DF-004', defect_name: 'Thiếu liệu', defect_name_en: 'Lacking material', category: 'IP', sort_order: 4, note: '양부족' },
+      { defect_code: 'DF-005', defect_name: 'Cấn khuôn, dính khuôn', defect_name_en: 'Mold stick', category: 'IP', sort_order: 5, note: '몰드 자국 및 몰드 달라붙음' },
+      { defect_code: 'DF-006', defect_name: 'Múm biên, bể biên', defect_name_en: 'Border group, border tank', category: 'TM', sort_order: 6, note: '터짐' },
+      { defect_code: 'DF-007', defect_name: 'Lem màu, loan màu, khác màu', defect_name_en: 'Color issue', category: 'General', sort_order: 7, note: '칼라오염/칼라이색' },
+      { defect_code: 'DF-008', defect_name: 'Cháy', defect_name_en: 'Burnt', category: 'IP', sort_order: 8, note: '에어' },
+      { defect_code: 'DF-009', defect_name: 'Tét', defect_name_en: 'Tearing', category: 'General', sort_order: 9, note: '찢어짐' },
+      { defect_code: 'DF-010', defect_name: 'Biến dạng, xước khuôn', defect_name_en: 'Deform', category: 'IP', sort_order: 10, note: '변형' },
+      { defect_code: 'DF-011', defect_name: 'Cấn nước', defect_name_en: 'Dented', category: 'IP', sort_order: 11, note: '이형제' },
+      { defect_code: 'DF-012', defect_name: 'Ngắn phế', defect_name_en: 'Too short', category: 'General', sort_order: 12, note: '사이즈' },
+      { defect_code: 'DF-013', defect_name: 'Mài phạm - Phạm biên', defect_name_en: 'Grinding over / Edge over', category: 'TM', sort_order: 13, note: '' },
+      { defect_code: 'DF-014', defect_name: 'Ngắn - Dài', defect_name_en: 'Short / Long', category: 'General', sort_order: 14, note: '' },
+      { defect_code: 'DF-015', defect_name: 'Phế test liệu', defect_name_en: 'Test material scrap', category: 'CP', sort_order: 15, note: '' },
+      { defect_code: 'DF-016', defect_name: 'Khuôn dơ - Lỗi khuôn', defect_name_en: 'Dirty mold - Mold defect', category: 'IP', sort_order: 16, note: '' },
+      { defect_code: 'DF-017', defect_name: 'Thay khuôn - Đổi màu', defect_name_en: 'Mold change - Color change', category: 'IP', sort_order: 17, note: '' },
+      { defect_code: 'DF-018', defect_name: 'Hẹp RB', defect_name_en: 'Narrow RB', category: 'General', sort_order: 18, note: '' }
+    ];
+    const existing = qcFetchAllDefectCodes_(false);
+    const existingCodes = {};
+    existing.forEach(function(r) {
+      if (r.defect_code) existingCodes[String(r.defect_code).trim().toUpperCase()] = true;
+    });
+    const userName = (session.user && (session.user.fullName || session.user.username)) || '';
+    const nowIso = new Date().toISOString();
+    const toInsert = defaults.filter(function(d) { return !existingCodes[d.defect_code]; }).map(function(d) {
+      return Object.assign({ is_active: true, created_by: userName, created_at: nowIso, updated_at: nowIso }, d);
+    });
+    if (toInsert.length > 0) {
+      supabaseFetch_('/rest/v1/qc_defect_codes', { method: 'post', payload: toInsert });
+    }
+    return { status: true, inserted: toInsert.length, message: 'Seeded ' + toInsert.length + ' standard defect code(s).' };
+  } catch (e) {
+    if (qcIsTableNotFoundError_(e)) {
+      return { status: false, message: 'Table qc_defect_codes not found. Please run database/quality_schema.sql in Supabase.' };
+    }
     return { status: false, message: e.message };
   }
 }

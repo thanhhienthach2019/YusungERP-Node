@@ -44,7 +44,9 @@
 var qcDefectState = {
   rows: [],
   editingId: null,
-  pendingDeleteId: null
+  pendingDeleteId: null,
+  nextDefectCode: 'DF-001',
+  nextSortOrder: 1
 };
 
 function qcdTr_(k, fb) {
@@ -66,6 +68,9 @@ function openQualityDefectsPage() {
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="qcd-btn qcd-btn-primary" onclick="seedDefaultQcDefects()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="qcd_btn_seed">${qcdTr_('qcd_btn_seed', 'Load 18 Standard Defects')}</span>
+          </button>
           <button type="button" class="qcd-btn qcd-btn-outline" onclick="resetQcDefectForm()">
             <i class="fa-solid fa-plus"></i> <span data-i18n="qcd_btn_new">${qcdTr_('qcd_btn_new', 'New Defect')}</span>
           </button>
@@ -82,15 +87,15 @@ function openQualityDefectsPage() {
         <div class="qcd-form-body">
           <div class="qcd-field">
             <label><span data-i18n="qcd_col_code">${qcdTr_('qcd_col_code', 'Defect Code')}</span> <span class="qcd-req">*</span></label>
-            <input type="text" id="qcdInputCode" class="qcd-input" placeholder="e.g. D01, BONG_KEO..." maxlength="40" />
+            <input type="text" id="qcdInputCode" class="qcd-input" value="${qcDefectState.nextDefectCode || 'DF-001'}" placeholder="${qcdTr_('qcd_ph_code', 'Auto-generated (e.g. DF-001)')}" maxlength="40" />
           </div>
           <div class="qcd-field">
             <label><span data-i18n="qcd_col_name">${qcdTr_('qcd_col_name', 'Defect Name')}</span> <span class="qcd-req">*</span></label>
-            <input type="text" id="qcdInputName" class="qcd-input" placeholder="e.g. Bong keo, Rách mép..." maxlength="120" />
+            <input type="text" id="qcdInputName" class="qcd-input" placeholder="${qcdTr_('qcd_ph_name', 'e.g. Tạp chất, Bong bóng...')}" maxlength="120" />
           </div>
           <div class="qcd-field">
             <label data-i18n="qcd_col_name_en">${qcdTr_('qcd_col_name_en', 'English / Alt Name')}</label>
-            <input type="text" id="qcdInputNameEn" class="qcd-input" placeholder="e.g. Delamination..." maxlength="120" />
+            <input type="text" id="qcdInputNameEn" class="qcd-input" placeholder="${qcdTr_('qcd_ph_name_en', 'e.g. Impurity, Bubbles...')}" maxlength="120" />
           </div>
           <div class="qcd-field">
             <label data-i18n="qcd_col_category">${qcdTr_('qcd_col_category', 'Category / Process')}</label>
@@ -104,10 +109,10 @@ function openQualityDefectsPage() {
           </div>
           <div class="qcd-field">
             <label data-i18n="qcd_col_sort">${qcdTr_('qcd_col_sort', 'Sort Order')}</label>
-            <input type="number" id="qcdInputSort" class="qcd-input" value="10" min="0" />
+            <input type="number" id="qcdInputSort" class="qcd-input" value="${qcDefectState.nextSortOrder || 1}" min="1" />
           </div>
           <div class="qcd-field">
-            <label data-i18n="qcd_col_note">${qcdTr_('qcd_col_note', 'Note')}</label>
+            <label data-i18n="qcd_col_note">${qcdTr_('qcd_col_note', 'Korean / Note')}</label>
             <input type="text" id="qcdInputNote" class="qcd-input" placeholder="..." maxlength="200" />
           </div>
           <div class="qcd-field">
@@ -194,6 +199,14 @@ function loadQcDefectCodes() {
         showToast(qcdTr_('qcd_table_missing', 'Table qc_defect_codes not found. Please run database/quality_schema.sql in Supabase.'));
       }
       qcDefectState.rows = (res.data && res.data.rows) || [];
+      qcDefectState.nextDefectCode = (res.data && res.data.nextDefectCode) || ('DF-' + String(qcDefectState.rows.length + 1).padStart(3, '0'));
+      qcDefectState.nextSortOrder = (res.data && res.data.nextSortOrder) || (qcDefectState.rows.length + 1);
+      if (!qcDefectState.editingId) {
+        var codeInp = document.getElementById('qcdInputCode');
+        var sortInp = document.getElementById('qcdInputSort');
+        if (codeInp && (!codeInp.value || /^DF-\d+$/i.test(codeInp.value.trim()))) codeInp.value = qcDefectState.nextDefectCode;
+        if (sortInp) sortInp.value = qcDefectState.nextSortOrder;
+      }
       renderQcDefectTable();
     })
     .withFailureHandler(function(err) {
@@ -254,16 +267,31 @@ function editQcDefectRow(id) {
   document.getElementById('qcdInputCode').focus();
 }
 
+function seedDefaultQcDefects() {
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Seed failed');
+        return;
+      }
+      if (typeof showToast === 'function') showToast(qcdTr_('qcd_seed_success', 'Loaded standard defect codes!') + ' (+' + (res.inserted || 0) + ')');
+      loadQcDefectCodes();
+    })
+    .seedDefaultQcDefectCodes(token);
+}
+
 function resetQcDefectForm() {
   qcDefectState.editingId = null;
-  document.getElementById('qcdInputCode').value = '';
+  document.getElementById('qcdInputCode').value = qcDefectState.nextDefectCode || ('DF-' + String(qcDefectState.rows.length + 1).padStart(3, '0'));
   document.getElementById('qcdInputName').value = '';
   document.getElementById('qcdInputNameEn').value = '';
   document.getElementById('qcdInputCategory').value = 'General';
-  document.getElementById('qcdInputSort').value = (qcDefectState.rows.length + 1) * 10;
+  document.getElementById('qcdInputSort').value = qcDefectState.nextSortOrder || (qcDefectState.rows.length + 1);
   document.getElementById('qcdInputNote').value = '';
   document.getElementById('qcdInputActive').checked = true;
-  document.getElementById('qcdInputCode').focus();
+  document.getElementById('qcdInputName').focus();
 }
 
 function saveQcDefectForm() {
@@ -271,8 +299,8 @@ function saveQcDefectForm() {
   if (!token) return;
   var code = String(document.getElementById('qcdInputCode').value || '').trim().toUpperCase();
   var name = String(document.getElementById('qcdInputName').value || '').trim();
-  if (!code || !name) {
-    if (typeof showToast === 'function') showToast(qcdTr_('qcd_msg_required', 'Please enter both Defect Code and Defect Name.'));
+  if (!name) {
+    if (typeof showToast === 'function') showToast(qcdTr_('qcd_msg_required', 'Please enter Defect Name.'));
     return;
   }
   var payload = {

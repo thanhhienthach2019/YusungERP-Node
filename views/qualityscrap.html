@@ -91,6 +91,14 @@ function qcsTr_(k, fb) {
   return typeof t === 'function' ? t(k, fb) : fb;
 }
 
+function qcsGetDefectDisplayName_(d) {
+  var lang = 'en';
+  try { lang = String(localStorage.getItem('ERP_LANG') || localStorage.getItem('appLang') || 'en').toLowerCase(); } catch(_) {}
+  if (lang === 'ko') return (d.note && d.note.trim()) ? d.note : (d.defectNameEn || d.defectName);
+  if (lang === 'en') return d.defectNameEn || d.defectName;
+  return d.defectName || d.defectNameEn;
+}
+
 function createEmptyQcScrapRow_(defaultModel) {
   return {
     id: null,
@@ -144,23 +152,23 @@ function openQualityScrapPage() {
           <input type="date" id="qcsDateTo" class="qcs-input" value="${todayIso}" />
         </div>
         <div class="qcs-filter-item">
-          <label data-i18n="col_model">${qcsTr_('col_model', 'Model Code')}</label>
+          <label data-i18n="qcs_col_model">${qcsTr_('qcs_col_model', 'Model Code')}</label>
           <div class="qcs-searchable-box">
-            <input type="text" id="qcsModel" class="qcs-input" placeholder="${qcsTr_('ph_select_model', 'Select or type Model...')}" autocomplete="off" onfocus="openQcsFilterDropdown('model')" oninput="openQcsFilterDropdown('model')" />
+            <input type="text" id="qcsModel" class="qcs-input" placeholder="${qcsTr_('qcs_ph_model', 'Select or type Model...')}" autocomplete="off" onfocus="openQcsFilterDropdown('model')" oninput="openQcsFilterDropdown('model')" />
             <div id="qcsModelDd" class="qcs-searchable-dropdown"></div>
           </div>
         </div>
         <div class="qcs-filter-item">
-          <label data-i18n="col_pantone">${qcsTr_('col_pantone', 'Pantone Code')}</label>
+          <label data-i18n="qcs_col_pantone">${qcsTr_('qcs_col_pantone', 'Pantone Code')}</label>
           <div class="qcs-searchable-box">
-            <input type="text" id="qcsPantone" class="qcs-input" placeholder="${qcsTr_('ph_select_pantone', 'Select or type Pantone...')}" autocomplete="off" onfocus="openQcsFilterDropdown('pantone')" oninput="openQcsFilterDropdown('pantone')" />
+            <input type="text" id="qcsPantone" class="qcs-input" placeholder="${qcsTr_('qcs_ph_pantone', 'Select or type Pantone...')}" autocomplete="off" onfocus="openQcsFilterDropdown('pantone')" oninput="openQcsFilterDropdown('pantone')" />
             <div id="qcsPantoneDd" class="qcs-searchable-dropdown"></div>
           </div>
         </div>
         <div class="qcs-filter-item">
-          <label data-i18n="col_separator">${qcsTr_('col_separator', 'Separator')}</label>
+          <label data-i18n="qcs_col_separator">${qcsTr_('qcs_col_separator', 'Separator')}</label>
           <div class="qcs-searchable-box">
-            <input type="text" id="qcsSep" class="qcs-input" placeholder="${qcsTr_('ph_select_sep', 'Select or type Separator...')}" autocomplete="off" onfocus="openQcsFilterDropdown('separator')" oninput="openQcsFilterDropdown('separator')" />
+            <input type="text" id="qcsSep" class="qcs-input" placeholder="${qcsTr_('qcs_ph_sep', 'Select or type Separator...')}" autocomplete="off" onfocus="openQcsFilterDropdown('separator')" oninput="openQcsFilterDropdown('separator')" />
             <div id="qcsSepDd" class="qcs-searchable-dropdown"></div>
           </div>
         </div>
@@ -356,7 +364,7 @@ function renderQcsModelTabs() {
   if (!wrap) return;
   var active = qcScrapState.activeTab || 'ALL';
   var html = '<button type="button" class="qcs-tab-btn ' + (active === 'ALL' ? 'active' : '') + '" onclick="selectQcsModelTab(\'ALL\')">' +
-    '<span>' + qcsTr_('lbl_all_models', 'All Models') + '</span>' +
+    '<span>' + qcsTr_('qcs_lbl_all_models', 'All Models') + '</span>' +
     '<span class="qcs-tab-count">' + qcScrapState.allCount + '</span></button>';
 
   (qcScrapState.modelTabs || []).forEach(function(m) {
@@ -404,15 +412,16 @@ function renderQcsGrid() {
   var headHtml = '<tr>' +
     '<th class="qcs-col-select"><input type="checkbox" id="qcsSelectAll" onchange="toggleAllQcsCheckboxes(this.checked)" /></th>' +
     '<th class="qcs-col-no">NO.</th>' +
-    '<th style="min-width:125px;">' + qcsTr_('col_date', 'DATE') + '</th>' +
-    '<th style="min-width:150px;">' + qcsTr_('col_model', 'MODEL CODE') + '</th>' +
-    '<th style="min-width:150px;">' + qcsTr_('col_pantone', 'PANTONE CODE') + '</th>' +
-    '<th style="min-width:120px;">' + qcsTr_('col_separator', 'SEPARATOR') + '</th>' +
-    '<th style="min-width:85px;text-align:right;">' + qcsTr_('col_total', 'TOTAL') + '</th>';
+    '<th style="min-width:125px;">' + qcsTr_('qcs_col_date', 'DATE') + '</th>' +
+    '<th style="min-width:150px;">' + qcsTr_('qcs_col_model', 'MODEL CODE') + '</th>' +
+    '<th style="min-width:150px;">' + qcsTr_('qcs_col_pantone', 'PANTONE CODE') + '</th>' +
+    '<th style="min-width:120px;">' + qcsTr_('qcs_col_separator', 'SEPARATOR') + '</th>' +
+    '<th style="min-width:85px;text-align:right;">' + qcsTr_('qcs_col_total', 'TOTAL') + '</th>';
 
   defs.forEach(function(d) {
-    headHtml += '<th class="qcs-def-th" title="' + esc(d.defectName + ' (' + d.defectCode + ')') + '">' +
-      '<div class="qcs-def-name">' + esc(d.defectName) + '</div>' +
+    var dName = qcsGetDefectDisplayName_(d);
+    headHtml += '<th class="qcs-def-th" title="' + esc(dName + ' (' + d.defectCode + ')') + '">' +
+      '<div class="qcs-def-name">' + esc(dName) + '</div>' +
       '<div class="qcs-def-code">' + esc(d.defectCode) + '</div>' +
     '</th>';
   });
@@ -438,15 +447,15 @@ function renderQcsGrid() {
         '<td class="qcs-cell-select"><input type="checkbox" class="qcs-row-chk" data-idx="' + idx + '" /></td>' +
         '<td class="qcs-cell-no"><div class="qcs-no-wrap"><span>' + (idx + 1) + '</span>' + delBtn + '</div></td>' +
         '<td><input type="date" class="qcs-cell-input" value="' + esc(r.scrapDate) + '" onchange="onQcsFieldChange(' + idx + ', \'scrapDate\', this.value)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 0)" /></td>' +
-        '<td class="qcs-combo-cell ' + (mValid ? '' : 'qcs-invalid') + '" title="' + (mValid ? '' : qcsTr_('err_invalid_model', 'Invalid Model Code')) + '">' +
+        '<td class="qcs-combo-cell ' + (mValid ? '' : 'qcs-invalid') + '" title="' + (mValid ? '' : qcsTr_('qcs_err_invalid_model', 'Invalid Model Code')) + '">' +
           '<input type="text" class="qcs-cell-input" value="' + esc(r.modelCode) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'model\')" oninput="onQcsComboInput(this, ' + idx + ', \'model\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 1)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
-        '<td class="qcs-combo-cell ' + (pValid ? '' : 'qcs-invalid') + '" title="' + (pValid ? '' : qcsTr_('err_invalid_pantone', 'Invalid Pantone Code')) + '">' +
+        '<td class="qcs-combo-cell ' + (pValid ? '' : 'qcs-invalid') + '" title="' + (pValid ? '' : qcsTr_('qcs_err_invalid_pantone', 'Invalid Pantone Code')) + '">' +
           '<input type="text" class="qcs-cell-input" value="' + esc(r.pantoneCode) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'pantone\')" oninput="onQcsComboInput(this, ' + idx + ', \'pantone\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 2)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
-        '<td class="qcs-combo-cell ' + (sValid ? '' : 'qcs-invalid') + '" title="' + (sValid ? '' : qcsTr_('err_invalid_sep', 'Invalid Separator')) + '">' +
+        '<td class="qcs-combo-cell ' + (sValid ? '' : 'qcs-invalid') + '" title="' + (sValid ? '' : qcsTr_('qcs_err_invalid_sep', 'Invalid Separator')) + '">' +
           '<input type="text" class="qcs-cell-input" value="' + esc(r.separator) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'separator\')" oninput="onQcsComboInput(this, ' + idx + ', \'separator\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 3)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
@@ -635,7 +644,7 @@ function toggleAllQcsCheckboxes(checked) {
 function deleteSelectedQcsRows() {
   var checked = Array.from(document.querySelectorAll('.qcs-row-chk:checked'));
   if (!checked.length) {
-    if (typeof showToast === 'function') showToast(qcsTr_('msg_select_rows', 'Please select at least one row to delete.'));
+    if (typeof showToast === 'function') showToast(qcsTr_('qcs_msg_select_rows', 'Please select at least one row to delete.'));
     return;
   }
   var idxs = checked.map(function(c) { return Number(c.getAttribute('data-idx')); }).sort(function(a, b) { return b - a; });
@@ -767,7 +776,7 @@ function exportQcScrapExcel() {
     search: (document.getElementById('qcsSearch') || {}).value || '',
     activeTab: qcScrapState.activeTab || 'ALL'
   };
-  if (typeof showToast === 'function') showToast(qcsTr_('msg_preparing_excel', 'Preparing Excel report...'));
+  if (typeof showToast === 'function') showToast(qcsTr_('qcs_msg_preparing_excel', 'Preparing Excel report...'));
   google.script.run
     .withSuccessHandler(function(res) {
       if (!res || !res.status) {
@@ -778,7 +787,7 @@ function exportQcScrapExcel() {
       var exportRows = d.rows || [];
       var defs = d.defectCodes || qcScrapState.defectCodes || [];
       if (!exportRows.length) {
-        if (typeof showToast === 'function') showToast(qcsTr_('msg_no_export_data', 'No scrap data to export.'));
+        if (typeof showToast === 'function') showToast(qcsTr_('qcs_msg_no_export', 'No scrap data to export.'));
         return;
       }
       if (typeof ExcelJS === 'undefined') {
@@ -826,7 +835,7 @@ function exportQcScrapExcel() {
         }
 
         var hdrRow = ws.getRow(5);
-        hdrRow.values = ['NO.', 'DATE', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'TOTAL'].concat(defs.map(function(x) { return x.defectName + '\n(' + x.defectCode + ')'; }));
+        hdrRow.values = ['NO.', 'DATE', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'TOTAL'].concat(defs.map(function(x) { return qcsGetDefectDisplayName_(x) + '\n(' + x.defectCode + ')'; }));
         hdrRow.height = 28;
         hdrRow.eachCell(function(cell) {
           cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };

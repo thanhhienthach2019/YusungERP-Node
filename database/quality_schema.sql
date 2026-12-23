@@ -41,3 +41,26 @@ CREATE TABLE IF NOT EXISTS public.qc_scrap_records (
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_date ON public.qc_scrap_records (scrap_date);
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_model ON public.qc_scrap_records (model_code);
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_pantone ON public.qc_scrap_records (pantone_code);
+
+-- 3. Seed 18 Standard Quality Defect Codes (safe idempotent insert)
+INSERT INTO public.qc_defect_codes (defect_code, defect_name, defect_name_en, category, sort_order, is_active, note)
+VALUES
+  ('DF-001', 'Tạp chất', 'Impurity', 'General', 1, TRUE, '오염'),
+  ('DF-002', 'Lỗ hơi, bong bóng', 'Bubbles', 'General', 2, TRUE, '기포'),
+  ('DF-003', 'Liệu chết', 'Death material', 'IP', 3, TRUE, '원료찌꺼기'),
+  ('DF-004', 'Thiếu liệu', 'Lacking material', 'IP', 4, TRUE, '양부족'),
+  ('DF-005', 'Cấn khuôn, dính khuôn', 'Mold stick', 'IP', 5, TRUE, '몰드 자국 및 몰드 달라붙음'),
+  ('DF-006', 'Múm biên, bể biên', 'Border group, border tank', 'TM', 6, TRUE, '터짐'),
+  ('DF-007', 'Lem màu, loan màu, khác màu', 'Color issue', 'General', 7, TRUE, '칼라오염/칼라이색'),
+  ('DF-008', 'Cháy', 'Burnt', 'IP', 8, TRUE, '에어'),
+  ('DF-009', 'Tét', 'Tearing', 'General', 9, TRUE, '찢어짐'),
+  ('DF-010', 'Biến dạng, xước khuôn', 'Deform', 'IP', 10, TRUE, '변형'),
+  ('DF-011', 'Cấn nước', 'Dented', 'IP', 11, TRUE, '이형제'),
+  ('DF-012', 'Ngắn phế', 'Too short', 'General', 12, TRUE, '사이즈'),
+  ('DF-013', 'Mài phạm - Phạm biên', 'Grinding over / Edge over', 'TM', 13, TRUE, ''),
+  ('DF-014', 'Ngắn - Dài', 'Short / Long', 'General', 14, TRUE, ''),
+  ('DF-015', 'Phế test liệu', 'Test material scrap', 'CP', 15, TRUE, ''),
+  ('DF-016', 'Khuôn dơ - Lỗi khuôn', 'Dirty mold - Mold defect', 'IP', 16, TRUE, ''),
+  ('DF-017', 'Thay khuôn - Đổi màu', 'Mold change - Color change', 'IP', 17, TRUE, ''),
+  ('DF-018', 'Hẹp RB', 'Narrow RB', 'General', 18, TRUE, '')
+ON CONFLICT (defect_code) DO NOTHING;
