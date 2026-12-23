@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS public.qc_scrap_records (
   id BIGSERIAL PRIMARY KEY,
   record_id TEXT UNIQUE NOT NULL,
   scrap_date TEXT NOT NULL DEFAULT '',
-  location TEXT NOT NULL DEFAULT 'YS2',
+  location TEXT DEFAULT '',
   model_code TEXT NOT NULL DEFAULT '',
   pantone_code TEXT DEFAULT '',
   separator TEXT DEFAULT '',
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.qc_scrap_records (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-ALTER TABLE public.qc_scrap_records ADD COLUMN IF NOT EXISTS location TEXT NOT NULL DEFAULT 'YS2';
+ALTER TABLE public.qc_scrap_records ADD COLUMN IF NOT EXISTS location TEXT DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_date ON public.qc_scrap_records (scrap_date);
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_location ON public.qc_scrap_records (location);

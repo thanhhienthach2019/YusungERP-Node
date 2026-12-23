@@ -402,7 +402,7 @@ function getQcScrapData(sessionToken, filters) {
             id: r.id,
             recordId: String(r.record_id || ''),
             scrapDate: String(r.scrap_date || ''),
-            location: String(r.location || 'YS2'),
+            location: String(r.location || ''),
             modelCode: String(r.model_code || ''),
             pantoneCode: String(r.pantone_code || ''),
             separator: String(r.separator || ''),

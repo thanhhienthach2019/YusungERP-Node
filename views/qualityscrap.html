@@ -503,7 +503,7 @@ function renderQcsGrid() {
         '<td class="qcs-sticky qcs-col-no"><div class="qcs-no-wrap"><span>' + (idx + 1) + '</span>' + delBtn + '</div></td>' +
         '<td class="qcs-sticky qcs-col-date"><input type="date" class="qcs-cell-input" value="' + esc(r.scrapDate) + '" onchange="onQcsFieldChange(' + idx + ', \'scrapDate\', this.value)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 0)" /></td>' +
         '<td class="qcs-sticky qcs-col-loc qcs-combo-cell ' + (lValid ? '' : 'qcs-invalid') + '">' +
-          '<input type="text" class="qcs-cell-input" value="' + esc(r.location || 'YS2') + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'location\')" oninput="onQcsComboInput(this, ' + idx + ', \'location\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 1)" />' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.location || '') + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'location\')" oninput="onQcsComboInput(this, ' + idx + ', \'location\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 1)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
         '<td class="qcs-sticky qcs-col-model qcs-combo-cell ' + (mValid ? '' : 'qcs-invalid') + '" title="' + (mValid ? '' : qcsTr_('qcs_err_invalid_model', 'Invalid Model Code')) + '">' +
