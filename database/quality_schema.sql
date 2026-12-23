@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS public.qc_scrap_records (
   model_code TEXT NOT NULL DEFAULT '',
   pantone_code TEXT DEFAULT '',
   separator TEXT DEFAULT '',
+  workshop TEXT DEFAULT '',
   total_qty INTEGER DEFAULT 0,
   defect_details JSONB NOT NULL DEFAULT '{}'::jsonb,
   note TEXT DEFAULT '',
@@ -40,6 +41,7 @@ CREATE TABLE IF NOT EXISTS public.qc_scrap_records (
 );
 
 ALTER TABLE public.qc_scrap_records ADD COLUMN IF NOT EXISTS location TEXT DEFAULT '';
+ALTER TABLE public.qc_scrap_records ADD COLUMN IF NOT EXISTS workshop TEXT DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_date ON public.qc_scrap_records (scrap_date);
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_location ON public.qc_scrap_records (location);

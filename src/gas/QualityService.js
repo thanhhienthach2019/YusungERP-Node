@@ -290,6 +290,7 @@ function getQcScrapData(sessionToken, filters) {
     const dateFrom = String(filters.dateFrom || '').trim();
     const dateTo = String(filters.dateTo || '').trim();
     const locationFilter = String(filters.location || '').trim().toUpperCase();
+    const workshopFilter = String(filters.workshop || '').trim();
     const modelFilter = String(filters.model || '').trim().toUpperCase();
     const pantoneFilter = String(filters.pantone || '').trim().toUpperCase();
     const sepFilter = String(filters.separator || '').trim().toUpperCase();
@@ -329,6 +330,7 @@ function getQcScrapData(sessionToken, filters) {
         if (dateFrom) filterParts.push('scrap_date=gte.' + encodeURIComponent(dateFrom));
         if (dateTo) filterParts.push('scrap_date=lte.' + encodeURIComponent(dateTo));
         if (locationFilter) filterParts.push('location=eq.' + encodeURIComponent(locationFilter));
+        if (workshopFilter) filterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
         if (modelFilter) filterParts.push('model_code=eq.' + encodeURIComponent(modelFilter));
         if (pantoneFilter) filterParts.push('pantone_code=eq.' + encodeURIComponent(pantoneFilter));
         if (sepFilter) filterParts.push('separator=eq.' + encodeURIComponent(sepFilter));
@@ -406,6 +408,7 @@ function getQcScrapData(sessionToken, filters) {
             modelCode: String(r.model_code || ''),
             pantoneCode: String(r.pantone_code || ''),
             separator: String(r.separator || ''),
+            workshop: String(r.workshop || ''),
             totalQty: Number(r.total_qty || calcTotal) || calcTotal,
             defectDetails: cleanDetails,
             note: String(r.note || '')
@@ -489,6 +492,7 @@ function saveQcScrapRows(sessionToken, rows) {
       const r = rows[i] || {};
       const scrapDate = String(r.scrapDate || '').trim();
       const locRaw = String(r.location || '').trim().toUpperCase();
+      const wsRaw = String(r.workshop || '').trim();
       const mRaw = String(r.modelCode || '').trim();
       const pRaw = String(r.pantoneCode || '').trim();
       const sRaw = String(r.separator || '').trim();
@@ -498,6 +502,12 @@ function saveQcScrapRows(sessionToken, rows) {
       }
       if (locRaw !== 'YS1' && locRaw !== 'YS2') {
         return { status: false, message: 'Row ' + (i + 1) + ': Location must be YS1 or YS2.' };
+      }
+      let canonicalWorkshop = '';
+      if (wsRaw) {
+        if (wsRaw.toLowerCase() === 'factory c') canonicalWorkshop = 'Factory C';
+        else if (wsRaw.toLowerCase() === 'factory d') canonicalWorkshop = 'Factory D';
+        else return { status: false, message: 'Row ' + (i + 1) + ': Workshop must be Factory C or Factory D.' };
       }
       if (!validModels[mRaw.toUpperCase()]) {
         return { status: false, message: 'Row ' + (i + 1) + ': Invalid Model Code "' + mRaw + '".' };
@@ -537,6 +547,7 @@ function saveQcScrapRows(sessionToken, rows) {
             model_code: canonicalModel,
             pantone_code: canonicalPantone,
             separator: canonicalSep,
+            workshop: canonicalWorkshop,
             total_qty: totalQty,
             defect_details: cleanDetails,
             note: String(r.note || '').trim(),
@@ -552,6 +563,7 @@ function saveQcScrapRows(sessionToken, rows) {
           model_code: canonicalModel,
           pantone_code: canonicalPantone,
           separator: canonicalSep,
+          workshop: canonicalWorkshop,
           total_qty: totalQty,
           defect_details: cleanDetails,
           note: String(r.note || '').trim(),

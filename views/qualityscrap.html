@@ -46,7 +46,8 @@
   .qcs-col-loc { left: 217px; width: 88px; min-width: 88px; max-width: 88px; }
   .qcs-col-model { left: 305px; width: 135px; min-width: 135px; max-width: 135px; }
   .qcs-col-pantone { left: 440px; width: 135px; min-width: 135px; max-width: 135px; }
-  .qcs-col-sep { left: 575px; width: 115px; min-width: 115px; max-width: 115px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
+  .qcs-col-sep { left: 575px; width: 90px; min-width: 90px; max-width: 90px; }
+  .qcs-col-workshop { left: 665px; width: 102px; min-width: 102px; max-width: 102px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
   .qcs-table thead th.qcs-sticky { z-index: 25; }
   .qcs-table tfoot th.qcs-sticky { z-index: 22; }
   .qcs-no-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -120,6 +121,7 @@ function createEmptyQcScrapRow_(defaultModel) {
     modelCode: defaultModel || '',
     pantoneCode: '',
     separator: '',
+    workshop: 'Factory C',
     totalQty: 0,
     defectDetails: {},
     note: ''
@@ -208,6 +210,14 @@ function openQualityScrapPage() {
           </div>
         </div>
         <div class="qcs-filter-item">
+          <label data-i18n="qcs_col_workshop">${qcsTr_('qcs_col_workshop', 'Workshop')}</label>
+          <select id="qcsWorkshop" class="qcs-select">
+            <option value="">All (Factory C / D)</option>
+            <option value="Factory C">Factory C</option>
+            <option value="Factory D">Factory D</option>
+          </select>
+        </div>
+        <div class="qcs-filter-item">
           <label data-i18n="lbl_search">${qcsTr_('lbl_search', 'Search')}</label>
           <input type="text" id="qcsSearch" class="qcs-input" placeholder="${qcsTr_('qcs_search_ph', 'Record ID, Model, Note...')}" />
         </div>
@@ -292,6 +302,7 @@ function resetQcsFilters() {
   if (document.getElementById('qcsDateFrom')) document.getElementById('qcsDateFrom').value = todayIso;
   if (document.getElementById('qcsDateTo')) document.getElementById('qcsDateTo').value = todayIso;
   if (document.getElementById('qcsLocation')) document.getElementById('qcsLocation').value = '';
+  if (document.getElementById('qcsWorkshop')) document.getElementById('qcsWorkshop').value = '';
   if (document.getElementById('qcsModel')) document.getElementById('qcsModel').value = '';
   if (document.getElementById('qcsPantone')) document.getElementById('qcsPantone').value = '';
   if (document.getElementById('qcsSep')) document.getElementById('qcsSep').value = '';
@@ -363,6 +374,7 @@ function loadQcScrapData(page) {
     dateFrom: (document.getElementById('qcsDateFrom') || {}).value || '',
     dateTo: (document.getElementById('qcsDateTo') || {}).value || '',
     location: (document.getElementById('qcsLocation') || {}).value || '',
+    workshop: (document.getElementById('qcsWorkshop') || {}).value || '',
     model: (document.getElementById('qcsModel') || {}).value || '',
     pantone: (document.getElementById('qcsPantone') || {}).value || '',
     separator: (document.getElementById('qcsSep') || {}).value || '',
@@ -443,6 +455,7 @@ function changeQcsPage(delta) {
 function isValidQcsMapping_(kind, val) {
   var v = String(val || '').trim().toUpperCase();
   if (kind === 'location') return v === 'YS1' || v === 'YS2';
+  if (kind === 'workshop') return !v || v === 'FACTORY C' || v === 'FACTORY D';
   if (!v) return kind !== 'model';
   var list = kind === 'model' ? (qcScrapState.mappings.models || []) :
              kind === 'pantone' ? (qcScrapState.mappings.pantones || []) :
@@ -469,6 +482,7 @@ function renderQcsGrid() {
     '<th class="qcs-sticky qcs-col-model">' + qcsTr_('qcs_col_model', 'MODEL CODE') + '</th>' +
     '<th class="qcs-sticky qcs-col-pantone">' + qcsTr_('qcs_col_pantone', 'PANTONE CODE') + '</th>' +
     '<th class="qcs-sticky qcs-col-sep">' + qcsTr_('qcs_col_separator', 'SEPARATOR') + '</th>' +
+    '<th class="qcs-sticky qcs-col-workshop">' + qcsTr_('qcs_col_workshop', 'WORKSHOP') + '</th>' +
     '<th style="min-width:85px;width:85px;text-align:right;">' + qcsTr_('qcs_col_total', 'TOTAL') + '</th>';
 
   defs.forEach(function(d) {
@@ -487,13 +501,14 @@ function renderQcsGrid() {
     var msg = defs.length === 0
       ? qcsTr_('qcs_no_defects_msg', 'No active defect codes found. Please add defect codes first.')
       : qcsTr_('qcs_empty_grid', 'No scrap records found. Click [+ Add Row] to enter scrap quantities.');
-    tbody.innerHTML = '<tr><td colspan="' + (8 + defs.length) + '" style="text-align:center; padding:26px; color:#94a3b8;">' + msg + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="' + (9 + defs.length) + '" style="text-align:center; padding:26px; color:#94a3b8;">' + msg + '</td></tr>';
   } else {
     tbody.innerHTML = rows.map(function(r, idx) {
       var lValid = isValidQcsMapping_('location', r.location);
       var mValid = isValidQcsMapping_('model', r.modelCode);
       var pValid = isValidQcsMapping_('pantone', r.pantoneCode);
       var sValid = isValidQcsMapping_('separator', r.separator);
+      var wValid = isValidQcsMapping_('workshop', r.workshop);
       var delBtn = r.isNew
         ? '<button type="button" class="qcs-row-del-btn" title="Remove row" onclick="removeQcsRow(' + idx + ')">×</button>'
         : '';
@@ -518,11 +533,15 @@ function renderQcsGrid() {
           '<input type="text" class="qcs-cell-input" value="' + esc(r.separator) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'separator\')" oninput="onQcsComboInput(this, ' + idx + ', \'separator\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 4)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
+        '<td class="qcs-sticky qcs-col-workshop qcs-combo-cell ' + (wValid ? '' : 'qcs-invalid') + '">' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.workshop || '') + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'workshop\')" oninput="onQcsComboInput(this, ' + idx + ', \'workshop\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 5)" />' +
+          '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
+        '</td>' +
         '<td id="qcsRowTotal_' + idx + '" style="text-align:right; padding:0 8px; font-weight:800; width:85px; min-width:85px;">' + (r.totalQty || 0) + '</td>';
 
       defs.forEach(function(d, dIdx) {
         var val = (r.defectDetails && r.defectDetails[d.defectCode]) ? r.defectDetails[d.defectCode] : '';
-        rowHtml += '<td class="qcs-def-td"><input type="text" inputmode="numeric" class="qcs-cell-input qcs-cell-num" value="' + val + '" oninput="onQcsDefectQtyInput(' + idx + ', \'' + esc(d.defectCode) + '\', this)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', ' + (5 + dIdx) + ')" /></td>';
+        rowHtml += '<td class="qcs-def-td"><input type="text" inputmode="numeric" class="qcs-cell-input qcs-cell-num" value="' + val + '" oninput="onQcsDefectQtyInput(' + idx + ', \'' + esc(d.defectCode) + '\', this)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', ' + (6 + dIdx) + ')" /></td>';
       });
       rowHtml += '</tr>';
       return rowHtml;
@@ -556,6 +575,7 @@ function renderQcsFooter() {
     '<th class="qcs-sticky qcs-col-model"></th>' +
     '<th class="qcs-sticky qcs-col-pantone"></th>' +
     '<th class="qcs-sticky qcs-col-sep"></th>' +
+    '<th class="qcs-sticky qcs-col-workshop"></th>' +
     '<th style="text-align:right; padding:0 8px;">' + grand + '</th>';
   defs.forEach(function(d) {
     var v = colTotals[d.defectCode] || 0;
@@ -592,6 +612,7 @@ function onQcsComboInput(inp, idx, kind) {
   var val = String(inp.value || '');
   if (!qcScrapState.rows[idx]) return;
   if (kind === 'location') qcScrapState.rows[idx].location = val.toUpperCase();
+  else if (kind === 'workshop') qcScrapState.rows[idx].workshop = val;
   else if (kind === 'model') qcScrapState.rows[idx].modelCode = val;
   else if (kind === 'pantone') qcScrapState.rows[idx].pantoneCode = val;
   else qcScrapState.rows[idx].separator = val;
@@ -616,10 +637,11 @@ function closeAllQcsCellDropdowns_() {
 function openQcsCellDropdown(inp, idx, kind) {
   closeAllQcsCellDropdowns_();
   var list = kind === 'location' ? [{ code: 'YS1', name: '' }, { code: 'YS2', name: '' }] :
+             kind === 'workshop' ? [{ code: 'Factory C', name: '' }, { code: 'Factory D', name: '' }] :
              kind === 'model' ? (qcScrapState.mappings.models || []) :
              kind === 'pantone' ? (qcScrapState.mappings.pantones || []) :
              (qcScrapState.mappings.separators || []);
-  var q = kind === 'location' ? '' : String(inp.value || '').trim().toLowerCase();
+  var q = (kind === 'location' || kind === 'workshop') ? '' : String(inp.value || '').trim().toLowerCase();
   var filtered = list.filter(function(x) {
     return !q || String(x.code || '').toLowerCase().indexOf(q) !== -1 || String(x.name || '').toLowerCase().indexOf(q) !== -1;
   }).slice(0, 60);
@@ -656,6 +678,7 @@ function pickQcsCellOption(idx, kind, code) {
   var row = qcScrapState.rows[idx];
   if (!row) return;
   if (kind === 'location') row.location = code;
+  else if (kind === 'workshop') row.workshop = code;
   else if (kind === 'model') row.modelCode = code;
   else if (kind === 'pantone') row.pantoneCode = code;
   else row.separator = code;
@@ -666,7 +689,7 @@ function pickQcsCellOption(idx, kind, code) {
 function onQcsGridKeyDown(e, rowIdx, colIdx) {
   if (e.key === 'Tab' || e.key === 'Enter') {
     closeAllQcsCellDropdowns_();
-    var totalCols = 5 + (qcScrapState.defectCodes || []).length;
+    var totalCols = 6 + (qcScrapState.defectCodes || []).length;
     var nextRow = rowIdx;
     var nextCol = colIdx + (e.shiftKey ? -1 : 1);
     if (nextCol >= totalCols) { nextCol = 0; nextRow++; }
@@ -749,7 +772,7 @@ function saveQcsGridRows() {
       if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_req_fields', 'Date and Model Code are required.'));
       return;
     }
-    if (!isValidQcsMapping_('location', r.location) || !isValidQcsMapping_('model', r.modelCode) || !isValidQcsMapping_('pantone', r.pantoneCode) || !isValidQcsMapping_('separator', r.separator)) {
+    if (!isValidQcsMapping_('location', r.location) || !isValidQcsMapping_('workshop', r.workshop) || !isValidQcsMapping_('model', r.modelCode) || !isValidQcsMapping_('pantone', r.pantoneCode) || !isValidQcsMapping_('separator', r.separator)) {
       if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_invalid_mapping', 'Invalid Location, Model Code, Pantone Code, or Separator.'));
       return;
     }
@@ -840,6 +863,7 @@ function exportQcScrapExcel() {
     dateFrom: (document.getElementById('qcsDateFrom') || {}).value || '',
     dateTo: (document.getElementById('qcsDateTo') || {}).value || '',
     location: (document.getElementById('qcsLocation') || {}).value || '',
+    workshop: (document.getElementById('qcsWorkshop') || {}).value || '',
     model: (document.getElementById('qcsModel') || {}).value || '',
     pantone: (document.getElementById('qcsPantone') || {}).value || '',
     separator: (document.getElementById('qcsSep') || {}).value || '',
@@ -905,7 +929,7 @@ function exportQcScrapExcel() {
         }
 
         var hdrRow = ws.getRow(5);
-        hdrRow.values = ['NO.', 'DATE', 'LOCATION', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcsShortEn_(x.defectNameEn || '') + ')'; }));
+        hdrRow.values = ['NO.', 'DATE', 'LOCATION', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'WORKSHOP', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcsShortEn_(x.defectNameEn || '') + ')'; }));
         hdrRow.height = 28;
         hdrRow.eachCell(function(cell) {
           cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
@@ -919,7 +943,7 @@ function exportQcScrapExcel() {
         var rowIdx = 6;
         exportRows.forEach(function(r, idx) {
           grand += Number(r.totalQty || 0);
-          var vals = [idx + 1, r.scrapDate, r.location || 'YS1', r.modelCode, r.pantoneCode || '-', r.separator || '-', Number(r.totalQty || 0)];
+          var vals = [idx + 1, r.scrapDate, r.location || '', r.modelCode, r.pantoneCode || '-', r.separator || '-', r.workshop || '-', Number(r.totalQty || 0)];
           defs.forEach(function(x) {
             var v = Number((r.defectDetails && r.defectDetails[x.defectCode]) || 0);
             defTot[x.defectCode] += v;
@@ -929,33 +953,33 @@ function exportQcScrapExcel() {
           row.values = vals;
           row.height = 19;
           row.eachCell(function(cell, colNum) {
-            cell.font = { name: 'Arial', size: 9, bold: colNum === 7 };
+            cell.font = { name: 'Arial', size: 9, bold: colNum === 8 };
             if (idx % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
             cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
-            if (colNum >= 7) {
+            if (colNum >= 8) {
               cell.alignment = { horizontal: 'right', vertical: 'middle' };
               if (typeof cell.value === 'number') cell.numFmt = '#,##0';
             } else {
-              cell.alignment = { horizontal: (colNum <= 3 || colNum === 6) ? 'center' : 'left', vertical: 'middle' };
+              cell.alignment = { horizontal: (colNum <= 3 || colNum === 6 || colNum === 7) ? 'center' : 'left', vertical: 'middle' };
             }
           });
         });
 
         var totRow = ws.getRow(rowIdx);
-        totRow.values = ['', 'TOTAL (' + exportRows.length + ' rows)', '', '', '', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
+        totRow.values = ['', 'TOTAL (' + exportRows.length + ' rows)', '', '', '', '', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
         totRow.height = 22;
         totRow.eachCell(function(cell, colNum) {
           cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FF0F172A' } };
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
           cell.border = { top: { style: 'medium', color: { argb: 'FFBE123C' } }, bottom: { style: 'medium', color: { argb: 'FFBE123C' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
-          if (colNum >= 7) {
+          if (colNum >= 8) {
             cell.alignment = { horizontal: 'right', vertical: 'middle' };
             if (typeof cell.value === 'number') cell.numFmt = '#,##0';
           }
         });
 
-        for (var c = 1; c <= 7 + defs.length; c++) {
-          ws.getColumn(c).width = c === 1 ? 6 : (c === 2 ? 12 : (c === 3 ? 10 : (c <= 5 ? 15 : (c === 6 ? 11 : (c === 7 ? 10 : 14)))));
+        for (var c = 1; c <= 8 + defs.length; c++) {
+          ws.getColumn(c).width = c === 1 ? 6 : (c === 2 ? 12 : (c === 3 ? 10 : (c <= 5 ? 15 : (c === 6 ? 10 : (c === 7 ? 12 : (c === 8 ? 10 : 14))))));
         }
 
         wb.xlsx.writeBuffer().then(function(buf) {
