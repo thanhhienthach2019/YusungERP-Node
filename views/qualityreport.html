@@ -82,6 +82,10 @@
   .qcr-loading-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); z-index: 9998; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #fff; font-weight: 700; font-size: 13px; }
   .qcr-spinner { width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.25); border-top-color: #ec4899; border-radius: 50%; animation: qcrSpin 0.75s linear infinite; }
   @keyframes qcrSpin { to { transform: rotate(360deg); } }
+  .qcr-sum-total-row td { font-weight: 800; color: #f87171 !important; background: rgba(244, 63, 94, 0.08) !important; }
+  .qcr-sum-rate-row td { font-weight: 800; color: #fbbf24 !important; background: rgba(245, 158, 11, 0.12) !important; }
+  .qcr-sum-grand-row th { font-weight: 900; font-size: 12.5px; }
+  .qcr-sum-ratetot-row th { font-weight: 800; color: #38bdf8 !important; font-size: 11.5px; }
 </style>
 
 <script>
@@ -751,11 +755,24 @@ function renderQcrModelSummaryTable() {
   var colTot = {};
   defs.forEach(function(d) { colTot[d.defectCode] = 0; });
 
+  var sumBuckets = {
+    'Factory C|||A': { total: 0, def: {} },
+    'Factory C|||B': { total: 0, def: {} },
+    'Factory D|||A': { total: 0, def: {} },
+    'Factory D|||B': { total: 0, def: {} }
+  };
+  defs.forEach(function(d) {
+    Object.keys(sumBuckets).forEach(function(bk) { sumBuckets[bk].def[d.defectCode] = 0; });
+  });
+
   var bodyHtml = '';
   rows.forEach(function(grp, gIdx) {
     var subRows = grp.rows || [];
     subRows.forEach(function(sr, sIdx) {
       grand += Number(sr.totalQty || 0);
+      var bk = sr.factory + '|||' + sr.shift;
+      if (sumBuckets[bk]) sumBuckets[bk].total += Number(sr.totalQty || 0);
+
       bodyHtml += '<tr>';
       if (sIdx === 0) {
         bodyHtml += '<td class="qcr-sticky qcr-ms-no" rowspan="4" style="vertical-align:middle;">' + (gIdx + 1) + '</td>';
@@ -769,24 +786,90 @@ function renderQcrModelSummaryTable() {
       defs.forEach(function(d) {
         var v = Number((sr.defectDetails && sr.defectDetails[d.defectCode]) || 0);
         colTot[d.defectCode] += v;
+        if (sumBuckets[bk]) sumBuckets[bk].def[d.defectCode] += v;
         bodyHtml += '<td class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
       });
       bodyHtml += '</tr>';
     });
   });
+
+  // Append Factory C & Factory D Summary Blocks (A, B, Total, Rate)
+  ['Factory C', 'Factory D'].forEach(function(fac) {
+    var bA = sumBuckets[fac + '|||A'];
+    var bB = sumBuckets[fac + '|||B'];
+    var facTotal = bA.total + bB.total;
+
+    // Row 1: Shift A
+    bodyHtml += '<tr>' +
+      '<td class="qcr-sticky qcr-ms-no" rowspan="4" style="vertical-align:middle;font-weight:800;">Σ</td>' +
+      '<td class="qcr-sticky qcr-ms-model" rowspan="4" style="vertical-align:middle;font-weight:900;">TOTAL</td>' +
+      '<td class="qcr-sticky qcr-ms-factory" rowspan="4" style="vertical-align:middle;font-weight:800;">' + fac + '</td>' +
+      '<td class="qcr-sticky qcr-ms-shift" style="font-weight:700;">A</td>' +
+      '<td style="text-align:right;font-weight:700;">' + (bA.total > 0 ? bA.total.toLocaleString() : '-') + '</td>' +
+      defs.map(function(d) {
+        var v = bA.def[d.defectCode] || 0;
+        return '<td class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
+      }).join('') +
+    '</tr>';
+
+    // Row 2: Shift B
+    bodyHtml += '<tr>' +
+      '<td class="qcr-sticky qcr-ms-shift" style="font-weight:700;">B</td>' +
+      '<td style="text-align:right;font-weight:700;">' + (bB.total > 0 ? bB.total.toLocaleString() : '-') + '</td>' +
+      defs.map(function(d) {
+        var v = bB.def[d.defectCode] || 0;
+        return '<td class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
+      }).join('') +
+    '</tr>';
+
+    // Row 3: Factory Total
+    bodyHtml += '<tr class="qcr-sum-total-row">' +
+      '<td class="qcr-sticky qcr-ms-shift">Total</td>' +
+      '<td style="text-align:right;">' + (facTotal > 0 ? facTotal.toLocaleString() : '-') + '</td>' +
+      defs.map(function(d) {
+        var v = (bA.def[d.defectCode] || 0) + (bB.def[d.defectCode] || 0);
+        return '<td class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
+      }).join('') +
+    '</tr>';
+
+    // Row 4: Factory Rate (%)
+    bodyHtml += '<tr class="qcr-sum-rate-row">' +
+      '<td class="qcr-sticky qcr-ms-shift">Rate</td>' +
+      '<td style="text-align:right;">' + (facTotal > 0 ? '100.0%' : '0.0%') + '</td>' +
+      defs.map(function(d) {
+        var v = (bA.def[d.defectCode] || 0) + (bB.def[d.defectCode] || 0);
+        var pct = facTotal > 0 ? ((v / facTotal) * 100).toFixed(1) + '%' : '0.0%';
+        return '<td class="qcr-def-td">' + pct + '</td>';
+      }).join('') +
+    '</tr>';
+  });
+
   tbody.innerHTML = bodyHtml;
 
-  tfoot.innerHTML = '<tr>' +
-    '<th class="qcr-sticky qcr-ms-no"></th>' +
-    '<th class="qcr-sticky qcr-ms-model" style="text-align:left;">TOTAL (' + rows.length + ')</th>' +
-    '<th class="qcr-sticky qcr-ms-factory"></th>' +
-    '<th class="qcr-sticky qcr-ms-shift"></th>' +
-    '<th style="text-align:right;">' + grand.toLocaleString() + '</th>' +
-    defs.map(function(d) {
-      var v = colTot[d.defectCode] || 0;
-      return '<th class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</th>';
-    }).join('') +
-  '</tr>';
+  tfoot.innerHTML =
+    '<tr class="qcr-sum-grand-row">' +
+      '<th class="qcr-sticky qcr-ms-no"></th>' +
+      '<th class="qcr-sticky qcr-ms-model" style="text-align:left;">Grand Total</th>' +
+      '<th class="qcr-sticky qcr-ms-factory"></th>' +
+      '<th class="qcr-sticky qcr-ms-shift"></th>' +
+      '<th style="text-align:right;">' + grand.toLocaleString() + '</th>' +
+      defs.map(function(d) {
+        var v = colTot[d.defectCode] || 0;
+        return '<th class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</th>';
+      }).join('') +
+    '</tr>' +
+    '<tr class="qcr-sum-ratetot-row">' +
+      '<th class="qcr-sticky qcr-ms-no"></th>' +
+      '<th class="qcr-sticky qcr-ms-model" style="text-align:left;">Rate total</th>' +
+      '<th class="qcr-sticky qcr-ms-factory"></th>' +
+      '<th class="qcr-sticky qcr-ms-shift"></th>' +
+      '<th style="text-align:right;">' + (grand > 0 ? '100.0%' : '0.0%') + '</th>' +
+      defs.map(function(d) {
+        var v = colTot[d.defectCode] || 0;
+        var pct = grand > 0 ? ((v / grand) * 100).toFixed(1) + '%' : '0.0%';
+        return '<th class="qcr-def-td">' + pct + '</th>';
+      }).join('') +
+    '</tr>';
 }
 
 function changeQcrDetailPage(delta) {
