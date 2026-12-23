@@ -141,7 +141,9 @@ const SPA_ROUTES = [
   '/tm-report',
   '/packing-production',
   '/fg-outbound',
-  '/fg-inventory-report'
+  '/fg-inventory-report',
+  '/quality-defects',
+  '/quality-scrap'
 ];
 
 app.get(SPA_ROUTES, async (req, res) => {

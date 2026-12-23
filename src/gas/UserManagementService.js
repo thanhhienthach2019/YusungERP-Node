@@ -198,10 +198,16 @@ var ERP_SYSTEM_MENUS = [
     group: "operations"
   },
   {
-    key: "quality",
-    title: { vi: "Chất Lượng (Quality)", en: "Quality Control (QC)", ko: "품질 관리 (Quality)", zh: "质量管理 (Quality)" },
-    icon: "fa-circle-check",
-    group: "operations"
+    key: "quality-defects",
+    title: { vi: "Danh Mục Mã Lỗi (Defect Codes)", en: "Defect Codes", ko: "불량 코드 관리", zh: "不良代码管理" },
+    icon: "fa-tags",
+    group: "quality"
+  },
+  {
+    key: "quality-scrap",
+    title: { vi: "Nhập Số Lượng Hàng Phế (Scrap Entry)", en: "Scrap / Reject Entry", ko: "불량/폐기 수량 입력", zh: "报废/不良品录入" },
+    icon: "fa-triangle-exclamation",
+    group: "quality"
   },
   {
     key: "reports",
@@ -235,6 +241,7 @@ var ERP_MENU_GROUPS = [
   { key: "manufacturing_ip", title: { vi: "Sản Xuất Ép Đế (IP Sole Molding)", en: "IP Sole Molding", ko: "IP 솔 몰딩 (IP Sole Molding)", zh: "IP 模压成型 (IP Sole Molding)" } },
   { key: "manufacturing_tm", title: { vi: "Công Đoạn - Cắt Biên (Edge Trimming)", en: "Process - Edge Trimming", ko: "트리밍 공정 (Edge Trimming)", zh: "修边工序 (Edge Trimming)" } },
   { key: "packing_warehouse", title: { vi: "Đóng Gói & Kho Thành Phẩm (Packing & FG)", en: "Packing & Warehouse", ko: "포장 & 완제품 창고", zh: "包装与成品仓库" } },
+  { key: "quality", title: { vi: "Chất Lượng (Quality)", en: "Quality Control (QC)", ko: "품질 관리 (Quality)", zh: "质量管理 (Quality)" } },
   { key: "operations", title: { vi: "Kho Vận & Vận Hành (Operations)", en: "Operations & Logistics", ko: "운영 및 물류 (Operations)", zh: "运营与物流 (Operations)" } },
   { key: "system", title: { vi: "Hệ Thống & Quản Trị (System & Admin)", en: "System & Administration", ko: "시스템 & 관리", zh: "系统与管理" } }
 ];

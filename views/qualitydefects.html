@@ -1,0 +1,344 @@
+<style>
+  .qcd-page { display: flex; flex-direction: column; gap: 14px; font-family: 'Inter', system-ui, sans-serif; }
+  .qcd-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 14px; }
+  .qcd-title-box { display: flex; align-items: center; gap: 12px; }
+  .qcd-icon-badge { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+  .qcd-title { font-size: 17px; font-weight: 800; }
+  .qcd-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .qcd-card { border-radius: 14px; overflow: hidden; }
+  .qcd-form-body { padding: 16px 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 14px; align-items: end; }
+  @media (max-width: 1000px) { .qcd-form-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .qcd-field label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 5px; text-transform: uppercase; }
+  .qcd-req { color: #ef4444; }
+  .qcd-input, .qcd-select { width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box; }
+  .qcd-check-wrap { display: flex; align-items: center; gap: 8px; height: 36px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .qcd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+  .qcd-btn-primary { background: #2563eb; color: #fff; }
+  .qcd-btn-primary:hover { background: #1d4ed8; }
+  .qcd-btn-success { background: #059669; color: #fff; }
+  .qcd-btn-success:hover { background: #047857; }
+  .qcd-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
+  .qcd-btn-sm { height: 28px; padding: 0 10px; font-size: 11.5px; border-radius: 7px; }
+  .qcd-btn-danger { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.25); }
+  .qcd-btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+  .qcd-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+  .qcd-table-wrap { overflow-x: auto; max-height: 520px; }
+  .qcd-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .qcd-table th, .qcd-table td { padding: 9px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); white-space: nowrap; }
+  .qcd-table thead th { position: sticky; top: 0; z-index: 10; font-size: 10.5px; font-weight: 800; text-transform: uppercase; text-align: left; }
+  .qcd-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .qcd-badge-active { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+  .qcd-badge-inactive { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+  .qcd-code-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-family: monospace; font-size: 12px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+
+  .qcd-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .qcd-modal-box { width: 100%; max-width: 420px; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
+  .qcd-modal-head { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+  .qcd-modal-body { padding: 16px 18px; font-size: 13px; line-height: 1.5; }
+  .qcd-modal-foot { padding: 12px 18px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
+</style>
+
+<script>
+var qcDefectState = {
+  rows: [],
+  editingId: null,
+  pendingDeleteId: null
+};
+
+function qcdTr_(k, fb) {
+  return typeof t === 'function' ? t(k, fb) : fb;
+}
+
+function openQualityDefectsPage() {
+  var c = document.getElementById('mainContent');
+  if (!c) return;
+
+  c.innerHTML = `
+    <div class="qcd-page">
+      <div class="qcd-header">
+        <div class="qcd-title-box">
+          <div class="qcd-icon-badge"><i class="fa-solid fa-tags"></i></div>
+          <div>
+            <div class="qcd-title" data-i18n="qcd_title">${qcdTr_('qcd_title', 'Defect Codes Master')}</div>
+            <div class="qcd-subtitle" data-i18n="qcd_subtitle">${qcdTr_('qcd_subtitle', 'Manage quality defect codes and defect names for scrap entry')}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="qcd-btn qcd-btn-outline" onclick="resetQcDefectForm()">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="qcd_btn_new">${qcdTr_('qcd_btn_new', 'New Defect')}</span>
+          </button>
+          <button type="button" class="qcd-btn qcd-btn-outline" onclick="loadQcDefectCodes()">
+            <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${qcdTr_('btn_refresh', 'Refresh')}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="qcd-card">
+        <div class="qcd-toolbar" style="border-bottom:1px solid rgba(148,163,184,0.14);">
+          <div style="font-weight:800; font-size:13px;" id="qcdFormTitle" data-i18n="qcd_form_add">${qcdTr_('qcd_form_add', 'Add / Edit Defect Code')}</div>
+        </div>
+        <div class="qcd-form-body">
+          <div class="qcd-field">
+            <label><span data-i18n="qcd_col_code">${qcdTr_('qcd_col_code', 'Defect Code')}</span> <span class="qcd-req">*</span></label>
+            <input type="text" id="qcdInputCode" class="qcd-input" placeholder="e.g. D01, BONG_KEO..." maxlength="40" />
+          </div>
+          <div class="qcd-field">
+            <label><span data-i18n="qcd_col_name">${qcdTr_('qcd_col_name', 'Defect Name')}</span> <span class="qcd-req">*</span></label>
+            <input type="text" id="qcdInputName" class="qcd-input" placeholder="e.g. Bong keo, Rách mép..." maxlength="120" />
+          </div>
+          <div class="qcd-field">
+            <label data-i18n="qcd_col_name_en">${qcdTr_('qcd_col_name_en', 'English / Alt Name')}</label>
+            <input type="text" id="qcdInputNameEn" class="qcd-input" placeholder="e.g. Delamination..." maxlength="120" />
+          </div>
+          <div class="qcd-field">
+            <label data-i18n="qcd_col_category">${qcdTr_('qcd_col_category', 'Category / Process')}</label>
+            <select id="qcdInputCategory" class="qcd-select">
+              <option value="General">General</option>
+              <option value="CP">CP - Compound</option>
+              <option value="IP">IP - Molding</option>
+              <option value="TM">TM - Trimming</option>
+              <option value="PK">PK - Packing</option>
+            </select>
+          </div>
+          <div class="qcd-field">
+            <label data-i18n="qcd_col_sort">${qcdTr_('qcd_col_sort', 'Sort Order')}</label>
+            <input type="number" id="qcdInputSort" class="qcd-input" value="10" min="0" />
+          </div>
+          <div class="qcd-field">
+            <label data-i18n="qcd_col_note">${qcdTr_('qcd_col_note', 'Note')}</label>
+            <input type="text" id="qcdInputNote" class="qcd-input" placeholder="..." maxlength="200" />
+          </div>
+          <div class="qcd-field">
+            <label data-i18n="qcd_col_status">${qcdTr_('qcd_col_status', 'Status')}</label>
+            <label class="qcd-check-wrap">
+              <input type="checkbox" id="qcdInputActive" checked style="width:16px;height:16px;accent-color:#10b981;" />
+              <span data-i18n="qcd_status_active">${qcdTr_('qcd_status_active', 'Active')}</span>
+            </label>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="qcd-btn qcd-btn-outline" onclick="resetQcDefectForm()">
+              <i class="fa-solid fa-eraser"></i> <span data-i18n="btn_clear">${qcdTr_('btn_clear', 'Clear')}</span>
+            </button>
+            <button type="button" class="qcd-btn qcd-btn-success" id="qcdSaveBtn" onclick="saveQcDefectForm()">
+              <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">${qcdTr_('btn_save', 'Save')}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="qcd-card">
+        <div class="qcd-toolbar">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:800; font-size:13px;" data-i18n="qcd_list_title">${qcdTr_('qcd_list_title', 'Defect Codes List')}</span>
+            <span class="qcd-badge qcd-badge-active" id="qcdCountBadge">0</span>
+          </div>
+          <div style="width:260px; max-width:100%;">
+            <input type="text" id="qcdSearchInput" class="qcd-input" placeholder="${qcdTr_('qcd_search_ph', 'Search code or defect name...')}" oninput="renderQcDefectTable()" />
+          </div>
+        </div>
+        <div class="qcd-table-wrap">
+          <table class="qcd-table">
+            <thead>
+              <tr>
+                <th style="width:55px;text-align:center;">NO.</th>
+                <th data-i18n="qcd_col_code">${qcdTr_('qcd_col_code', 'Defect Code')}</th>
+                <th data-i18n="qcd_col_name">${qcdTr_('qcd_col_name', 'Defect Name')}</th>
+                <th data-i18n="qcd_col_name_en">${qcdTr_('qcd_col_name_en', 'English / Alt Name')}</th>
+                <th data-i18n="qcd_col_category">${qcdTr_('qcd_col_category', 'Category')}</th>
+                <th style="text-align:center;" data-i18n="qcd_col_sort">${qcdTr_('qcd_col_sort', 'Order')}</th>
+                <th style="text-align:center;" data-i18n="qcd_col_status">${qcdTr_('qcd_col_status', 'Status')}</th>
+                <th data-i18n="qcd_col_note">${qcdTr_('qcd_col_note', 'Note')}</th>
+                <th style="text-align:right;" data-i18n="col_actions">${qcdTr_('col_actions', 'Actions')}</th>
+              </tr>
+            </thead>
+            <tbody id="qcdTableBody">
+              <tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="qcd-modal-backdrop" id="qcdDeleteModal">
+      <div class="qcd-modal-box">
+        <div class="qcd-modal-head">
+          <span><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;margin-right:6px;"></i><span data-i18n="qcd_confirm_del_title">${qcdTr_('qcd_confirm_del_title', 'Confirm Delete')}</span></span>
+          <button type="button" class="qcd-btn qcd-btn-outline qcd-btn-sm" onclick="closeQcDefectDeleteModal()">×</button>
+        </div>
+        <div class="qcd-modal-body" id="qcdDeleteModalText"></div>
+        <div class="qcd-modal-foot">
+          <button type="button" class="qcd-btn qcd-btn-outline" onclick="closeQcDefectDeleteModal()" data-i18n="btn_cancel">${qcdTr_('btn_cancel', 'Cancel')}</button>
+          <button type="button" class="qcd-btn qcd-btn-danger" onclick="confirmDeleteQcDefectCode()" data-i18n="btn_delete">${qcdTr_('btn_delete', 'Delete')}</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (typeof applyTranslations === 'function') applyTranslations();
+  loadQcDefectCodes();
+}
+window.openQualityDefectsPage = openQualityDefectsPage;
+
+function loadQcDefectCodes() {
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || qcdTr_('msg_load_error', 'Error loading defect codes'));
+        return;
+      }
+      if (res.warning === 'TABLE_NOT_FOUND' && typeof showToast === 'function') {
+        showToast(qcdTr_('qcd_table_missing', 'Table qc_defect_codes not found. Please run database/quality_schema.sql in Supabase.'));
+      }
+      qcDefectState.rows = (res.data && res.data.rows) || [];
+      renderQcDefectTable();
+    })
+    .withFailureHandler(function(err) {
+      if (typeof showToast === 'function') showToast((err && err.message) || 'Server error');
+    })
+    .getQcDefectCodes(token, {});
+}
+
+function renderQcDefectTable() {
+  var tbody = document.getElementById('qcdTableBody');
+  var badge = document.getElementById('qcdCountBadge');
+  if (!tbody) return;
+  var q = String((document.getElementById('qcdSearchInput') || {}).value || '').trim().toLowerCase();
+  var list = qcDefectState.rows.filter(function(r) {
+    if (!q) return true;
+    return [r.defectCode, r.defectName, r.defectNameEn, r.category, r.note].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  if (badge) badge.textContent = String(list.length);
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8;">' + qcdTr_('msg_no_data', 'No defect codes found.') + '</td></tr>';
+    return;
+  }
+  var esc = function(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+  tbody.innerHTML = list.map(function(r, idx) {
+    var statusBadge = r.isActive
+      ? '<span class="qcd-badge qcd-badge-active">' + qcdTr_('qcd_status_active', 'Active') + '</span>'
+      : '<span class="qcd-badge qcd-badge-inactive">' + qcdTr_('qcd_status_inactive', 'Inactive') + '</span>';
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td><span class="qcd-code-pill">' + esc(r.defectCode) + '</span></td>' +
+      '<td style="font-weight:700;">' + esc(r.defectName) + '</td>' +
+      '<td>' + esc(r.defectNameEn || '-') + '</td>' +
+      '<td>' + esc(r.category || 'General') + '</td>' +
+      '<td style="text-align:center;">' + (r.sortOrder || 0) + '</td>' +
+      '<td style="text-align:center;">' + statusBadge + '</td>' +
+      '<td>' + esc(r.note || '-') + '</td>' +
+      '<td style="text-align:right;">' +
+        '<button type="button" class="qcd-btn qcd-btn-outline qcd-btn-sm" onclick="editQcDefectRow(' + r.id + ')" style="margin-right:4px;"><i class="fa-solid fa-pen"></i></button>' +
+        '<button type="button" class="qcd-btn qcd-btn-danger qcd-btn-sm" onclick="askDeleteQcDefectRow(' + r.id + ')"><i class="fa-solid fa-trash"></i></button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function editQcDefectRow(id) {
+  var row = qcDefectState.rows.find(function(r) { return Number(r.id) === Number(id); });
+  if (!row) return;
+  qcDefectState.editingId = row.id;
+  document.getElementById('qcdInputCode').value = row.defectCode || '';
+  document.getElementById('qcdInputName').value = row.defectName || '';
+  document.getElementById('qcdInputNameEn').value = row.defectNameEn || '';
+  document.getElementById('qcdInputCategory').value = row.category || 'General';
+  document.getElementById('qcdInputSort').value = row.sortOrder || 0;
+  document.getElementById('qcdInputNote').value = row.note || '';
+  document.getElementById('qcdInputActive').checked = row.isActive !== false;
+  document.getElementById('qcdInputCode').focus();
+}
+
+function resetQcDefectForm() {
+  qcDefectState.editingId = null;
+  document.getElementById('qcdInputCode').value = '';
+  document.getElementById('qcdInputName').value = '';
+  document.getElementById('qcdInputNameEn').value = '';
+  document.getElementById('qcdInputCategory').value = 'General';
+  document.getElementById('qcdInputSort').value = (qcDefectState.rows.length + 1) * 10;
+  document.getElementById('qcdInputNote').value = '';
+  document.getElementById('qcdInputActive').checked = true;
+  document.getElementById('qcdInputCode').focus();
+}
+
+function saveQcDefectForm() {
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  var code = String(document.getElementById('qcdInputCode').value || '').trim().toUpperCase();
+  var name = String(document.getElementById('qcdInputName').value || '').trim();
+  if (!code || !name) {
+    if (typeof showToast === 'function') showToast(qcdTr_('qcd_msg_required', 'Please enter both Defect Code and Defect Name.'));
+    return;
+  }
+  var payload = {
+    id: qcDefectState.editingId,
+    defectCode: code,
+    defectName: name,
+    defectNameEn: String(document.getElementById('qcdInputNameEn').value || '').trim(),
+    category: String(document.getElementById('qcdInputCategory').value || 'General').trim(),
+    sortOrder: parseInt(document.getElementById('qcdInputSort').value, 10) || 0,
+    note: String(document.getElementById('qcdInputNote').value || '').trim(),
+    isActive: document.getElementById('qcdInputActive').checked
+  };
+  var btn = document.getElementById('qcdSaveBtn');
+  if (btn) btn.disabled = true;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) btn.disabled = false;
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Save failed');
+        return;
+      }
+      if (typeof showToast === 'function') showToast(res.message || qcdTr_('msg_saved', 'Saved!'));
+      resetQcDefectForm();
+      loadQcDefectCodes();
+    })
+    .withFailureHandler(function(err) {
+      if (btn) btn.disabled = false;
+      if (typeof showToast === 'function') showToast((err && err.message) || 'Save error');
+    })
+    .saveQcDefectCode(token, payload);
+}
+
+function askDeleteQcDefectRow(id) {
+  var row = qcDefectState.rows.find(function(r) { return Number(r.id) === Number(id); });
+  if (!row) return;
+  qcDefectState.pendingDeleteId = row.id;
+  var msgEl = document.getElementById('qcdDeleteModalText');
+  if (msgEl) {
+    msgEl.textContent = qcdTr_('qcd_confirm_del_msg', 'Are you sure you want to delete defect code') + ' "' + row.defectCode + ' - ' + row.defectName + '"?';
+  }
+  var modal = document.getElementById('qcdDeleteModal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeQcDefectDeleteModal() {
+  qcDefectState.pendingDeleteId = null;
+  var modal = document.getElementById('qcdDeleteModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function confirmDeleteQcDefectCode() {
+  var id = qcDefectState.pendingDeleteId;
+  closeQcDefectDeleteModal();
+  if (!id) return;
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Delete failed');
+        return;
+      }
+      if (typeof showToast === 'function') showToast(res.message || 'Deleted');
+      if (qcDefectState.editingId === id) resetQcDefectForm();
+      loadQcDefectCodes();
+    })
+    .deleteQcDefectCode(token, id);
+}
+</script>

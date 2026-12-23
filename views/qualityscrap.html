@@ -1,0 +1,893 @@
+<style>
+  .qcs-page { display: flex; flex-direction: column; gap: 14px; font-family: 'Inter', system-ui, sans-serif; }
+  .qcs-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 14px; }
+  .qcs-title-box { display: flex; align-items: center; gap: 12px; }
+  .qcs-icon-badge { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 4px 12px rgba(244, 63, 94, 0.3); }
+  .qcs-title { font-size: 17px; font-weight: 800; }
+  .qcs-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .qcs-filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 16px; border-radius: 14px; align-items: end; }
+  @media (max-width: 1000px) { .qcs-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .qcs-filter-item label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+  .qcs-input, .qcs-select { width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box; }
+  .qcs-searchable-box { position: relative; width: 100%; }
+  .qcs-searchable-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 220px; overflow-y: auto; border-radius: 9px; z-index: 90; padding: 4px; display: none; }
+  .qcs-searchable-item { padding: 6px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; }
+
+  .qcs-tabs-card { padding: 10px 14px; border-radius: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .qcs-tab-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.2); background: transparent; color: inherit; transition: all 0.15s ease; }
+  .qcs-tab-count { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); }
+  .qcs-tab-btn.active .qcs-tab-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+  .qcs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+  .qcs-btn-primary { background: #2563eb; color: #fff; }
+  .qcs-btn-primary:hover { background: #1d4ed8; }
+  .qcs-btn-success { background: #059669; color: #fff; }
+  .qcs-btn-success:hover { background: #047857; }
+  .qcs-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
+
+  .qcs-card { border-radius: 14px; overflow: hidden; }
+  .qcs-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+  .qcs-toolbar-left, .qcs-toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .qcs-table-wrap { overflow-x: auto; max-height: 520px; }
+  .qcs-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .qcs-table th, .qcs-table td { padding: 0; border: 1px solid rgba(148, 163, 184, 0.12); white-space: nowrap; height: 34px; }
+  .qcs-table thead th { position: sticky; top: 0; z-index: 20; font-size: 10.5px; font-weight: 800; text-transform: uppercase; padding: 6px 8px; }
+  .qcs-table tfoot th, .qcs-table tfoot td { position: sticky; bottom: 0; z-index: 18; font-weight: 800; height: 36px; padding: 6px 8px; }
+  .qcs-def-th { text-align: center; min-width: 92px !important; padding: 5px 8px !important; }
+  .qcs-def-name { font-weight: 800; color: #38bdf8; font-size: 11px; }
+  .qcs-def-code { font-size: 9.5px; color: #64748b; font-family: monospace; }
+
+  .qcs-col-select, .qcs-cell-select { position: sticky; left: 0; width: 36px; min-width: 36px; max-width: 36px; text-align: center; z-index: 12; }
+  .qcs-col-no, .qcs-cell-no { position: sticky; left: 36px; width: 56px; min-width: 56px; max-width: 56px; text-align: center; z-index: 12; }
+  .qcs-table thead th.qcs-col-select, .qcs-table thead th.qcs-col-no { z-index: 25; }
+  .qcs-table tfoot th.qcs-col-select, .qcs-table tfoot th.qcs-col-no { z-index: 22; }
+  .qcs-no-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .qcs-row-del-btn { border: none; background: transparent; color: #ef4444; cursor: pointer; font-size: 12px; width: 16px; height: 16px; border-radius: 4px; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: 0.85; }
+  .qcs-row-del-btn:hover { background: rgba(239, 68, 68, 0.16); color: #f87171; opacity: 1; }
+
+  .qcs-cell-input { width: 100%; height: 34px; padding: 0 8px; border: none !important; background: transparent !important; font-size: 12px; outline: none; box-sizing: border-box; color: inherit; border-radius: 0 !important; }
+  .qcs-cell-input:focus { background: rgba(59, 130, 246, 0.10) !important; box-shadow: inset 0 0 0 1.5px #3b82f6; }
+  .qcs-cell-num { min-width: 84px; text-align: right; padding: 0 8px; }
+  .qcs-combo-cell { position: relative; }
+  .qcs-combo-cell .qcs-cell-input { padding-right: 36px; }
+  .qcs-combo-arrow { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #94a3b8; pointer-events: none; }
+  .qcs-invalid { background: rgba(239, 68, 68, 0.20) !important; box-shadow: inset 0 0 0 2px #ef4444 !important; cursor: help; }
+  .qcs-combo-cell.qcs-invalid input { color: #fca5a5 !important; }
+  .qcs-combo-cell.qcs-invalid::after {
+    content: "!";
+    position: absolute;
+    top: 50%;
+    right: 22px;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .qcs-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 12px; }
+</style>
+
+<script>
+var qcScrapState = {
+  defectCodes: [],
+  rows: [],
+  modelTabs: [],
+  allCount: 0,
+  activeTab: '',
+  pagination: { page: 1, pageSize: 15, totalCount: 0, totalPages: 1 },
+  mappings: { models: [], pantones: [], separators: [] }
+};
+
+function qcsTr_(k, fb) {
+  return typeof t === 'function' ? t(k, fb) : fb;
+}
+
+function createEmptyQcScrapRow_(defaultModel) {
+  return {
+    id: null,
+    recordId: '',
+    isNew: true,
+    scrapDate: new Date().toISOString().slice(0, 10),
+    modelCode: defaultModel || '',
+    pantoneCode: '',
+    separator: '',
+    totalQty: 0,
+    defectDetails: {},
+    note: ''
+  };
+}
+
+function openQualityScrapPage() {
+  var c = document.getElementById('mainContent');
+  if (!c) return;
+  var todayIso = new Date().toISOString().slice(0, 10);
+
+  c.innerHTML = `
+    <div class="qcs-page">
+      <div class="qcs-header">
+        <div class="qcs-title-box">
+          <div class="qcs-icon-badge"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div>
+            <div class="qcs-title" data-i18n="qcs_title">${qcsTr_('qcs_title', 'Scrap / Reject Quantity Entry')}</div>
+            <div class="qcs-subtitle" data-i18n="qcs_subtitle">${qcsTr_('qcs_subtitle', 'Record defective & scrap quantities horizontally by defect code')}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="qcs-btn qcs-btn-outline" id="qcsToggleFilterBtn" onclick="toggleQcsFilterBar()">
+            <i class="fa-solid fa-filter"></i> <span data-i18n="btn_filters">${qcsTr_('btn_filters', 'Filters')}</span>
+          </button>
+          <button type="button" class="qcs-btn qcs-btn-success" onclick="exportQcScrapExcel()">
+            <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">${qcsTr_('btn_export_excel', 'Export Excel (.xlsx)')}</span>
+          </button>
+          <button type="button" class="qcs-btn qcs-btn-outline" onclick="loadQcScrapData(1)">
+            <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${qcsTr_('btn_refresh', 'Refresh')}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="qcs-filter-bar" id="qcsFilterBar" style="display:none;">
+        <div class="qcs-filter-item">
+          <label data-i18n="lbl_from_date">${qcsTr_('lbl_from_date', 'From Date')}</label>
+          <input type="date" id="qcsDateFrom" class="qcs-input" value="${todayIso}" />
+        </div>
+        <div class="qcs-filter-item">
+          <label data-i18n="lbl_to_date">${qcsTr_('lbl_to_date', 'To Date')}</label>
+          <input type="date" id="qcsDateTo" class="qcs-input" value="${todayIso}" />
+        </div>
+        <div class="qcs-filter-item">
+          <label data-i18n="col_model">${qcsTr_('col_model', 'Model Code')}</label>
+          <div class="qcs-searchable-box">
+            <input type="text" id="qcsModel" class="qcs-input" placeholder="${qcsTr_('ph_select_model', 'Select or type Model...')}" autocomplete="off" onfocus="openQcsFilterDropdown('model')" oninput="openQcsFilterDropdown('model')" />
+            <div id="qcsModelDd" class="qcs-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div class="qcs-filter-item">
+          <label data-i18n="col_pantone">${qcsTr_('col_pantone', 'Pantone Code')}</label>
+          <div class="qcs-searchable-box">
+            <input type="text" id="qcsPantone" class="qcs-input" placeholder="${qcsTr_('ph_select_pantone', 'Select or type Pantone...')}" autocomplete="off" onfocus="openQcsFilterDropdown('pantone')" oninput="openQcsFilterDropdown('pantone')" />
+            <div id="qcsPantoneDd" class="qcs-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div class="qcs-filter-item">
+          <label data-i18n="col_separator">${qcsTr_('col_separator', 'Separator')}</label>
+          <div class="qcs-searchable-box">
+            <input type="text" id="qcsSep" class="qcs-input" placeholder="${qcsTr_('ph_select_sep', 'Select or type Separator...')}" autocomplete="off" onfocus="openQcsFilterDropdown('separator')" oninput="openQcsFilterDropdown('separator')" />
+            <div id="qcsSepDd" class="qcs-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div class="qcs-filter-item">
+          <label data-i18n="lbl_search">${qcsTr_('lbl_search', 'Search')}</label>
+          <input type="text" id="qcsSearch" class="qcs-input" placeholder="${qcsTr_('qcs_search_ph', 'Record ID, Model, Note...')}" />
+        </div>
+        <div style="display:flex; gap:8px; grid-column: span 2;">
+          <button type="button" class="qcs-btn qcs-btn-primary" style="flex:1;" onclick="loadQcScrapData(1)">
+            <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_apply_filters">${qcsTr_('btn_apply_filters', 'Apply Filters')}</span>
+          </button>
+          <button type="button" class="qcs-btn qcs-btn-outline" onclick="resetQcsFilters()">
+            <i class="fa-solid fa-rotate-left"></i> <span data-i18n="btn_reset">${qcsTr_('btn_reset', 'Reset')}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="qcs-tabs-card" id="qcsModelTabs">
+        <span style="font-size:12px;color:#94a3b8;">Loading model tabs...</span>
+      </div>
+
+      <div class="qcs-card">
+        <div class="qcs-toolbar">
+          <div class="qcs-toolbar-left">
+            <button type="button" class="qcs-btn qcs-btn-primary" onclick="addQcsRow()">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">${qcsTr_('btn_add_row', 'Add Row')}</span>
+            </button>
+            <button type="button" class="qcs-btn qcs-btn-outline" style="color:#f87171; border-color:rgba(239,68,68,0.35);" onclick="deleteSelectedQcsRows()">
+              <i class="fa-solid fa-trash"></i> <span data-i18n="btn_delete_selected">${qcsTr_('btn_delete_selected', 'Delete Selected')}</span>
+            </button>
+            <button type="button" class="qcs-btn qcs-btn-outline" onclick="clearQcsGrid()">
+              <i class="fa-solid fa-broom"></i> <span data-i18n="btn_clear_grid">${qcsTr_('btn_clear_grid', 'Clear Grid')}</span>
+            </button>
+          </div>
+          <div class="qcs-toolbar-right">
+            <span style="font-size:11.5px; color:#94a3b8;"><i class="fa-solid fa-circle-info"></i> <span data-i18n="hint_excel_paste">${qcsTr_('hint_excel_paste', 'Ctrl + V supports Excel paste')}</span></span>
+            <button type="button" class="qcs-btn qcs-btn-success" id="qcsSaveBtn" onclick="saveQcsGridRows()">
+              <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">${qcsTr_('btn_save', 'Save')}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="qcs-table-wrap">
+          <table class="qcs-table" id="qcsGridTable">
+            <thead id="qcsTableHead"></thead>
+            <tbody id="qcsTableBody"></tbody>
+            <tfoot id="qcsTableFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="qcs-pager">
+          <div id="qcsPagerInfo">Page 1 / 1 (Total: 0)</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <select id="qcsPageSize" class="qcs-select" style="width:95px; height:30px;" onchange="loadQcScrapData(1)">
+              <option value="15">15 / page</option>
+              <option value="30">30 / page</option>
+              <option value="50">50 / page</option>
+              <option value="100">100 / page</option>
+            </select>
+            <button type="button" class="qcs-btn qcs-btn-outline" style="height:30px;padding:0 10px;" onclick="changeQcsPage(-1)">&lt; <span data-i18n="btn_prev">${qcsTr_('btn_prev', 'Prev')}</span></button>
+            <button type="button" class="qcs-btn qcs-btn-outline" style="height:30px;padding:0 10px;" onclick="changeQcsPage(1)"><span data-i18n="btn_next">${qcsTr_('btn_next', 'Next')}</span> &gt;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (typeof applyTranslations === 'function') applyTranslations();
+  qcScrapState.activeTab = '';
+  loadQcScrapData(1);
+}
+window.openQualityScrapPage = openQualityScrapPage;
+
+function toggleQcsFilterBar() {
+  var bar = document.getElementById('qcsFilterBar');
+  if (!bar) return;
+  bar.style.display = (bar.style.display === 'none' || !bar.style.display) ? 'grid' : 'none';
+}
+
+function resetQcsFilters() {
+  var todayIso = new Date().toISOString().slice(0, 10);
+  if (document.getElementById('qcsDateFrom')) document.getElementById('qcsDateFrom').value = todayIso;
+  if (document.getElementById('qcsDateTo')) document.getElementById('qcsDateTo').value = todayIso;
+  if (document.getElementById('qcsModel')) document.getElementById('qcsModel').value = '';
+  if (document.getElementById('qcsPantone')) document.getElementById('qcsPantone').value = '';
+  if (document.getElementById('qcsSep')) document.getElementById('qcsSep').value = '';
+  if (document.getElementById('qcsSearch')) document.getElementById('qcsSearch').value = '';
+  qcScrapState.activeTab = '';
+  loadQcScrapData(1);
+}
+
+function closeAllQcsFilterDropdowns_() {
+  ['qcsModelDd', 'qcsPantoneDd', 'qcsSepDd'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+}
+
+function openQcsFilterDropdown(kind) {
+  closeAllQcsFilterDropdowns_();
+  var map = {
+    model: { input: 'qcsModel', dd: 'qcsModelDd', list: qcScrapState.mappings.models || [] },
+    pantone: { input: 'qcsPantone', dd: 'qcsPantoneDd', list: qcScrapState.mappings.pantones || [] },
+    separator: { input: 'qcsSep', dd: 'qcsSepDd', list: qcScrapState.mappings.separators || [] }
+  };
+  var cfg = map[kind];
+  if (!cfg) return;
+  var inp = document.getElementById(cfg.input);
+  var dd = document.getElementById(cfg.dd);
+  if (!inp || !dd) return;
+  var q = String(inp.value || '').trim().toLowerCase();
+  var items = cfg.list.filter(function(x) {
+    return !q || String(x.code || '').toLowerCase().indexOf(q) !== -1 || String(x.name || '').toLowerCase().indexOf(q) !== -1;
+  }).slice(0, 80);
+
+  if (!items.length) {
+    dd.innerHTML = '<div class="qcs-searchable-item" style="color:#94a3b8;">No matching items</div>';
+  } else {
+    dd.innerHTML = items.map(function(x) {
+      var codeEsc = String(x.code || '').replace(/"/g, '&quot;');
+      var lbl = x.name ? (x.code + ' - ' + x.name) : x.code;
+      return '<div class="qcs-searchable-item" onmousedown="selectQcsFilterItem_(\'' + cfg.input + '\', \'' + cfg.dd + '\', \'' + codeEsc.replace(/'/g, "\\'") + '\')">' + lbl + '</div>';
+    }).join('');
+  }
+  dd.style.display = 'block';
+}
+
+function selectQcsFilterItem_(inputId, ddId, val) {
+  var inp = document.getElementById(inputId);
+  var dd = document.getElementById(ddId);
+  if (inp) inp.value = val;
+  if (dd) dd.style.display = 'none';
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.qcs-searchable-box')) closeAllQcsFilterDropdowns_();
+  if (!e.target.closest('.qcs-combo-cell')) closeAllQcsCellDropdowns_();
+});
+
+function loadQcScrapData(page) {
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  var pageSize = Number((document.getElementById('qcsPageSize') || {}).value || 15);
+  var filters = {
+    dateFrom: (document.getElementById('qcsDateFrom') || {}).value || '',
+    dateTo: (document.getElementById('qcsDateTo') || {}).value || '',
+    model: (document.getElementById('qcsModel') || {}).value || '',
+    pantone: (document.getElementById('qcsPantone') || {}).value || '',
+    separator: (document.getElementById('qcsSep') || {}).value || '',
+    search: (document.getElementById('qcsSearch') || {}).value || '',
+    activeTab: qcScrapState.activeTab || '',
+    page: page || 1,
+    pageSize: pageSize
+  };
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || qcsTr_('msg_load_error', 'Error loading scrap data'));
+        return;
+      }
+      if (res.warning === 'TABLE_NOT_FOUND' && typeof showToast === 'function') {
+        showToast(qcsTr_('qcs_table_missing', 'Quality tables not found. Please run database/quality_schema.sql in Supabase.'));
+      }
+      var d = res.data || {};
+      qcScrapState.defectCodes = d.defectCodes || [];
+      qcScrapState.mappings = d.mappings || { models: [], pantones: [], separators: [] };
+      qcScrapState.modelTabs = d.modelTabs || [];
+      qcScrapState.allCount = d.allCount || 0;
+      qcScrapState.activeTab = d.activeTab || 'ALL';
+      qcScrapState.rows = (d.rows || []).map(function(r) {
+        return Object.assign({ isNew: false }, r);
+      });
+      qcScrapState.pagination = d.pagination || { page: 1, pageSize: pageSize, totalCount: 0, totalPages: 1 };
+
+      renderQcsModelTabs();
+      renderQcsGrid();
+      renderQcsPager();
+    })
+    .withFailureHandler(function(err) {
+      if (typeof showToast === 'function') showToast((err && err.message) || 'Server error');
+    })
+    .getQcScrapData(token, filters);
+}
+
+function selectQcsModelTab(modelCode) {
+  qcScrapState.activeTab = modelCode;
+  loadQcScrapData(1);
+}
+
+function renderQcsModelTabs() {
+  var wrap = document.getElementById('qcsModelTabs');
+  if (!wrap) return;
+  var active = qcScrapState.activeTab || 'ALL';
+  var html = '<button type="button" class="qcs-tab-btn ' + (active === 'ALL' ? 'active' : '') + '" onclick="selectQcsModelTab(\'ALL\')">' +
+    '<span>' + qcsTr_('lbl_all_models', 'All Models') + '</span>' +
+    '<span class="qcs-tab-count">' + qcScrapState.allCount + '</span></button>';
+
+  (qcScrapState.modelTabs || []).forEach(function(m) {
+    var mcEsc = String(m.modelCode || '').replace(/'/g, "\\'");
+    html += '<button type="button" class="qcs-tab-btn ' + (active === m.modelCode ? 'active' : '') + '" onclick="selectQcsModelTab(\'' + mcEsc + '\')">' +
+      '<span>' + m.modelCode + '</span>' +
+      '<span class="qcs-tab-count">' + m.count + '</span></button>';
+  });
+  wrap.innerHTML = html;
+}
+
+function renderQcsPager() {
+  var p = qcScrapState.pagination || { page: 1, totalPages: 1, totalCount: 0 };
+  var info = document.getElementById('qcsPagerInfo');
+  if (info) info.textContent = 'Page ' + p.page + ' / ' + p.totalPages + ' (Total: ' + p.totalCount + ')';
+}
+
+function changeQcsPage(delta) {
+  var p = qcScrapState.pagination || { page: 1, totalPages: 1 };
+  var next = p.page + delta;
+  if (next < 1 || next > p.totalPages) return;
+  loadQcScrapData(next);
+}
+
+function isValidQcsMapping_(kind, val) {
+  var v = String(val || '').trim().toUpperCase();
+  if (!v) return kind !== 'model';
+  var list = kind === 'model' ? (qcScrapState.mappings.models || []) :
+             kind === 'pantone' ? (qcScrapState.mappings.pantones || []) :
+             (qcScrapState.mappings.separators || []);
+  return list.some(function(x) { return String(x.code || '').trim().toUpperCase() === v; });
+}
+
+function renderQcsGrid() {
+  var thead = document.getElementById('qcsTableHead');
+  var tbody = document.getElementById('qcsTableBody');
+  var tfoot = document.getElementById('qcsTableFoot');
+  if (!thead || !tbody || !tfoot) return;
+
+  var defs = qcScrapState.defectCodes || [];
+  var esc = function(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+
+  var headHtml = '<tr>' +
+    '<th class="qcs-col-select"><input type="checkbox" id="qcsSelectAll" onchange="toggleAllQcsCheckboxes(this.checked)" /></th>' +
+    '<th class="qcs-col-no">NO.</th>' +
+    '<th style="min-width:125px;">' + qcsTr_('col_date', 'DATE') + '</th>' +
+    '<th style="min-width:150px;">' + qcsTr_('col_model', 'MODEL CODE') + '</th>' +
+    '<th style="min-width:150px;">' + qcsTr_('col_pantone', 'PANTONE CODE') + '</th>' +
+    '<th style="min-width:120px;">' + qcsTr_('col_separator', 'SEPARATOR') + '</th>' +
+    '<th style="min-width:85px;text-align:right;">' + qcsTr_('col_total', 'TOTAL') + '</th>';
+
+  defs.forEach(function(d) {
+    headHtml += '<th class="qcs-def-th" title="' + esc(d.defectName + ' (' + d.defectCode + ')') + '">' +
+      '<div class="qcs-def-name">' + esc(d.defectName) + '</div>' +
+      '<div class="qcs-def-code">' + esc(d.defectCode) + '</div>' +
+    '</th>';
+  });
+  headHtml += '</tr>';
+  thead.innerHTML = headHtml;
+
+  var rows = qcScrapState.rows || [];
+  if (!rows.length) {
+    var msg = defs.length === 0
+      ? qcsTr_('qcs_no_defects_msg', 'No active defect codes found. Please add defect codes first.')
+      : qcsTr_('qcs_empty_grid', 'No scrap records found. Click [+ Add Row] to enter scrap quantities.');
+    tbody.innerHTML = '<tr><td colspan="' + (7 + defs.length) + '" style="text-align:center; padding:26px; color:#94a3b8;">' + msg + '</td></tr>';
+  } else {
+    tbody.innerHTML = rows.map(function(r, idx) {
+      var mValid = isValidQcsMapping_('model', r.modelCode);
+      var pValid = isValidQcsMapping_('pantone', r.pantoneCode);
+      var sValid = isValidQcsMapping_('separator', r.separator);
+      var delBtn = r.isNew
+        ? '<button type="button" class="qcs-row-del-btn" title="Remove row" onclick="removeQcsRow(' + idx + ')">×</button>'
+        : '';
+
+      var rowHtml = '<tr data-row-idx="' + idx + '">' +
+        '<td class="qcs-cell-select"><input type="checkbox" class="qcs-row-chk" data-idx="' + idx + '" /></td>' +
+        '<td class="qcs-cell-no"><div class="qcs-no-wrap"><span>' + (idx + 1) + '</span>' + delBtn + '</div></td>' +
+        '<td><input type="date" class="qcs-cell-input" value="' + esc(r.scrapDate) + '" onchange="onQcsFieldChange(' + idx + ', \'scrapDate\', this.value)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 0)" /></td>' +
+        '<td class="qcs-combo-cell ' + (mValid ? '' : 'qcs-invalid') + '" title="' + (mValid ? '' : qcsTr_('err_invalid_model', 'Invalid Model Code')) + '">' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.modelCode) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'model\')" oninput="onQcsComboInput(this, ' + idx + ', \'model\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 1)" />' +
+          '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
+        '</td>' +
+        '<td class="qcs-combo-cell ' + (pValid ? '' : 'qcs-invalid') + '" title="' + (pValid ? '' : qcsTr_('err_invalid_pantone', 'Invalid Pantone Code')) + '">' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.pantoneCode) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'pantone\')" oninput="onQcsComboInput(this, ' + idx + ', \'pantone\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 2)" />' +
+          '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
+        '</td>' +
+        '<td class="qcs-combo-cell ' + (sValid ? '' : 'qcs-invalid') + '" title="' + (sValid ? '' : qcsTr_('err_invalid_sep', 'Invalid Separator')) + '">' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.separator) + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'separator\')" oninput="onQcsComboInput(this, ' + idx + ', \'separator\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 3)" />' +
+          '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
+        '</td>' +
+        '<td id="qcsRowTotal_' + idx + '" style="text-align:right; padding:0 8px; font-weight:800;">' + (r.totalQty || 0) + '</td>';
+
+      defs.forEach(function(d, dIdx) {
+        var val = (r.defectDetails && r.defectDetails[d.defectCode]) ? r.defectDetails[d.defectCode] : '';
+        rowHtml += '<td><input type="text" inputmode="numeric" class="qcs-cell-input qcs-cell-num" value="' + val + '" oninput="onQcsDefectQtyInput(' + idx + ', \'' + esc(d.defectCode) + '\', this)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', ' + (4 + dIdx) + ')" /></td>';
+      });
+      rowHtml += '</tr>';
+      return rowHtml;
+    }).join('');
+  }
+
+  renderQcsFooter();
+}
+
+function renderQcsFooter() {
+  var tfoot = document.getElementById('qcsTableFoot');
+  if (!tfoot) return;
+  var defs = qcScrapState.defectCodes || [];
+  var rows = qcScrapState.rows || [];
+  var grand = 0;
+  var colTotals = {};
+  defs.forEach(function(d) { colTotals[d.defectCode] = 0; });
+
+  rows.forEach(function(r) {
+    grand += Number(r.totalQty || 0);
+    defs.forEach(function(d) {
+      colTotals[d.defectCode] += Number((r.defectDetails && r.defectDetails[d.defectCode]) || 0);
+    });
+  });
+
+  var html = '<tr>' +
+    '<th class="qcs-col-select"></th>' +
+    '<th class="qcs-col-no"></th>' +
+    '<th colspan="4" style="text-align:left; padding:0 10px;">TOTAL: ' + rows.length + ' ROWS | ' + grand + ' PCS</th>' +
+    '<th style="text-align:right; padding:0 8px;">' + grand + '</th>';
+  defs.forEach(function(d) {
+    var v = colTotals[d.defectCode] || 0;
+    html += '<th style="text-align:right; padding:0 8px;">' + (v > 0 ? v : '-') + '</th>';
+  });
+  html += '</tr>';
+  tfoot.innerHTML = html;
+}
+
+function onQcsFieldChange(idx, field, val) {
+  if (!qcScrapState.rows[idx]) return;
+  qcScrapState.rows[idx][field] = val;
+}
+
+function onQcsDefectQtyInput(idx, defectCode, inp) {
+  var clean = String(inp.value || '').replace(/[^0-9]/g, '');
+  if (inp.value !== clean) inp.value = clean;
+  var num = clean === '' ? 0 : parseInt(clean, 10);
+  var row = qcScrapState.rows[idx];
+  if (!row) return;
+  if (!row.defectDetails) row.defectDetails = {};
+  if (num > 0) row.defectDetails[defectCode] = num;
+  else delete row.defectDetails[defectCode];
+
+  var sum = 0;
+  Object.keys(row.defectDetails).forEach(function(k) { sum += Number(row.defectDetails[k] || 0); });
+  row.totalQty = sum;
+  var totCell = document.getElementById('qcsRowTotal_' + idx);
+  if (totCell) totCell.textContent = sum;
+  renderQcsFooter();
+}
+
+function onQcsComboInput(inp, idx, kind) {
+  var val = String(inp.value || '');
+  if (!qcScrapState.rows[idx]) return;
+  if (kind === 'model') qcScrapState.rows[idx].modelCode = val;
+  else if (kind === 'pantone') qcScrapState.rows[idx].pantoneCode = val;
+  else qcScrapState.rows[idx].separator = val;
+
+  var valid = isValidQcsMapping_(kind, val);
+  var td = inp.closest('td');
+  if (td) {
+    if (valid) td.classList.remove('qcs-invalid');
+    else td.classList.add('qcs-invalid');
+  }
+  openQcsCellDropdown(inp, idx, kind);
+}
+
+var qcsActiveCellDd_ = null;
+function closeAllQcsCellDropdowns_() {
+  if (qcsActiveCellDd_ && qcsActiveCellDd_.parentNode) {
+    qcsActiveCellDd_.parentNode.removeChild(qcsActiveCellDd_);
+  }
+  qcsActiveCellDd_ = null;
+}
+
+function openQcsCellDropdown(inp, idx, kind) {
+  closeAllQcsCellDropdowns_();
+  var list = kind === 'model' ? (qcScrapState.mappings.models || []) :
+             kind === 'pantone' ? (qcScrapState.mappings.pantones || []) :
+             (qcScrapState.mappings.separators || []);
+  var q = String(inp.value || '').trim().toLowerCase();
+  var filtered = list.filter(function(x) {
+    return !q || String(x.code || '').toLowerCase().indexOf(q) !== -1 || String(x.name || '').toLowerCase().indexOf(q) !== -1;
+  }).slice(0, 60);
+
+  var rect = inp.getBoundingClientRect();
+  var dd = document.createElement('div');
+  dd.className = 'qcs-searchable-dropdown';
+  dd.style.position = 'fixed';
+  dd.style.left = rect.left + 'px';
+  dd.style.top = (rect.bottom + 2) + 'px';
+  dd.style.width = Math.max(rect.width, 190) + 'px';
+  dd.style.display = 'block';
+  dd.style.zIndex = '9999';
+  var isDark = document.body.classList.contains('theme-dark');
+  dd.style.background = isDark ? '#18181f' : '#ffffff';
+  dd.style.border = isDark ? '1px solid rgba(255,255,255,0.12)' : '1px solid #cbd5e1';
+  dd.style.color = isDark ? '#f8fafc' : '#0f172a';
+  dd.style.boxShadow = '0 10px 25px rgba(0,0,0,0.35)';
+
+  if (!filtered.length) {
+    dd.innerHTML = '<div class="qcs-searchable-item" style="color:#94a3b8;">No matching options</div>';
+  } else {
+    dd.innerHTML = filtered.map(function(x) {
+      var lbl = x.name ? (x.code + ' - ' + x.name) : x.code;
+      var codeEsc = String(x.code || '').replace(/'/g, "\\'");
+      return '<div class="qcs-searchable-item" onmousedown="pickQcsCellOption(' + idx + ', \'' + kind + '\', \'' + codeEsc + '\')">' + lbl + '</div>';
+    }).join('');
+  }
+  document.body.appendChild(dd);
+  qcsActiveCellDd_ = dd;
+}
+
+function pickQcsCellOption(idx, kind, code) {
+  var row = qcScrapState.rows[idx];
+  if (!row) return;
+  if (kind === 'model') row.modelCode = code;
+  else if (kind === 'pantone') row.pantoneCode = code;
+  else row.separator = code;
+  closeAllQcsCellDropdowns_();
+  renderQcsGrid();
+}
+
+function onQcsGridKeyDown(e, rowIdx, colIdx) {
+  if (e.key === 'Tab' || e.key === 'Enter') {
+    closeAllQcsCellDropdowns_();
+    var totalCols = 4 + (qcScrapState.defectCodes || []).length;
+    var nextRow = rowIdx;
+    var nextCol = colIdx + (e.shiftKey ? -1 : 1);
+    if (nextCol >= totalCols) { nextCol = 0; nextRow++; }
+    if (nextCol < 0) { nextCol = totalCols - 1; nextRow--; }
+    var tr = document.querySelector('#qcsTableBody tr[data-row-idx="' + nextRow + '"]');
+    if (tr) {
+      var inputs = tr.querySelectorAll('.qcs-cell-input');
+      if (inputs[nextCol]) {
+        e.preventDefault();
+        inputs[nextCol].focus();
+        if (inputs[nextCol].select) inputs[nextCol].select();
+      }
+    }
+  }
+}
+
+function addQcsRow() {
+  var hasExistingLoaded = qcScrapState.rows.some(function(r) { return !r.isNew; });
+  if (hasExistingLoaded) {
+    qcScrapState.rows = [];
+  }
+  var defaultModel = (qcScrapState.activeTab && qcScrapState.activeTab !== 'ALL') ? qcScrapState.activeTab : '';
+  qcScrapState.rows.push(createEmptyQcScrapRow_(defaultModel));
+  renderQcsGrid();
+}
+
+function removeQcsRow(idx) {
+  qcScrapState.rows.splice(idx, 1);
+  renderQcsGrid();
+}
+
+function clearQcsGrid() {
+  qcScrapState.rows = [];
+  renderQcsGrid();
+}
+
+function toggleAllQcsCheckboxes(checked) {
+  document.querySelectorAll('.qcs-row-chk').forEach(function(c) { c.checked = checked; });
+}
+
+function deleteSelectedQcsRows() {
+  var checked = Array.from(document.querySelectorAll('.qcs-row-chk:checked'));
+  if (!checked.length) {
+    if (typeof showToast === 'function') showToast(qcsTr_('msg_select_rows', 'Please select at least one row to delete.'));
+    return;
+  }
+  var idxs = checked.map(function(c) { return Number(c.getAttribute('data-idx')); }).sort(function(a, b) { return b - a; });
+  var dbIds = [];
+  idxs.forEach(function(i) {
+    var r = qcScrapState.rows[i];
+    if (r && r.id) dbIds.push(r.id);
+    else qcScrapState.rows.splice(i, 1);
+  });
+  if (!dbIds.length) {
+    renderQcsGrid();
+    return;
+  }
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Delete failed');
+        return;
+      }
+      if (typeof showToast === 'function') showToast(res.message || 'Deleted');
+      loadQcScrapData(qcScrapState.pagination.page || 1);
+    })
+    .deleteQcScrapRows(token, dbIds);
+}
+
+function saveQcsGridRows() {
+  var rows = qcScrapState.rows || [];
+  if (!rows.length) {
+    if (typeof showToast === 'function') showToast(qcsTr_('qcs_msg_no_rows', 'No rows to save. Click [+ Add Row] first.'));
+    return;
+  }
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r.scrapDate || !String(r.modelCode || '').trim()) {
+      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_req_fields', 'Date and Model Code are required.'));
+      return;
+    }
+    if (!isValidQcsMapping_('model', r.modelCode) || !isValidQcsMapping_('pantone', r.pantoneCode) || !isValidQcsMapping_('separator', r.separator)) {
+      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_invalid_mapping', 'Invalid Model Code, Pantone Code, or Separator.'));
+      return;
+    }
+    if (Number(r.totalQty || 0) <= 0) {
+      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_total_gt_0', 'Total scrap quantity must be greater than 0.'));
+      return;
+    }
+  }
+
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  var btn = document.getElementById('qcsSaveBtn');
+  if (btn) btn.disabled = true;
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) btn.disabled = false;
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Save failed');
+        return;
+      }
+      if (typeof showToast === 'function') showToast(res.message || 'Saved!');
+      loadQcScrapData(1);
+    })
+    .withFailureHandler(function(err) {
+      if (btn) btn.disabled = false;
+      if (typeof showToast === 'function') showToast((err && err.message) || 'Save error');
+    })
+    .saveQcScrapRows(token, rows);
+}
+
+// Excel Ctrl+V paste support into QCS grid
+document.addEventListener('paste', function(e) {
+  var table = document.getElementById('qcsGridTable');
+  if (!table || !table.contains(document.activeElement)) return;
+  var txt = (e.clipboardData || window.clipboardData).getData('text');
+  if (!txt || (txt.indexOf('\t') === -1 && txt.indexOf('\n') === -1)) return;
+  e.preventDefault();
+  var lines = txt.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(function(l) { return l.trim() !== ''; });
+  var defs = qcScrapState.defectCodes || [];
+  var todayIso = new Date().toISOString().slice(0, 10);
+  if (qcScrapState.rows.some(function(r) { return !r.isNew; })) qcScrapState.rows = [];
+
+  lines.forEach(function(line) {
+    var cols = line.split('\t');
+    // Expected paste: Date, Model, Pantone, Separator, ...defect quantities (or Model, Pantone, Separator, ...defect quantities)
+    var hasDate = /^\d{4}-\d{2}-\d{2}$/.test(String(cols[0] || '').trim());
+    var offset = hasDate ? 1 : 0;
+    var row = createEmptyQcScrapRow_('');
+    row.scrapDate = hasDate ? cols[0].trim() : todayIso;
+    row.modelCode = String(cols[offset] || '').trim();
+    row.pantoneCode = String(cols[offset + 1] || '').trim();
+    row.separator = String(cols[offset + 2] || '').trim();
+    var sum = 0;
+    defs.forEach(function(d, dIdx) {
+      var raw = String(cols[offset + 3 + dIdx] || '').replace(/[^0-9]/g, '');
+      var n = raw ? parseInt(raw, 10) : 0;
+      if (n > 0) {
+        row.defectDetails[d.defectCode] = n;
+        sum += n;
+      }
+    });
+    row.totalQty = sum;
+    qcScrapState.rows.push(row);
+  });
+  renderQcsGrid();
+});
+
+function getQcsLogoBase64_(cb) {
+  fetch('/image/logo.jpeg')
+    .then(function(r) { return r.blob(); })
+    .then(function(blob) {
+      var reader = new FileReader();
+      reader.onloadend = function() { cb(reader.result || ''); };
+      reader.readAsDataURL(blob);
+    })
+    .catch(function() { cb(''); });
+}
+
+function exportQcScrapExcel() {
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  var filters = {
+    exportAll: true,
+    dateFrom: (document.getElementById('qcsDateFrom') || {}).value || '',
+    dateTo: (document.getElementById('qcsDateTo') || {}).value || '',
+    model: (document.getElementById('qcsModel') || {}).value || '',
+    pantone: (document.getElementById('qcsPantone') || {}).value || '',
+    separator: (document.getElementById('qcsSep') || {}).value || '',
+    search: (document.getElementById('qcsSearch') || {}).value || '',
+    activeTab: qcScrapState.activeTab || 'ALL'
+  };
+  if (typeof showToast === 'function') showToast(qcsTr_('msg_preparing_excel', 'Preparing Excel report...'));
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Export error');
+        return;
+      }
+      var d = res.data || {};
+      var exportRows = d.rows || [];
+      var defs = d.defectCodes || qcScrapState.defectCodes || [];
+      if (!exportRows.length) {
+        if (typeof showToast === 'function') showToast(qcsTr_('msg_no_export_data', 'No scrap data to export.'));
+        return;
+      }
+      if (typeof ExcelJS === 'undefined') {
+        if (typeof XLSX === 'undefined') return;
+        var hdr = ['No.', 'Date', 'Model Code', 'Pantone Code', 'Separator', 'Total'].concat(defs.map(function(x) { return x.defectName + ' (' + x.defectCode + ')'; }));
+        var aoa = [hdr];
+        exportRows.forEach(function(r, i) {
+          aoa.push([i + 1, r.scrapDate, r.modelCode, r.pantoneCode, r.separator, r.totalQty].concat(defs.map(function(x) { return (r.defectDetails && r.defectDetails[x.defectCode]) || 0; })));
+        });
+        var ws = XLSX.utils.aoa_to_sheet(aoa);
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'QC Scrap');
+        XLSX.writeFile(wb, 'QC_Scrap_Report_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+        return;
+      }
+
+      getQcsLogoBase64_(function(logoB64) {
+        var wb = new ExcelJS.Workbook();
+        var ws = wb.addWorksheet('QC Scrap', { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+        var totalCols = Math.max(8, 6 + defs.length);
+
+        ws.mergeCells(1, 1, 1, totalCols - 3);
+        var r1 = ws.getCell(1, 1);
+        r1.value = 'YUSUNG ADVANCED TECH CO., LTD.';
+        r1.font = { name: 'Arial', size: 15, bold: true, color: { argb: 'FF1E3A8A' } };
+
+        ws.mergeCells(2, 1, 2, totalCols - 3);
+        var r2 = ws.getCell(2, 1);
+        r2.value = 'QUALITY CONTROL - SCRAP / REJECT QUANTITY REPORT';
+        r2.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FF0F172A' } };
+
+        ws.mergeCells(3, 1, 3, totalCols - 3);
+        var r3 = ws.getCell(3, 1);
+        r3.value = 'Date: ' + (filters.dateFrom || 'ALL') + ' ~ ' + (filters.dateTo || 'ALL') + '  |  Tab: ' + filters.activeTab + '  |  Exported: ' + new Date().toISOString().slice(0, 10);
+        r3.font = { name: 'Arial', size: 9.5, italic: true, color: { argb: 'FF475569' } };
+        ws.getRow(1).height = 24;
+        ws.getRow(2).height = 20;
+        ws.getRow(3).height = 18;
+
+        if (logoB64 && logoB64.indexOf('base64,') !== -1) {
+          try {
+            var imgId = wb.addImage({ base64: logoB64.split('base64,')[1], extension: 'jpeg' });
+            ws.addImage(imgId, { tl: { col: totalCols - 3, row: 0 }, ext: { width: 145, height: 46 } });
+          } catch (_) {}
+        }
+
+        var hdrRow = ws.getRow(5);
+        hdrRow.values = ['NO.', 'DATE', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'TOTAL'].concat(defs.map(function(x) { return x.defectName + '\n(' + x.defectCode + ')'; }));
+        hdrRow.height = 28;
+        hdrRow.eachCell(function(cell) {
+          cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFBE123C' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+          cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+        });
+
+        var grand = 0;
+        var defTot = {}; defs.forEach(function(x) { defTot[x.defectCode] = 0; });
+        var rowIdx = 6;
+        exportRows.forEach(function(r, idx) {
+          grand += Number(r.totalQty || 0);
+          var vals = [idx + 1, r.scrapDate, r.modelCode, r.pantoneCode || '-', r.separator || '-', Number(r.totalQty || 0)];
+          defs.forEach(function(x) {
+            var v = Number((r.defectDetails && r.defectDetails[x.defectCode]) || 0);
+            defTot[x.defectCode] += v;
+            vals.push(v);
+          });
+          var row = ws.getRow(rowIdx++);
+          row.values = vals;
+          row.height = 19;
+          row.eachCell(function(cell, colNum) {
+            cell.font = { name: 'Arial', size: 9, bold: colNum === 6 };
+            if (idx % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+            cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+            if (colNum >= 6) {
+              cell.alignment = { horizontal: 'right', vertical: 'middle' };
+              if (typeof cell.value === 'number') cell.numFmt = '#,##0';
+            } else {
+              cell.alignment = { horizontal: (colNum === 1 || colNum === 2 || colNum === 5) ? 'center' : 'left', vertical: 'middle' };
+            }
+          });
+        });
+
+        var totRow = ws.getRow(rowIdx);
+        totRow.values = ['', 'TOTAL (' + exportRows.length + ' rows)', '', '', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
+        totRow.height = 22;
+        totRow.eachCell(function(cell, colNum) {
+          cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FF0F172A' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+          cell.border = { top: { style: 'medium', color: { argb: 'FFBE123C' } }, bottom: { style: 'medium', color: { argb: 'FFBE123C' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+          if (colNum >= 6) {
+            cell.alignment = { horizontal: 'right', vertical: 'middle' };
+            if (typeof cell.value === 'number') cell.numFmt = '#,##0';
+          }
+        });
+
+        for (var c = 1; c <= 6 + defs.length; c++) {
+          ws.getColumn(c).width = c === 1 ? 6 : (c === 2 ? 12 : (c <= 4 ? 15 : (c === 5 ? 11 : (c === 6 ? 10 : 14))));
+        }
+
+        wb.xlsx.writeBuffer().then(function(buf) {
+          var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'QC_Scrap_Report_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+          a.click();
+        });
+      });
+    })
+    .getQcScrapData(token, filters);
+}
+</script>

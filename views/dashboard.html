@@ -8654,6 +8654,13 @@
     body.theme-dark #mainContent .fgo-kpi-card,
     body.theme-dark #mainContent .fgo-filter-bar,
     body.theme-dark #mainContent .fgo-card,
+    body.theme-dark #mainContent .qcd-header,
+    body.theme-dark #mainContent .qcd-card,
+    body.theme-dark #mainContent .qcd-modal-box,
+    body.theme-dark #mainContent .qcs-header,
+    body.theme-dark #mainContent .qcs-filter-bar,
+    body.theme-dark #mainContent .qcs-tabs-card,
+    body.theme-dark #mainContent .qcs-card,
     body.theme-dark #mainContent .fgi-header,
     body.theme-dark #mainContent .fgi-kpi-card,
     body.theme-dark #mainContent .fgi-filter-bar,
@@ -8671,12 +8678,14 @@
     }
     body.theme-dark #mainContent .pk-tab-btn,
     body.theme-dark #mainContent .pk-pill-btn,
-    body.theme-dark #mainContent .fgi-tab-btn {
+    body.theme-dark #mainContent .fgi-tab-btn,
+    body.theme-dark #mainContent .qcs-tab-btn {
       color: #94a3b8 !important;
     }
     body.theme-dark #mainContent .pk-tab-btn.active,
     body.theme-dark #mainContent .pk-pill-btn.active,
-    body.theme-dark #mainContent .fgi-tab-btn.active {
+    body.theme-dark #mainContent .fgi-tab-btn.active,
+    body.theme-dark #mainContent .qcs-tab-btn.active {
       background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
       color: #ffffff !important;
     }
@@ -8685,35 +8694,51 @@
     body.theme-dark #mainContent .fgo-input,
     body.theme-dark #mainContent .fgo-select,
     body.theme-dark #mainContent .fgi-input,
-    body.theme-dark #mainContent .fgi-select {
+    body.theme-dark #mainContent .fgi-select,
+    body.theme-dark #mainContent .qcd-input,
+    body.theme-dark #mainContent .qcd-select,
+    body.theme-dark #mainContent .qcs-input,
+    body.theme-dark #mainContent .qcs-select {
       background: #1c1c24 !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       color: #f8fafc !important;
     }
     body.theme-dark #mainContent .pk-table th,
     body.theme-dark #mainContent .fgo-table th,
-    body.theme-dark #mainContent .fgi-table th {
+    body.theme-dark #mainContent .fgi-table th,
+    body.theme-dark #mainContent .qcd-table th,
+    body.theme-dark #mainContent .qcs-table th {
       background: #18181f !important;
       color: #94a3b8 !important;
     }
     body.theme-dark #mainContent .pk-table td,
     body.theme-dark #mainContent .fgo-table td,
-    body.theme-dark #mainContent .fgi-table td {
+    body.theme-dark #mainContent .fgi-table td,
+    body.theme-dark #mainContent .qcd-table td,
+    body.theme-dark #mainContent .qcs-table td {
       background: #111116 !important;
       color: #e2e8f0 !important;
     }
     body.theme-dark #mainContent .pk-table tbody tr:hover td,
     body.theme-dark #mainContent .fgo-table tbody tr:hover td,
-    body.theme-dark #mainContent .fgi-table tbody tr:hover td {
+    body.theme-dark #mainContent .fgi-table tbody tr:hover td,
+    body.theme-dark #mainContent .qcd-table tbody tr:hover td,
+    body.theme-dark #mainContent .qcs-table tbody tr:hover td {
       background: #181820 !important;
     }
-    body.theme-dark #mainContent .fgo-table td.fgo-invalid {
+    body.theme-dark #mainContent .fgo-table td.fgo-invalid,
+    body.theme-dark #mainContent .qcs-table td.qcs-invalid {
       background: rgba(239, 68, 68, 0.16) !important;
       box-shadow: inset 0 0 0 1.5px #ef4444 !important;
     }
     body.theme-dark #mainContent .fgo-table tfoot th,
     body.theme-dark #mainContent .fgi-table tfoot th,
     body.theme-dark #mainContent .fgo-toolbar,
+    body.theme-dark #mainContent .qcd-toolbar,
+    body.theme-dark #mainContent .qcd-modal-head,
+    body.theme-dark #mainContent .qcd-modal-foot,
+    body.theme-dark #mainContent .qcs-table tfoot th,
+    body.theme-dark #mainContent .qcs-toolbar,
     body.theme-dark #mainContent .pk-plan-head,
     body.theme-dark #mainContent .pk-modal-head,
     body.theme-dark #mainContent .pk-modal-foot,
@@ -8722,14 +8747,16 @@
       background: #16161d !important;
     }
     body.theme-dark #mainContent .fgo-searchable-dropdown,
-    body.theme-dark #mainContent .fgi-searchable-dropdown {
+    body.theme-dark #mainContent .fgi-searchable-dropdown,
+    body.theme-dark #mainContent .qcs-searchable-dropdown {
       background: #18181f !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
       color: #f8fafc !important;
     }
     body.theme-dark #mainContent .fgo-searchable-item:hover,
-    body.theme-dark #mainContent .fgi-searchable-item:hover {
+    body.theme-dark #mainContent .fgi-searchable-item:hover,
+    body.theme-dark #mainContent .qcs-searchable-item:hover {
       background: #252530 !important;
     }
     body.theme-dark #mainContent .fgi-tabs-card,
@@ -8767,6 +8794,13 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-kpi-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-filter-bar,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-modal-box,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-filter-bar,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-tabs-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-header,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-kpi-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-filter-bar,
@@ -8784,7 +8818,8 @@
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-tab-btn.active,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-pill-btn.active,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-tab-btn.active {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-tab-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-tab-btn.active {
       background: #2563eb !important;
       color: #ffffff !important;
     }
@@ -8793,20 +8828,29 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-input,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-select,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-input,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-select {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-select,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-input,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-select,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-input,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-select {
       background: #ffffff !important;
       border: 1px solid #cbd5e1 !important;
       color: #0f172a !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-table th,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-table th,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-table th {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-table th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-table th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-table th {
       background: #f8fafc !important;
       color: #475569 !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-table tfoot th,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-table tfoot th,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-toolbar,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-toolbar,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-table tfoot th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-toolbar,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-plan-head {
       background: #f8fafc !important;
     }
@@ -9181,10 +9225,24 @@
         <span data-i18n="nav_inventory">Inventory</span>
       </a>
 
-      <a href="#" data-page="quality">
-        <i class="fa-solid fa-circle-check"></i>
-        <span data-i18n="nav_quality">Quality</span>
-      </a>
+      <!-- 7. Quality Control -->
+      <div class="nav-group" id="qualityNavGroup">
+        <a href="javascript:void(0)" class="nav-parent" data-page="quality" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-circle-check"></i>
+          <span data-i18n="nav_quality">Quality</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="qualitySubmenu">
+          <a href="/quality-defects" data-page="quality-defects" onclick="openQualityDefects(event)">
+            <i class="fa-solid fa-tags"></i>
+            <span data-i18n="nav_quality_defects">Defect Codes</span>
+          </a>
+          <a href="/quality-scrap" data-page="quality-scrap" onclick="openQualityScrap(event)">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span data-i18n="nav_quality_scrap">Scrap Entry</span>
+          </a>
+        </div>
+      </div>
 
       <a href="/order-balance" data-page="reports" onclick="openOrderBalance(event)">
         <i class="fa-solid fa-file-chart-column"></i>
@@ -10667,7 +10725,8 @@
     { key: "tm-production", title: { vi: "Nhập Sản Lượng Cắt Biên (TM)", en: "Trimming Output Entry (TM)", ko: "트리밍 생산 입력 (TM)", zh: "修边产出录入 (TM)" } },
     { key: "tm-report", title: { vi: "Báo Cáo Cắt Biên & W.I.P (TM)", en: "Trimming & W.I.P Report (TM)", ko: "트리밍 & 재공 보고서 (TM)", zh: "修边与在制品报表 (TM)" } },
     { key: "inventory", title: { vi: "Kho Hàng (Inventory)", en: "Inventory Management", ko: "재고 관리 (Inventory)", zh: "库存管理 (Inventory)" } },
-    { key: "quality", title: { vi: "Chất Lượng (Quality)", en: "Quality Control (QC)", ko: "품질 관리 (Quality)", zh: "质量管理 (Quality)" } },
+    { key: "quality-defects", title: { vi: "Danh Mục Mã Lỗi (Defect Codes)", en: "Defect Codes", ko: "불량 코드 관리", zh: "不良代码管理" } },
+    { key: "quality-scrap", title: { vi: "Nhập Số Lượng Hàng Phế (Scrap Entry)", en: "Scrap / Reject Entry", ko: "불량/폐기 수량 입력", zh: "报废/不良品录入" } },
     { key: "purchasing", title: { vi: "Mua Hàng (Purchasing)", en: "Purchasing", ko: "구매 관리 (Purchasing)", zh: "采购管理 (Purchasing)" } },
     { key: "reports", title: { vi: "Báo Cáo Tổng Hợp (Reports)", en: "General Reports", ko: "종합 보고서 (Reports)", zh: "综合报表 (Reports)" } },
     { key: "user-management", title: { vi: "Quản Lý Người Dùng & Phân Quyền (Root Only)", en: "User Management & Permissions (Root Only)", ko: "사용자 관리 & 권한 (Root 전용)", zh: "用户管理与权限 (仅限 Root)" } },
@@ -10846,7 +10905,9 @@
     'tm-report': '/tm-report',
     'packing-production': '/packing-production',
     'fg-outbound': '/fg-outbound',
-    'fg-inventory-report': '/fg-inventory-report'
+    'fg-inventory-report': '/fg-inventory-report',
+    'quality-defects': '/quality-defects',
+    'quality-scrap': '/quality-scrap'
   };
 
   window._erpCurrentCacheKey = 'dashboard';
@@ -12094,6 +12155,35 @@
   }
   window.openFgInventoryReport = openFgInventoryReport;
 
+  // --- 3c. Quality Control (QC) ---
+  function openQualityDefects(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (!canAccessMenu('quality-defects')) { showAccessDeniedModal('quality-defects'); return; }
+    erpSetModuleUrl('/quality-defects');
+    document.body.classList.remove('sidebar-open');
+    var g = document.getElementById('qualityNavGroup'); if (g) g.classList.add('open');
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var target = document.querySelector('.nav a[data-page="quality-defects"]'); if (target) target.classList.add('active');
+    loadModuleAndExecute('qualitydefects', function() {
+      if (typeof openQualityDefectsPage === 'function') openQualityDefectsPage();
+    });
+  }
+  window.openQualityDefects = openQualityDefects;
+
+  function openQualityScrap(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (!canAccessMenu('quality-scrap')) { showAccessDeniedModal('quality-scrap'); return; }
+    erpSetModuleUrl('/quality-scrap');
+    document.body.classList.remove('sidebar-open');
+    var g = document.getElementById('qualityNavGroup'); if (g) g.classList.add('open');
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var target = document.querySelector('.nav a[data-page="quality-scrap"]'); if (target) target.classList.add('active');
+    loadModuleAndExecute('qualityscrap', function() {
+      if (typeof openQualityScrapPage === 'function') openQualityScrapPage();
+    });
+  }
+  window.openQualityScrap = openQualityScrap;
+
   // --- 4. Compound ---
   function openCompoundModule(event, tab) {
     if (event && event.preventDefault) event.preventDefault();
@@ -12210,7 +12300,9 @@
       '/tm-report': function() { if (typeof openTmReport === 'function') openTmReport(); },
       '/packing-production': function() { if (typeof openPackingProduction === 'function') openPackingProduction(); },
       '/fg-outbound': function() { if (typeof openFgOutbound === 'function') openFgOutbound(); },
-      '/fg-inventory-report': function() { if (typeof openFgInventoryReport === 'function') openFgInventoryReport(); }
+      '/fg-inventory-report': function() { if (typeof openFgInventoryReport === 'function') openFgInventoryReport(); },
+      '/quality-defects': function() { if (typeof openQualityDefects === 'function') openQualityDefects(); },
+      '/quality-scrap': function() { if (typeof openQualityScrap === 'function') openQualityScrap(); }
     };
     if (routeMap[p]) routeMap[p]();
   }
