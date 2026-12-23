@@ -141,12 +141,24 @@ function destroyQcReportCharts_() {
   qcReportState.charts = {};
 }
 
+function getQcrDefaultDates_() {
+  var today = new Date();
+  var yest = new Date(today.getTime() - 86400000);
+  var fmt = function(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  };
+  return { from: fmt(yest), to: fmt(today) };
+}
+
 function openQualityReportPage() {
   var c = document.getElementById('mainContent');
   if (!c) return;
-  var now = new Date();
-  var todayIso = now.toISOString().slice(0, 10);
-  var firstDayIso = todayIso.slice(0, 8) + '01';
+  var defDates = getQcrDefaultDates_();
+  var todayIso = defDates.to;
+  var yestIso = defDates.from;
 
   c.innerHTML = `
     <div class="qcr-page">
@@ -206,7 +218,7 @@ function openQualityReportPage() {
       <div class="qcr-filter-bar">
         <div class="qcr-filter-item">
           <label data-i18n="lbl_from_date">${qcrTr_('lbl_from_date', 'From Date')}</label>
-          <input type="date" id="qcrDateFrom" class="qcr-input" value="${firstDayIso}" />
+          <input type="date" id="qcrDateFrom" class="qcr-input" value="${yestIso}" />
         </div>
         <div class="qcr-filter-item">
           <label data-i18n="lbl_to_date">${qcrTr_('lbl_to_date', 'To Date')}</label>
@@ -423,10 +435,9 @@ function switchQcrTab(tab) {
 }
 
 function resetQcrFilters() {
-  var todayIso = new Date().toISOString().slice(0, 10);
-  var firstDayIso = todayIso.slice(0, 8) + '01';
-  if (document.getElementById('qcrDateFrom')) document.getElementById('qcrDateFrom').value = firstDayIso;
-  if (document.getElementById('qcrDateTo')) document.getElementById('qcrDateTo').value = todayIso;
+  var defDates = getQcrDefaultDates_();
+  if (document.getElementById('qcrDateFrom')) document.getElementById('qcrDateFrom').value = defDates.from;
+  if (document.getElementById('qcrDateTo')) document.getElementById('qcrDateTo').value = defDates.to;
   if (document.getElementById('qcrLocation')) document.getElementById('qcrLocation').value = '';
   if (document.getElementById('qcrWorkshop')) document.getElementById('qcrWorkshop').value = '';
   if (document.getElementById('qcrModel')) document.getElementById('qcrModel').value = '';
@@ -1039,15 +1050,26 @@ function renderQcrDailySummaryTable() {
     '</tr>';
   }).join('');
 
-  tfoot.innerHTML = '<tr>' +
-    '<th class="qcr-sticky qcr-ds-no"></th>' +
-    '<th class="qcr-sticky qcr-ds-date" style="text-align:left;">TOTAL (' + rows.length + ')</th>' +
-    '<th style="text-align:right;">' + grand.toLocaleString() + '</th>' +
-    defs.map(function(d) {
-      var v = colTot[d.defectCode] || 0;
-      return '<th class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</th>';
-    }).join('') +
-  '</tr>';
+  tfoot.innerHTML =
+    '<tr>' +
+      '<th class="qcr-sticky qcr-ds-no"></th>' +
+      '<th class="qcr-sticky qcr-ds-date" style="text-align:left;">TOTAL (' + rows.length + ')</th>' +
+      '<th style="text-align:right;">' + grand.toLocaleString() + '</th>' +
+      defs.map(function(d) {
+        var v = colTot[d.defectCode] || 0;
+        return '<th class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</th>';
+      }).join('') +
+    '</tr>' +
+    '<tr class="qcr-sum-ratetot-row">' +
+      '<th class="qcr-sticky qcr-ds-no"></th>' +
+      '<th class="qcr-sticky qcr-ds-date" style="text-align:left;">Total Rate</th>' +
+      '<th style="text-align:right;">' + (grand > 0 ? '100.0%' : '0.0%') + '</th>' +
+      defs.map(function(d) {
+        var v = colTot[d.defectCode] || 0;
+        var pct = grand > 0 ? ((v / grand) * 100).toFixed(1) + '%' : '0.0%';
+        return '<th class="qcr-def-td">' + pct + '</th>';
+      }).join('') +
+    '</tr>';
 }
 
 function exportQcReportExcel() {
@@ -1093,23 +1115,37 @@ function exportQcReportExcel() {
       var headers = [];
       var dataRows = [];
       var totalRowVals = [];
+      var extraFooterRows = [];
       var numStartCol = 5;
       var mergeBlocks = [];
+      var specialRowStyles = {};
 
       if (tab === 'modelSummary') {
         headers = ['NO.', 'MODEL CODE', 'FACTORY', 'SHIFT', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcrShortEn_(x.defectNameEn || '') + ')'; }));
         numStartCol = 5;
         var grand = 0, defTot = {};
-        defs.forEach(function(x) { defTot[x.defectCode] = 0; });
+        var sumB = {
+          'CHUYỀN NÓNG|||A': { total: 0, def: {} },
+          'CHUYỀN NÓNG|||B': { total: 0, def: {} },
+          'CHUYỀN LẠNH|||A': { total: 0, def: {} },
+          'CHUYỀN LẠNH|||B': { total: 0, def: {} }
+        };
+        defs.forEach(function(x) {
+          defTot[x.defectCode] = 0;
+          Object.keys(sumB).forEach(function(bk) { sumB[bk].def[x.defectCode] = 0; });
+        });
         var curExcelRow = 6;
         modelRows.forEach(function(grp, gIdx) {
           var grpStart = curExcelRow;
           (grp.rows || []).forEach(function(sr) {
             grand += Number(sr.totalQty || 0);
+            var bk = sr.factory + '|||' + sr.shift;
+            if (sumB[bk]) sumB[bk].total += Number(sr.totalQty || 0);
             var rowArr = [gIdx + 1, grp.modelCode, sr.factory, sr.shift, Number(sr.totalQty || 0)];
             defs.forEach(function(x) {
               var v = Number((sr.defectDetails && sr.defectDetails[x.defectCode]) || 0);
               defTot[x.defectCode] += v;
+              if (sumB[bk]) sumB[bk].def[x.defectCode] += v;
               rowArr.push(v);
             });
             dataRows.push(rowArr);
@@ -1120,7 +1156,44 @@ function exportQcReportExcel() {
           mergeBlocks.push({ r1: grpStart, r2: grpStart + 1, c: 3 });
           mergeBlocks.push({ r1: grpStart + 2, r2: grpStart + 3, c: 3 });
         });
-        totalRowVals = ['', 'TOTAL (' + modelRows.length + ')', '', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
+
+        // Add CHUYỀN NÓNG & CHUYỀN LẠNH Summary Blocks (A, B, Total, Rate)
+        ['CHUYỀN NÓNG', 'CHUYỀN LẠNH'].forEach(function(fac) {
+          var sStart = curExcelRow;
+          var bA = sumB[fac + '|||A'];
+          var bB = sumB[fac + '|||B'];
+          var facTotal = bA.total + bB.total;
+          var facBg = fac === 'CHUYỀN NÓNG' ? 'FFFDE6D8' : 'FFDBEAFE';
+
+          dataRows.push(['Σ', 'TOTAL', fac, 'A', bA.total].concat(defs.map(function(x) { return bA.def[x.defectCode] || 0; })));
+          specialRowStyles[curExcelRow] = { bg: facBg };
+          curExcelRow++;
+
+          dataRows.push(['Σ', 'TOTAL', fac, 'B', bB.total].concat(defs.map(function(x) { return bB.def[x.defectCode] || 0; })));
+          specialRowStyles[curExcelRow] = { bg: facBg };
+          curExcelRow++;
+
+          dataRows.push(['Σ', 'TOTAL', fac, 'Total', facTotal].concat(defs.map(function(x) { return (bA.def[x.defectCode] || 0) + (bB.def[x.defectCode] || 0); })));
+          specialRowStyles[curExcelRow] = { bg: facBg, color: 'FFDC2626', bold: true };
+          curExcelRow++;
+
+          dataRows.push(['Σ', 'TOTAL', fac, 'Rate', facTotal > 0 ? '100.0%' : '0.0%'].concat(defs.map(function(x) {
+            var v = (bA.def[x.defectCode] || 0) + (bB.def[x.defectCode] || 0);
+            return facTotal > 0 ? ((v / facTotal) * 100).toFixed(1) + '%' : '0.0%';
+          })));
+          specialRowStyles[curExcelRow] = { bg: 'FFFEF08A', color: 'FF92400E', bold: true };
+          curExcelRow++;
+
+          mergeBlocks.push({ r1: sStart, r2: sStart + 3, c: 1 });
+          mergeBlocks.push({ r1: sStart, r2: sStart + 3, c: 2 });
+          mergeBlocks.push({ r1: sStart, r2: sStart + 3, c: 3 });
+        });
+
+        totalRowVals = ['', 'Grand Total', '', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
+        extraFooterRows.push(['', 'Rate total', '', '', grand > 0 ? '100.0%' : '0.0%'].concat(defs.map(function(x) {
+          var v = defTot[x.defectCode] || 0;
+          return grand > 0 ? ((v / grand) * 100).toFixed(1) + '%' : '0.0%';
+        })));
       } else if (tab === 'detail') {
         headers = ['NO.', 'DATE', 'LOCATION', 'MODEL CODE', 'PANTONE', 'SEPARATOR', 'SHIFT', 'WORKSHOP', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcrShortEn_(x.defectNameEn || '') + ')'; }));
         numStartCol = 9;
@@ -1153,6 +1226,10 @@ function exportQcReportExcel() {
           dataRows.push(rowArr);
         });
         totalRowVals = ['', 'TOTAL (' + dailyRows.length + ')', grandD].concat(defs.map(function(x) { return defTotD[x.defectCode]; }));
+        extraFooterRows.push(['', 'Total Rate', grandD > 0 ? '100.0%' : '0.0%'].concat(defs.map(function(x) {
+          var v = defTotD[x.defectCode] || 0;
+          return grandD > 0 ? ((v / grandD) * 100).toFixed(1) + '%' : '0.0%';
+        })));
       } else {
         headers = ['RANK', 'DEFECT CODE', 'DEFECT NAME (VI)', 'ENGLISH NAME', 'SCRAP QTY', '% SHARE', 'CUMULATIVE %'];
         numStartCol = 5;
@@ -1205,12 +1282,15 @@ function exportQcReportExcel() {
 
       var rowIdx = 6;
       dataRows.forEach(function(vals, idx) {
+        var curR = rowIdx;
         var row = ws.getRow(rowIdx++);
         row.values = vals;
         row.height = 19;
+        var sp = specialRowStyles[curR];
         row.eachCell(function(cell, colNum) {
-          cell.font = { name: 'Arial', size: 9, bold: colNum === numStartCol };
-          if (idx % 2 === 1 && tab !== 'modelSummary') cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          cell.font = { name: 'Arial', size: 9, bold: (sp && sp.bold) || colNum === numStartCol, color: (sp && sp.color) ? { argb: sp.color } : { argb: 'FF0F172A' } };
+          if (sp && sp.bg) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: sp.bg } };
+          else if (idx % 2 === 1 && tab !== 'modelSummary') cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
           cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
           if (colNum >= numStartCol) {
             cell.alignment = { horizontal: 'right', vertical: 'middle' };
@@ -1225,7 +1305,7 @@ function exportQcReportExcel() {
         try { ws.mergeCells(mb.r1, mb.c, mb.r2, mb.c); } catch (_) {}
       });
 
-      var totRow = ws.getRow(rowIdx);
+      var totRow = ws.getRow(rowIdx++);
       totRow.values = totalRowVals;
       totRow.height = 22;
       totRow.eachCell(function(cell, colNum) {
@@ -1236,6 +1316,20 @@ function exportQcReportExcel() {
           cell.alignment = { horizontal: 'right', vertical: 'middle' };
           if (typeof cell.value === 'number') cell.numFmt = '#,##0';
         }
+      });
+
+      extraFooterRows.forEach(function(efVals) {
+        var efRow = ws.getRow(rowIdx++);
+        efRow.values = efVals;
+        efRow.height = 20;
+        efRow.eachCell(function(cell, colNum) {
+          cell.font = { name: 'Arial', size: 9, bold: true, color: { argb: 'FF0369A1' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+          cell.border = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+          if (colNum >= numStartCol) {
+            cell.alignment = { horizontal: 'right', vertical: 'middle' };
+          }
+        });
       });
 
       for (var c = 1; c <= totalCols; c++) {

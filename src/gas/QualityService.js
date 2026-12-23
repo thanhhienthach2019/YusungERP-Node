@@ -833,17 +833,56 @@ function getQcScrapReportData(sessionToken, filters) {
       };
     });
 
-    // Daily Summary (grouped by scrapDate with defect breakdown)
+    // Daily Summary: always load full month of dateFrom (01 -> last day of month)
+    let dailyRowsSource = rows;
+    if (!tableWarning && dateFrom && /^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) {
+      try {
+        const parts = dateFrom.split('-');
+        const yr = parseInt(parts[0], 10);
+        const mo = parseInt(parts[1], 10);
+        const lastDay = new Date(yr, mo, 0).getDate();
+        const monthStart = parts[0] + '-' + parts[1] + '-01';
+        const monthEnd = parts[0] + '-' + parts[1] + '-' + String(lastDay).padStart(2, '0');
+
+        const dFilterParts = [
+          'scrap_date=gte.' + encodeURIComponent(monthStart),
+          'scrap_date=lte.' + encodeURIComponent(monthEnd)
+        ];
+        if (locationFilter) dFilterParts.push('location=eq.' + encodeURIComponent(locationFilter));
+        if (shiftFilter) dFilterParts.push('shift=eq.' + encodeURIComponent(shiftFilter));
+        if (workshopFilter) {
+          const nw = qcNormalizeWorkshop_(workshopFilter);
+          if (nw === 'CHUYỀN NÓNG') dFilterParts.push('or=(workshop.eq.' + encodeURIComponent('CHUYỀN NÓNG') + ',workshop.eq.' + encodeURIComponent('Factory C') + ')');
+          else if (nw === 'CHUYỀN LẠNH') dFilterParts.push('or=(workshop.eq.' + encodeURIComponent('CHUYỀN LẠNH') + ',workshop.eq.' + encodeURIComponent('Factory D') + ')');
+          else dFilterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
+        }
+        if (modelFilter) dFilterParts.push('model_code=eq.' + encodeURIComponent(modelFilter));
+        if (pantoneFilter) dFilterParts.push('pantone_code=eq.' + encodeURIComponent(pantoneFilter));
+        if (sepFilter) dFilterParts.push('separator=eq.' + encodeURIComponent(sepFilter));
+
+        const dRes = supabaseFetch_('/rest/v1/qc_scrap_records?' + dFilterParts.join('&') + '&select=scrap_date,total_qty,defect_details&order=scrap_date.asc&limit=10000');
+        dailyRowsSource = (dRes && Array.isArray(dRes.json)) ? dRes.json : [];
+      } catch (eD) {
+        Logger.log('getQcScrapReportData daily month fetch error: ' + eD.message);
+      }
+    }
+
     const dailyMap = {};
-    cleanRows.forEach(function(r) {
-      const dt = String(r.scrapDate || '').trim() || 'Unknown';
+    dailyRowsSource.forEach(function(r) {
+      const dt = String(r.scrap_date || '').trim() || 'Unknown';
       if (!dailyMap[dt]) {
         dailyMap[dt] = { scrapDate: dt, totalQty: 0, defectDetails: {} };
       }
-      dailyMap[dt].totalQty += Number(r.totalQty || 0);
-      Object.keys(r.defectDetails || {}).forEach(function(dc) {
-        dailyMap[dt].defectDetails[dc] = (dailyMap[dt].defectDetails[dc] || 0) + Number(r.defectDetails[dc] || 0);
+      const details = (r.defect_details && typeof r.defect_details === 'object') ? r.defect_details : {};
+      let rowSum = 0;
+      Object.keys(details).forEach(function(dc) {
+        const v = Math.max(0, parseInt(details[dc], 10) || 0);
+        if (v > 0) {
+          rowSum += v;
+          dailyMap[dt].defectDetails[dc] = (dailyMap[dt].defectDetails[dc] || 0) + v;
+        }
       });
+      dailyMap[dt].totalQty += (Number(r.total_qty || rowSum) || rowSum);
     });
     const dailySummary = Object.keys(dailyMap).sort().reverse().map(function(dt) {
       return dailyMap[dt];

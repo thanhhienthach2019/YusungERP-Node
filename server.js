@@ -13,6 +13,7 @@ app.use(compression());
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/image', express.static(path.join(__dirname, 'src/image')));
 
 // Persistent RPC worker thread keeps Express event loop non-blocking
 let rpcWorker = null;
