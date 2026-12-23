@@ -63,8 +63,8 @@
   .qcr-table tfoot th.qcr-sticky { z-index: 22; }
   .qcr-ms-no { left: 0; width: 52px; min-width: 52px; max-width: 52px; text-align: center; }
   .qcr-ms-model { left: 52px; width: 135px; min-width: 135px; max-width: 135px; text-align: center; }
-  .qcr-ms-factory { left: 187px; width: 105px; min-width: 105px; max-width: 105px; text-align: center; }
-  .qcr-ms-shift { left: 292px; width: 70px; min-width: 70px; max-width: 70px; text-align: center; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
+  .qcr-ms-factory { left: 187px; width: 120px; min-width: 120px; max-width: 120px; text-align: center; }
+  .qcr-ms-shift { left: 307px; width: 70px; min-width: 70px; max-width: 70px; text-align: center; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
   .qcr-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 12px; }
   .qcr-dt-no { left: 0; width: 52px; min-width: 52px; max-width: 52px; text-align: center; }
   .qcr-dt-date { left: 52px; width: 110px; min-width: 110px; max-width: 110px; }
@@ -223,9 +223,9 @@ function openQualityReportPage() {
         <div class="qcr-filter-item">
           <label data-i18n="qcs_col_workshop">${qcrTr_('qcs_col_workshop', 'Workshop')}</label>
           <select id="qcrWorkshop" class="qcr-select">
-            <option value="">All (Factory C / D)</option>
-            <option value="Factory C">Factory C</option>
-            <option value="Factory D">Factory D</option>
+            <option value="">All (CHUYỀN NÓNG / CHUYỀN LẠNH)</option>
+            <option value="CHUYỀN NÓNG">CHUYỀN NÓNG</option>
+            <option value="CHUYỀN LẠNH">CHUYỀN LẠNH</option>
           </select>
         </div>
         <div class="qcr-filter-item">
@@ -771,10 +771,10 @@ function renderQcrModelSummaryTable() {
   defs.forEach(function(d) { colTot[d.defectCode] = 0; });
 
   var sumBuckets = {
-    'Factory C|||A': { total: 0, def: {} },
-    'Factory C|||B': { total: 0, def: {} },
-    'Factory D|||A': { total: 0, def: {} },
-    'Factory D|||B': { total: 0, def: {} }
+    'CHUYỀN NÓNG|||A': { total: 0, def: {} },
+    'CHUYỀN NÓNG|||B': { total: 0, def: {} },
+    'CHUYỀN LẠNH|||A': { total: 0, def: {} },
+    'CHUYỀN LẠNH|||B': { total: 0, def: {} }
   };
   defs.forEach(function(d) {
     Object.keys(sumBuckets).forEach(function(bk) { sumBuckets[bk].def[d.defectCode] = 0; });
@@ -808,12 +808,12 @@ function renderQcrModelSummaryTable() {
     });
   });
 
-  // Append Factory C & Factory D Summary Blocks (A, B, Total, Rate)
-  ['Factory C', 'Factory D'].forEach(function(fac, facIdx) {
+  // Append CHUYỀN NÓNG & CHUYỀN LẠNH Summary Blocks (A, B, Total, Rate)
+  ['CHUYỀN NÓNG', 'CHUYỀN LẠNH'].forEach(function(fac, facIdx) {
     var bA = sumBuckets[fac + '|||A'];
     var bB = sumBuckets[fac + '|||B'];
     var facTotal = bA.total + bB.total;
-    var facCls = fac === 'Factory C' ? 'qcr-sum-fc' : 'qcr-sum-fd';
+    var facCls = fac === 'CHUYỀN NÓNG' ? 'qcr-sum-fc' : 'qcr-sum-fd';
     var topCls = facIdx === 0 ? ' qcr-sum-sep-top' : '';
 
     // Row 1: Shift A

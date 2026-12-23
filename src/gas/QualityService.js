@@ -6,6 +6,14 @@
  * ============================================================
  */
 
+function qcNormalizeWorkshop_(val) {
+  const s = String(val || '').trim();
+  const up = s.toUpperCase();
+  if (up === 'FACTORY C' || up === 'CHUYỀN NÓNG' || up === 'CHUYEN NONG') return 'CHUYỀN NÓNG';
+  if (up === 'FACTORY D' || up === 'CHUYỀN LẠNH' || up === 'CHUYEN LANH') return 'CHUYỀN LẠNH';
+  return s;
+}
+
 function qcIsTableNotFoundError_(err) {
   const msg = String((err && err.message) || err || '');
   return msg.indexOf('42P01') !== -1 || msg.indexOf('(404)') !== -1 || msg.indexOf('does not exist') !== -1 || msg.indexOf('PGRST205') !== -1;
@@ -332,7 +340,12 @@ function getQcScrapData(sessionToken, filters) {
         if (dateTo) filterParts.push('scrap_date=lte.' + encodeURIComponent(dateTo));
         if (locationFilter) filterParts.push('location=eq.' + encodeURIComponent(locationFilter));
         if (shiftFilter) filterParts.push('shift=eq.' + encodeURIComponent(shiftFilter));
-        if (workshopFilter) filterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
+        if (workshopFilter) {
+          const nw = qcNormalizeWorkshop_(workshopFilter);
+          if (nw === 'CHUYỀN NÓNG') filterParts.push('or=(workshop.eq.' + encodeURIComponent('CHUYỀN NÓNG') + ',workshop.eq.' + encodeURIComponent('Factory C') + ')');
+          else if (nw === 'CHUYỀN LẠNH') filterParts.push('or=(workshop.eq.' + encodeURIComponent('CHUYỀN LẠNH') + ',workshop.eq.' + encodeURIComponent('Factory D') + ')');
+          else filterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
+        }
         if (modelFilter) filterParts.push('model_code=eq.' + encodeURIComponent(modelFilter));
         if (pantoneFilter) filterParts.push('pantone_code=eq.' + encodeURIComponent(pantoneFilter));
         if (sepFilter) filterParts.push('separator=eq.' + encodeURIComponent(sepFilter));
@@ -411,7 +424,7 @@ function getQcScrapData(sessionToken, filters) {
             pantoneCode: String(r.pantone_code || ''),
             separator: String(r.separator || ''),
             shift: String(r.shift || ''),
-            workshop: String(r.workshop || ''),
+            workshop: qcNormalizeWorkshop_(r.workshop),
             totalQty: Number(r.total_qty || calcTotal) || calcTotal,
             defectDetails: cleanDetails,
             note: String(r.note || '')
@@ -510,10 +523,11 @@ function saveQcScrapRows(sessionToken, rows) {
       if (shiftRaw !== 'A' && shiftRaw !== 'B') {
         return { status: false, message: 'Row ' + (i + 1) + ': Shift must be A or B.' };
       }
-      let canonicalWorkshop = '';
-      if (wsRaw.toLowerCase() === 'factory c') canonicalWorkshop = 'Factory C';
-      else if (wsRaw.toLowerCase() === 'factory d') canonicalWorkshop = 'Factory D';
-      else return { status: false, message: 'Row ' + (i + 1) + ': Workshop must be Factory C or Factory D.' };
+      const nw = qcNormalizeWorkshop_(wsRaw);
+      if (nw !== 'CHUYỀN NÓNG' && nw !== 'CHUYỀN LẠNH') {
+        return { status: false, message: 'Row ' + (i + 1) + ': Workshop must be CHUYỀN NÓNG or CHUYỀN LẠNH.' };
+      }
+      const canonicalWorkshop = nw;
       if (!validModels[mRaw.toUpperCase()]) {
         return { status: false, message: 'Row ' + (i + 1) + ': Invalid Model Code "' + mRaw + '".' };
       }
@@ -672,7 +686,12 @@ function getQcScrapReportData(sessionToken, filters) {
         if (dateTo) filterParts.push('scrap_date=lte.' + encodeURIComponent(dateTo));
         if (locationFilter) filterParts.push('location=eq.' + encodeURIComponent(locationFilter));
         if (shiftFilter) filterParts.push('shift=eq.' + encodeURIComponent(shiftFilter));
-        if (workshopFilter) filterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
+        if (workshopFilter) {
+          const nw = qcNormalizeWorkshop_(workshopFilter);
+          if (nw === 'CHUYỀN NÓNG') filterParts.push('or=(workshop.eq.' + encodeURIComponent('CHUYỀN NÓNG') + ',workshop.eq.' + encodeURIComponent('Factory C') + ')');
+          else if (nw === 'CHUYỀN LẠNH') filterParts.push('or=(workshop.eq.' + encodeURIComponent('CHUYỀN LẠNH') + ',workshop.eq.' + encodeURIComponent('Factory D') + ')');
+          else filterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
+        }
         if (modelFilter) filterParts.push('model_code=eq.' + encodeURIComponent(modelFilter));
         if (pantoneFilter) filterParts.push('pantone_code=eq.' + encodeURIComponent(pantoneFilter));
         if (sepFilter) filterParts.push('separator=eq.' + encodeURIComponent(sepFilter));
@@ -728,7 +747,7 @@ function getQcScrapReportData(sessionToken, filters) {
         scrapDate: String(r.scrap_date || ''),
         location: String(r.location || ''),
         shift: String(r.shift || '').trim().toUpperCase(),
-        workshop: String(r.workshop || ''),
+        workshop: qcNormalizeWorkshop_(r.workshop),
         modelCode: String(r.model_code || ''),
         pantoneCode: String(r.pantone_code || ''),
         separator: String(r.separator || ''),
@@ -772,7 +791,7 @@ function getQcScrapReportData(sessionToken, filters) {
       return { label: k, qty: byWorkshopMap[k] };
     }).sort(function(a, b) { return b.qty - a.qty; });
 
-    // Model Summary (grouped by modelCode -> Factory C [A, B] + Factory D [A, B])
+    // Model Summary (grouped by modelCode -> CHUYỀN NÓNG [A, B] + CHUYỀN LẠNH [A, B])
     const modelGroupMap = {};
     cleanRows.forEach(function(r) {
       const mc = String(r.modelCode || '').trim() || 'Unknown';
@@ -781,16 +800,16 @@ function getQcScrapReportData(sessionToken, filters) {
           modelCode: mc,
           totalQty: 0,
           buckets: {
-            'Factory C|||A': { factory: 'Factory C', shift: 'A', totalQty: 0, defectDetails: {} },
-            'Factory C|||B': { factory: 'Factory C', shift: 'B', totalQty: 0, defectDetails: {} },
-            'Factory D|||A': { factory: 'Factory D', shift: 'A', totalQty: 0, defectDetails: {} },
-            'Factory D|||B': { factory: 'Factory D', shift: 'B', totalQty: 0, defectDetails: {} }
+            'CHUYỀN NÓNG|||A': { factory: 'CHUYỀN NÓNG', shift: 'A', totalQty: 0, defectDetails: {} },
+            'CHUYỀN NÓNG|||B': { factory: 'CHUYỀN NÓNG', shift: 'B', totalQty: 0, defectDetails: {} },
+            'CHUYỀN LẠNH|||A': { factory: 'CHUYỀN LẠNH', shift: 'A', totalQty: 0, defectDetails: {} },
+            'CHUYỀN LẠNH|||B': { factory: 'CHUYỀN LẠNH', shift: 'B', totalQty: 0, defectDetails: {} }
           }
         };
       }
       const grp = modelGroupMap[mc];
       grp.totalQty += Number(r.totalQty || 0);
-      const ws = String(r.workshop || '').trim();
+      const ws = qcNormalizeWorkshop_(r.workshop);
       const sh = String(r.shift || '').trim().toUpperCase();
       const bKey = ws + '|||' + sh;
       if (grp.buckets[bKey]) {
@@ -806,10 +825,10 @@ function getQcScrapReportData(sessionToken, filters) {
         modelCode: g.modelCode,
         totalQty: g.totalQty,
         rows: [
-          g.buckets['Factory C|||A'],
-          g.buckets['Factory C|||B'],
-          g.buckets['Factory D|||A'],
-          g.buckets['Factory D|||B']
+          g.buckets['CHUYỀN NÓNG|||A'],
+          g.buckets['CHUYỀN NÓNG|||B'],
+          g.buckets['CHUYỀN LẠNH|||A'],
+          g.buckets['CHUYỀN LẠNH|||B']
         ]
       };
     });

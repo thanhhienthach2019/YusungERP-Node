@@ -48,7 +48,7 @@
   .qcs-col-pantone { left: 440px; width: 135px; min-width: 135px; max-width: 135px; }
   .qcs-col-sep { left: 575px; width: 90px; min-width: 90px; max-width: 90px; }
   .qcs-col-shift { left: 665px; width: 70px; min-width: 70px; max-width: 70px; }
-  .qcs-col-workshop { left: 735px; width: 102px; min-width: 102px; max-width: 102px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
+  .qcs-col-workshop { left: 735px; width: 120px; min-width: 120px; max-width: 120px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
   .qcs-table thead th.qcs-sticky { z-index: 25; }
   .qcs-table tfoot th.qcs-sticky { z-index: 22; }
   .qcs-no-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -123,7 +123,7 @@ function createEmptyQcScrapRow_(defaultModel) {
     pantoneCode: '',
     separator: '',
     shift: '',
-    workshop: 'Factory C',
+    workshop: 'CHUYỀN NÓNG',
     totalQty: 0,
     defectDetails: {},
     note: ''
@@ -222,9 +222,9 @@ function openQualityScrapPage() {
         <div class="qcs-filter-item">
           <label data-i18n="qcs_col_workshop">${qcsTr_('qcs_col_workshop', 'Workshop')}</label>
           <select id="qcsWorkshop" class="qcs-select">
-            <option value="">All (Factory C / D)</option>
-            <option value="Factory C">Factory C</option>
-            <option value="Factory D">Factory D</option>
+            <option value="">All (CHUYỀN NÓNG / CHUYỀN LẠNH)</option>
+            <option value="CHUYỀN NÓNG">CHUYỀN NÓNG</option>
+            <option value="CHUYỀN LẠNH">CHUYỀN LẠNH</option>
           </select>
         </div>
         <div class="qcs-filter-item">
@@ -468,7 +468,7 @@ function isValidQcsMapping_(kind, val) {
   var v = String(val || '').trim().toUpperCase();
   if (kind === 'location') return v === 'YS1' || v === 'YS2';
   if (kind === 'shift') return !v || v === 'A' || v === 'B';
-  if (kind === 'workshop') return !v || v === 'FACTORY C' || v === 'FACTORY D';
+  if (kind === 'workshop') return !v || v === 'CHUYỀN NÓNG' || v === 'CHUYỀN LẠNH';
   if (!v) return kind !== 'model';
   var list = kind === 'model' ? (qcScrapState.mappings.models || []) :
              kind === 'pantone' ? (qcScrapState.mappings.pantones || []) :
@@ -659,7 +659,7 @@ function openQcsCellDropdown(inp, idx, kind) {
   closeAllQcsCellDropdowns_();
   var list = kind === 'location' ? [{ code: 'YS1', name: '' }, { code: 'YS2', name: '' }] :
              kind === 'shift' ? [{ code: 'A', name: '' }, { code: 'B', name: '' }] :
-             kind === 'workshop' ? [{ code: 'Factory C', name: '' }, { code: 'Factory D', name: '' }] :
+             kind === 'workshop' ? [{ code: 'CHUYỀN NÓNG', name: '' }, { code: 'CHUYỀN LẠNH', name: '' }] :
              kind === 'model' ? (qcScrapState.mappings.models || []) :
              kind === 'pantone' ? (qcScrapState.mappings.pantones || []) :
              (qcScrapState.mappings.separators || []);
