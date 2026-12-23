@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS public.qc_scrap_records (
   id BIGSERIAL PRIMARY KEY,
   record_id TEXT UNIQUE NOT NULL,
   scrap_date TEXT NOT NULL DEFAULT '',
-  location TEXT NOT NULL DEFAULT 'YS1',
+  location TEXT NOT NULL DEFAULT 'YS2',
   model_code TEXT NOT NULL DEFAULT '',
   pantone_code TEXT DEFAULT '',
   separator TEXT DEFAULT '',
@@ -39,12 +39,14 @@ CREATE TABLE IF NOT EXISTS public.qc_scrap_records (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-ALTER TABLE public.qc_scrap_records ADD COLUMN IF NOT EXISTS location TEXT NOT NULL DEFAULT 'YS1';
+ALTER TABLE public.qc_scrap_records ADD COLUMN IF NOT EXISTS location TEXT NOT NULL DEFAULT 'YS2';
 
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_date ON public.qc_scrap_records (scrap_date);
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_location ON public.qc_scrap_records (location);
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_model ON public.qc_scrap_records (model_code);
 CREATE INDEX IF NOT EXISTS idx_qc_scrap_pantone ON public.qc_scrap_records (pantone_code);
+
+NOTIFY pgrst, 'reload schema';
 
 -- 3. Seed 18 Standard Quality Defect Codes (safe idempotent insert)
 INSERT INTO public.qc_defect_codes (defect_code, defect_name, defect_name_en, category, sort_order, is_active, note)

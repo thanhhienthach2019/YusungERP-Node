@@ -325,8 +325,111 @@ function getQcScrapData(sessionToken, filters) {
 
     if (!tableWarning) {
       try {
-        const res = supabaseFetch_('/rest/v1/qc_scrap_records?select=*&order=scrap_date.desc,id.desc&limit=10000');
-        allScrap = (res && Array.isArray(res.json)) ? res.json : [];
+        const filterParts = [];
+        if (dateFrom) filterParts.push('scrap_date=gte.' + encodeURIComponent(dateFrom));
+        if (dateTo) filterParts.push('scrap_date=lte.' + encodeURIComponent(dateTo));
+        if (locationFilter) filterParts.push('location=eq.' + encodeURIComponent(locationFilter));
+        if (modelFilter) filterParts.push('model_code=eq.' + encodeURIComponent(modelFilter));
+        if (pantoneFilter) filterParts.push('pantone_code=eq.' + encodeURIComponent(pantoneFilter));
+        if (sepFilter) filterParts.push('separator=eq.' + encodeURIComponent(sepFilter));
+        if (search) {
+          const encS = encodeURIComponent('*' + search + '*');
+          filterParts.push('or=(record_id.ilike.' + encS + ',model_code.ilike.' + encS + ',pantone_code.ilike.' + encS + ',note.ilike.' + encS + ')');
+        }
+        const baseFilterStr = filterParts.length ? (filterParts.join('&') + '&') : '';
+
+        // 1. Lightweight query: only model_code to build Model Tabs without loading all rows
+        const tabRes = supabaseFetch_('/rest/v1/qc_scrap_records?' + baseFilterStr + 'select=model_code&limit=10000');
+        const tabRows = (tabRes && Array.isArray(tabRes.json)) ? tabRes.json : [];
+        const modelCounts = {};
+        tabRows.forEach(function(r) {
+          const mc = String(r.model_code || '').trim().toUpperCase();
+          if (mc) modelCounts[mc] = (modelCounts[mc] || 0) + 1;
+        });
+        const modelTabNames = Object.keys(modelCounts).sort();
+        const modelTabs = modelTabNames.map(function(mc) {
+          return { modelCode: mc, count: modelCounts[mc] };
+        });
+
+        let resolvedTab = activeTab;
+        if (!resolvedTab) {
+          resolvedTab = modelTabs.length > 0 ? modelTabs[0].modelCode : 'ALL';
+        } else if (resolvedTab !== 'ALL' && !modelCounts[resolvedTab] && modelTabs.length > 0) {
+          resolvedTab = modelTabs[0].modelCode;
+        }
+
+        const tabFilterParts = filterParts.slice();
+        if (resolvedTab && resolvedTab !== 'ALL') {
+          tabFilterParts.push('model_code=eq.' + encodeURIComponent(resolvedTab));
+        }
+        const tabFilterStr = tabFilterParts.length ? (tabFilterParts.join('&') + '&') : '';
+
+        // 2. Server-side paginated query: only load 1 page (or all when exporting)
+        let pageQuery = '/rest/v1/qc_scrap_records?' + tabFilterStr + 'select=*&order=scrap_date.desc,id.desc';
+        let fetchOpts = {};
+        if (exportAll) {
+          pageQuery += '&limit=10000';
+        } else {
+          const offset = (page - 1) * pageSize;
+          pageQuery += '&limit=' + pageSize + '&offset=' + offset;
+          fetchOpts.prefer = 'count=exact';
+        }
+
+        const pageRes = supabaseFetch_(pageQuery, fetchOpts);
+        const pagedRows = (pageRes && Array.isArray(pageRes.json)) ? pageRes.json : [];
+
+        let totalCount = pagedRows.length;
+        if (!exportAll && pageRes && pageRes.headers) {
+          const cr = pageRes.headers['content-range'] || pageRes.headers['Content-Range'] || '';
+          const mCr = /\/(\d+)$/.exec(String(cr));
+          if (mCr) totalCount = parseInt(mCr[1], 10);
+        }
+        const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+        const safePage = Math.min(page, totalPages);
+
+        const mappedRows = pagedRows.map(function(r) {
+          const details = (r.defect_details && typeof r.defect_details === 'object') ? r.defect_details : {};
+          let calcTotal = 0;
+          const cleanDetails = {};
+          Object.keys(details).forEach(function(k) {
+            const val = Math.max(0, parseInt(details[k], 10) || 0);
+            if (val > 0) {
+              cleanDetails[k] = val;
+              calcTotal += val;
+            }
+          });
+          return {
+            id: r.id,
+            recordId: String(r.record_id || ''),
+            scrapDate: String(r.scrap_date || ''),
+            location: String(r.location || 'YS2'),
+            modelCode: String(r.model_code || ''),
+            pantoneCode: String(r.pantone_code || ''),
+            separator: String(r.separator || ''),
+            totalQty: Number(r.total_qty || calcTotal) || calcTotal,
+            defectDetails: cleanDetails,
+            note: String(r.note || '')
+          };
+        });
+
+        return {
+          status: true,
+          warning: tableWarning,
+          data: {
+            defectCodes: defectCodes,
+            mappings: mappings,
+            modelTabs: modelTabs,
+            allCount: tabRows.length,
+            activeTab: resolvedTab,
+            rows: mappedRows,
+            pagination: {
+              page: safePage,
+              pageSize: pageSize,
+              totalCount: totalCount,
+              totalPages: totalPages
+            }
+          }
+        };
       } catch (eScr) {
         if (qcIsTableNotFoundError_(eScr)) {
           tableWarning = 'TABLE_NOT_FOUND';
@@ -336,97 +439,17 @@ function getQcScrapData(sessionToken, filters) {
       }
     }
 
-    // Apply top filter bar first (except model tab) to compute Model Tabs counts accurately
-    const preTabRows = allScrap.filter(function(r) {
-      const sDate = String(r.scrap_date || '').trim();
-      const loc = String(r.location || '').trim().toUpperCase();
-      const mCode = String(r.model_code || '').trim().toUpperCase();
-      const pCode = String(r.pantone_code || '').trim().toUpperCase();
-      const sep = String(r.separator || '').trim().toUpperCase();
-      if (dateFrom && sDate < dateFrom) return false;
-      if (dateTo && sDate > dateTo) return false;
-      if (locationFilter && loc !== locationFilter) return false;
-      if (modelFilter && mCode !== modelFilter) return false;
-      if (pantoneFilter && pCode !== pantoneFilter) return false;
-      if (sepFilter && sep !== sepFilter) return false;
-      if (search) {
-        const hay = [r.record_id, r.model_code, r.pantone_code, r.separator, r.note].join(' ').toLowerCase();
-        if (hay.indexOf(search) === -1) return false;
-      }
-      return true;
-    });
-
-    // Build Model Code tabs (All Models + each model in filtered data, or from mapping if empty)
-    const modelCounts = {};
-    preTabRows.forEach(function(r) {
-      const mc = String(r.model_code || '').trim().toUpperCase();
-      if (mc) modelCounts[mc] = (modelCounts[mc] || 0) + 1;
-    });
-    const modelTabNames = Object.keys(modelCounts).sort();
-    const modelTabs = modelTabNames.map(function(mc) {
-      return { modelCode: mc, count: modelCounts[mc] };
-    });
-
-    // Resolve active tab: if not specified (''), default to first model code tab (or 'ALL' if none)
-    let resolvedTab = activeTab;
-    if (!resolvedTab) {
-      resolvedTab = modelTabs.length > 0 ? modelTabs[0].modelCode : 'ALL';
-    } else if (resolvedTab !== 'ALL' && !modelCounts[resolvedTab] && modelTabs.length > 0) {
-      resolvedTab = modelTabs[0].modelCode;
-    }
-
-    const filteredRows = (resolvedTab && resolvedTab !== 'ALL')
-      ? preTabRows.filter(function(r) { return String(r.model_code || '').trim().toUpperCase() === resolvedTab; })
-      : preTabRows;
-
-    const totalCount = filteredRows.length;
-    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-    const safePage = Math.min(page, totalPages);
-    const pagedRows = exportAll
-      ? filteredRows
-      : filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize);
-
-    const mappedRows = pagedRows.map(function(r) {
-      const details = (r.defect_details && typeof r.defect_details === 'object') ? r.defect_details : {};
-      let calcTotal = 0;
-      const cleanDetails = {};
-      Object.keys(details).forEach(function(k) {
-        const val = Math.max(0, parseInt(details[k], 10) || 0);
-        if (val > 0) {
-          cleanDetails[k] = val;
-          calcTotal += val;
-        }
-      });
-      return {
-        id: r.id,
-        recordId: String(r.record_id || ''),
-        scrapDate: String(r.scrap_date || ''),
-        location: String(r.location || 'YS1'),
-        modelCode: String(r.model_code || ''),
-        pantoneCode: String(r.pantone_code || ''),
-        separator: String(r.separator || ''),
-        totalQty: Number(r.total_qty || calcTotal) || calcTotal,
-        defectDetails: cleanDetails,
-        note: String(r.note || '')
-      };
-    });
-
     return {
       status: true,
       warning: tableWarning,
       data: {
         defectCodes: defectCodes,
         mappings: mappings,
-        modelTabs: modelTabs,
-        allCount: preTabRows.length,
-        activeTab: resolvedTab,
-        rows: mappedRows,
-        pagination: {
-          page: safePage,
-          pageSize: pageSize,
-          totalCount: totalCount,
-          totalPages: totalPages
-        }
+        modelTabs: [],
+        allCount: 0,
+        activeTab: 'ALL',
+        rows: [],
+        pagination: { page: 1, pageSize: pageSize, totalCount: 0, totalPages: 1 }
       }
     };
   } catch (e) {
@@ -551,10 +574,14 @@ function saveQcScrapRows(sessionToken, rows) {
       message: 'Saved ' + (toInsert.length + toUpdate.length) + ' scrap record(s).'
     };
   } catch (e) {
+    const msg = String((e && e.message) || e || '');
     if (qcIsTableNotFoundError_(e)) {
       return { status: false, message: 'Table qc_scrap_records not found. Please run database/quality_schema.sql in Supabase.' };
     }
-    return { status: false, message: e.message };
+    if (msg.indexOf('PGRST204') !== -1 && msg.indexOf('location') !== -1) {
+      return { status: false, message: 'Column "location" missing in qc_scrap_records. Please run database/quality_schema.sql (ALTER TABLE) in Supabase SQL Editor.' };
+    }
+    return { status: false, message: msg };
   }
 }
 

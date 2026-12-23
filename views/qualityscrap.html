@@ -81,6 +81,10 @@
     z-index: 5;
   }
   .qcs-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 12px; }
+  .qcs-card { position: relative; }
+  .qcs-loading-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); z-index: 60; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #fff; font-weight: 700; font-size: 13px; }
+  .qcs-spinner { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.25); border-top-color: #38bdf8; border-radius: 50%; animation: qcsSpin 0.75s linear infinite; }
+  @keyframes qcsSpin { to { transform: rotate(360deg); } }
 </style>
 
 <script>
@@ -112,7 +116,7 @@ function createEmptyQcScrapRow_(defaultModel) {
     recordId: '',
     isNew: true,
     scrapDate: new Date().toISOString().slice(0, 10),
-    location: 'YS1',
+    location: 'YS2',
     modelCode: defaultModel || '',
     pantoneCode: '',
     separator: '',
@@ -222,6 +226,10 @@ function openQualityScrapPage() {
       </div>
 
       <div class="qcs-card">
+        <div class="qcs-loading-overlay" id="qcsLoadingOverlay">
+          <div class="qcs-spinner"></div>
+          <div id="qcsLoadingText">Loading...</div>
+        </div>
         <div class="qcs-toolbar">
           <div class="qcs-toolbar-left">
             <button type="button" class="qcs-btn qcs-btn-primary" onclick="addQcsRow()">
@@ -253,7 +261,7 @@ function openQualityScrapPage() {
         <div class="qcs-pager">
           <div id="qcsPagerInfo">Page 1 / 1 (Total: 0)</div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <select id="qcsPageSize" class="qcs-select" style="width:95px; height:30px;" onchange="loadQcScrapData(1)">
+            <select id="qcsPageSize" class="qcs-select" style="width:118px; min-width:118px; height:30px;" onchange="loadQcScrapData(1)">
               <option value="15">15 / page</option>
               <option value="30">30 / page</option>
               <option value="50">50 / page</option>
@@ -340,6 +348,13 @@ document.addEventListener('click', function(e) {
   if (!e.target.closest('.qcs-combo-cell')) closeAllQcsCellDropdowns_();
 });
 
+function setQcsLoading_(show, text) {
+  var ov = document.getElementById('qcsLoadingOverlay');
+  var tx = document.getElementById('qcsLoadingText');
+  if (tx) tx.textContent = text || 'Loading...';
+  if (ov) ov.style.display = show ? 'flex' : 'none';
+}
+
 function loadQcScrapData(page) {
   var token = typeof requireSession === 'function' ? requireSession() : '';
   if (!token) return;
@@ -357,8 +372,10 @@ function loadQcScrapData(page) {
     pageSize: pageSize
   };
 
+  setQcsLoading_(true, qcsTr_('msg_loading', 'Loading...'));
   google.script.run
     .withSuccessHandler(function(res) {
+      setQcsLoading_(false);
       if (!res || !res.status) {
         if (typeof showToast === 'function') showToast((res && res.message) || qcsTr_('msg_load_error', 'Error loading scrap data'));
         return;
@@ -382,6 +399,7 @@ function loadQcScrapData(page) {
       renderQcsPager();
     })
     .withFailureHandler(function(err) {
+      setQcsLoading_(false);
       if (typeof showToast === 'function') showToast((err && err.message) || 'Server error');
     })
     .getQcScrapData(token, filters);
@@ -485,7 +503,7 @@ function renderQcsGrid() {
         '<td class="qcs-sticky qcs-col-no"><div class="qcs-no-wrap"><span>' + (idx + 1) + '</span>' + delBtn + '</div></td>' +
         '<td class="qcs-sticky qcs-col-date"><input type="date" class="qcs-cell-input" value="' + esc(r.scrapDate) + '" onchange="onQcsFieldChange(' + idx + ', \'scrapDate\', this.value)" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 0)" /></td>' +
         '<td class="qcs-sticky qcs-col-loc qcs-combo-cell ' + (lValid ? '' : 'qcs-invalid') + '">' +
-          '<input type="text" class="qcs-cell-input" value="' + esc(r.location || 'YS1') + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'location\')" oninput="onQcsComboInput(this, ' + idx + ', \'location\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 1)" />' +
+          '<input type="text" class="qcs-cell-input" value="' + esc(r.location || 'YS2') + '" onfocus="openQcsCellDropdown(this, ' + idx + ', \'location\')" oninput="onQcsComboInput(this, ' + idx + ', \'location\')" onkeydown="onQcsGridKeyDown(event, ' + idx + ', 1)" />' +
           '<i class="fa-solid fa-chevron-down qcs-combo-arrow"></i>' +
         '</td>' +
         '<td class="qcs-sticky qcs-col-model qcs-combo-cell ' + (mValid ? '' : 'qcs-invalid') + '" title="' + (mValid ? '' : qcsTr_('qcs_err_invalid_model', 'Invalid Model Code')) + '">' +
@@ -746,18 +764,22 @@ function saveQcsGridRows() {
   if (!token) return;
   var btn = document.getElementById('qcsSaveBtn');
   if (btn) btn.disabled = true;
+  setQcsLoading_(true, qcsTr_('msg_saving', 'Saving...'));
   google.script.run
     .withSuccessHandler(function(res) {
       if (btn) btn.disabled = false;
+      setQcsLoading_(false);
       if (!res || !res.status) {
         if (typeof showToast === 'function') showToast((res && res.message) || 'Save failed');
         return;
       }
       if (typeof showToast === 'function') showToast(res.message || 'Saved!');
+      qcScrapState.activeTab = '';
       loadQcScrapData(1);
     })
     .withFailureHandler(function(err) {
       if (btn) btn.disabled = false;
+      setQcsLoading_(false);
       if (typeof showToast === 'function') showToast((err && err.message) || 'Save error');
     })
     .saveQcScrapRows(token, rows);
