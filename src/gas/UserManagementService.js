@@ -71,7 +71,7 @@ var ERP_SYSTEM_MENUS = [
     key: "raw-material-order",
     title: { vi: "Đặt Nguyên Liệu Thô (Raw Material Order)", en: "Raw Material Order", ko: "원자재 발주 (Raw Material Order)", zh: "原材料订购 (Raw Material Order)" },
     icon: "fa-flask",
-    group: "compound"
+    group: "purchasing"
   },
   {
     key: "compound-order",
@@ -204,12 +204,6 @@ var ERP_SYSTEM_MENUS = [
     group: "operations"
   },
   {
-    key: "purchasing",
-    title: { vi: "Mua Hàng (Purchasing)", en: "Purchasing", ko: "구매 관리 (Purchasing)", zh: "采购管理 (Purchasing)" },
-    icon: "fa-cart-shopping",
-    group: "operations"
-  },
-  {
     key: "reports",
     title: { vi: "Báo Cáo Tổng Hợp (Reports)", en: "General Reports", ko: "종합 보고서 (Reports)", zh: "综合报表 (Reports)" },
     icon: "fa-file-chart-column",
@@ -234,6 +228,7 @@ var ERP_SYSTEM_MENUS = [
 
 var ERP_MENU_GROUPS = [
   { key: "workspace", title: { vi: "Không Gian Làm Việc & Tổng Quan", en: "Workspace & Overview", ko: "워크스페이스 & 개요", zh: "工作区与概览" } },
+  { key: "purchasing", title: { vi: "Mua Hàng (Purchasing)", en: "Purchasing", ko: "구매 관리 (Purchasing)", zh: "采购管理 (Purchasing)" } },
   { key: "sales", title: { vi: "Bán Hàng & Đơn Hàng (Sales & Orders)", en: "Sales & Orders", ko: "영업 & 주문 (Sales & Orders)", zh: "销售与订单 (Sales & Orders)" } },
   { key: "compound", title: { vi: "Quản Lý Vật Tư (Material Management)", en: "Material Management", ko: "자재 관리 (Material Management)", zh: "物料管理 (Material Management)" } },
   { key: "manufacturing_cp", title: { vi: "Sản Xuất Nguyên Liệu (CP Manufacturing)", en: "Raw Material Production (CP)", ko: "원자재 생산 (CP)", zh: "原材料生产 (CP)" } },
