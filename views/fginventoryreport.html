@@ -379,6 +379,7 @@ function loadFgInventoryReport(logPage) {
       fgInventoryState.modelTabs = d.modelTabs || [];
       fgInventoryState.totalAllCount = Number(d.totalAllCount || 0);
       fgInventoryState.summaryRows = d.summaryRows || [];
+      fgInventoryState.allSummaryRows = d.allSummaryRows || d.summaryRows || [];
       fgInventoryState.logs = d.logs || [];
       fgInventoryState.logsPagination = d.logsPagination || { page: 1, pageSize: 15, totalCount: 0, totalPages: 1 };
       fgInventoryState.chartData = d.chartData || { modelBalances: [], dailyFlow: {} };
@@ -485,7 +486,7 @@ function openFgiAdjustModal(rowIdx) {
   if (isNew) {
     if (metaEl) metaEl.style.display = 'none';
     if (newBox) newBox.style.display = 'grid';
-    if (document.getElementById('fgiAdjModel')) document.getElementById('fgiAdjModel').value = (fgInventoryState.activeModel && fgInventoryState.activeModel !== 'ALL') ? fgInventoryState.activeModel : '';
+    if (document.getElementById('fgiAdjModel')) document.getElementById('fgiAdjModel').value = '';
     if (document.getElementById('fgiAdjPantone')) document.getElementById('fgiAdjPantone').value = '';
     if (document.getElementById('fgiAdjSep')) document.getElementById('fgiAdjSep').value = '';
   } else {
@@ -531,7 +532,8 @@ function syncFgiAdjExistingMatch() {
   var m = String((document.getElementById('fgiAdjModel') || {}).value || '').trim().toUpperCase();
   var p = String((document.getElementById('fgiAdjPantone') || {}).value || '').trim().toUpperCase();
   var s = String((document.getElementById('fgiAdjSep') || {}).value || '').trim().toUpperCase() || '-';
-  var matched = (fgInventoryState.summaryRows || []).find(function(x) {
+  var pool = fgInventoryState.allSummaryRows || fgInventoryState.summaryRows || [];
+  var matched = pool.find(function(x) {
     return String(x.modelCode || '').trim().toUpperCase() === m &&
            String(x.pantoneCode || '').trim().toUpperCase() === p &&
            (String(x.separator || '').trim().toUpperCase() || '-') === s;

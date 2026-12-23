@@ -912,6 +912,7 @@ function getFgInventoryReport(sessionToken, filters) {
     let totalIn = 0;
     let totalOut = 0;
     const summaryRows = [];
+    const allSummaryRows = [];
     const chartAllGroups = [];
     Object.keys(baseGroupMap).forEach(function(k) {
       const g = baseGroupMap[k];
@@ -919,6 +920,7 @@ function getFgInventoryReport(sessionToken, filters) {
       IP_STANDARD_SIZES.forEach(function(sz) {
         g.sizeBalance[sz] = (g.sizeIn[sz] || 0) - (g.sizeOut[sz] || 0);
       });
+      allSummaryRows.push(g);
       chartAllGroups.push({ modelCode: g.modelCode, balance: g.balance });
       if (activeModel === 'ALL' || g.modelCode === activeModel) {
         totalIn += g.totalIn;
@@ -961,6 +963,7 @@ function getFgInventoryReport(sessionToken, filters) {
         modelTabs: modelTabs,
         totalAllCount: Object.keys(baseGroupMap).length,
         summaryRows: summaryRows,
+        allSummaryRows: allSummaryRows,
         logs: pagedLogs,
         logsPagination: {
           page: safeLogPage,
@@ -1008,11 +1011,35 @@ function adjustFgInventoryStock(sessionToken, payload) {
       return { status: false, message: 'Thiếu Model Code để điều chỉnh tồn kho.' };
     }
 
+    // Always compute actual current stock onhand from fg_transactions for (modelCode, pantoneCode, separator)
+    const normM = modelCode.toUpperCase();
+    const normP = (pantoneCode === '-' ? '' : pantoneCode).toUpperCase();
+    const normS = (separator === '-' ? '' : separator).toUpperCase();
+    const actualCurrentSizes = {};
+    IP_STANDARD_SIZES.forEach(function(sz) { actualCurrentSizes[sz] = 0; });
+
+    const existingTx = supabaseFetch_('/rest/v1/fg_transactions?model_code=eq.' + encodeURIComponent(modelCode) + '&select=*&limit=10000');
+    if (existingTx && Array.isArray(existingTx.json)) {
+      existingTx.json.forEach(function(r) {
+        const rm = String(r.model_code || '').trim().toUpperCase();
+        const rp = String(r.pantone_code || '').trim().toUpperCase();
+        const rs = String(r.separator || '').trim().toUpperCase();
+        if (rm !== normM || rp !== normP || rs !== normS) return;
+        const tType = String(r.tx_type || '').toUpperCase();
+        const extracted = pkExtractSizesFromDbRow_(r);
+        IP_STANDARD_SIZES.forEach(function(sz) {
+          const q = Number(extracted.sizes[sz] || 0);
+          if (tType === 'IN') actualCurrentSizes[sz] += q;
+          else if (tType === 'OUT') actualCurrentSizes[sz] -= q;
+        });
+      });
+    }
+
     const inSizes = {}; let inTotal = 0;
     const outSizes = {}; let outTotal = 0;
 
     IP_STANDARD_SIZES.forEach(function(sz) {
-      const cur = Number(currentSizes[sz] || 0);
+      const cur = Number(actualCurrentSizes[sz] || 0);
       const tgt = Math.max(0, Number(targetSizes[sz] !== undefined ? targetSizes[sz] : cur) || 0);
       const diff = tgt - cur;
       if (diff > 0) {
