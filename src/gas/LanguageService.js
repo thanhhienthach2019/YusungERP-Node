@@ -849,7 +849,7 @@ function getDefaultTranslationDictionary_() {
     { key: "fgi_kpi_out", vi: "Tổng Xuất Kho (OUT)", ko: "총 출고량 (OUT)", zh: "总出库 (OUT)", en: "Total Outbound (OUT)" },
     { key: "fgi_kpi_bal", vi: "Tồn Kho Hiện Tại", ko: "현재 재고 잔량", zh: "当前库存余额", en: "Current Stock Balance" },
     { key: "fgi_kpi_models", vi: "Model Đang Tồn Kho", ko: "재고 보유 모델 수", zh: "在库鞋型数", en: "Active Models in Stock" },
-    { key: "fgi_tab_summary", vi: "1. Tổng Hợp Tồn Kho", ko: "1. 재고 현황 요약", zh: "1. 库存余额汇总", en: "1. Stock Balance Summary" },
+    { key: "fgi_tab_summary", vi: "1. Tồn Kho Hiện Tại (Stock Onhand)", ko: "1. 현재고 현황 (Stock Onhand)", zh: "1. 当前库存 (Stock Onhand)", en: "1. Stock Onhand" },
     { key: "fgi_tab_logs", vi: "2. Nhật Ký Nhập / Xuất (IN / OUT)", ko: "2. 입출고 거래 내역 (IN / OUT)", zh: "2. 出入库明细账 (IN / OUT)", en: "2. Transactions Ledger (IN / OUT)" },
     { key: "tmr_title", vi: "Báo Cáo Cắt Biên & W.I.P", ko: "트리밍 및 재공품 보고서", zh: "修边及在制品报表", en: "Trimming & W.I.P. Report" },
     { key: "tmr_subtitle", vi: "Hệ thống phân tích giao dịch cắt biên và tồn kho W.I.P theo Xưởng D & Gia công ngoài (Outsourcing)", ko: "D공장 및 외주 가공처별 트리밍 수불 내역 및 재공(W.I.P) 재고 종합 분석", zh: "全面分析D车间及外协加工厂修边流转数据与W.I.P在制库存", en: "Comprehensive analytics of trimming inflow, outsourcing dispatch/return, and W.I.P balances" },
