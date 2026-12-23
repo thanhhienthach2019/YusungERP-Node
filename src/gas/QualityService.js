@@ -370,9 +370,9 @@ function getQcScrapData(sessionToken, filters) {
 
         let resolvedTab = activeTab;
         if (!resolvedTab) {
-          resolvedTab = modelTabs.length > 0 ? modelTabs[0].modelCode : 'ALL';
-        } else if (resolvedTab !== 'ALL' && !modelCounts[resolvedTab] && modelTabs.length > 0) {
-          resolvedTab = modelTabs[0].modelCode;
+          resolvedTab = 'ALL';
+        } else if (resolvedTab !== 'ALL' && !modelCounts[resolvedTab]) {
+          resolvedTab = 'ALL';
         }
 
         const tabFilterParts = filterParts.slice();

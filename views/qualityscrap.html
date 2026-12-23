@@ -296,7 +296,7 @@ function openQualityScrapPage() {
   `;
 
   if (typeof applyTranslations === 'function') applyTranslations();
-  qcScrapState.activeTab = '';
+  qcScrapState.activeTab = 'ALL';
   loadQcScrapData(1);
 }
 window.openQualityScrapPage = openQualityScrapPage;
@@ -318,7 +318,7 @@ function resetQcsFilters() {
   if (document.getElementById('qcsPantone')) document.getElementById('qcsPantone').value = '';
   if (document.getElementById('qcsSep')) document.getElementById('qcsSep').value = '';
   if (document.getElementById('qcsSearch')) document.getElementById('qcsSearch').value = '';
-  qcScrapState.activeTab = '';
+  qcScrapState.activeTab = 'ALL';
   loadQcScrapData(1);
 }
 
@@ -819,7 +819,7 @@ function saveQcsGridRows() {
         return;
       }
       if (typeof showToast === 'function') showToast(res.message || 'Saved!');
-      qcScrapState.activeTab = '';
+      qcScrapState.activeTab = 'ALL';
       loadQcScrapData(1);
     })
     .withFailureHandler(function(err) {
