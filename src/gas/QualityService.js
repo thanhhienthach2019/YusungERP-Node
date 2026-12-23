@@ -762,14 +762,13 @@ function getQcScrapReportData(sessionToken, filters) {
       return { label: k, qty: byWorkshopMap[k] };
     }).sort(function(a, b) { return b.qty - a.qty; });
 
-    // Model Summary (grouped by modelCode + pantoneCode + separator with defect breakdown)
+    // Model Summary (grouped by modelCode + separator with defect breakdown)
     const modelSummaryMap = {};
     cleanRows.forEach(function(r) {
-      const k = [r.modelCode, r.pantoneCode, r.separator].join('|||');
+      const k = [r.modelCode, r.separator].join('|||');
       if (!modelSummaryMap[k]) {
         modelSummaryMap[k] = {
           modelCode: r.modelCode,
-          pantoneCode: r.pantoneCode,
           separator: r.separator,
           recordCount: 0,
           totalQty: 0,
