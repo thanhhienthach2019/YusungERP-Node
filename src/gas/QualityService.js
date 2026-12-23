@@ -762,6 +762,34 @@ function getQcScrapReportData(sessionToken, filters) {
       return { label: k, qty: byWorkshopMap[k] };
     }).sort(function(a, b) { return b.qty - a.qty; });
 
+    // Model Summary (grouped by modelCode + pantoneCode + separator with defect breakdown)
+    const modelSummaryMap = {};
+    cleanRows.forEach(function(r) {
+      const k = [r.modelCode, r.pantoneCode, r.separator].join('|||');
+      if (!modelSummaryMap[k]) {
+        modelSummaryMap[k] = {
+          modelCode: r.modelCode,
+          pantoneCode: r.pantoneCode,
+          separator: r.separator,
+          recordCount: 0,
+          totalQty: 0,
+          defectDetails: {}
+        };
+      }
+      const grp = modelSummaryMap[k];
+      grp.recordCount += 1;
+      grp.totalQty += Number(r.totalQty || 0);
+      Object.keys(r.defectDetails || {}).forEach(function(dc) {
+        grp.defectDetails[dc] = (grp.defectDetails[dc] || 0) + Number(r.defectDetails[dc] || 0);
+      });
+    });
+    const modelSummary = Object.keys(modelSummaryMap).map(function(k) {
+      return modelSummaryMap[k];
+    }).sort(function(a, b) {
+      if (b.totalQty !== a.totalQty) return b.totalQty - a.totalQty;
+      return String(a.modelCode).localeCompare(String(b.modelCode));
+    });
+
     return {
       status: true,
       warning: tableWarning,
@@ -781,6 +809,7 @@ function getQcScrapReportData(sessionToken, filters) {
           byLocation: byLocation,
           byWorkshop: byWorkshop
         },
+        modelSummary: modelSummary,
         rows: cleanRows
       }
     };
