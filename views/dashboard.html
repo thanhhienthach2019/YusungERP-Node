@@ -9005,6 +9005,21 @@
         <span data-i18n="nav_mapping_settings">Master Data</span>
       </a>
 
+      <!-- Purchasing -->
+      <div class="nav-group" id="purchasingNavGroup">
+        <a href="javascript:void(0)" class="nav-parent" data-page="purchasing" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span data-i18n="nav_purchasing">Purchasing</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="purchasingSubmenu">
+          <a href="/raw-material-order" data-page="raw-material-order" onclick="openRawMaterialOrderModule(event)">
+            <i class="fa-solid fa-flask-vial"></i>
+            <span data-i18n="nav_raw_material_order">Raw Material Order</span>
+          </a>
+        </div>
+      </div>
+
       <div class="nav-group" id="salesNavGroup">
         <a href="#" class="nav-parent" data-page="sales" onclick="toggleNavGroup(event)">
           <i class="fa-solid fa-chart-line"></i>
@@ -9046,10 +9061,6 @@
           <a href="/compound" data-page="compound-main" onclick="openCompoundModule(event, 'materials')">
             <i class="fa-solid fa-layer-group"></i>
             <span data-i18n="nav_compound_bom_management">Compound & BOM</span>
-          </a>
-          <a href="/raw-material-order" data-page="raw-material-order" onclick="openRawMaterialOrderModule(event)">
-            <i class="fa-solid fa-flask-vial"></i>
-            <span data-i18n="nav_raw_material_order">Raw Material Order</span>
           </a>
           <a href="/compound-order" data-page="compound-order" onclick="openCompoundOrderModule(event, 'order')">
             <i class="fa-solid fa-cart-flatbed"></i>
@@ -9173,11 +9184,6 @@
       <a href="#" data-page="quality">
         <i class="fa-solid fa-circle-check"></i>
         <span data-i18n="nav_quality">Quality</span>
-      </a>
-
-      <a href="#" data-page="purchasing">
-        <i class="fa-solid fa-cart-shopping"></i>
-        <span data-i18n="nav_purchasing">Purchasing</span>
       </a>
 
       <a href="/order-balance" data-page="reports" onclick="openOrderBalance(event)">
@@ -10720,7 +10726,7 @@
     navLinks.forEach(function(link) {
       var pageKey = link.getAttribute('data-page');
       if (!pageKey) return;
-      if (pageKey === 'manufacturing' || pageKey === 'cp-mfg' || pageKey === 'compound' || pageKey === 'sales' || pageKey === 'tm-mfg' || pageKey === 'packing-warehouse' || link.classList.contains('nav-parent')) return;
+      if (pageKey === 'manufacturing' || pageKey === 'cp-mfg' || pageKey === 'compound' || pageKey === 'sales' || pageKey === 'tm-mfg' || pageKey === 'packing-warehouse' || pageKey === 'purchasing' || link.classList.contains('nav-parent')) return;
 
       var permKey = pageKey;
       if (pageKey === 'users') permKey = 'user-management';
@@ -10888,7 +10894,7 @@
     if (!link) return;
 
     var pageKey = link.getAttribute('data-page');
-    if (!pageKey || pageKey === 'manufacturing' || pageKey === 'cp-mfg' || pageKey === 'tm-mfg' || pageKey === 'compound' || pageKey === 'sales' || pageKey === 'packing-warehouse' || link.classList.contains('nav-parent')) {
+    if (!pageKey || pageKey === 'manufacturing' || pageKey === 'cp-mfg' || pageKey === 'tm-mfg' || pageKey === 'compound' || pageKey === 'sales' || pageKey === 'packing-warehouse' || pageKey === 'purchasing' || link.classList.contains('nav-parent')) {
       return;
     }
 
@@ -12115,7 +12121,7 @@
     }
     erpSetModuleUrl('/raw-material-order');
     document.body.classList.remove('sidebar-open');
-    var g = document.getElementById('compoundNavGroup'); if (g) g.classList.add('open');
+    var g = document.getElementById('purchasingNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="raw-material-order"]'); if (target) target.classList.add('active');
     loadModuleAndExecute('rawmaterialorder', function() {
