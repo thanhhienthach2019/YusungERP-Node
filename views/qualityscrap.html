@@ -791,12 +791,12 @@ function saveQcsGridRows() {
   }
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
-    if (!r.scrapDate || !String(r.modelCode || '').trim()) {
-      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_req_fields', 'Date and Model Code are required.'));
+    if (!r.scrapDate || !String(r.location || '').trim() || !String(r.modelCode || '').trim() || !String(r.pantoneCode || '').trim() || !String(r.shift || '').trim() || !String(r.workshop || '').trim()) {
+      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_req_fields', 'Date, Model Code, Pantone Code, Shift, and Workshop are required.'));
       return;
     }
     if (!isValidQcsMapping_('location', r.location) || !isValidQcsMapping_('shift', r.shift) || !isValidQcsMapping_('workshop', r.workshop) || !isValidQcsMapping_('model', r.modelCode) || !isValidQcsMapping_('pantone', r.pantoneCode) || !isValidQcsMapping_('separator', r.separator)) {
-      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_invalid_mapping', 'Invalid Location, Model Code, Pantone Code, or Separator.'));
+      if (typeof showToast === 'function') showToast('Row ' + (i + 1) + ': ' + qcsTr_('qcs_msg_invalid_mapping', 'Invalid Location, Model Code, Pantone Code, Separator, Shift, or Workshop.'));
       return;
     }
     if (Number(r.totalQty || 0) <= 0) {

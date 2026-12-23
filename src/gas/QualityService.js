@@ -501,21 +501,19 @@ function saveQcScrapRows(sessionToken, rows) {
       const pRaw = String(r.pantoneCode || '').trim();
       const sRaw = String(r.separator || '').trim();
 
-      if (!scrapDate || !mRaw) {
-        return { status: false, message: 'Row ' + (i + 1) + ': Date and Model Code are required.' };
+      if (!scrapDate || !mRaw || !pRaw || !shiftRaw || !wsRaw) {
+        return { status: false, message: 'Row ' + (i + 1) + ': Date, Model Code, Pantone Code, Shift, and Workshop are required.' };
       }
       if (locRaw !== 'YS1' && locRaw !== 'YS2') {
         return { status: false, message: 'Row ' + (i + 1) + ': Location must be YS1 or YS2.' };
       }
-      if (shiftRaw && shiftRaw !== 'A' && shiftRaw !== 'B') {
+      if (shiftRaw !== 'A' && shiftRaw !== 'B') {
         return { status: false, message: 'Row ' + (i + 1) + ': Shift must be A or B.' };
       }
       let canonicalWorkshop = '';
-      if (wsRaw) {
-        if (wsRaw.toLowerCase() === 'factory c') canonicalWorkshop = 'Factory C';
-        else if (wsRaw.toLowerCase() === 'factory d') canonicalWorkshop = 'Factory D';
-        else return { status: false, message: 'Row ' + (i + 1) + ': Workshop must be Factory C or Factory D.' };
-      }
+      if (wsRaw.toLowerCase() === 'factory c') canonicalWorkshop = 'Factory C';
+      else if (wsRaw.toLowerCase() === 'factory d') canonicalWorkshop = 'Factory D';
+      else return { status: false, message: 'Row ' + (i + 1) + ': Workshop must be Factory C or Factory D.' };
       if (!validModels[mRaw.toUpperCase()]) {
         return { status: false, message: 'Row ' + (i + 1) + ': Invalid Model Code "' + mRaw + '".' };
       }
