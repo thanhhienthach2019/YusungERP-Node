@@ -82,10 +82,25 @@
   .qcr-loading-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); z-index: 9998; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #fff; font-weight: 700; font-size: 13px; }
   .qcr-spinner { width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.25); border-top-color: #ec4899; border-radius: 50%; animation: qcrSpin 0.75s linear infinite; }
   @keyframes qcrSpin { to { transform: rotate(360deg); } }
-  .qcr-sum-total-row td { font-weight: 800; color: #f87171 !important; background: rgba(244, 63, 94, 0.08) !important; }
-  .qcr-sum-rate-row td { font-weight: 800; color: #fbbf24 !important; background: rgba(245, 158, 11, 0.12) !important; }
-  .qcr-sum-grand-row th { font-weight: 900; font-size: 12.5px; }
-  .qcr-sum-ratetot-row th { font-weight: 800; color: #38bdf8 !important; font-size: 11.5px; }
+  .qcr-sum-sep-top td { border-top: 2px solid #3b82f6 !important; }
+  .qcr-sum-fc td, .qcr-sum-fc td.qcr-sticky { background: rgba(249, 115, 22, 0.10) !important; }
+  .qcr-sum-fd td, .qcr-sum-fd td.qcr-sticky { background: rgba(59, 130, 246, 0.10) !important; }
+  .qcr-sum-total-row td, .qcr-sum-total-row td.qcr-sticky { font-weight: 800; color: #f87171 !important; background: rgba(244, 63, 94, 0.14) !important; }
+  .qcr-sum-rate-row td, .qcr-sum-rate-row td.qcr-sticky { font-weight: 800; color: #fbbf24 !important; background: rgba(245, 158, 11, 0.18) !important; }
+  .qcr-sum-grand-row th, .qcr-sum-grand-row th.qcr-sticky { font-weight: 900; font-size: 12.5px; background: #1e293b !important; color: #ffffff !important; border-top: 2px solid #64748b !important; }
+  .qcr-sum-ratetot-row th, .qcr-sum-ratetot-row th.qcr-sticky { font-weight: 800; color: #38bdf8 !important; font-size: 11.5px; background: #172033 !important; }
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-fc td,
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-fc td.qcr-sticky { background: #fff7ed !important; }
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-fd td,
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-fd td.qcr-sticky { background: #eff6ff !important; }
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-total-row td,
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-total-row td.qcr-sticky { color: #dc2626 !important; background: #fef2f2 !important; }
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-rate-row td,
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-rate-row td.qcr-sticky { color: #b45309 !important; background: #fef9c3 !important; }
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-grand-row th,
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-grand-row th.qcr-sticky { background: #e2e8f0 !important; color: #0f172a !important; }
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-ratetot-row th,
+  html:not(.theme-dark) body:not(.theme-dark) .qcr-sum-ratetot-row th.qcr-sticky { background: #f1f5f9 !important; color: #0369a1 !important; }
 </style>
 
 <script>
@@ -794,15 +809,17 @@ function renderQcrModelSummaryTable() {
   });
 
   // Append Factory C & Factory D Summary Blocks (A, B, Total, Rate)
-  ['Factory C', 'Factory D'].forEach(function(fac) {
+  ['Factory C', 'Factory D'].forEach(function(fac, facIdx) {
     var bA = sumBuckets[fac + '|||A'];
     var bB = sumBuckets[fac + '|||B'];
     var facTotal = bA.total + bB.total;
+    var facCls = fac === 'Factory C' ? 'qcr-sum-fc' : 'qcr-sum-fd';
+    var topCls = facIdx === 0 ? ' qcr-sum-sep-top' : '';
 
     // Row 1: Shift A
-    bodyHtml += '<tr>' +
+    bodyHtml += '<tr class="' + facCls + topCls + '">' +
       '<td class="qcr-sticky qcr-ms-no" rowspan="4" style="vertical-align:middle;font-weight:800;">Σ</td>' +
-      '<td class="qcr-sticky qcr-ms-model" rowspan="4" style="vertical-align:middle;font-weight:900;">TOTAL</td>' +
+      '<td class="qcr-sticky qcr-ms-model" rowspan="4" style="vertical-align:middle;font-weight:900;letter-spacing:0.5px;">TOTAL</td>' +
       '<td class="qcr-sticky qcr-ms-factory" rowspan="4" style="vertical-align:middle;font-weight:800;">' + fac + '</td>' +
       '<td class="qcr-sticky qcr-ms-shift" style="font-weight:700;">A</td>' +
       '<td style="text-align:right;font-weight:700;">' + (bA.total > 0 ? bA.total.toLocaleString() : '-') + '</td>' +
@@ -813,7 +830,7 @@ function renderQcrModelSummaryTable() {
     '</tr>';
 
     // Row 2: Shift B
-    bodyHtml += '<tr>' +
+    bodyHtml += '<tr class="' + facCls + '">' +
       '<td class="qcr-sticky qcr-ms-shift" style="font-weight:700;">B</td>' +
       '<td style="text-align:right;font-weight:700;">' + (bB.total > 0 ? bB.total.toLocaleString() : '-') + '</td>' +
       defs.map(function(d) {
