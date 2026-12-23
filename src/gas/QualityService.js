@@ -290,6 +290,7 @@ function getQcScrapData(sessionToken, filters) {
     const dateFrom = String(filters.dateFrom || '').trim();
     const dateTo = String(filters.dateTo || '').trim();
     const locationFilter = String(filters.location || '').trim().toUpperCase();
+    const shiftFilter = String(filters.shift || '').trim().toUpperCase();
     const workshopFilter = String(filters.workshop || '').trim();
     const modelFilter = String(filters.model || '').trim().toUpperCase();
     const pantoneFilter = String(filters.pantone || '').trim().toUpperCase();
@@ -330,6 +331,7 @@ function getQcScrapData(sessionToken, filters) {
         if (dateFrom) filterParts.push('scrap_date=gte.' + encodeURIComponent(dateFrom));
         if (dateTo) filterParts.push('scrap_date=lte.' + encodeURIComponent(dateTo));
         if (locationFilter) filterParts.push('location=eq.' + encodeURIComponent(locationFilter));
+        if (shiftFilter) filterParts.push('shift=eq.' + encodeURIComponent(shiftFilter));
         if (workshopFilter) filterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
         if (modelFilter) filterParts.push('model_code=eq.' + encodeURIComponent(modelFilter));
         if (pantoneFilter) filterParts.push('pantone_code=eq.' + encodeURIComponent(pantoneFilter));
@@ -408,6 +410,7 @@ function getQcScrapData(sessionToken, filters) {
             modelCode: String(r.model_code || ''),
             pantoneCode: String(r.pantone_code || ''),
             separator: String(r.separator || ''),
+            shift: String(r.shift || ''),
             workshop: String(r.workshop || ''),
             totalQty: Number(r.total_qty || calcTotal) || calcTotal,
             defectDetails: cleanDetails,
@@ -492,6 +495,7 @@ function saveQcScrapRows(sessionToken, rows) {
       const r = rows[i] || {};
       const scrapDate = String(r.scrapDate || '').trim();
       const locRaw = String(r.location || '').trim().toUpperCase();
+      const shiftRaw = String(r.shift || '').trim().toUpperCase();
       const wsRaw = String(r.workshop || '').trim();
       const mRaw = String(r.modelCode || '').trim();
       const pRaw = String(r.pantoneCode || '').trim();
@@ -502,6 +506,9 @@ function saveQcScrapRows(sessionToken, rows) {
       }
       if (locRaw !== 'YS1' && locRaw !== 'YS2') {
         return { status: false, message: 'Row ' + (i + 1) + ': Location must be YS1 or YS2.' };
+      }
+      if (shiftRaw && shiftRaw !== 'A' && shiftRaw !== 'B') {
+        return { status: false, message: 'Row ' + (i + 1) + ': Shift must be A or B.' };
       }
       let canonicalWorkshop = '';
       if (wsRaw) {
@@ -547,6 +554,7 @@ function saveQcScrapRows(sessionToken, rows) {
             model_code: canonicalModel,
             pantone_code: canonicalPantone,
             separator: canonicalSep,
+            shift: shiftRaw,
             workshop: canonicalWorkshop,
             total_qty: totalQty,
             defect_details: cleanDetails,
@@ -563,6 +571,7 @@ function saveQcScrapRows(sessionToken, rows) {
           model_code: canonicalModel,
           pantone_code: canonicalPantone,
           separator: canonicalSep,
+          shift: shiftRaw,
           workshop: canonicalWorkshop,
           total_qty: totalQty,
           defect_details: cleanDetails,
@@ -633,6 +642,7 @@ function getQcScrapReportData(sessionToken, filters) {
     const dateFrom = String(filters.dateFrom || '').trim();
     const dateTo = String(filters.dateTo || '').trim();
     const locationFilter = String(filters.location || '').trim().toUpperCase();
+    const shiftFilter = String(filters.shift || '').trim().toUpperCase();
     const workshopFilter = String(filters.workshop || '').trim();
     const modelFilter = String(filters.model || '').trim().toUpperCase();
     const pantoneFilter = String(filters.pantone || '').trim().toUpperCase();
@@ -663,6 +673,7 @@ function getQcScrapReportData(sessionToken, filters) {
         if (dateFrom) filterParts.push('scrap_date=gte.' + encodeURIComponent(dateFrom));
         if (dateTo) filterParts.push('scrap_date=lte.' + encodeURIComponent(dateTo));
         if (locationFilter) filterParts.push('location=eq.' + encodeURIComponent(locationFilter));
+        if (shiftFilter) filterParts.push('shift=eq.' + encodeURIComponent(shiftFilter));
         if (workshopFilter) filterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
         if (modelFilter) filterParts.push('model_code=eq.' + encodeURIComponent(modelFilter));
         if (pantoneFilter) filterParts.push('pantone_code=eq.' + encodeURIComponent(pantoneFilter));
@@ -718,6 +729,7 @@ function getQcScrapReportData(sessionToken, filters) {
         recordId: String(r.record_id || ''),
         scrapDate: String(r.scrap_date || ''),
         location: String(r.location || ''),
+        shift: String(r.shift || '').trim().toUpperCase(),
         workshop: String(r.workshop || ''),
         modelCode: String(r.model_code || ''),
         pantoneCode: String(r.pantone_code || ''),
@@ -762,31 +774,62 @@ function getQcScrapReportData(sessionToken, filters) {
       return { label: k, qty: byWorkshopMap[k] };
     }).sort(function(a, b) { return b.qty - a.qty; });
 
-    // Model Summary (grouped by modelCode + separator with defect breakdown)
-    const modelSummaryMap = {};
+    // Model Summary (grouped by modelCode -> Factory C [A, B] + Factory D [A, B])
+    const modelGroupMap = {};
     cleanRows.forEach(function(r) {
-      const k = [r.modelCode, r.separator].join('|||');
-      if (!modelSummaryMap[k]) {
-        modelSummaryMap[k] = {
-          modelCode: r.modelCode,
-          separator: r.separator,
-          recordCount: 0,
+      const mc = String(r.modelCode || '').trim() || 'Unknown';
+      if (!modelGroupMap[mc]) {
+        modelGroupMap[mc] = {
+          modelCode: mc,
           totalQty: 0,
-          defectDetails: {}
+          buckets: {
+            'Factory C|||A': { factory: 'Factory C', shift: 'A', totalQty: 0, defectDetails: {} },
+            'Factory C|||B': { factory: 'Factory C', shift: 'B', totalQty: 0, defectDetails: {} },
+            'Factory D|||A': { factory: 'Factory D', shift: 'A', totalQty: 0, defectDetails: {} },
+            'Factory D|||B': { factory: 'Factory D', shift: 'B', totalQty: 0, defectDetails: {} }
+          }
         };
       }
-      const grp = modelSummaryMap[k];
-      grp.recordCount += 1;
+      const grp = modelGroupMap[mc];
       grp.totalQty += Number(r.totalQty || 0);
+      const ws = String(r.workshop || '').trim();
+      const sh = String(r.shift || '').trim().toUpperCase();
+      const bKey = ws + '|||' + sh;
+      if (grp.buckets[bKey]) {
+        grp.buckets[bKey].totalQty += Number(r.totalQty || 0);
+        Object.keys(r.defectDetails || {}).forEach(function(dc) {
+          grp.buckets[bKey].defectDetails[dc] = (grp.buckets[bKey].defectDetails[dc] || 0) + Number(r.defectDetails[dc] || 0);
+        });
+      }
+    });
+    const modelSummary = Object.keys(modelGroupMap).sort().map(function(mc) {
+      const g = modelGroupMap[mc];
+      return {
+        modelCode: g.modelCode,
+        totalQty: g.totalQty,
+        rows: [
+          g.buckets['Factory C|||A'],
+          g.buckets['Factory C|||B'],
+          g.buckets['Factory D|||A'],
+          g.buckets['Factory D|||B']
+        ]
+      };
+    });
+
+    // Daily Summary (grouped by scrapDate with defect breakdown)
+    const dailyMap = {};
+    cleanRows.forEach(function(r) {
+      const dt = String(r.scrapDate || '').trim() || 'Unknown';
+      if (!dailyMap[dt]) {
+        dailyMap[dt] = { scrapDate: dt, totalQty: 0, defectDetails: {} };
+      }
+      dailyMap[dt].totalQty += Number(r.totalQty || 0);
       Object.keys(r.defectDetails || {}).forEach(function(dc) {
-        grp.defectDetails[dc] = (grp.defectDetails[dc] || 0) + Number(r.defectDetails[dc] || 0);
+        dailyMap[dt].defectDetails[dc] = (dailyMap[dt].defectDetails[dc] || 0) + Number(r.defectDetails[dc] || 0);
       });
     });
-    const modelSummary = Object.keys(modelSummaryMap).map(function(k) {
-      return modelSummaryMap[k];
-    }).sort(function(a, b) {
-      if (b.totalQty !== a.totalQty) return b.totalQty - a.totalQty;
-      return String(a.modelCode).localeCompare(String(b.modelCode));
+    const dailySummary = Object.keys(dailyMap).sort().reverse().map(function(dt) {
+      return dailyMap[dt];
     });
 
     return {
@@ -809,6 +852,7 @@ function getQcScrapReportData(sessionToken, filters) {
           byWorkshop: byWorkshop
         },
         modelSummary: modelSummary,
+        dailySummary: dailySummary,
         rows: cleanRows
       }
     };

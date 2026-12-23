@@ -62,8 +62,9 @@
   .qcr-table thead th.qcr-sticky { z-index: 25; }
   .qcr-table tfoot th.qcr-sticky { z-index: 22; }
   .qcr-ms-no { left: 0; width: 52px; min-width: 52px; max-width: 52px; text-align: center; }
-  .qcr-ms-model { left: 52px; width: 145px; min-width: 145px; max-width: 145px; }
-  .qcr-ms-sep { left: 197px; width: 115px; min-width: 115px; max-width: 115px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
+  .qcr-ms-model { left: 52px; width: 135px; min-width: 135px; max-width: 135px; text-align: center; }
+  .qcr-ms-factory { left: 187px; width: 105px; min-width: 105px; max-width: 105px; text-align: center; }
+  .qcr-ms-shift { left: 292px; width: 70px; min-width: 70px; max-width: 70px; text-align: center; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
   .qcr-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 12px; }
   .qcr-dt-no { left: 0; width: 52px; min-width: 52px; max-width: 52px; text-align: center; }
   .qcr-dt-date { left: 52px; width: 110px; min-width: 110px; max-width: 110px; }
@@ -71,7 +72,10 @@
   .qcr-dt-model { left: 244px; width: 130px; min-width: 130px; max-width: 130px; }
   .qcr-dt-pantone { left: 374px; width: 130px; min-width: 130px; max-width: 130px; }
   .qcr-dt-sep { left: 504px; width: 90px; min-width: 90px; max-width: 90px; }
-  .qcr-dt-ws { left: 594px; width: 100px; min-width: 100px; max-width: 100px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
+  .qcr-dt-shift { left: 594px; width: 68px; min-width: 68px; max-width: 68px; text-align: center; }
+  .qcr-dt-ws { left: 662px; width: 100px; min-width: 100px; max-width: 100px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
+  .qcr-ds-no { left: 0; width: 52px; min-width: 52px; max-width: 52px; text-align: center; }
+  .qcr-ds-date { left: 52px; width: 125px; min-width: 125px; max-width: 125px; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18); }
   .qcr-progress-track { width: 110px; height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
   .qcr-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f43f5e, #fb7185); }
 
@@ -246,8 +250,11 @@ function openQualityReportPage() {
         <button type="button" class="qcr-tab-btn" data-qcr-tab="summary" onclick="switchQcrTab('summary')">
           <i class="fa-solid fa-ranking-star"></i> <span data-i18n="qcr_tab_summary">${qcrTr_('qcr_tab_summary', '3. Defect Pareto Summary')}</span>
         </button>
+        <button type="button" class="qcr-tab-btn" data-qcr-tab="dailySummary" onclick="switchQcrTab('dailySummary')">
+          <i class="fa-solid fa-calendar-days"></i> <span data-i18n="qcr_tab_daily_summary">${qcrTr_('qcr_tab_daily_summary', '4. Daily Summary')}</span>
+        </button>
         <button type="button" class="qcr-tab-btn" data-qcr-tab="charts" onclick="switchQcrTab('charts')">
-          <i class="fa-solid fa-chart-line"></i> <span data-i18n="qcr_tab_charts">${qcrTr_('qcr_tab_charts', '4. Visual Charts & Analytics')}</span>
+          <i class="fa-solid fa-chart-line"></i> <span data-i18n="qcr_tab_charts">${qcrTr_('qcr_tab_charts', '5. Visual Charts & Analytics')}</span>
         </button>
       </div>
 
@@ -281,6 +288,16 @@ function openQualityReportPage() {
             <button type="button" class="qcr-btn qcr-btn-outline" style="height:30px;padding:0 10px;" onclick="changeQcrDetailPage(-1)">&lt; <span data-i18n="btn_prev">${qcrTr_('btn_prev', 'Prev')}</span></button>
             <button type="button" class="qcr-btn qcr-btn-outline" style="height:30px;padding:0 10px;" onclick="changeQcrDetailPage(1)"><span data-i18n="btn_next">${qcrTr_('btn_next', 'Next')}</span> &gt;</button>
           </div>
+        </div>
+      </div>
+
+      <div id="qcrTabDailySummary" class="qcr-card" style="display:none;">
+        <div class="qcr-table-wrap">
+          <table class="qcr-table">
+            <thead id="qcrDailyHead"></thead>
+            <tbody id="qcrDailyBody"></tbody>
+            <tfoot id="qcrDailyFoot"></tfoot>
+          </table>
         </div>
       </div>
 
@@ -375,10 +392,12 @@ function switchQcrTab(tab) {
   var c1 = document.getElementById('qcrTabCharts');
   var c2 = document.getElementById('qcrTabSummary');
   var c3 = document.getElementById('qcrTabDetail');
+  var c4 = document.getElementById('qcrTabDailySummary');
   if (c0) c0.style.display = tab === 'modelSummary' ? 'block' : 'none';
   if (c1) c1.style.display = tab === 'charts' ? 'grid' : 'none';
   if (c2) c2.style.display = tab === 'summary' ? 'block' : 'none';
   if (c3) c3.style.display = tab === 'detail' ? 'block' : 'none';
+  if (c4) c4.style.display = tab === 'dailySummary' ? 'block' : 'none';
   if (tab === 'charts' && qcReportState.data) {
     setTimeout(renderQcrCharts, 30);
   }
@@ -473,6 +492,7 @@ function loadQcReportData() {
       renderQcrModelSummaryTable();
       renderQcrDetailTable();
       renderQcrSummaryTable();
+      renderQcrDailySummaryTable();
       if (qcReportState.activeTab === 'charts') renderQcrCharts();
     })
     .withFailureHandler(function(err) {
@@ -708,7 +728,8 @@ function renderQcrModelSummaryTable() {
   thead.innerHTML = '<tr>' +
     '<th class="qcr-sticky qcr-ms-no">NO.</th>' +
     '<th class="qcr-sticky qcr-ms-model">' + qcrTr_('qcs_col_model', 'MODEL CODE') + '</th>' +
-    '<th class="qcr-sticky qcr-ms-sep">' + qcrTr_('qcs_col_separator', 'SEPARATOR') + '</th>' +
+    '<th class="qcr-sticky qcr-ms-factory">' + qcrTr_('qcr_col_factory', 'FACTORY') + '</th>' +
+    '<th class="qcr-sticky qcr-ms-shift">' + qcrTr_('qcs_col_shift', 'SHIFT') + '</th>' +
     '<th style="min-width:85px;width:85px;text-align:right;">' + qcrTr_('qcs_col_total', 'TOTAL') + '</th>' +
     defs.map(function(d) {
       var viName = d.defectName || d.defectCode;
@@ -721,7 +742,7 @@ function renderQcrModelSummaryTable() {
   '</tr>';
 
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="' + (4 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap data found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="' + (5 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap data found.</td></tr>';
     tfoot.innerHTML = '';
     return;
   }
@@ -730,25 +751,36 @@ function renderQcrModelSummaryTable() {
   var colTot = {};
   defs.forEach(function(d) { colTot[d.defectCode] = 0; });
 
-  tbody.innerHTML = rows.map(function(r, idx) {
-    grand += Number(r.totalQty || 0);
-    return '<tr>' +
-      '<td class="qcr-sticky qcr-ms-no">' + (idx + 1) + '</td>' +
-      '<td class="qcr-sticky qcr-ms-model" style="font-weight:800;">' + esc(r.modelCode) + '</td>' +
-      '<td class="qcr-sticky qcr-ms-sep">' + esc(r.separator || '-') + '</td>' +
-      '<td style="text-align:right;font-weight:800;color:#f43f5e;">' + Number(r.totalQty || 0).toLocaleString() + '</td>' +
-      defs.map(function(d) {
-        var v = Number((r.defectDetails && r.defectDetails[d.defectCode]) || 0);
+  var bodyHtml = '';
+  rows.forEach(function(grp, gIdx) {
+    var subRows = grp.rows || [];
+    subRows.forEach(function(sr, sIdx) {
+      grand += Number(sr.totalQty || 0);
+      bodyHtml += '<tr>';
+      if (sIdx === 0) {
+        bodyHtml += '<td class="qcr-sticky qcr-ms-no" rowspan="4" style="vertical-align:middle;">' + (gIdx + 1) + '</td>';
+        bodyHtml += '<td class="qcr-sticky qcr-ms-model" rowspan="4" style="vertical-align:middle;font-weight:800;">' + esc(grp.modelCode) + '</td>';
+      }
+      if (sIdx === 0 || sIdx === 2) {
+        bodyHtml += '<td class="qcr-sticky qcr-ms-factory" rowspan="2" style="vertical-align:middle;font-weight:700;">' + esc(sr.factory) + '</td>';
+      }
+      bodyHtml += '<td class="qcr-sticky qcr-ms-shift" style="font-weight:700;">' + esc(sr.shift) + '</td>';
+      bodyHtml += '<td style="text-align:right;font-weight:800;color:#f43f5e;">' + (sr.totalQty > 0 ? Number(sr.totalQty).toLocaleString() : '-') + '</td>';
+      defs.forEach(function(d) {
+        var v = Number((sr.defectDetails && sr.defectDetails[d.defectCode]) || 0);
         colTot[d.defectCode] += v;
-        return '<td class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
-      }).join('') +
-    '</tr>';
-  }).join('');
+        bodyHtml += '<td class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
+      });
+      bodyHtml += '</tr>';
+    });
+  });
+  tbody.innerHTML = bodyHtml;
 
   tfoot.innerHTML = '<tr>' +
     '<th class="qcr-sticky qcr-ms-no"></th>' +
     '<th class="qcr-sticky qcr-ms-model" style="text-align:left;">TOTAL (' + rows.length + ')</th>' +
-    '<th class="qcr-sticky qcr-ms-sep"></th>' +
+    '<th class="qcr-sticky qcr-ms-factory"></th>' +
+    '<th class="qcr-sticky qcr-ms-shift"></th>' +
     '<th style="text-align:right;">' + grand.toLocaleString() + '</th>' +
     defs.map(function(d) {
       var v = colTot[d.defectCode] || 0;
@@ -796,6 +828,7 @@ function renderQcrDetailTable() {
     '<th class="qcr-sticky qcr-dt-model">' + qcrTr_('qcs_col_model', 'MODEL CODE') + '</th>' +
     '<th class="qcr-sticky qcr-dt-pantone">' + qcrTr_('qcs_col_pantone', 'PANTONE') + '</th>' +
     '<th class="qcr-sticky qcr-dt-sep">' + qcrTr_('qcs_col_separator', 'SEPARATOR') + '</th>' +
+    '<th class="qcr-sticky qcr-dt-shift">' + qcrTr_('qcs_col_shift', 'SHIFT') + '</th>' +
     '<th class="qcr-sticky qcr-dt-ws">' + qcrTr_('qcs_col_workshop', 'WORKSHOP') + '</th>' +
     '<th style="min-width:85px;width:85px;text-align:right;">' + qcrTr_('qcs_col_total', 'TOTAL') + '</th>' +
     defs.map(function(d) {
@@ -809,7 +842,7 @@ function renderQcrDetailTable() {
   '</tr>';
 
   if (!allRows.length) {
-    tbody.innerHTML = '<tr><td colspan="' + (8 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap records found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="' + (9 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap records found.</td></tr>';
     tfoot.innerHTML = '';
     return;
   }
@@ -832,6 +865,7 @@ function renderQcrDetailTable() {
       '<td class="qcr-sticky qcr-dt-model" style="font-weight:700;">' + esc(r.modelCode) + '</td>' +
       '<td class="qcr-sticky qcr-dt-pantone">' + esc(r.pantoneCode || '-') + '</td>' +
       '<td class="qcr-sticky qcr-dt-sep">' + esc(r.separator || '-') + '</td>' +
+      '<td class="qcr-sticky qcr-dt-shift">' + esc(r.shift || '-') + '</td>' +
       '<td class="qcr-sticky qcr-dt-ws">' + esc(r.workshop || '-') + '</td>' +
       '<td style="text-align:right;font-weight:800;">' + Number(r.totalQty || 0).toLocaleString() + '</td>' +
       defs.map(function(d) {
@@ -848,7 +882,66 @@ function renderQcrDetailTable() {
     '<th class="qcr-sticky qcr-dt-model"></th>' +
     '<th class="qcr-sticky qcr-dt-pantone"></th>' +
     '<th class="qcr-sticky qcr-dt-sep"></th>' +
+    '<th class="qcr-sticky qcr-dt-shift"></th>' +
     '<th class="qcr-sticky qcr-dt-ws"></th>' +
+    '<th style="text-align:right;">' + grand.toLocaleString() + '</th>' +
+    defs.map(function(d) {
+      var v = colTot[d.defectCode] || 0;
+      return '<th class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</th>';
+    }).join('') +
+  '</tr>';
+}
+
+function renderQcrDailySummaryTable() {
+  var thead = document.getElementById('qcrDailyHead');
+  var tbody = document.getElementById('qcrDailyBody');
+  var tfoot = document.getElementById('qcrDailyFoot');
+  if (!thead || !tbody || !tfoot) return;
+  var defs = (qcReportState.data && qcReportState.data.defectCodes) || [];
+  var rows = (qcReportState.data && qcReportState.data.dailySummary) || [];
+  var esc = function(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+
+  thead.innerHTML = '<tr>' +
+    '<th class="qcr-sticky qcr-ds-no">NO.</th>' +
+    '<th class="qcr-sticky qcr-ds-date">' + qcrTr_('qcs_col_date', 'DATE') + '</th>' +
+    '<th style="min-width:85px;width:85px;text-align:right;">' + qcrTr_('qcs_col_total', 'TOTAL') + '</th>' +
+    defs.map(function(d) {
+      var viName = d.defectName || d.defectCode;
+      var enName = qcrShortEn_(d.defectNameEn || '');
+      return '<th class="qcr-def-th" title="' + esc(viName + ' / ' + (d.defectNameEn || '')) + '">' +
+        '<div class="qcr-def-vi">' + esc(viName) + '</div>' +
+        '<div class="qcr-def-en">' + esc(enName) + '</div>' +
+      '</th>';
+    }).join('') +
+  '</tr>';
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="' + (3 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap data found.</td></tr>';
+    tfoot.innerHTML = '';
+    return;
+  }
+
+  var grand = 0;
+  var colTot = {};
+  defs.forEach(function(d) { colTot[d.defectCode] = 0; });
+
+  tbody.innerHTML = rows.map(function(r, idx) {
+    grand += Number(r.totalQty || 0);
+    return '<tr>' +
+      '<td class="qcr-sticky qcr-ds-no">' + (idx + 1) + '</td>' +
+      '<td class="qcr-sticky qcr-ds-date" style="font-weight:700;">' + esc(r.scrapDate) + '</td>' +
+      '<td style="text-align:right;font-weight:800;color:#f43f5e;">' + Number(r.totalQty || 0).toLocaleString() + '</td>' +
+      defs.map(function(d) {
+        var v = Number((r.defectDetails && r.defectDetails[d.defectCode]) || 0);
+        colTot[d.defectCode] += v;
+        return '<td class="qcr-def-td">' + (v > 0 ? v.toLocaleString() : '-') + '</td>';
+      }).join('') +
+    '</tr>';
+  }).join('');
+
+  tfoot.innerHTML = '<tr>' +
+    '<th class="qcr-sticky qcr-ds-no"></th>' +
+    '<th class="qcr-sticky qcr-ds-date" style="text-align:left;">TOTAL (' + rows.length + ')</th>' +
     '<th style="text-align:right;">' + grand.toLocaleString() + '</th>' +
     defs.map(function(d) {
       var v = colTot[d.defectCode] || 0;
@@ -863,10 +956,12 @@ function exportQcReportExcel() {
   var defs = d.defectCodes || [];
   var modelRows = d.modelSummary || [];
   var detailRows = d.rows || [];
+  var dailyRows = d.dailySummary || [];
   var paretoRows = (d.charts && d.charts.byDefect) || [];
 
   var hasData = (tab === 'modelSummary' && modelRows.length) ||
                 (tab === 'detail' && detailRows.length) ||
+                (tab === 'dailySummary' && dailyRows.length) ||
                 ((tab === 'summary' || tab === 'charts') && paretoRows.length);
   if (!hasData) {
     if (typeof showToast === 'function') showToast(qcrTr_('qcs_msg_no_export', 'No scrap data to export.'));
@@ -891,38 +986,49 @@ function exportQcReportExcel() {
       var wb = new ExcelJS.Workbook();
       var sheetTitle = tab === 'modelSummary' ? 'Model Summary' :
                        tab === 'detail' ? 'Detailed Records' :
+                       tab === 'dailySummary' ? 'Daily Summary' :
                        tab === 'summary' ? 'Defect Pareto' : 'Analytics Summary';
       var ws = wb.addWorksheet(sheetTitle, { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
 
       var headers = [];
       var dataRows = [];
       var totalRowVals = [];
-      var numStartCol = 4;
+      var numStartCol = 5;
+      var mergeBlocks = [];
 
       if (tab === 'modelSummary') {
-        headers = ['NO.', 'MODEL CODE', 'SEPARATOR', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcrShortEn_(x.defectNameEn || '') + ')'; }));
-        numStartCol = 4;
+        headers = ['NO.', 'MODEL CODE', 'FACTORY', 'SHIFT', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcrShortEn_(x.defectNameEn || '') + ')'; }));
+        numStartCol = 5;
         var grand = 0, defTot = {};
         defs.forEach(function(x) { defTot[x.defectCode] = 0; });
-        modelRows.forEach(function(r, idx) {
-          grand += Number(r.totalQty || 0);
-          var rowArr = [idx + 1, r.modelCode, r.separator || '-', Number(r.totalQty || 0)];
-          defs.forEach(function(x) {
-            var v = Number((r.defectDetails && r.defectDetails[x.defectCode]) || 0);
-            defTot[x.defectCode] += v;
-            rowArr.push(v);
+        var curExcelRow = 6;
+        modelRows.forEach(function(grp, gIdx) {
+          var grpStart = curExcelRow;
+          (grp.rows || []).forEach(function(sr) {
+            grand += Number(sr.totalQty || 0);
+            var rowArr = [gIdx + 1, grp.modelCode, sr.factory, sr.shift, Number(sr.totalQty || 0)];
+            defs.forEach(function(x) {
+              var v = Number((sr.defectDetails && sr.defectDetails[x.defectCode]) || 0);
+              defTot[x.defectCode] += v;
+              rowArr.push(v);
+            });
+            dataRows.push(rowArr);
+            curExcelRow++;
           });
-          dataRows.push(rowArr);
+          mergeBlocks.push({ r1: grpStart, r2: grpStart + 3, c: 1 });
+          mergeBlocks.push({ r1: grpStart, r2: grpStart + 3, c: 2 });
+          mergeBlocks.push({ r1: grpStart, r2: grpStart + 1, c: 3 });
+          mergeBlocks.push({ r1: grpStart + 2, r2: grpStart + 3, c: 3 });
         });
-        totalRowVals = ['', 'TOTAL (' + modelRows.length + ')', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
+        totalRowVals = ['', 'TOTAL (' + modelRows.length + ')', '', '', grand].concat(defs.map(function(x) { return defTot[x.defectCode]; }));
       } else if (tab === 'detail') {
-        headers = ['NO.', 'DATE', 'LOCATION', 'MODEL CODE', 'PANTONE', 'SEPARATOR', 'WORKSHOP', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcrShortEn_(x.defectNameEn || '') + ')'; }));
-        numStartCol = 8;
+        headers = ['NO.', 'DATE', 'LOCATION', 'MODEL CODE', 'PANTONE', 'SEPARATOR', 'SHIFT', 'WORKSHOP', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcrShortEn_(x.defectNameEn || '') + ')'; }));
+        numStartCol = 9;
         var grand2 = 0, defTot2 = {};
         defs.forEach(function(x) { defTot2[x.defectCode] = 0; });
         detailRows.forEach(function(r, idx) {
           grand2 += Number(r.totalQty || 0);
-          var rowArr = [idx + 1, r.scrapDate, r.location || '-', r.modelCode, r.pantoneCode || '-', r.separator || '-', r.workshop || '-', Number(r.totalQty || 0)];
+          var rowArr = [idx + 1, r.scrapDate, r.location || '-', r.modelCode, r.pantoneCode || '-', r.separator || '-', r.shift || '-', r.workshop || '-', Number(r.totalQty || 0)];
           defs.forEach(function(x) {
             var v = Number((r.defectDetails && r.defectDetails[x.defectCode]) || 0);
             defTot2[x.defectCode] += v;
@@ -930,7 +1036,23 @@ function exportQcReportExcel() {
           });
           dataRows.push(rowArr);
         });
-        totalRowVals = ['', 'TOTAL (' + detailRows.length + ')', '', '', '', '', '', grand2].concat(defs.map(function(x) { return defTot2[x.defectCode]; }));
+        totalRowVals = ['', 'TOTAL (' + detailRows.length + ')', '', '', '', '', '', '', grand2].concat(defs.map(function(x) { return defTot2[x.defectCode]; }));
+      } else if (tab === 'dailySummary') {
+        headers = ['NO.', 'DATE', 'TOTAL'].concat(defs.map(function(x) { return (x.defectName || x.defectCode) + '\n(' + qcrShortEn_(x.defectNameEn || '') + ')'; }));
+        numStartCol = 3;
+        var grandD = 0, defTotD = {};
+        defs.forEach(function(x) { defTotD[x.defectCode] = 0; });
+        dailyRows.forEach(function(r, idx) {
+          grandD += Number(r.totalQty || 0);
+          var rowArr = [idx + 1, r.scrapDate, Number(r.totalQty || 0)];
+          defs.forEach(function(x) {
+            var v = Number((r.defectDetails && r.defectDetails[x.defectCode]) || 0);
+            defTotD[x.defectCode] += v;
+            rowArr.push(v);
+          });
+          dataRows.push(rowArr);
+        });
+        totalRowVals = ['', 'TOTAL (' + dailyRows.length + ')', grandD].concat(defs.map(function(x) { return defTotD[x.defectCode]; }));
       } else {
         headers = ['RANK', 'DEFECT CODE', 'DEFECT NAME (VI)', 'ENGLISH NAME', 'SCRAP QTY', '% SHARE', 'CUMULATIVE %'];
         numStartCol = 5;
@@ -988,15 +1110,19 @@ function exportQcReportExcel() {
         row.height = 19;
         row.eachCell(function(cell, colNum) {
           cell.font = { name: 'Arial', size: 9, bold: colNum === numStartCol };
-          if (idx % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          if (idx % 2 === 1 && tab !== 'modelSummary') cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
           cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
           if (colNum >= numStartCol) {
             cell.alignment = { horizontal: 'right', vertical: 'middle' };
             if (typeof cell.value === 'number') cell.numFmt = '#,##0';
           } else {
-            cell.alignment = { horizontal: colNum === 1 ? 'center' : 'left', vertical: 'middle' };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
           }
         });
+      });
+
+      mergeBlocks.forEach(function(mb) {
+        try { ws.mergeCells(mb.r1, mb.c, mb.r2, mb.c); } catch (_) {}
       });
 
       var totRow = ws.getRow(rowIdx);
@@ -1013,7 +1139,7 @@ function exportQcReportExcel() {
       });
 
       for (var c = 1; c <= totalCols; c++) {
-        ws.getColumn(c).width = c === 1 ? 6 : (c <= numStartCol ? 15 : 14);
+        ws.getColumn(c).width = c === 1 ? 6 : (c <= numStartCol ? 14 : 14);
       }
 
       wb.xlsx.writeBuffer().then(function(buf) {
