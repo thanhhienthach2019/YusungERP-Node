@@ -299,6 +299,7 @@ function getModuleHtml(moduleName) {
     'cpplanning', 'cpproduction', 'cpoutbound', 'cpinventory', 'cpinfo', 'cpbarcode', 'cpreport',
     'tmproduction', 'tmreport',
     'packingproduction', 'fgoutbound', 'fginventoryreport',
+    'qualitydefects', 'qualityscrap',
     'mappingsettings', 'usermanagement'
   ];
   var m = String(moduleName || '').toLowerCase().trim();
