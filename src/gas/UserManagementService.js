@@ -210,6 +210,12 @@ var ERP_SYSTEM_MENUS = [
     group: "quality"
   },
   {
+    key: "quality-report",
+    title: { vi: "Báo Cáo Hàng Phế (Scrap Report)", en: "Scrap Analytics Report", ko: "불량/폐기 분석 보고서", zh: "报废统计报表" },
+    icon: "fa-chart-pie",
+    group: "quality"
+  },
+  {
     key: "reports",
     title: { vi: "Báo Cáo Tổng Hợp (Reports)", en: "General Reports", ko: "종합 보고서 (Reports)", zh: "综合报表 (Reports)" },
     icon: "fa-file-chart-column",

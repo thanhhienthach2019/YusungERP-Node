@@ -1,0 +1,740 @@
+<style>
+  .qcr-page { display: flex; flex-direction: column; gap: 14px; font-family: 'Inter', system-ui, sans-serif; }
+  .qcr-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 14px; }
+  .qcr-title-box { display: flex; align-items: center; gap: 12px; }
+  .qcr-icon-badge { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3); }
+  .qcr-title { font-size: 17px; font-weight: 800; }
+  .qcr-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .qcr-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1000px) { .qcr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .qcr-kpi-card { padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .qcr-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; }
+  .qcr-kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .qcr-kpi-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  .qcr-kpi-ico { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+
+  .qcr-filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 16px; border-radius: 14px; align-items: end; }
+  @media (max-width: 1000px) { .qcr-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .qcr-filter-item label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+  .qcr-input, .qcr-select { width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box; }
+  .qcr-searchable-box { position: relative; width: 100%; }
+  .qcr-searchable-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 220px; overflow-y: auto; border-radius: 9px; z-index: 90; padding: 4px; display: none; }
+  .qcr-searchable-item { padding: 6px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; }
+
+  .qcr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+  .qcr-btn-primary { background: #2563eb; color: #fff; }
+  .qcr-btn-primary:hover { background: #1d4ed8; }
+  .qcr-btn-success { background: #059669; color: #fff; }
+  .qcr-btn-success:hover { background: #047857; }
+  .qcr-btn-outline { background: transparent; border-color: rgba(148, 163, 184, 0.3); color: inherit; }
+
+  .qcr-tabs-bar { display: inline-flex; gap: 6px; padding: 5px; border-radius: 12px; flex-wrap: wrap; align-self: flex-start; }
+  .qcr-tab-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: none; background: transparent; color: inherit; transition: all 0.15s ease; }
+
+  .qcr-charts-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .qcr-chart-card { border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .qcr-span-7 { grid-column: span 7; }
+  .qcr-span-5 { grid-column: span 5; }
+  .qcr-span-6 { grid-column: span 6; }
+  @media (max-width: 1100px) { .qcr-span-7, .qcr-span-5, .qcr-span-6 { grid-column: span 12; } }
+  .qcr-chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .qcr-chart-title { font-size: 13.5px; font-weight: 800; }
+  .qcr-chart-sub { font-size: 11px; color: #94a3b8; }
+  .qcr-canvas-wrap { position: relative; height: 290px; width: 100%; }
+  .qcr-doughnut-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; height: 290px; }
+  .qcr-doughnut-box { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; }
+  .qcr-doughnut-lbl { font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; }
+  .qcr-doughnut-canvas { position: relative; width: 100%; flex: 1; min-height: 0; }
+
+  .qcr-card { border-radius: 14px; overflow: hidden; position: relative; }
+  .qcr-table-wrap { overflow-x: auto; max-height: 520px; }
+  .qcr-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+  .qcr-table th, .qcr-table td { padding: 8px 10px; border-right: 1px solid rgba(148, 163, 184, 0.12); border-bottom: 1px solid rgba(148, 163, 184, 0.12); white-space: nowrap; }
+  .qcr-table thead th { position: sticky; top: 0; z-index: 15; font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
+  .qcr-progress-track { width: 110px; height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .qcr-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f43f5e, #fb7185); }
+
+  .qcr-loading-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); z-index: 9998; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #fff; font-weight: 700; font-size: 13px; }
+  .qcr-spinner { width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.25); border-top-color: #ec4899; border-radius: 50%; animation: qcrSpin 0.75s linear infinite; }
+  @keyframes qcrSpin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+var qcReportState = {
+  activeTab: 'charts',
+  data: null,
+  mappings: { models: [], pantones: [], separators: [] },
+  charts: {}
+};
+
+function qcrTr_(k, fb) {
+  return typeof t === 'function' ? t(k, fb) : fb;
+}
+
+function destroyQcReportCharts_() {
+  Object.keys(qcReportState.charts || {}).forEach(function(k) {
+    try {
+      if (qcReportState.charts[k]) qcReportState.charts[k].destroy();
+    } catch (_) {}
+  });
+  qcReportState.charts = {};
+}
+
+function openQualityReportPage() {
+  var c = document.getElementById('mainContent');
+  if (!c) return;
+  var now = new Date();
+  var todayIso = now.toISOString().slice(0, 10);
+  var firstDayIso = todayIso.slice(0, 8) + '01';
+
+  c.innerHTML = `
+    <div class="qcr-page">
+      <div class="qcr-header">
+        <div class="qcr-title-box">
+          <div class="qcr-icon-badge"><i class="fa-solid fa-chart-pie"></i></div>
+          <div>
+            <div class="qcr-title" data-i18n="qcr_title">${qcrTr_('qcr_title', 'Quality Scrap & Defect Analytics')}</div>
+            <div class="qcr-subtitle" data-i18n="qcr_subtitle">${qcrTr_('qcr_subtitle', 'Pareto analysis, daily trend, model & factory breakdown')}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="qcr-btn qcr-btn-success" onclick="exportQcReportExcel()">
+            <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">${qcrTr_('btn_export_excel', 'Export Excel (.xlsx)')}</span>
+          </button>
+          <button type="button" class="qcr-btn qcr-btn-outline" onclick="loadQcReportData()">
+            <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${qcrTr_('btn_refresh', 'Refresh')}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="qcr-kpi-grid">
+        <div class="qcr-kpi-card">
+          <div>
+            <div class="qcr-kpi-label" data-i18n="qcr_kpi_total_scrap">${qcrTr_('qcr_kpi_total_scrap', 'Total Scrap Qty')}</div>
+            <div class="qcr-kpi-val" id="qcrKpiTotal" style="color:#f43f5e;">0</div>
+            <div class="qcr-kpi-sub" data-i18n="qcr_kpi_pcs">${qcrTr_('qcr_kpi_pcs', 'Pairs / Pieces')}</div>
+          </div>
+          <div class="qcr-kpi-ico" style="background:rgba(244,63,94,0.14);color:#f43f5e;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+        <div class="qcr-kpi-card">
+          <div>
+            <div class="qcr-kpi-label" data-i18n="qcr_kpi_records">${qcrTr_('qcr_kpi_records', 'Total Records')}</div>
+            <div class="qcr-kpi-val" id="qcrKpiRecords" style="color:#38bdf8;">0</div>
+            <div class="qcr-kpi-sub" data-i18n="qcr_kpi_entries">${qcrTr_('qcr_kpi_entries', 'QC Entries')}</div>
+          </div>
+          <div class="qcr-kpi-ico" style="background:rgba(56,189,248,0.14);color:#38bdf8;"><i class="fa-solid fa-clipboard-list"></i></div>
+        </div>
+        <div class="qcr-kpi-card">
+          <div style="min-width:0;">
+            <div class="qcr-kpi-label" data-i18n="qcr_kpi_top_defect">${qcrTr_('qcr_kpi_top_defect', 'Top Defect')}</div>
+            <div class="qcr-kpi-val" id="qcrKpiTopDefect" style="color:#f59e0b;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>
+            <div class="qcr-kpi-sub" id="qcrKpiTopDefectSub">-</div>
+          </div>
+          <div class="qcr-kpi-ico" style="background:rgba(245,158,11,0.14);color:#f59e0b;"><i class="fa-solid fa-fire"></i></div>
+        </div>
+        <div class="qcr-kpi-card">
+          <div style="min-width:0;">
+            <div class="qcr-kpi-label" data-i18n="qcr_kpi_top_model">${qcrTr_('qcr_kpi_top_model', 'Top Scrap Model')}</div>
+            <div class="qcr-kpi-val" id="qcrKpiTopModel" style="color:#a855f7;font-size:18px;">-</div>
+            <div class="qcr-kpi-sub" id="qcrKpiTopModelSub">-</div>
+          </div>
+          <div class="qcr-kpi-ico" style="background:rgba(168,85,247,0.14);color:#a855f7;"><i class="fa-solid fa-shoe-prints"></i></div>
+        </div>
+      </div>
+
+      <div class="qcr-filter-bar">
+        <div class="qcr-filter-item">
+          <label data-i18n="lbl_from_date">${qcrTr_('lbl_from_date', 'From Date')}</label>
+          <input type="date" id="qcrDateFrom" class="qcr-input" value="${firstDayIso}" />
+        </div>
+        <div class="qcr-filter-item">
+          <label data-i18n="lbl_to_date">${qcrTr_('lbl_to_date', 'To Date')}</label>
+          <input type="date" id="qcrDateTo" class="qcr-input" value="${todayIso}" />
+        </div>
+        <div class="qcr-filter-item">
+          <label data-i18n="qcs_col_location">${qcrTr_('qcs_col_location', 'Location')}</label>
+          <select id="qcrLocation" class="qcr-select">
+            <option value="">All (YS1 / YS2)</option>
+            <option value="YS1">YS1</option>
+            <option value="YS2">YS2</option>
+          </select>
+        </div>
+        <div class="qcr-filter-item">
+          <label data-i18n="qcs_col_workshop">${qcrTr_('qcs_col_workshop', 'Workshop')}</label>
+          <select id="qcrWorkshop" class="qcr-select">
+            <option value="">All (Factory C / D)</option>
+            <option value="Factory C">Factory C</option>
+            <option value="Factory D">Factory D</option>
+          </select>
+        </div>
+        <div class="qcr-filter-item">
+          <label data-i18n="qcs_col_model">${qcrTr_('qcs_col_model', 'Model Code')}</label>
+          <div class="qcr-searchable-box">
+            <input type="text" id="qcrModel" class="qcr-input" placeholder="${qcrTr_('qcs_ph_model', 'Select or type Model...')}" autocomplete="off" onfocus="openQcrDropdown('model')" oninput="openQcrDropdown('model')" />
+            <div id="qcrModelDd" class="qcr-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div class="qcr-filter-item">
+          <label data-i18n="qcs_col_pantone">${qcrTr_('qcs_col_pantone', 'Pantone Code')}</label>
+          <div class="qcr-searchable-box">
+            <input type="text" id="qcrPantone" class="qcr-input" placeholder="${qcrTr_('qcs_ph_pantone', 'Select or type Pantone...')}" autocomplete="off" onfocus="openQcrDropdown('pantone')" oninput="openQcrDropdown('pantone')" />
+            <div id="qcrPantoneDd" class="qcr-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div class="qcr-filter-item">
+          <label data-i18n="qcs_col_separator">${qcrTr_('qcs_col_separator', 'Separator')}</label>
+          <div class="qcr-searchable-box">
+            <input type="text" id="qcrSep" class="qcr-input" placeholder="${qcrTr_('qcs_ph_sep', 'Select or type Separator...')}" autocomplete="off" onfocus="openQcrDropdown('separator')" oninput="openQcrDropdown('separator')" />
+            <div id="qcrSepDd" class="qcr-searchable-dropdown"></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="qcr-btn qcr-btn-primary" style="flex:1;" onclick="loadQcReportData()">
+            <i class="fa-solid fa-magnifying-glass-chart"></i> <span data-i18n="qcr_btn_view">${qcrTr_('qcr_btn_view', 'View Report')}</span>
+          </button>
+          <button type="button" class="qcr-btn qcr-btn-outline" onclick="resetQcrFilters()">
+            <i class="fa-solid fa-rotate-left"></i> <span data-i18n="btn_reset">${qcrTr_('btn_reset', 'Reset')}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="qcr-tabs-bar">
+        <button type="button" class="qcr-tab-btn active" data-qcr-tab="charts" onclick="switchQcrTab('charts')">
+          <i class="fa-solid fa-chart-line"></i> <span data-i18n="qcr_tab_charts">${qcrTr_('qcr_tab_charts', '1. Visual Charts & Analytics')}</span>
+        </button>
+        <button type="button" class="qcr-tab-btn" data-qcr-tab="summary" onclick="switchQcrTab('summary')">
+          <i class="fa-solid fa-ranking-star"></i> <span data-i18n="qcr_tab_summary">${qcrTr_('qcr_tab_summary', '2. Defect Pareto Summary')}</span>
+        </button>
+        <button type="button" class="qcr-tab-btn" data-qcr-tab="detail" onclick="switchQcrTab('detail')">
+          <i class="fa-solid fa-table-list"></i> <span data-i18n="qcr_tab_detail">${qcrTr_('qcr_tab_detail', '3. Detailed Records')}</span>
+        </button>
+      </div>
+
+      <div id="qcrTabCharts" class="qcr-charts-grid">
+        <div class="qcr-chart-card qcr-span-7">
+          <div class="qcr-chart-head">
+            <div>
+              <div class="qcr-chart-title" data-i18n="qcr_chart_pareto">${qcrTr_('qcr_chart_pareto', 'Defect Pareto Analysis (Qty & Cumulative %)')}</div>
+              <div class="qcr-chart-sub" data-i18n="qcr_chart_pareto_sub">${qcrTr_('qcr_chart_pareto_sub', 'Identify top root-cause defects driving 80% of scrap')}</div>
+            </div>
+          </div>
+          <div class="qcr-canvas-wrap"><canvas id="qcrParetoCanvas"></canvas></div>
+        </div>
+
+        <div class="qcr-chart-card qcr-span-5">
+          <div class="qcr-chart-head">
+            <div>
+              <div class="qcr-chart-title" data-i18n="qcr_chart_split">${qcrTr_('qcr_chart_split', 'Location & Workshop Breakdown')}</div>
+              <div class="qcr-chart-sub" data-i18n="qcr_chart_split_sub">${qcrTr_('qcr_chart_split_sub', 'Distribution across YS1/YS2 and Factory C/D')}</div>
+            </div>
+          </div>
+          <div class="qcr-doughnut-pair">
+            <div class="qcr-doughnut-box">
+              <div class="qcr-doughnut-lbl" data-i18n="qcs_col_location">${qcrTr_('qcs_col_location', 'Location')}</div>
+              <div class="qcr-doughnut-canvas"><canvas id="qcrLocCanvas"></canvas></div>
+            </div>
+            <div class="qcr-doughnut-box">
+              <div class="qcr-doughnut-lbl" data-i18n="qcs_col_workshop">${qcrTr_('qcs_col_workshop', 'Workshop')}</div>
+              <div class="qcr-doughnut-canvas"><canvas id="qcrWsCanvas"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="qcr-chart-card qcr-span-6">
+          <div class="qcr-chart-head">
+            <div>
+              <div class="qcr-chart-title" data-i18n="qcr_chart_trend">${qcrTr_('qcr_chart_trend', 'Daily Scrap Trend')}</div>
+              <div class="qcr-chart-sub" data-i18n="qcr_chart_trend_sub">${qcrTr_('qcr_chart_trend_sub', 'Total defective quantity over time')}</div>
+            </div>
+          </div>
+          <div class="qcr-canvas-wrap"><canvas id="qcrTrendCanvas"></canvas></div>
+        </div>
+
+        <div class="qcr-chart-card qcr-span-6">
+          <div class="qcr-chart-head">
+            <div>
+              <div class="qcr-chart-title" data-i18n="qcr_chart_models">${qcrTr_('qcr_chart_models', 'Top Models by Scrap Quantity')}</div>
+              <div class="qcr-chart-sub" data-i18n="qcr_chart_models_sub">${qcrTr_('qcr_chart_models_sub', 'Highest scrap volume models in selected period')}</div>
+            </div>
+          </div>
+          <div class="qcr-canvas-wrap"><canvas id="qcrModelCanvas"></canvas></div>
+        </div>
+      </div>
+
+      <div id="qcrTabSummary" class="qcr-card" style="display:none;">
+        <div class="qcr-table-wrap">
+          <table class="qcr-table">
+            <thead>
+              <tr>
+                <th style="width:55px;text-align:center;">#</th>
+                <th data-i18n="qcd_col_code">${qcrTr_('qcd_col_code', 'Defect Code')}</th>
+                <th data-i18n="qcd_col_name">${qcrTr_('qcd_col_name', 'Defect Name')}</th>
+                <th data-i18n="qcd_col_name_en">${qcrTr_('qcd_col_name_en', 'English Name')}</th>
+                <th style="text-align:right;" data-i18n="qcr_col_qty">${qcrTr_('qcr_col_qty', 'Scrap Qty')}</th>
+                <th data-i18n="qcr_col_share">${qcrTr_('qcr_col_share', '% Share')}</th>
+                <th style="text-align:right;" data-i18n="qcr_col_cum">${qcrTr_('qcr_col_cum', 'Cumulative %')}</th>
+              </tr>
+            </thead>
+            <tbody id="qcrSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="qcrTabDetail" class="qcr-card" style="display:none;">
+        <div class="qcr-table-wrap">
+          <table class="qcr-table">
+            <thead id="qcrDetailHead"></thead>
+            <tbody id="qcrDetailBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="qcr-loading-overlay" id="qcrLoadingOverlay">
+      <div class="qcr-spinner"></div>
+      <div>Loading...</div>
+    </div>
+  `;
+
+  if (typeof applyTranslations === 'function') applyTranslations();
+  loadQcReportData();
+}
+window.openQualityReportPage = openQualityReportPage;
+
+function switchQcrTab(tab) {
+  qcReportState.activeTab = tab;
+  document.querySelectorAll('.qcr-tab-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-qcr-tab') === tab);
+  });
+  var c1 = document.getElementById('qcrTabCharts');
+  var c2 = document.getElementById('qcrTabSummary');
+  var c3 = document.getElementById('qcrTabDetail');
+  if (c1) c1.style.display = tab === 'charts' ? 'grid' : 'none';
+  if (c2) c2.style.display = tab === 'summary' ? 'block' : 'none';
+  if (c3) c3.style.display = tab === 'detail' ? 'block' : 'none';
+}
+
+function resetQcrFilters() {
+  var todayIso = new Date().toISOString().slice(0, 10);
+  var firstDayIso = todayIso.slice(0, 8) + '01';
+  if (document.getElementById('qcrDateFrom')) document.getElementById('qcrDateFrom').value = firstDayIso;
+  if (document.getElementById('qcrDateTo')) document.getElementById('qcrDateTo').value = todayIso;
+  if (document.getElementById('qcrLocation')) document.getElementById('qcrLocation').value = '';
+  if (document.getElementById('qcrWorkshop')) document.getElementById('qcrWorkshop').value = '';
+  if (document.getElementById('qcrModel')) document.getElementById('qcrModel').value = '';
+  if (document.getElementById('qcrPantone')) document.getElementById('qcrPantone').value = '';
+  if (document.getElementById('qcrSep')) document.getElementById('qcrSep').value = '';
+  loadQcReportData();
+}
+
+function closeAllQcrDropdowns_() {
+  ['qcrModelDd', 'qcrPantoneDd', 'qcrSepDd'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+}
+
+function openQcrDropdown(kind) {
+  closeAllQcrDropdowns_();
+  var map = {
+    model: { input: 'qcrModel', dd: 'qcrModelDd', list: qcReportState.mappings.models || [] },
+    pantone: { input: 'qcrPantone', dd: 'qcrPantoneDd', list: qcReportState.mappings.pantones || [] },
+    separator: { input: 'qcrSep', dd: 'qcrSepDd', list: qcReportState.mappings.separators || [] }
+  };
+  var cfg = map[kind];
+  if (!cfg) return;
+  var inp = document.getElementById(cfg.input);
+  var dd = document.getElementById(cfg.dd);
+  if (!inp || !dd) return;
+  var q = String(inp.value || '').trim().toLowerCase();
+  var items = cfg.list.filter(function(x) {
+    return !q || String(x.code || '').toLowerCase().indexOf(q) !== -1 || String(x.name || '').toLowerCase().indexOf(q) !== -1;
+  }).slice(0, 80);
+
+  if (!items.length) {
+    dd.innerHTML = '<div class="qcr-searchable-item" style="color:#94a3b8;">No matching items</div>';
+  } else {
+    dd.innerHTML = items.map(function(x) {
+      var codeEsc = String(x.code || '').replace(/'/g, "\\'");
+      var lbl = x.name ? (x.code + ' - ' + x.name) : x.code;
+      return '<div class="qcr-searchable-item" onmousedown="pickQcrFilter_(\'' + cfg.input + '\', \'' + cfg.dd + '\', \'' + codeEsc + '\')">' + lbl + '</div>';
+    }).join('');
+  }
+  dd.style.display = 'block';
+}
+
+function pickQcrFilter_(inputId, ddId, val) {
+  var inp = document.getElementById(inputId);
+  var dd = document.getElementById(ddId);
+  if (inp) inp.value = val;
+  if (dd) dd.style.display = 'none';
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.qcr-searchable-box')) closeAllQcrDropdowns_();
+});
+
+function loadQcReportData() {
+  var token = typeof requireSession === 'function' ? requireSession() : '';
+  if (!token) return;
+  var filters = {
+    dateFrom: (document.getElementById('qcrDateFrom') || {}).value || '',
+    dateTo: (document.getElementById('qcrDateTo') || {}).value || '',
+    location: (document.getElementById('qcrLocation') || {}).value || '',
+    workshop: (document.getElementById('qcrWorkshop') || {}).value || '',
+    model: (document.getElementById('qcrModel') || {}).value || '',
+    pantone: (document.getElementById('qcrPantone') || {}).value || '',
+    separator: (document.getElementById('qcrSep') || {}).value || ''
+  };
+  var ov = document.getElementById('qcrLoadingOverlay');
+  if (ov) ov.style.display = 'flex';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (ov) ov.style.display = 'none';
+      if (!res || !res.status) {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Error loading report');
+        return;
+      }
+      qcReportState.data = res.data || {};
+      qcReportState.mappings = qcReportState.data.mappings || { models: [], pantones: [], separators: [] };
+      renderQcrKpis();
+      renderQcrCharts();
+      renderQcrSummaryTable();
+      renderQcrDetailTable();
+    })
+    .withFailureHandler(function(err) {
+      if (ov) ov.style.display = 'none';
+      if (typeof showToast === 'function') showToast((err && err.message) || 'Server error');
+    })
+    .getQcScrapReportData(token, filters);
+}
+
+function qcrDefName_(d) {
+  var lang = 'en';
+  try { lang = String(localStorage.getItem('ERP_LANG') || localStorage.getItem('appLang') || 'en').toLowerCase(); } catch(_) {}
+  if (lang === 'ko') return (d.note && d.note.trim()) ? d.note : (d.defectNameEn || d.defectName);
+  if (lang === 'en') return d.defectNameEn || d.defectName;
+  return d.defectName || d.defectNameEn;
+}
+
+function renderQcrKpis() {
+  var s = (qcReportState.data && qcReportState.data.summary) || {};
+  document.getElementById('qcrKpiTotal').textContent = Number(s.totalScrapQty || 0).toLocaleString();
+  document.getElementById('qcrKpiRecords').textContent = Number(s.totalRecords || 0).toLocaleString();
+  if (s.topDefect) {
+    document.getElementById('qcrKpiTopDefect').textContent = qcrDefName_(s.topDefect);
+    document.getElementById('qcrKpiTopDefectSub').textContent = Number(s.topDefect.qty || 0).toLocaleString() + ' pcs (' + s.topDefect.pct + '%)';
+  } else {
+    document.getElementById('qcrKpiTopDefect').textContent = '-';
+    document.getElementById('qcrKpiTopDefectSub').textContent = '-';
+  }
+  if (s.topModel) {
+    document.getElementById('qcrKpiTopModel').textContent = s.topModel.modelCode;
+    document.getElementById('qcrKpiTopModelSub').textContent = Number(s.topModel.qty || 0).toLocaleString() + ' pcs';
+  } else {
+    document.getElementById('qcrKpiTopModel').textContent = '-';
+    document.getElementById('qcrKpiTopModelSub').textContent = '-';
+  }
+}
+
+function renderQcrCharts() {
+  if (typeof Chart === 'undefined') return;
+  destroyQcReportCharts_();
+  var charts = (qcReportState.data && qcReportState.data.charts) || {};
+  var isDark = document.body.classList.contains('theme-dark');
+  var tickColor = isDark ? '#94a3b8' : '#475569';
+  var gridColor = isDark ? 'rgba(148,163,184,0.10)' : 'rgba(15,23,42,0.08)';
+
+  // 1. Pareto Chart (Bar + Cumulative % Line)
+  var paretoCtx = document.getElementById('qcrParetoCanvas');
+  var byDef = (charts.byDefect || []).slice(0, 12);
+  if (paretoCtx) {
+    var pCtx2d = paretoCtx.getContext('2d');
+    var barGrad = pCtx2d.createLinearGradient(0, 0, 0, 280);
+    barGrad.addColorStop(0, 'rgba(244, 63, 94, 0.92)');
+    barGrad.addColorStop(1, 'rgba(244, 63, 94, 0.35)');
+    qcReportState.charts.pareto = new Chart(paretoCtx, {
+      data: {
+        labels: byDef.map(function(x) { return qcrDefName_(x); }),
+        datasets: [
+          {
+            type: 'line',
+            label: 'Cumulative %',
+            data: byDef.map(function(x) { return x.cumPct; }),
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            tension: 0.3,
+            yAxisID: 'y1'
+          },
+          {
+            type: 'bar',
+            label: 'Scrap Qty',
+            data: byDef.map(function(x) { return x.qty; }),
+            backgroundColor: barGrad,
+            borderRadius: 6,
+            yAxisID: 'y'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: tickColor, boxWidth: 12 } } },
+        scales: {
+          x: { ticks: { color: tickColor, maxRotation: 30 }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } },
+          y1: { position: 'right', min: 0, max: 100, ticks: { color: '#f59e0b', callback: function(v) { return v + '%'; } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // 2a. Location Doughnut
+  var locCtx = document.getElementById('qcrLocCanvas');
+  var byLoc = charts.byLocation || [];
+  if (locCtx) {
+    qcReportState.charts.loc = new Chart(locCtx, {
+      type: 'doughnut',
+      data: {
+        labels: byLoc.map(function(x) { return x.label; }),
+        datasets: [{
+          data: byLoc.map(function(x) { return x.qty; }),
+          backgroundColor: ['#3b82f6', '#10b981', '#64748b'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '64%',
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 11, padding: 10 } } }
+      }
+    });
+  }
+
+  // 2b. Workshop Doughnut
+  var wsCtx = document.getElementById('qcrWsCanvas');
+  var byWs = charts.byWorkshop || [];
+  if (wsCtx) {
+    qcReportState.charts.ws = new Chart(wsCtx, {
+      type: 'doughnut',
+      data: {
+        labels: byWs.map(function(x) { return x.label; }),
+        datasets: [{
+          data: byWs.map(function(x) { return x.qty; }),
+          backgroundColor: ['#a855f7', '#f59e0b', '#64748b'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '64%',
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 11, padding: 10 } } }
+      }
+    });
+  }
+
+  // 3. Daily Scrap Trend
+  var trCtx = document.getElementById('qcrTrendCanvas');
+  var byDate = charts.byDate || [];
+  if (trCtx) {
+    var t2d = trCtx.getContext('2d');
+    var areaGrad = t2d.createLinearGradient(0, 0, 0, 260);
+    areaGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+    areaGrad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+    qcReportState.charts.trend = new Chart(trCtx, {
+      type: 'line',
+      data: {
+        labels: byDate.map(function(x) { return x.date; }),
+        datasets: [{
+          label: 'Scrap Qty',
+          data: byDate.map(function(x) { return x.qty; }),
+          borderColor: '#38bdf8',
+          backgroundColor: areaGrad,
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2.5,
+          pointRadius: 3.5,
+          pointBackgroundColor: '#38bdf8'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: tickColor }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
+        }
+      }
+    });
+  }
+
+  // 4. Top Models Horizontal Bar
+  var modCtx = document.getElementById('qcrModelCanvas');
+  var byModel = (charts.byModel || []).slice(0, 10);
+  if (modCtx) {
+    qcReportState.charts.model = new Chart(modCtx, {
+      type: 'bar',
+      data: {
+        labels: byModel.map(function(x) { return x.modelCode; }),
+        datasets: [{
+          label: 'Scrap Qty',
+          data: byModel.map(function(x) { return x.qty; }),
+          backgroundColor: '#8b5cf6',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } },
+          y: { ticks: { color: tickColor }, grid: { display: false } }
+        }
+      }
+    });
+  }
+}
+
+function renderQcrSummaryTable() {
+  var tbody = document.getElementById('qcrSummaryBody');
+  if (!tbody) return;
+  var list = (qcReportState.data && qcReportState.data.charts && qcReportState.data.charts.byDefect) || [];
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:#94a3b8;">No scrap data found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(function(d, idx) {
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="font-family:monospace;font-weight:700;">' + d.defectCode + '</td>' +
+      '<td style="font-weight:700;">' + (d.defectName || '-') + '</td>' +
+      '<td>' + (d.defectNameEn || '-') + '</td>' +
+      '<td style="text-align:right;font-weight:800;color:#f43f5e;">' + Number(d.qty || 0).toLocaleString() + '</td>' +
+      '<td><span class="qcr-progress-track"><span class="qcr-progress-fill" style="width:' + Math.min(100, d.pct) + '%;"></span></span>' + d.pct + '%</td>' +
+      '<td style="text-align:right;font-weight:700;color:#f59e0b;">' + d.cumPct + '%</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function renderQcrDetailTable() {
+  var thead = document.getElementById('qcrDetailHead');
+  var tbody = document.getElementById('qcrDetailBody');
+  if (!thead || !tbody) return;
+  var defs = (qcReportState.data && qcReportState.data.defectCodes) || [];
+  var rows = (qcReportState.data && qcReportState.data.rows) || [];
+
+  thead.innerHTML = '<tr>' +
+    '<th style="text-align:center;">NO.</th>' +
+    '<th>DATE</th>' +
+    '<th>LOCATION</th>' +
+    '<th>MODEL CODE</th>' +
+    '<th>PANTONE</th>' +
+    '<th>SEPARATOR</th>' +
+    '<th>WORKSHOP</th>' +
+    '<th style="text-align:right;">TOTAL</th>' +
+    defs.map(function(d) { return '<th style="text-align:right;">' + (d.defectName || d.defectCode) + '</th>'; }).join('') +
+  '</tr>';
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="' + (8 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap records found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(function(r, idx) {
+    return '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td>' + r.scrapDate + '</td>' +
+      '<td style="text-align:center;">' + (r.location || '-') + '</td>' +
+      '<td style="font-weight:700;">' + r.modelCode + '</td>' +
+      '<td>' + (r.pantoneCode || '-') + '</td>' +
+      '<td>' + (r.separator || '-') + '</td>' +
+      '<td>' + (r.workshop || '-') + '</td>' +
+      '<td style="text-align:right;font-weight:800;">' + Number(r.totalQty || 0).toLocaleString() + '</td>' +
+      defs.map(function(d) {
+        var v = (r.defectDetails && r.defectDetails[d.defectCode]) || 0;
+        return '<td style="text-align:right;">' + (v > 0 ? v : '-') + '</td>';
+      }).join('') +
+    '</tr>';
+  }).join('');
+}
+
+function exportQcReportExcel() {
+  var rows = (qcReportState.data && qcReportState.data.rows) || [];
+  var defs = (qcReportState.data && qcReportState.data.defectCodes) || [];
+  if (!rows.length) {
+    if (typeof showToast === 'function') showToast(qcrTr_('qcs_msg_no_export', 'No scrap data to export.'));
+    return;
+  }
+  if (typeof ExcelJS === 'undefined') {
+    if (typeof XLSX === 'undefined') return;
+    var hdr = ['No.', 'Date', 'Location', 'Model Code', 'Pantone', 'Separator', 'Workshop', 'Total'].concat(defs.map(function(x) { return x.defectName; }));
+    var aoa = [hdr];
+    rows.forEach(function(r, i) {
+      aoa.push([i + 1, r.scrapDate, r.location, r.modelCode, r.pantoneCode, r.separator, r.workshop, r.totalQty].concat(defs.map(function(x) { return (r.defectDetails && r.defectDetails[x.defectCode]) || 0; })));
+    });
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'QC Scrap Report');
+    XLSX.writeFile(wb, 'QC_Scrap_Analytics_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    return;
+  }
+  fetch('/image/logo.jpeg')
+    .then(function(r) { return r.blob(); })
+    .then(function(blob) {
+      return new Promise(function(resolve) {
+        var rd = new FileReader();
+        rd.onloadend = function() { resolve(rd.result || ''); };
+        rd.readAsDataURL(blob);
+      });
+    })
+    .catch(function() { return ''; })
+    .then(function(logoB64) {
+      var wb = new ExcelJS.Workbook();
+      var ws = wb.addWorksheet('QC Scrap Report', { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+      var totalCols = Math.max(9, 8 + defs.length);
+      ws.mergeCells(1, 1, 1, totalCols - 3);
+      ws.getCell(1, 1).value = 'YUSUNG ADVANCED TECH CO., LTD.';
+      ws.getCell(1, 1).font = { name: 'Arial', size: 15, bold: true, color: { argb: 'FF1E3A8A' } };
+      ws.mergeCells(2, 1, 2, totalCols - 3);
+      ws.getCell(2, 1).value = 'QUALITY CONTROL - SCRAP ANALYTICS REPORT';
+      ws.getCell(2, 1).font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FF0F172A' } };
+      ws.getRow(1).height = 24;
+      ws.getRow(2).height = 20;
+      if (logoB64 && logoB64.indexOf('base64,') !== -1) {
+        try {
+          var imgId = wb.addImage({ base64: logoB64.split('base64,')[1], extension: 'jpeg' });
+          ws.addImage(imgId, { tl: { col: totalCols - 3, row: 0 }, ext: { width: 145, height: 44 } });
+        } catch (_) {}
+      }
+      var hdrRow = ws.getRow(4);
+      hdrRow.values = ['NO.', 'DATE', 'LOCATION', 'MODEL CODE', 'PANTONE', 'SEPARATOR', 'WORKSHOP', 'TOTAL'].concat(defs.map(function(x) { return x.defectName; }));
+      hdrRow.height = 24;
+      hdrRow.eachCell(function(cell) {
+        cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFBE185D' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      });
+      var rowIdx = 5;
+      rows.forEach(function(r, idx) {
+        var row = ws.getRow(rowIdx++);
+        row.values = [idx + 1, r.scrapDate, r.location || '-', r.modelCode, r.pantoneCode || '-', r.separator || '-', r.workshop || '-', Number(r.totalQty || 0)].concat(defs.map(function(x) { return Number((r.defectDetails && r.defectDetails[x.defectCode]) || 0); }));
+      });
+      wb.xlsx.writeBuffer().then(function(buf) {
+        var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'QC_Scrap_Analytics_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+        a.click();
+      });
+    });
+}
+</script>

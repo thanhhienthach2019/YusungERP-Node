@@ -619,3 +619,172 @@ function deleteQcScrapRows(sessionToken, ids) {
     return { status: false, message: e.message };
   }
 }
+
+/**
+ * 7. Quality Scrap Report & Analytics (Aggregated KPIs, Pareto, Trend, Model, Location/Workshop)
+ */
+function getQcScrapReportData(sessionToken, filters) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Session expired.' };
+  }
+  try {
+    filters = filters || {};
+    const dateFrom = String(filters.dateFrom || '').trim();
+    const dateTo = String(filters.dateTo || '').trim();
+    const locationFilter = String(filters.location || '').trim().toUpperCase();
+    const workshopFilter = String(filters.workshop || '').trim();
+    const modelFilter = String(filters.model || '').trim().toUpperCase();
+    const pantoneFilter = String(filters.pantone || '').trim().toUpperCase();
+    const sepFilter = String(filters.separator || '').trim().toUpperCase();
+
+    const mappings = qcFetchMappingOptions_();
+    let defectCodes = [];
+    let rows = [];
+    let tableWarning = '';
+
+    try {
+      defectCodes = qcFetchAllDefectCodes_(true).map(function(d) {
+        return {
+          defectCode: String(d.defect_code || ''),
+          defectName: String(d.defect_name || ''),
+          defectNameEn: String(d.defect_name_en || ''),
+          note: String(d.note || '')
+        };
+      });
+    } catch (eDef) {
+      if (qcIsTableNotFoundError_(eDef)) tableWarning = 'TABLE_NOT_FOUND';
+      else throw eDef;
+    }
+
+    if (!tableWarning) {
+      try {
+        const filterParts = [];
+        if (dateFrom) filterParts.push('scrap_date=gte.' + encodeURIComponent(dateFrom));
+        if (dateTo) filterParts.push('scrap_date=lte.' + encodeURIComponent(dateTo));
+        if (locationFilter) filterParts.push('location=eq.' + encodeURIComponent(locationFilter));
+        if (workshopFilter) filterParts.push('workshop=eq.' + encodeURIComponent(workshopFilter));
+        if (modelFilter) filterParts.push('model_code=eq.' + encodeURIComponent(modelFilter));
+        if (pantoneFilter) filterParts.push('pantone_code=eq.' + encodeURIComponent(pantoneFilter));
+        if (sepFilter) filterParts.push('separator=eq.' + encodeURIComponent(sepFilter));
+        const filterStr = filterParts.length ? (filterParts.join('&') + '&') : '';
+        const res = supabaseFetch_('/rest/v1/qc_scrap_records?' + filterStr + 'select=*&order=scrap_date.asc,id.asc&limit=10000');
+        rows = (res && Array.isArray(res.json)) ? res.json : [];
+      } catch (eScr) {
+        if (qcIsTableNotFoundError_(eScr)) tableWarning = 'TABLE_NOT_FOUND';
+        else throw eScr;
+      }
+    }
+
+    const defectMap = {};
+    defectCodes.forEach(function(d) { defectMap[d.defectCode] = d; });
+
+    let totalScrapQty = 0;
+    const byDefectMap = {};
+    const byDateMap = {};
+    const byModelMap = {};
+    const byLocationMap = {};
+    const byWorkshopMap = {};
+
+    const cleanRows = rows.map(function(r) {
+      const details = (r.defect_details && typeof r.defect_details === 'object') ? r.defect_details : {};
+      let rowSum = 0;
+      const cleanDetails = {};
+      Object.keys(details).forEach(function(code) {
+        const v = Math.max(0, parseInt(details[code], 10) || 0);
+        if (v > 0) {
+          cleanDetails[code] = v;
+          rowSum += v;
+          byDefectMap[code] = (byDefectMap[code] || 0) + v;
+        }
+      });
+      const qty = Number(r.total_qty || rowSum) || rowSum;
+      totalScrapQty += qty;
+
+      const dt = String(r.scrap_date || '').trim() || 'Unknown';
+      byDateMap[dt] = (byDateMap[dt] || 0) + qty;
+
+      const mc = String(r.model_code || '').trim() || 'Unknown';
+      byModelMap[mc] = (byModelMap[mc] || 0) + qty;
+
+      const loc = String(r.location || '').trim() || 'Unassigned';
+      byLocationMap[loc] = (byLocationMap[loc] || 0) + qty;
+
+      const ws = String(r.workshop || '').trim() || 'Unassigned';
+      byWorkshopMap[ws] = (byWorkshopMap[ws] || 0) + qty;
+
+      return {
+        id: r.id,
+        recordId: String(r.record_id || ''),
+        scrapDate: String(r.scrap_date || ''),
+        location: String(r.location || ''),
+        workshop: String(r.workshop || ''),
+        modelCode: String(r.model_code || ''),
+        pantoneCode: String(r.pantone_code || ''),
+        separator: String(r.separator || ''),
+        totalQty: qty,
+        defectDetails: cleanDetails
+      };
+    });
+
+    const byDefect = Object.keys(byDefectMap).map(function(code) {
+      const meta = defectMap[code] || { defectCode: code, defectName: code, defectNameEn: code, note: '' };
+      const qty = byDefectMap[code];
+      return {
+        defectCode: code,
+        defectName: meta.defectName,
+        defectNameEn: meta.defectNameEn,
+        note: meta.note,
+        qty: qty,
+        pct: totalScrapQty > 0 ? Math.round((qty / totalScrapQty) * 1000) / 10 : 0
+      };
+    }).sort(function(a, b) { return b.qty - a.qty; });
+
+    let cum = 0;
+    byDefect.forEach(function(item) {
+      cum += item.qty;
+      item.cumPct = totalScrapQty > 0 ? Math.round((cum / totalScrapQty) * 1000) / 10 : 0;
+    });
+
+    const byDate = Object.keys(byDateMap).sort().map(function(d) {
+      return { date: d, qty: byDateMap[d] };
+    });
+
+    const byModel = Object.keys(byModelMap).map(function(m) {
+      return { modelCode: m, qty: byModelMap[m] };
+    }).sort(function(a, b) { return b.qty - a.qty; });
+
+    const byLocation = Object.keys(byLocationMap).map(function(k) {
+      return { label: k, qty: byLocationMap[k] };
+    }).sort(function(a, b) { return b.qty - a.qty; });
+
+    const byWorkshop = Object.keys(byWorkshopMap).map(function(k) {
+      return { label: k, qty: byWorkshopMap[k] };
+    }).sort(function(a, b) { return b.qty - a.qty; });
+
+    return {
+      status: true,
+      warning: tableWarning,
+      data: {
+        defectCodes: defectCodes,
+        mappings: mappings,
+        summary: {
+          totalScrapQty: totalScrapQty,
+          totalRecords: cleanRows.length,
+          topDefect: byDefect[0] || null,
+          topModel: byModel[0] || null
+        },
+        charts: {
+          byDefect: byDefect,
+          byDate: byDate,
+          byModel: byModel,
+          byLocation: byLocation,
+          byWorkshop: byWorkshop
+        },
+        rows: cleanRows
+      }
+    };
+  } catch (e) {
+    return { status: false, message: e.message };
+  }
+}

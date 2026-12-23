@@ -8661,6 +8661,11 @@
     body.theme-dark #mainContent .qcs-filter-bar,
     body.theme-dark #mainContent .qcs-tabs-card,
     body.theme-dark #mainContent .qcs-card,
+    body.theme-dark #mainContent .qcr-header,
+    body.theme-dark #mainContent .qcr-kpi-card,
+    body.theme-dark #mainContent .qcr-filter-bar,
+    body.theme-dark #mainContent .qcr-chart-card,
+    body.theme-dark #mainContent .qcr-card,
     body.theme-dark #mainContent .fgi-header,
     body.theme-dark #mainContent .fgi-kpi-card,
     body.theme-dark #mainContent .fgi-filter-bar,
@@ -8672,20 +8677,23 @@
       color: #f8fafc !important;
     }
     body.theme-dark #mainContent .pk-pill-group,
-    body.theme-dark #mainContent .fgi-tabs-bar {
+    body.theme-dark #mainContent .fgi-tabs-bar,
+    body.theme-dark #mainContent .qcr-tabs-bar {
       background: #11131b !important;
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
     body.theme-dark #mainContent .pk-tab-btn,
     body.theme-dark #mainContent .pk-pill-btn,
     body.theme-dark #mainContent .fgi-tab-btn,
-    body.theme-dark #mainContent .qcs-tab-btn {
+    body.theme-dark #mainContent .qcs-tab-btn,
+    body.theme-dark #mainContent .qcr-tab-btn {
       color: #94a3b8 !important;
     }
     body.theme-dark #mainContent .pk-tab-btn.active,
     body.theme-dark #mainContent .pk-pill-btn.active,
     body.theme-dark #mainContent .fgi-tab-btn.active,
-    body.theme-dark #mainContent .qcs-tab-btn.active {
+    body.theme-dark #mainContent .qcs-tab-btn.active,
+    body.theme-dark #mainContent .qcr-tab-btn.active {
       background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
       color: #ffffff !important;
     }
@@ -8698,7 +8706,9 @@
     body.theme-dark #mainContent .qcd-input,
     body.theme-dark #mainContent .qcd-select,
     body.theme-dark #mainContent .qcs-input,
-    body.theme-dark #mainContent .qcs-select {
+    body.theme-dark #mainContent .qcs-select,
+    body.theme-dark #mainContent .qcr-input,
+    body.theme-dark #mainContent .qcr-select {
       background: #1c1c24 !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       color: #f8fafc !important;
@@ -8707,7 +8717,8 @@
     body.theme-dark #mainContent .fgo-table th,
     body.theme-dark #mainContent .fgi-table th,
     body.theme-dark #mainContent .qcd-table th,
-    body.theme-dark #mainContent .qcs-table th {
+    body.theme-dark #mainContent .qcs-table th,
+    body.theme-dark #mainContent .qcr-table th {
       background: #18181f !important;
       color: #94a3b8 !important;
     }
@@ -8715,7 +8726,8 @@
     body.theme-dark #mainContent .fgo-table td,
     body.theme-dark #mainContent .fgi-table td,
     body.theme-dark #mainContent .qcd-table td,
-    body.theme-dark #mainContent .qcs-table td {
+    body.theme-dark #mainContent .qcs-table td,
+    body.theme-dark #mainContent .qcr-table td {
       background: #111116 !important;
       color: #e2e8f0 !important;
     }
@@ -8748,7 +8760,8 @@
     }
     body.theme-dark #mainContent .fgo-searchable-dropdown,
     body.theme-dark #mainContent .fgi-searchable-dropdown,
-    body.theme-dark #mainContent .qcs-searchable-dropdown {
+    body.theme-dark #mainContent .qcs-searchable-dropdown,
+    body.theme-dark #mainContent .qcr-searchable-dropdown {
       background: #18181f !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
@@ -8756,7 +8769,8 @@
     }
     body.theme-dark #mainContent .fgo-searchable-item:hover,
     body.theme-dark #mainContent .fgi-searchable-item:hover,
-    body.theme-dark #mainContent .qcs-searchable-item:hover {
+    body.theme-dark #mainContent .qcs-searchable-item:hover,
+    body.theme-dark #mainContent .qcr-searchable-item:hover {
       background: #252530 !important;
     }
     body.theme-dark #mainContent .fgi-tabs-card,
@@ -8805,6 +8819,11 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-filter-bar,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-tabs-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-header,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-kpi-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-filter-bar,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-chart-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-header,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-kpi-card,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-filter-bar,
@@ -8816,14 +8835,16 @@
       color: #0f172a !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-pill-group,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-tabs-bar {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-tabs-bar,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-tabs-bar {
       background: #f1f5f9 !important;
       border: 1px solid #e2e8f0 !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-tab-btn.active,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .pk-pill-btn.active,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-tab-btn.active,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-tab-btn.active {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-tab-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-tab-btn.active {
       background: #2563eb !important;
       color: #ffffff !important;
     }
@@ -8836,7 +8857,9 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-input,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-select,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-input,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-select {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-select,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-input,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-select {
       background: #ffffff !important;
       border: 1px solid #cbd5e1 !important;
       color: #0f172a !important;
@@ -8845,7 +8868,8 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgo-table th,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .fgi-table th,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcd-table th,
-    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-table th {
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcs-table th,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .qcr-table th {
       background: #f8fafc !important;
       color: #475569 !important;
     }
@@ -9259,13 +9283,12 @@
             <i class="fa-solid fa-triangle-exclamation"></i>
             <span data-i18n="nav_quality_scrap">Scrap Entry</span>
           </a>
+          <a href="/quality-report" data-page="quality-report" onclick="openQualityReport(event)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span data-i18n="nav_quality_report">Scrap Report</span>
+          </a>
         </div>
       </div>
-
-      <a href="/order-balance" data-page="reports" onclick="openOrderBalance(event)">
-        <i class="fa-solid fa-file-chart-column"></i>
-        <span data-i18n="nav_reports">Reports</span>
-      </a>
     </nav>
 
     <div class="nav-section-title" style="margin-top:22px;" data-i18n="nav_system">System</div>
@@ -10745,6 +10768,7 @@
     { key: "inventory", title: { vi: "Kho Hàng (Inventory)", en: "Inventory Management", ko: "재고 관리 (Inventory)", zh: "库存管理 (Inventory)" } },
     { key: "quality-defects", title: { vi: "Danh Mục Mã Lỗi (Defect Codes)", en: "Defect Codes", ko: "불량 코드 관리", zh: "不良代码管理" } },
     { key: "quality-scrap", title: { vi: "Nhập Số Lượng Hàng Phế (Scrap Entry)", en: "Scrap / Reject Entry", ko: "불량/폐기 수량 입력", zh: "报废/不良品录入" } },
+    { key: "quality-report", title: { vi: "Báo Cáo Hàng Phế (Scrap Report)", en: "Scrap Analytics Report", ko: "불량/폐기 분석 보고서", zh: "报废统计报表" } },
     { key: "purchasing", title: { vi: "Mua Hàng (Purchasing)", en: "Purchasing", ko: "구매 관리 (Purchasing)", zh: "采购管理 (Purchasing)" } },
     { key: "reports", title: { vi: "Báo Cáo Tổng Hợp (Reports)", en: "General Reports", ko: "종합 보고서 (Reports)", zh: "综合报表 (Reports)" } },
     { key: "user-management", title: { vi: "Quản Lý Người Dùng & Phân Quyền (Root Only)", en: "User Management & Permissions (Root Only)", ko: "사용자 관리 & 권한 (Root 전용)", zh: "用户管理与权限 (仅限 Root)" } },
@@ -10925,7 +10949,8 @@
     'fg-outbound': '/fg-outbound',
     'fg-inventory-report': '/fg-inventory-report',
     'quality-defects': '/quality-defects',
-    'quality-scrap': '/quality-scrap'
+    'quality-scrap': '/quality-scrap',
+    'quality-report': '/quality-report'
   };
 
   window._erpCurrentCacheKey = 'dashboard';
@@ -12202,6 +12227,20 @@
   }
   window.openQualityScrap = openQualityScrap;
 
+  function openQualityReport(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (!canAccessMenu('quality-report')) { showAccessDeniedModal('quality-report'); return; }
+    erpSetModuleUrl('/quality-report');
+    document.body.classList.remove('sidebar-open');
+    var g = document.getElementById('qualityNavGroup'); if (g) g.classList.add('open');
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var target = document.querySelector('.nav a[data-page="quality-report"]'); if (target) target.classList.add('active');
+    loadModuleAndExecute('qualityreport', function() {
+      if (typeof openQualityReportPage === 'function') openQualityReportPage();
+    });
+  }
+  window.openQualityReport = openQualityReport;
+
   // --- 4. Compound ---
   function openCompoundModule(event, tab) {
     if (event && event.preventDefault) event.preventDefault();
@@ -12320,7 +12359,8 @@
       '/fg-outbound': function() { if (typeof openFgOutbound === 'function') openFgOutbound(); },
       '/fg-inventory-report': function() { if (typeof openFgInventoryReport === 'function') openFgInventoryReport(); },
       '/quality-defects': function() { if (typeof openQualityDefects === 'function') openQualityDefects(); },
-      '/quality-scrap': function() { if (typeof openQualityScrap === 'function') openQualityScrap(); }
+      '/quality-scrap': function() { if (typeof openQualityScrap === 'function') openQualityScrap(); },
+      '/quality-report': function() { if (typeof openQualityReport === 'function') openQualityReport(); }
     };
     if (routeMap[p]) routeMap[p]();
   }
