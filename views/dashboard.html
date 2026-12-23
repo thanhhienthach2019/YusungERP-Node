@@ -9286,6 +9286,29 @@
         </div>
       </div>
 
+      <!-- 7. Quality Control -->
+      <div class="nav-group" id="qualityNavGroup">
+        <a href="javascript:void(0)" class="nav-parent" data-page="quality" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-circle-check"></i>
+          <span data-i18n="nav_quality">Quality</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="qualitySubmenu">
+          <a href="/quality-defects" data-page="quality-defects" onclick="openQualityDefects(event)">
+            <i class="fa-solid fa-tags"></i>
+            <span data-i18n="nav_quality_defects">Defect Codes</span>
+          </a>
+          <a href="/quality-scrap" data-page="quality-scrap" onclick="openQualityScrap(event)">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span data-i18n="nav_quality_scrap">Scrap Entry</span>
+          </a>
+          <a href="/quality-report" data-page="quality-report" onclick="openQualityReport(event)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span data-i18n="nav_quality_report">Scrap Report</span>
+          </a>
+        </div>
+      </div>
+
       <!-- 6b. Packing & Finished Goods Warehouse -->
       <div class="nav-group" id="packingNavGroup">
         <a href="javascript:void(0)" class="nav-parent" data-page="packing-warehouse" onclick="toggleNavGroup(event)">
@@ -9309,29 +9332,6 @@
         <i class="fa-solid fa-boxes-stacked"></i>
         <span data-i18n="nav_inventory">Inventory</span>
       </a>
-
-      <!-- 7. Quality Control -->
-      <div class="nav-group" id="qualityNavGroup">
-        <a href="javascript:void(0)" class="nav-parent" data-page="quality" onclick="toggleNavGroup(event)">
-          <i class="fa-solid fa-circle-check"></i>
-          <span data-i18n="nav_quality">Quality</span>
-          <i class="fa-solid fa-chevron-down nav-chevron"></i>
-        </a>
-        <div class="nav-submenu" id="qualitySubmenu">
-          <a href="/quality-defects" data-page="quality-defects" onclick="openQualityDefects(event)">
-            <i class="fa-solid fa-tags"></i>
-            <span data-i18n="nav_quality_defects">Defect Codes</span>
-          </a>
-          <a href="/quality-scrap" data-page="quality-scrap" onclick="openQualityScrap(event)">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span data-i18n="nav_quality_scrap">Scrap Entry</span>
-          </a>
-          <a href="/quality-report" data-page="quality-report" onclick="openQualityReport(event)">
-            <i class="fa-solid fa-chart-pie"></i>
-            <span data-i18n="nav_quality_report">Scrap Report</span>
-          </a>
-        </div>
-      </div>
     </nav>
 
     <div class="nav-section-title" style="margin-top:22px;" data-i18n="nav_system">System</div>

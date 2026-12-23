@@ -159,7 +159,7 @@ function openQualityDefectsPage() {
               </tr>
             </thead>
             <tbody id="qcdTableBody">
-              <tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8;">Loading...</td></tr>
+              <tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8;">${qcdTr_('msg_loading', 'Loading...')}</td></tr>
             </tbody>
           </table>
         </div>
@@ -226,7 +226,7 @@ function renderQcDefectTable() {
   });
   if (badge) badge.textContent = String(list.length);
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8;">' + qcdTr_('msg_no_data', 'No defect codes found.') + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8;">' + qcdTr_('qcd_no_data', 'No defect codes found.') + '</td></tr>';
     return;
   }
   var esc = function(s) {

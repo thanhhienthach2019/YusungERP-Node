@@ -185,7 +185,7 @@ function openQualityScrapPage() {
         <div class="qcs-filter-item">
           <label data-i18n="qcs_col_location">${qcsTr_('qcs_col_location', 'Location')}</label>
           <select id="qcsLocation" class="qcs-select">
-            <option value="">All (YS1 / YS2)</option>
+            <option value="" data-i18n="qcs_all_loc">${qcsTr_('qcs_all_loc', 'All (YS1 / YS2)')}</option>
             <option value="YS1">YS1</option>
             <option value="YS2">YS2</option>
           </select>
@@ -214,7 +214,7 @@ function openQualityScrapPage() {
         <div class="qcs-filter-item">
           <label data-i18n="qcs_col_shift">${qcsTr_('qcs_col_shift', 'Shift')}</label>
           <select id="qcsShift" class="qcs-select">
-            <option value="">All (A / B)</option>
+            <option value="" data-i18n="qcs_all_shift">${qcsTr_('qcs_all_shift', 'All (A / B)')}</option>
             <option value="A">A</option>
             <option value="B">B</option>
           </select>
@@ -222,7 +222,7 @@ function openQualityScrapPage() {
         <div class="qcs-filter-item">
           <label data-i18n="qcs_col_workshop">${qcsTr_('qcs_col_workshop', 'Workshop')}</label>
           <select id="qcsWorkshop" class="qcs-select">
-            <option value="">All (CHUYỀN NÓNG / CHUYỀN LẠNH)</option>
+            <option value="" data-i18n="qcs_all_ws">${qcsTr_('qcs_all_ws', 'All (CHUYỀN NÓNG / CHUYỀN LẠNH)')}</option>
             <option value="CHUYỀN NÓNG">CHUYỀN NÓNG</option>
             <option value="CHUYỀN LẠNH">CHUYỀN LẠNH</option>
           </select>
@@ -242,7 +242,7 @@ function openQualityScrapPage() {
       </div>
 
       <div class="qcs-tabs-card" id="qcsModelTabs">
-        <span style="font-size:12px;color:#94a3b8;">Loading model tabs...</span>
+        <span style="font-size:12px;color:#94a3b8;">${qcsTr_('msg_loading', 'Loading...')}</span>
       </div>
 
       <div class="qcs-card">
@@ -500,11 +500,16 @@ function renderQcsGrid() {
     '<th style="min-width:85px;width:85px;text-align:right;">' + qcsTr_('qcs_col_total', 'TOTAL') + '</th>';
 
   defs.forEach(function(d) {
+    var lang = 'en';
+    try { lang = String(localStorage.getItem('ERP_LANG') || localStorage.getItem('appLang') || 'en').toLowerCase(); } catch(_) {}
     var viName = d.defectName || d.defectCode;
     var enName = qcsShortEn_(d.defectNameEn || '');
+    var koName = (d.note && d.note.trim()) ? d.note.trim() : enName;
+    var topLbl = lang === 'vi' ? viName : (lang === 'ko' ? koName : enName);
+    var subLbl = lang === 'vi' ? enName : (lang === 'ko' ? enName : viName);
     headHtml += '<th class="qcs-def-th" title="' + esc(viName + ' / ' + (d.defectNameEn || '') + ' (' + d.defectCode + ')') + '">' +
-      '<div class="qcs-def-vi">' + esc(viName) + '</div>' +
-      '<div class="qcs-def-en">' + esc(enName) + '</div>' +
+      '<div class="qcs-def-vi">' + esc(topLbl) + '</div>' +
+      '<div class="qcs-def-en">' + esc(subLbl) + '</div>' +
     '</th>';
   });
   headHtml += '</tr>';

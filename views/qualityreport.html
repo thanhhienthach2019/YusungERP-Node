@@ -227,7 +227,7 @@ function openQualityReportPage() {
         <div class="qcr-filter-item">
           <label data-i18n="qcs_col_location">${qcrTr_('qcs_col_location', 'Location')}</label>
           <select id="qcrLocation" class="qcr-select">
-            <option value="">All (YS1 / YS2)</option>
+            <option value="" data-i18n="qcs_all_loc">${qcrTr_('qcs_all_loc', 'All (YS1 / YS2)')}</option>
             <option value="YS1">YS1</option>
             <option value="YS2">YS2</option>
           </select>
@@ -235,7 +235,7 @@ function openQualityReportPage() {
         <div class="qcr-filter-item">
           <label data-i18n="qcs_col_workshop">${qcrTr_('qcs_col_workshop', 'Workshop')}</label>
           <select id="qcrWorkshop" class="qcr-select">
-            <option value="">All (CHUYỀN NÓNG / CHUYỀN LẠNH)</option>
+            <option value="" data-i18n="qcs_all_ws">${qcrTr_('qcs_all_ws', 'All (CHUYỀN NÓNG / CHUYỀN LẠNH)')}</option>
             <option value="CHUYỀN NÓNG">CHUYỀN NÓNG</option>
             <option value="CHUYỀN LẠNH">CHUYỀN LẠNH</option>
           </select>
@@ -405,7 +405,7 @@ function openQualityReportPage() {
 
     <div class="qcr-loading-overlay" id="qcrLoadingOverlay">
       <div class="qcr-spinner"></div>
-      <div>Loading...</div>
+      <div>${qcrTr_('msg_loading', 'Loading...')}</div>
     </div>
   `;
 
@@ -746,6 +746,20 @@ function renderQcrSummaryTable() {
   }).join('');
 }
 
+function qcrDefectHeaderHtml_(d, esc) {
+  var lang = 'en';
+  try { lang = String(localStorage.getItem('ERP_LANG') || localStorage.getItem('appLang') || 'en').toLowerCase(); } catch(_) {}
+  var viName = d.defectName || d.defectCode;
+  var enName = qcrShortEn_(d.defectNameEn || '');
+  var koName = (d.note && d.note.trim()) ? d.note.trim() : enName;
+  var topLbl = lang === 'vi' ? viName : (lang === 'ko' ? koName : enName);
+  var subLbl = lang === 'vi' ? enName : (lang === 'ko' ? enName : viName);
+  return '<th class="qcr-def-th" title="' + esc(viName + ' / ' + (d.defectNameEn || '')) + '">' +
+    '<div class="qcr-def-vi">' + esc(topLbl) + '</div>' +
+    '<div class="qcr-def-en">' + esc(subLbl) + '</div>' +
+  '</th>';
+}
+
 function renderQcrModelSummaryTable() {
   var thead = document.getElementById('qcrModelSummaryHead');
   var tbody = document.getElementById('qcrModelSummaryBody');
@@ -762,17 +776,12 @@ function renderQcrModelSummaryTable() {
     '<th class="qcr-sticky qcr-ms-shift">' + qcrTr_('qcs_col_shift', 'SHIFT') + '</th>' +
     '<th style="min-width:85px;width:85px;text-align:right;">' + qcrTr_('qcs_col_total', 'TOTAL') + '</th>' +
     defs.map(function(d) {
-      var viName = d.defectName || d.defectCode;
-      var enName = qcrShortEn_(d.defectNameEn || '');
-      return '<th class="qcr-def-th" title="' + esc(viName + ' / ' + (d.defectNameEn || '')) + '">' +
-        '<div class="qcr-def-vi">' + esc(viName) + '</div>' +
-        '<div class="qcr-def-en">' + esc(enName) + '</div>' +
-      '</th>';
+      return qcrDefectHeaderHtml_(d, esc);
     }).join('') +
   '</tr>';
 
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="' + (5 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap data found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="' + (5 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">' + qcrTr_('qcr_no_data', 'No scrap data found.') + '</td></tr>';
     tfoot.innerHTML = '';
     return;
   }
@@ -943,17 +952,12 @@ function renderQcrDetailTable() {
     '<th class="qcr-sticky qcr-dt-ws">' + qcrTr_('qcs_col_workshop', 'WORKSHOP') + '</th>' +
     '<th style="min-width:85px;width:85px;text-align:right;">' + qcrTr_('qcs_col_total', 'TOTAL') + '</th>' +
     defs.map(function(d) {
-      var viName = d.defectName || d.defectCode;
-      var enName = qcrShortEn_(d.defectNameEn || '');
-      return '<th class="qcr-def-th" title="' + esc(viName + ' / ' + (d.defectNameEn || '')) + '">' +
-        '<div class="qcr-def-vi">' + esc(viName) + '</div>' +
-        '<div class="qcr-def-en">' + esc(enName) + '</div>' +
-      '</th>';
+      return qcrDefectHeaderHtml_(d, esc);
     }).join('') +
   '</tr>';
 
   if (!allRows.length) {
-    tbody.innerHTML = '<tr><td colspan="' + (9 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap records found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="' + (9 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">' + qcrTr_('qcr_no_data', 'No scrap records found.') + '</td></tr>';
     tfoot.innerHTML = '';
     return;
   }
@@ -1017,17 +1021,12 @@ function renderQcrDailySummaryTable() {
     '<th class="qcr-sticky qcr-ds-date">' + qcrTr_('qcs_col_date', 'DATE') + '</th>' +
     '<th style="min-width:85px;width:85px;text-align:right;">' + qcrTr_('qcs_col_total', 'TOTAL') + '</th>' +
     defs.map(function(d) {
-      var viName = d.defectName || d.defectCode;
-      var enName = qcrShortEn_(d.defectNameEn || '');
-      return '<th class="qcr-def-th" title="' + esc(viName + ' / ' + (d.defectNameEn || '')) + '">' +
-        '<div class="qcr-def-vi">' + esc(viName) + '</div>' +
-        '<div class="qcr-def-en">' + esc(enName) + '</div>' +
-      '</th>';
+      return qcrDefectHeaderHtml_(d, esc);
     }).join('') +
   '</tr>';
 
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="' + (3 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">No scrap data found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="' + (3 + defs.length) + '" style="text-align:center;padding:24px;color:#94a3b8;">' + qcrTr_('qcr_no_data', 'No scrap data found.') + '</td></tr>';
     tfoot.innerHTML = '';
     return;
   }
