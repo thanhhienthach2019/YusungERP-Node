@@ -107,6 +107,7 @@ function openFgInventoryReportPage() {
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="fgi-btn fgi-btn-amber" onclick="openFgiAdjustModal(null)"><i class="fa-solid fa-sliders"></i> <span>Adjust</span></button>
           <button type="button" class="fgi-btn fgi-btn-outline" onclick="toggleFgiFilterBar()"><i class="fa-solid fa-filter"></i> <span data-i18n="btn_filters">Filters</span></button>
           <button type="button" class="fgi-btn fgi-btn-success" onclick="exportFgInventoryExcel()"><i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel">${tr('btn_export_excel', 'Export Excel (.xlsx)')}</span></button>
           <button type="button" class="fgi-btn fgi-btn-outline" onclick="loadFgInventoryReport(1)"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${tr('btn_refresh', 'Refresh')}</span></button>
@@ -225,6 +226,29 @@ function openFgInventoryReportPage() {
         </div>
         <div class="fgi-modal-body">
           <div id="fgiAdjustMeta" style="font-size:12.5px; color:#94a3b8; margin-bottom:12px;"></div>
+          <div id="fgiAdjustNewInputs" style="display:none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px; margin-bottom:12px;">
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Model Code *</label>
+              <div class="fgi-searchable-box">
+                <input type="text" id="fgiAdjModel" class="fgi-input" placeholder="Select or type Model..." autocomplete="off" onfocus="filterFgiDropdown('fgiAdjModel','fgiAdjModelDd','models')" oninput="filterFgiDropdown('fgiAdjModel','fgiAdjModelDd','models'); syncFgiAdjExistingMatch();" onchange="syncFgiAdjExistingMatch()">
+                <div id="fgiAdjModelDd" class="fgi-searchable-dropdown"></div>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Pantone Code *</label>
+              <div class="fgi-searchable-box">
+                <input type="text" id="fgiAdjPantone" class="fgi-input" placeholder="Select or type Pantone..." autocomplete="off" onfocus="filterFgiDropdown('fgiAdjPantone','fgiAdjPantoneDd','pantones')" oninput="filterFgiDropdown('fgiAdjPantone','fgiAdjPantoneDd','pantones'); syncFgiAdjExistingMatch();" onchange="syncFgiAdjExistingMatch()">
+                <div id="fgiAdjPantoneDd" class="fgi-searchable-dropdown"></div>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Separator</label>
+              <div class="fgi-searchable-box">
+                <input type="text" id="fgiAdjSep" class="fgi-input" placeholder="Select or type Separator..." autocomplete="off" onfocus="filterFgiDropdown('fgiAdjSep','fgiAdjSepDd','separators')" oninput="filterFgiDropdown('fgiAdjSep','fgiAdjSepDd','separators'); syncFgiAdjExistingMatch();" onchange="syncFgiAdjExistingMatch()">
+                <div id="fgiAdjSepDd" class="fgi-searchable-dropdown"></div>
+              </div>
+            </div>
+          </div>
           <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px; margin-bottom:12px;">
             <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Adjustment Date</label><input type="date" id="fgiAdjDate" class="fgi-input" value="${todayIso}"></div>
             <div><label style="font-size:11px; font-weight:700; display:block; margin-bottom:4px;">Reason / Note</label><input type="text" id="fgiAdjNote" class="fgi-input" placeholder="e.g. Physical inventory count adjustment..."></div>
@@ -281,6 +305,9 @@ function selectFgiDropdownValue(inputId, ddId, val) {
   var dd = document.getElementById(ddId);
   if (inp) inp.value = val;
   if (dd) dd.style.display = 'none';
+  if (inputId === 'fgiAdjModel' || inputId === 'fgiAdjPantone' || inputId === 'fgiAdjSep') {
+    syncFgiAdjExistingMatch();
+  }
 }
 
 function toggleFgiFilterBar() {
@@ -447,14 +474,34 @@ function renderFgInventorySummary() {
 }
 
 function openFgiAdjustModal(rowIdx) {
-  var r = (fgInventoryState.summaryRows || [])[rowIdx];
+  var isNew = (rowIdx === null || rowIdx === undefined);
+  var r = isNew ? { modelCode: '', pantoneCode: '', separator: '', sizeBalance: {}, _isNew: true } : (fgInventoryState.summaryRows || [])[rowIdx];
   if (!r) return;
   fgInventoryState._adjustRow = r;
   var sizes = fgInventoryState.standardSizes || [];
-  document.getElementById('fgiAdjustMeta').innerHTML =
-    'Model: <b>' + escapeHtml(r.modelCode) + '</b> &nbsp;|&nbsp; Pantone: <b>' + escapeHtml(r.pantoneCode) + '</b> &nbsp;|&nbsp; Separator: <b>' + escapeHtml(r.separator) + '</b>';
+
+  var metaEl = document.getElementById('fgiAdjustMeta');
+  var newBox = document.getElementById('fgiAdjustNewInputs');
+  if (isNew) {
+    if (metaEl) metaEl.style.display = 'none';
+    if (newBox) newBox.style.display = 'grid';
+    if (document.getElementById('fgiAdjModel')) document.getElementById('fgiAdjModel').value = (fgInventoryState.activeModel && fgInventoryState.activeModel !== 'ALL') ? fgInventoryState.activeModel : '';
+    if (document.getElementById('fgiAdjPantone')) document.getElementById('fgiAdjPantone').value = '';
+    if (document.getElementById('fgiAdjSep')) document.getElementById('fgiAdjSep').value = '';
+  } else {
+    if (newBox) newBox.style.display = 'none';
+    if (metaEl) {
+      metaEl.style.display = 'block';
+      metaEl.innerHTML = 'Model: <b>' + escapeHtml(r.modelCode) + '</b> &nbsp;|&nbsp; Pantone: <b>' + escapeHtml(r.pantoneCode) + '</b> &nbsp;|&nbsp; Separator: <b>' + escapeHtml(r.separator) + '</b>';
+    }
+  }
   document.getElementById('fgiAdjNote').value = '';
 
+  renderFgiAdjustTable_(r, sizes);
+  document.getElementById('fgiAdjustModal').classList.add('active');
+}
+
+function renderFgiAdjustTable_(r, sizes) {
   document.getElementById('fgiAdjHead').innerHTML = '<tr><th style="min-width:130px;">CATEGORY</th>' +
     sizes.map(function(s) { return '<th class="fgi-size-th"><div class="fgi-size-num">' + escapeHtml(s.size) + '</div><div class="fgi-size-mm">' + escapeHtml(s.mm) + '</div></th>'; }).join('') + '</tr>';
 
@@ -465,7 +512,7 @@ function openFgiAdjustModal(rowIdx) {
 
   var tgtTds = sizes.map(function(s) {
     var v = (r.sizeBalance && r.sizeBalance[s.size]) || 0;
-    return '<td style="text-align:center;"><input type="text" inputmode="numeric" class="fgi-input fgi-adj-inp" data-size="' + escapeHtml(s.size) + '" value="' + v + '" oninput="recalcFgiAdjRow(this,\'' + escapeHtml(s.size) + '\')"></td>';
+    return '<td style="text-align:center;"><input type="text" inputmode="numeric" class="fgi-input fgi-adj-inp" data-size="' + escapeHtml(s.size) + '" value="' + (v > 0 ? v : '') + '" placeholder="0" oninput="recalcFgiAdjRow(this,\'' + escapeHtml(s.size) + '\')"></td>';
   }).join('');
 
   var diffTds = sizes.map(function(s) {
@@ -476,8 +523,21 @@ function openFgiAdjustModal(rowIdx) {
     '<tr><td style="font-weight:700; color:#94a3b8;">CURRENT STOCK</td>' + curTds + '</tr>' +
     '<tr><td style="font-weight:700; color:#60a5fa;">NEW STOCK</td>' + tgtTds + '</tr>' +
     '<tr><td style="font-weight:700; color:#fbbf24;">ADJUST DIFF (+/-)</td>' + diffTds + '</tr>';
+}
 
-  document.getElementById('fgiAdjustModal').classList.add('active');
+function syncFgiAdjExistingMatch() {
+  var r = fgInventoryState._adjustRow;
+  if (!r || !r._isNew) return;
+  var m = String((document.getElementById('fgiAdjModel') || {}).value || '').trim().toUpperCase();
+  var p = String((document.getElementById('fgiAdjPantone') || {}).value || '').trim().toUpperCase();
+  var s = String((document.getElementById('fgiAdjSep') || {}).value || '').trim().toUpperCase() || '-';
+  var matched = (fgInventoryState.summaryRows || []).find(function(x) {
+    return String(x.modelCode || '').trim().toUpperCase() === m &&
+           String(x.pantoneCode || '').trim().toUpperCase() === p &&
+           (String(x.separator || '').trim().toUpperCase() || '-') === s;
+  });
+  r.sizeBalance = matched ? Object.assign({}, matched.sizeBalance || {}) : {};
+  renderFgiAdjustTable_(r, fgInventoryState.standardSizes || []);
 }
 
 function closeFgiAdjustModal() {
@@ -504,6 +564,28 @@ function submitFgiAdjustment() {
   var token = requireSession();
   var r = fgInventoryState._adjustRow;
   if (!token || !r) return;
+
+  var modelCode = r._isNew ? String((document.getElementById('fgiAdjModel') || {}).value || '').trim() : r.modelCode;
+  var pantoneCode = r._isNew ? String((document.getElementById('fgiAdjPantone') || {}).value || '').trim() : r.pantoneCode;
+  var separator = r._isNew ? String((document.getElementById('fgiAdjSep') || {}).value || '').trim() : r.separator;
+
+  if (r._isNew) {
+    var mMap = fgInventoryState.mappings || {};
+    var mSet = new Set((mMap.models || []).map(function(v) { return String(v).trim().toUpperCase(); }));
+    var pSet = new Set((mMap.pantones || []).map(function(v) { return String(v).trim().toUpperCase(); }));
+    var sSet = new Set((mMap.separators || []).map(function(v) { return String(v).trim().toUpperCase(); }));
+    if (!modelCode || !pantoneCode) {
+      if (typeof showToast === 'function') showToast('Please select Model Code and Pantone Code.');
+      return;
+    }
+    if ((mSet.size > 0 && !mSet.has(modelCode.toUpperCase())) ||
+        (pSet.size > 0 && !pSet.has(pantoneCode.toUpperCase())) ||
+        (separator && separator !== '-' && sSet.size > 0 && !sSet.has(separator.toUpperCase()))) {
+      if (typeof showToast === 'function') showToast('Invalid Model Code, Pantone Code, or Separator (must exist in Master Mapping).');
+      return;
+    }
+  }
+
   var targetSizes = {};
   document.querySelectorAll('.fgi-adj-inp').forEach(function(inp) {
     targetSizes[inp.getAttribute('data-size')] = parseInt(inp.value, 10) || 0;
@@ -521,9 +603,9 @@ function submitFgiAdjustment() {
     })
     .adjustFgInventoryStock(token, {
       customerName: '',
-      modelCode: r.modelCode,
-      pantoneCode: r.pantoneCode,
-      separator: r.separator,
+      modelCode: modelCode,
+      pantoneCode: pantoneCode,
+      separator: separator,
       txDate: (document.getElementById('fgiAdjDate') || {}).value || new Date().toISOString().slice(0, 10),
       note: (document.getElementById('fgiAdjNote') || {}).value || 'Stock Adjustment',
       currentSizes: r.sizeBalance || {},
