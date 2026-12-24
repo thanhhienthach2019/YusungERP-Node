@@ -9573,9 +9573,9 @@
           <div class="gf-ctrl-left">
             <span class="gf-pill"><i class="fa-solid fa-wave-square"></i> <span data-i18n="gf_live_telemetry">YUSUNG ERP • Live Plant Telemetry</span></span>
             <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_from">Order Period From:</label>
-            <select class="gf-select" id="gfOrderMonthFrom" onchange="loadDashboard()"></select>
+            <input type="month" class="gf-date" id="gfOrderMonthFrom" onchange="loadDashboard()" />
             <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_to">Order Period To:</label>
-            <select class="gf-select" id="gfOrderMonthTo" onchange="loadDashboard()"></select>
+            <input type="month" class="gf-date" id="gfOrderMonthTo" onchange="loadDashboard()" />
           </div>
           <div class="gf-ctrl-right">
             <select class="gf-select" id="gfAutoRefresh" onchange="setGfAutoRefresh(this.value)" title="Auto refresh">
@@ -11091,49 +11091,19 @@
   }
   window.setGfAutoRefresh = setGfAutoRefresh;
 
-  function formatGfMonthLabel_(ym) {
-    var lang = 'en';
-    try { lang = String((window.ERP_I18N && window.ERP_I18N.currentLang) || localStorage.getItem('ERP_LANGUAGE') || localStorage.getItem('ERP_LANG') || 'vi').toLowerCase(); } catch(_) {}
-    var yr = ym.slice(0, 4);
-    var mo = parseInt(ym.slice(5, 7), 10);
-    var enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    if (lang === 'vi') return 'Tháng ' + String(mo).padStart(2, '0') + ' / ' + yr;
-    if (lang === 'ko') return yr + '년 ' + String(mo).padStart(2, '0') + '월';
-    if (lang === 'zh') return yr + '年 ' + String(mo).padStart(2, '0') + '月';
-    return (enMonths[mo - 1] || mo) + ' ' + yr;
-  }
-
-  function populateGfPeriodSelects_() {
-    var mFromEl = document.getElementById('gfOrderMonthFrom');
-    var mToEl = document.getElementById('gfOrderMonthTo');
-    if (!mFromEl || !mToEl) return;
-    var today = new Date();
-    var curYm = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
-    var prevFrom = mFromEl.value || curYm;
-    var prevTo = mToEl.value || curYm;
-
-    var opts = [];
-    for (var offset = -12; offset <= 6; offset++) {
-      var d = new Date(today.getFullYear(), today.getMonth() + offset, 1);
-      var ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-      opts.push('<option value="' + ym + '">' + formatGfMonthLabel_(ym) + '</option>');
-    }
-    var html = opts.join('');
-    mFromEl.innerHTML = html;
-    mToEl.innerHTML = html;
-    mFromEl.value = prevFrom;
-    mToEl.value = prevTo;
-    if (!mFromEl.value) mFromEl.value = curYm;
-    if (!mToEl.value) mToEl.value = curYm;
-  }
-  window.populateGfPeriodSelects_ = populateGfPeriodSelects_;
-
   function loadDashboard() {
     var token = requireSession();
     if (!token) return;
     if (!document.getElementById('gfFlowChart')) return;
 
-    populateGfPeriodSelects_();
+    var mFromEl = document.getElementById('gfOrderMonthFrom');
+    var mToEl = document.getElementById('gfOrderMonthTo');
+    if (mFromEl && !mFromEl.value) {
+      var today = new Date();
+      var curYm = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+      mFromEl.value = curYm;
+      if (mToEl && !mToEl.value) mToEl.value = curYm;
+    }
 
     var filters = getFilters();
     try {

@@ -3492,6 +3492,37 @@ function testDashboard(
  *   Purchasing, Sales & Orders, Compound, CP, IP, TM, Quality, Packing & FG
  * ============================================================
  */
+function execDashFetchAllSafe_(paths) {
+  const baseHeaders = {
+    'apikey': SUPABASE_CONFIG.API_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_CONFIG.API_KEY,
+    'Content-Type': 'application/json'
+  };
+  const reqs = paths.map(function(p) {
+    return {
+      url: SUPABASE_CONFIG.URL + p,
+      method: 'get',
+      headers: baseHeaders,
+      muteHttpExceptions: true
+    };
+  });
+  try {
+    const responses = UrlFetchApp.fetchAll(reqs);
+    return responses.map(function(resp) {
+      try {
+        if (!resp || resp.getResponseCode() < 200 || resp.getResponseCode() >= 300) return [];
+        const txt = resp.getContentText();
+        const parsed = (txt && txt.length > 0) ? JSON.parse(txt) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    });
+  } catch (e) {
+    return paths.map(function(p) { return execDashFetchSafe_(p); });
+  }
+}
+
 function execDashFetchSafe_(path) {
   try {
     const res = supabaseFetch_(path);
@@ -3571,21 +3602,40 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       return etd ? inRange(etd) : false;
     };
 
-    // Fetch lightweight slices from all active ERP tables
-    const rmOrders = execDashFetchSafe_('/rest/v1/raw_material_orders?select=id,order_date,total_qty,created_at&limit=5000');
-    const orders = execDashFetchSafe_('/rest/v1/order_list?select=id,period,order_date,fixed_etd,model_code,pantone_code,customer_name,total&order=id.desc&limit=8000');
-    const shipped = execDashFetchSafe_('/rest/v1/shipped_list?select=id,ship_date,model_code,pantone_code,customer_name,total&order=id.desc&limit=8000');
-    const cpdOrders = execDashFetchSafe_('/rest/v1/cpd_order_request?select=id,order_date,total_kg,created_at&limit=5000');
-    const cpdStock = execDashFetchSafe_('/rest/v1/cpd_stock?select=*&limit=2000');
-    const cpPlan = execDashFetchSafe_('/rest/v1/cp_production_plan?select=id,plan_date,target_qty,planned_qty,total_qty&limit=5000');
-    const cpProd = execDashFetchSafe_('/rest/v1/cp_production?select=id,prod_date,actual_qty,model_code,created_at&limit=5000');
-    const rmTx = execDashFetchSafe_('/rest/v1/raw_material_transactions?select=id,tx_type,qty,quantity,total_qty&limit=5000');
-    const ipPlan = execDashFetchSafe_('/rest/v1/ip_production_plan?select=id,plan_date,total&limit=5000');
-    const ipProd = execDashFetchSafe_('/rest/v1/ip_production?select=id,product_date,model_code,total,created_at&limit=5000');
-    const pkProd = execDashFetchSafe_('/rest/v1/pk_production?select=id,product_date,model_code,total,created_at&limit=5000');
-    const fgTx = execDashFetchSafe_('/rest/v1/fg_transactions?select=id,tx_id,tx_type,tx_date,model_code,total,created_at&order=id.desc&limit=5000');
-    const qcScrap = execDashFetchSafe_('/rest/v1/qc_scrap_records?select=id,record_id,scrap_date,location,workshop,shift,model_code,total_qty,defect_details,created_at&order=id.desc&limit=5000');
-    const qcDefs = execDashFetchSafe_('/rest/v1/qc_defect_codes?select=defect_code,defect_name,defect_name_en,note&limit=500');
+    // Parallel batch fetch across all active ERP tables (pushing date filters to Supabase where applicable)
+    const encFrom = encodeURIComponent(fromDate);
+    const encTo = encodeURIComponent(toDate);
+    const batchResults = execDashFetchAllSafe_([
+      '/rest/v1/raw_material_orders?select=id,order_date,total_qty,created_at&limit=3000',
+      '/rest/v1/order_list?select=id,period,order_date,fixed_etd,model_code,pantone_code,customer_name,total&order=id.desc&limit=5000',
+      '/rest/v1/shipped_list?select=id,ship_date,model_code,pantone_code,customer_name,total&order=id.desc&limit=5000',
+      '/rest/v1/cpd_order_request?select=id,order_date,total_kg,created_at&limit=3000',
+      '/rest/v1/cpd_stock?select=*&limit=1000',
+      '/rest/v1/cp_production_plan?plan_date=gte.' + encFrom + '&plan_date=lte.' + encTo + '&select=id,plan_date,target_qty,planned_qty,total_qty&limit=3000',
+      '/rest/v1/cp_production?prod_date=gte.' + encFrom + '&prod_date=lte.' + encTo + '&select=id,prod_date,actual_qty,model_code&limit=3000',
+      '/rest/v1/raw_material_transactions?select=id,tx_type,qty,quantity,total_qty&limit=3000',
+      '/rest/v1/ip_production_plan?plan_date=gte.' + encFrom + '&plan_date=lte.' + encTo + '&select=id,plan_date,total&limit=3000',
+      '/rest/v1/ip_production?product_date=gte.' + encFrom + '&product_date=lte.' + encTo + '&select=id,product_date,model_code,total&limit=3000',
+      '/rest/v1/pk_production?select=id&limit=1000',
+      '/rest/v1/fg_transactions?select=id,tx_id,tx_type,tx_date,model_code,total&order=id.desc&limit=4000',
+      '/rest/v1/qc_scrap_records?scrap_date=gte.' + encFrom + '&scrap_date=lte.' + encTo + '&select=id,record_id,scrap_date,location,workshop,shift,model_code,total_qty,defect_details&order=id.desc&limit=3000',
+      '/rest/v1/qc_defect_codes?select=defect_code,defect_name,defect_name_en,note&limit=300'
+    ]);
+
+    const rmOrders = batchResults[0];
+    const orders = batchResults[1];
+    const shipped = batchResults[2];
+    const cpdOrders = batchResults[3];
+    const cpdStock = batchResults[4];
+    const cpPlan = batchResults[5];
+    const cpProd = batchResults[6];
+    const rmTx = batchResults[7];
+    const ipPlan = batchResults[8];
+    const ipProd = batchResults[9];
+    const pkProd = batchResults[10];
+    const fgTx = batchResults[11];
+    const qcScrap = batchResults[12];
+    const qcDefs = batchResults[13];
 
     // 1. Purchasing
     let rmOrderKg = 0;
