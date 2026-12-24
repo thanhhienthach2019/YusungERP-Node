@@ -1194,9 +1194,11 @@
     var mToEl = document.getElementById('gfOrderMonthTo');
     if (mFromEl && !mFromEl.value) {
       var today = new Date();
+      var nextMo = new Date(today.getFullYear(), today.getMonth() + 1, 1);
       var curYm = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+      var nextYm = nextMo.getFullYear() + '-' + String(nextMo.getMonth() + 1).padStart(2, '0');
       mFromEl.value = curYm;
-      if (mToEl && !mToEl.value) mToEl.value = curYm;
+      if (mToEl && !mToEl.value) mToEl.value = nextYm;
     }
 
     var filters = getFilters();

@@ -4,23 +4,25 @@
         <div class="gf-ctrl-bar">
           <div class="gf-ctrl-left">
             <span class="gf-pill"><i class="fa-solid fa-wave-square"></i> <span data-i18n="gf_live_telemetry">YUSUNG ERP • Live Plant Telemetry</span></span>
-            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_from">Order Period From:</label>
+            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_from">Period From:</label>
             <input type="month" class="gf-date" id="gfOrderMonthFrom" onchange="loadDashboard()" />
-            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_to">Order Period To:</label>
+            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_to">To:</label>
             <input type="month" class="gf-date" id="gfOrderMonthTo" onchange="loadDashboard()" />
             <script>
               (function(){
                 var d = new Date();
-                var ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                var dNext = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+                var ymFrom = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                var ymTo = dNext.getFullYear() + '-' + String(dNext.getMonth() + 1).padStart(2, '0');
                 var f = document.getElementById('gfOrderMonthFrom');
                 var t = document.getElementById('gfOrderMonthTo');
-                if (f && !f.value) f.value = ym;
-                if (t && !t.value) t.value = ym;
+                if (f && !f.value) f.value = ymFrom;
+                if (t && !t.value) t.value = ymTo;
               })();
             </script>
           </div>
           <div class="gf-ctrl-right">
-            <span class="exec-live-badge" style="padding:4px 10px;font-size:11px;"><span class="exec-live-dot"></span> REALTIME SYNC</span>
+            <span class="exec-live-badge" style="padding:4px 10px;font-size:11px;"><span class="exec-live-dot"></span> <span data-i18n="gf_auto_sync">AUTO-SYNC • LIVE</span></span>
           </div>
         </div>
 
@@ -216,5 +218,18 @@
             </div>
           </div>
         </div>
+
+        <footer class="gf-footer">
+          <div class="gf-footer-left">
+            <span class="gf-footer-brand"><i class="fa-solid fa-industry"></i> YUSUNG TECH ERP</span>
+            <span class="gf-footer-sep">•</span>
+            <span>Enterprise Production &amp; Supply Chain Telemetry</span>
+          </div>
+          <div class="gf-footer-right">
+            <span>© 2026 YUSUNG TECH. All rights reserved.</span>
+            <span class="gf-footer-sep">•</span>
+            <span class="gf-footer-ver">v1.0.0 Enterprise</span>
+          </div>
+        </footer>
       </div>
     </section>
