@@ -287,6 +287,7 @@ app.get('/api/events/erp', (req, res) => {
 });
 
 const ERP_MUTATION_REGEX = /^(save|delete|add|update|adjust|seed|sync|create|remove)/i;
+const ERP_NON_DASHBOARD_FNS = new Set(['saveUserLanguage', 'updateUserLanguage', 'createUserSession', 'updateSession']);
 
 app.post('/api/rpc/:fn', async (req, res) => {
   const fnName = String(req.params.fn || '').trim();
@@ -312,7 +313,7 @@ app.post('/api/rpc/:fn', async (req, res) => {
       broadcastMappingUpdated(fnName);
     }
     // 2. Invalidate Dashboard cache & broadcast realtime event via Redis Pub/Sub on mutations
-    if (ERP_MUTATION_REGEX.test(fnName) && result && result.status !== false) {
+    if (ERP_MUTATION_REGEX.test(fnName) && !ERP_NON_DASHBOARD_FNS.has(fnName) && result && result.status !== false) {
       await redisSvc.cacheDelPrefix('erp:dash:');
       await redisSvc.publishErpEvent({ type: 'erp:data_updated', fn: fnName });
       console.log('[Realtime SSE] Published erp:data_updated:', fnName, 'clients:', erpSseClients.size);

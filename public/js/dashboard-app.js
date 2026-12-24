@@ -1135,14 +1135,32 @@
 
   (function initErpRealtimeSse_() {
     var debounceTimer = null;
-    function scheduleRealtimeReload_() {
+    var lastReloadAt = 0;
+    var pendingReload = false;
+
+    function scheduleRealtimeReload_(source, fnName) {
       if (!document.getElementById('gfFlowChart')) return;
+      if (document.visibilityState !== 'visible') {
+        pendingReload = true;
+        return;
+      }
+      var now = Date.now();
+      if (now - lastReloadAt < 2000) return;
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(function() {
+        lastReloadAt = Date.now();
+        pendingReload = false;
+        console.debug('[ERP Realtime] Reloading dashboard from', source, fnName || '');
         try { sessionStorage.removeItem('ERP_EXEC_DASH_CACHE'); } catch (_) {}
         loadDashboard();
-      }, 350);
+      }, 450);
     }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible' && pendingReload) {
+        scheduleRealtimeReload_('visibility', '');
+      }
+    });
 
     if (typeof EventSource !== 'undefined') {
       var connectSse = function() {
@@ -1152,7 +1170,7 @@
             try {
               var msg = JSON.parse(ev.data || '{}');
               if (msg && msg.type === 'erp:data_updated') {
-                scheduleRealtimeReload_();
+                scheduleRealtimeReload_('sse', msg.fn);
               }
             } catch (_) {}
           };
@@ -1172,7 +1190,7 @@
         var bc = new BroadcastChannel('yusung_erp_realtime');
         bc.onmessage = function(ev) {
           if (ev && ev.data && ev.data.type === 'erp:data_updated') {
-            scheduleRealtimeReload_();
+            scheduleRealtimeReload_('broadcast', ev.data.fn);
           }
         };
       } catch (_) {}
@@ -1180,7 +1198,7 @@
 
     window.addEventListener('storage', function(ev) {
       if (ev && ev.key === 'YUSUNG_ERP_REALTIME_PING' && ev.newValue) {
-        scheduleRealtimeReload_();
+        scheduleRealtimeReload_('storage', '');
       }
     });
   })();
@@ -1252,8 +1270,13 @@
   }
   window.destroyDashboardCharts = destroyDashboardCharts;
 
+  var lastAppliedDashSig_ = '';
   function applyDashboardData(data) {
     if (!data || !document.getElementById('gfFlowChart')) return;
+    var isDarkMode = document.body.classList.contains('theme-dark');
+    var renderSig = (isDarkMode ? 'D:' : 'L:') + JSON.stringify(data);
+    if (renderSig === lastAppliedDashSig_) return;
+    lastAppliedDashSig_ = renderSig;
     var k = data.kpis || {};
     var dr = data.dateRange || {};
     setText('gfRangeLabel', (dr.orderMonthFrom || '') + ' → ' + (dr.orderMonthTo || ''));
