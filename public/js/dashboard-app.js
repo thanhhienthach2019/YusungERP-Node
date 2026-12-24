@@ -1132,19 +1132,6 @@
   ======================================================== */
 
   var gfCharts_ = {};
-  var gfAutoTimer_ = null;
-
-  function setGfAutoRefresh(secStr) {
-    if (gfAutoTimer_) { clearInterval(gfAutoTimer_); gfAutoTimer_ = null; }
-    var sec = Number(secStr) || 0;
-    if (sec > 0) {
-      gfAutoTimer_ = setInterval(function() {
-        if (document.getElementById('gfFlowChart')) loadDashboard();
-        else { clearInterval(gfAutoTimer_); gfAutoTimer_ = null; }
-      }, sec * 1000);
-    }
-  }
-  window.setGfAutoRefresh = setGfAutoRefresh;
 
   (function initErpRealtimeSse_() {
     if (typeof EventSource === 'undefined') return;
