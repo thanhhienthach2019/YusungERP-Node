@@ -4381,9 +4381,10 @@
     @media (min-width: 981px) {
       body.sidebar-collapsed .sidebar:hover,
       html.sidebar-collapsed body .sidebar:hover {
-        width: 265px !important;
+        width: 295px !important;
         z-index: 1050;
-        box-shadow: 12px 0 36px rgba(2, 6, 23, 0.45);
+        border-right: 1px solid rgba(56, 189, 248, 0.25);
+        box-shadow: 16px 0 42px rgba(2, 6, 23, 0.55);
       }
       body.sidebar-collapsed .sidebar:hover .brand,
       html.sidebar-collapsed body .sidebar:hover .brand {
@@ -4397,14 +4398,15 @@
         padding: 4px;
         border-radius: 10px;
       }
-      body.sidebar-collapsed .sidebar:hover .brand-text,
       body.sidebar-collapsed .sidebar:hover .nav-section-title,
-      body.sidebar-collapsed .sidebar:hover .nav a span,
-      body.sidebar-collapsed .sidebar:hover .nav-chevron,
       body.sidebar-collapsed .sidebar:hover .sidebar-contact-card .contact-card-info,
-      body.sidebar-collapsed .sidebar:hover .sidebar-contact-card .contact-card-action,
       body.sidebar-collapsed .sidebar:hover .system-status {
         display: block !important;
+      }
+      body.sidebar-collapsed .sidebar:hover .sidebar-contact-card .contact-card-action {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
       }
       body.sidebar-collapsed .sidebar:hover .brand-text {
         display: flex !important;
@@ -4414,11 +4416,14 @@
       }
       body.sidebar-collapsed .sidebar:hover .nav-chevron {
         display: inline-flex !important;
+        margin-left: auto !important;
       }
       body.sidebar-collapsed .sidebar:hover .nav {
         gap: 4px;
+        overflow-x: hidden !important;
       }
       body.sidebar-collapsed .sidebar:hover .nav a {
+        width: 100%;
         justify-content: flex-start;
         padding: 10px 12px;
         gap: 12px;
