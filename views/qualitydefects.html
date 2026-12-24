@@ -38,6 +38,7 @@
   .qcd-modal-head { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
   .qcd-modal-body { padding: 16px 18px; font-size: 13px; line-height: 1.5; }
   .qcd-modal-foot { padding: 12px 18px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
+  .qcd-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 16px; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 12px; }
 </style>
 
 <script>
@@ -46,7 +47,9 @@ var qcDefectState = {
   editingId: null,
   pendingDeleteId: null,
   nextDefectCode: 'DF-001',
-  nextSortOrder: 1
+  nextSortOrder: 1,
+  page: 1,
+  pageSize: 10
 };
 
 function qcdTr_(k, fb) {
@@ -140,7 +143,7 @@ function openQualityDefectsPage() {
             <span class="qcd-badge qcd-badge-active" id="qcdCountBadge">0</span>
           </div>
           <div style="width:260px; max-width:100%;">
-            <input type="text" id="qcdSearchInput" class="qcd-input" placeholder="${qcdTr_('qcd_search_ph', 'Search code or defect name...')}" oninput="renderQcDefectTable()" />
+            <input type="text" id="qcdSearchInput" class="qcd-input" placeholder="${qcdTr_('qcd_search_ph', 'Search code or defect name...')}" oninput="qcDefectState.page = 1; renderQcDefectTable()" />
           </div>
         </div>
         <div class="qcd-table-wrap">
@@ -162,6 +165,19 @@ function openQualityDefectsPage() {
               <tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8;">${qcdTr_('msg_loading', 'Loading...')}</td></tr>
             </tbody>
           </table>
+        </div>
+        <div class="qcd-pager">
+          <div id="qcdPagerInfo">Page 1 / 1 (Total: 0)</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <select id="qcdPageSize" class="qcd-select" style="width:115px; min-width:115px; height:30px;" onchange="changeQcDefectPageSize(this.value)">
+              <option value="10">10 / page</option>
+              <option value="15">15 / page</option>
+              <option value="30">30 / page</option>
+              <option value="50">50 / page</option>
+            </select>
+            <button type="button" class="qcd-btn qcd-btn-outline" style="height:30px;padding:0 10px;" onclick="changeQcDefectPage(-1)">&lt; <span data-i18n="btn_prev">${qcdTr_('btn_prev', 'Prev')}</span></button>
+            <button type="button" class="qcd-btn qcd-btn-outline" style="height:30px;padding:0 10px;" onclick="changeQcDefectPage(1)"><span data-i18n="btn_next">${qcdTr_('btn_next', 'Next')}</span> &gt;</button>
+          </div>
         </div>
       </div>
     </div>
@@ -215,9 +231,29 @@ function loadQcDefectCodes() {
     .getQcDefectCodes(token, {});
 }
 
+function changeQcDefectPage(delta) {
+  var q = String((document.getElementById('qcdSearchInput') || {}).value || '').trim().toLowerCase();
+  var list = qcDefectState.rows.filter(function(r) {
+    if (!q) return true;
+    return [r.defectCode, r.defectName, r.defectNameEn, r.category, r.note].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  var totalPages = Math.max(1, Math.ceil(list.length / (qcDefectState.pageSize || 10)));
+  var next = (qcDefectState.page || 1) + delta;
+  if (next < 1 || next > totalPages) return;
+  qcDefectState.page = next;
+  renderQcDefectTable();
+}
+
+function changeQcDefectPageSize(val) {
+  qcDefectState.pageSize = Math.max(1, Number(val) || 10);
+  qcDefectState.page = 1;
+  renderQcDefectTable();
+}
+
 function renderQcDefectTable() {
   var tbody = document.getElementById('qcdTableBody');
   var badge = document.getElementById('qcdCountBadge');
+  var pagerInfo = document.getElementById('qcdPagerInfo');
   if (!tbody) return;
   var q = String((document.getElementById('qcdSearchInput') || {}).value || '').trim().toLowerCase();
   var list = qcDefectState.rows.filter(function(r) {
@@ -225,19 +261,27 @@ function renderQcDefectTable() {
     return [r.defectCode, r.defectName, r.defectNameEn, r.category, r.note].join(' ').toLowerCase().indexOf(q) !== -1;
   });
   if (badge) badge.textContent = String(list.length);
+  var pageSize = qcDefectState.pageSize || 10;
+  var totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+  var page = Math.min(Math.max(1, qcDefectState.page || 1), totalPages);
+  qcDefectState.page = page;
+  if (pagerInfo) pagerInfo.textContent = 'Page ' + page + ' / ' + totalPages + ' (Total: ' + list.length + ')';
+
   if (!list.length) {
     tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:#94a3b8;">' + qcdTr_('qcd_no_data', 'No defect codes found.') + '</td></tr>';
     return;
   }
+  var startIdx = (page - 1) * pageSize;
+  var pagedList = list.slice(startIdx, startIdx + pageSize);
   var esc = function(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   };
-  tbody.innerHTML = list.map(function(r, idx) {
+  tbody.innerHTML = pagedList.map(function(r, idx) {
     var statusBadge = r.isActive
       ? '<span class="qcd-badge qcd-badge-active">' + qcdTr_('qcd_status_active', 'Active') + '</span>'
       : '<span class="qcd-badge qcd-badge-inactive">' + qcdTr_('qcd_status_inactive', 'Inactive') + '</span>';
     return '<tr>' +
-      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="text-align:center;">' + (startIdx + idx + 1) + '</td>' +
       '<td><span class="qcd-code-pill">' + esc(r.defectCode) + '</span></td>' +
       '<td style="font-weight:700;">' + esc(r.defectName) + '</td>' +
       '<td>' + esc(r.defectNameEn || '-') + '</td>' +
