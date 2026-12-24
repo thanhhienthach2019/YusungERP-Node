@@ -1549,6 +1549,84 @@
     @keyframes gfSpin { to { transform: rotate(360deg); } }
     .gf-dash-loader-title { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
     .gf-dash-loader-sub { font-size: 12px; color: #94a3b8; }
+
+    /* Professional Logout Confirmation Modal */
+    .erp-logout-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 16px;
+    }
+    .erp-logout-card {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(180deg, #161d2b, #0f172a);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      padding: 26px 24px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: gfFadeScale 0.18s ease;
+    }
+    @keyframes gfFadeScale {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .erp-logout-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #f87171;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .erp-logout-title { font-size: 17px; font-weight: 800; color: #f8fafc; margin: 0 0 6px; }
+    .erp-logout-msg { font-size: 13px; color: #94a3b8; margin: 0 0 20px; line-height: 1.5; }
+    .erp-logout-actions { display: flex; gap: 10px; justify-content: center; }
+    .erp-logout-btn {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .erp-logout-btn.cancel {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+    }
+    .erp-logout-btn.cancel:hover { background: rgba(148, 163, 184, 0.22); }
+    .erp-logout-btn.confirm {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
+    }
+    .erp-logout-btn.confirm:hover { filter: brightness(1.08); }
+    body:not(.theme-dark) .erp-logout-card {
+      background: #ffffff;
+      border-color: #e2e8f0;
+    }
+    body:not(.theme-dark) .erp-logout-title { color: #0f172a; }
+    body:not(.theme-dark) .erp-logout-msg { color: #475569; }
+    body:not(.theme-dark) .erp-logout-btn.cancel { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
     .auth-login-card::before {
       content: "";
       position: absolute;

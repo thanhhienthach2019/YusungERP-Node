@@ -271,7 +271,7 @@
       err_missing_reg: "Vui lòng điền đầy đủ các thông tin bắt buộc (Tên đăng nhập, Họ tên, Mật khẩu).",
       err_pass_short: "Mật khẩu phải có độ dài tối thiểu 6 ký tự.",
       err_pass_mismatch: "Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại.",
-      it_support_link: "Hỗ trợ kỹ thuật / IT Support: 0975 448 616"
+      it_support_link: "Điện thoại / Zalo: 0975 448 616"
     },
     en: {
       brand_badge: "ERP PRODUCTION SYSTEM",
@@ -311,7 +311,7 @@
       err_missing_reg: "Please fill in all required fields (Username, Full Name, Password).",
       err_pass_short: "Password must be at least 6 characters long.",
       err_pass_mismatch: "Confirm password does not match. Please check again.",
-      it_support_link: "IT Support / Helpdesk: 0975 448 616"
+      it_support_link: "Phone / Zalo: 0975 448 616"
     },
     ko: {
       brand_badge: "ERP 생산 관리 시스템",
@@ -351,7 +351,7 @@
       err_missing_reg: "모든 필수 항목(아이디, 성명, 비밀번호)을 입력하십시오.",
       err_pass_short: "비밀번호는 최소 6자 이상이어야 합니다.",
       err_pass_mismatch: "비밀번호 확인이 일치하지 않습니다. 다시 확인하십시오.",
-      it_support_link: "IT 기술 지원 / 헬프데스크: 0975 448 616"
+      it_support_link: "전화 / Zalo: 0975 448 616"
     },
     zh: {
       brand_badge: "ERP 生产管理系统",
@@ -391,7 +391,7 @@
       err_missing_reg: "请填写所有必填信息（用户名、姓名、密码）。",
       err_pass_short: "密码长度至少需要 6 个字符。",
       err_pass_mismatch: "两次输入的密码不一致，请重新检查。",
-      it_support_link: "IT 技术支持 / 服务热线: 0975 448 616"
+      it_support_link: "电话 / Zalo: 0975 448 616"
     }
   };
 
@@ -2058,16 +2058,24 @@
   ======================================================== */
 
   function logout() {
-    var lang = (window.ERP_CURRENT_LANG || localStorage.getItem('ERP_LANG') || 'vi').toLowerCase();
-    var confirmMsg = 'Bạn có chắc chắn muốn đăng xuất?';
-    if (lang === 'en') confirmMsg = 'Are you sure you want to log out?';
-    else if (lang === 'ko') confirmMsg = '로그아웃 하시겠습니까?';
-    else if (lang === 'zh') confirmMsg = '您确定要退出登录吗？';
-
-    if (!confirm(confirmMsg)) {
+    var modal = document.getElementById('erpLogoutConfirmModal');
+    if (modal) {
+      if (typeof applyTranslations === 'function') applyTranslations();
+      modal.style.display = 'flex';
       return;
     }
+    confirmLogoutAction();
+  }
 
+  function closeLogoutConfirmModal() {
+    var modal = document.getElementById('erpLogoutConfirmModal');
+    if (modal) modal.style.display = 'none';
+  }
+  window.closeLogoutConfirmModal = closeLogoutConfirmModal;
+
+  function confirmLogoutAction() {
+    closeLogoutConfirmModal();
+    var lang = getCurrentLanguage();
     var token = getSessionToken();
     try {
       sessionStorage.clear();
@@ -2089,6 +2097,7 @@
       showDashboardToast(lang === 'vi' ? 'Đã đăng xuất thành công.' : 'Logged out successfully.', 'info');
     }
   }
+  window.confirmLogoutAction = confirmLogoutAction;
 
 
   /* ========================================================

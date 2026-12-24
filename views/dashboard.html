@@ -164,16 +164,10 @@
 
       </form>
 
-      <!-- SECURITY STATUS BAR -->
-      <div class="auth-status-bar">
-        <span class="auth-status-dot"></span>
-        <span id="authSecurityText">Hệ thống bảo mật SSL 256-Bit • Mã hoá Password • Trực tuyến 24/7</span>
-      </div>
-
-      <!-- IT SUPPORT QUICK LINK -->
-      <div style="text-align:center; margin-top:14px;">
-        <a href="javascript:void(0)" onclick="openContactSupportModal(event)" id="authLinkContactSupport" style="font-size:12px; color:#38bdf8; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.22); transition:all 0.2s ease;">
-          <i class="fa-solid fa-headset"></i> <span id="authContactSupportText">Hỗ trợ kỹ thuật / IT Support: 0975 448 616</span>
+      <!-- CONTACT QUICK LINK -->
+      <div style="text-align:center; margin-top:18px; padding-top:14px; border-top:1px solid rgba(148,163,184,0.14);">
+        <a href="javascript:void(0)" onclick="openContactSupportModal(event)" id="authLinkContactSupport" style="font-size:12px; color:#38bdf8; text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:7px; padding:7px 14px; border-radius:9px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.22); transition:all 0.2s ease;">
+          <i class="fa-solid fa-phone-volume"></i> <span id="authContactSupportText">Phone / Zalo: 0975 448 616</span>
         </a>
       </div>
 
@@ -299,8 +293,8 @@
           <i class="fa-solid fa-headset"></i>
         </div>
         <div>
-          <div class="contact-modal-title" data-i18n="it_support_modal_title">Liên Hệ Hỗ Trợ Kỹ Thuật • IT Support</div>
-          <div class="contact-modal-subtitle" data-i18n="it_support_modal_subtitle">YUSUNG ADVANCED TECH • ERP SYSTEM &amp; DATA HELPDESK</div>
+          <div class="contact-modal-title" data-i18n="it_support_modal_title">Senior IT Specialist • Enterprise Systems</div>
+          <div class="contact-modal-subtitle" data-i18n="it_support_modal_subtitle">YUSUNG ADVANCED TECH • ERP ARCHITECTURE &amp; OPERATIONS</div>
         </div>
       </div>
       <button type="button" class="contact-modal-close" onclick="closeContactSupportModal()" data-i18n-title="it_support_btn_close" title="Đóng">
@@ -317,10 +311,10 @@
         </div>
         <div style="flex:1; min-width:0;">
           <div class="contact-profile-name" data-i18n="it_support_name">Thạch Thanh Hiền</div>
-          <div class="contact-profile-role" data-i18n="it_support_role">IT Executive | System &amp; Data Support</div>
+          <div class="contact-profile-role" data-i18n="it_support_role">Senior IT Specialist | ERP Systems &amp; Infrastructure</div>
           <div class="contact-profile-status">
             <span class="contact-profile-status-dot"></span>
-            <span data-i18n="it_support_online_status">Hỗ trợ trực tuyến / Sẵn sàng phục vụ</span>
+            <span data-i18n="it_support_online_status">Available via Phone / Zalo</span>
           </div>
         </div>
       </div>
@@ -337,10 +331,13 @@
             0975 448 616
           </div>
           <div class="contact-detail-actions">
-            <a href="tel:0975448616" class="contact-action-btn primary" data-i18n-title="it_support_call_btn" title="Gọi điện">
-              <i class="fa-solid fa-phone"></i> <span data-i18n="it_support_call_btn">Gọi ngay</span>
+            <a href="tel:0975448616" class="contact-action-btn primary" data-i18n-title="it_support_call_btn" title="Call">
+              <i class="fa-solid fa-phone"></i> <span data-i18n="it_support_call_btn">Call Now</span>
             </a>
-            <button type="button" class="contact-action-btn" onclick="copyContactText('0975448616', 'it_support_phone_label')" data-i18n-title="it_support_copy_btn" title="Sao chép số điện thoại">
+            <a href="https://zalo.me/0975448616" target="_blank" rel="noopener" class="contact-action-btn" style="background:rgba(14,165,233,0.14);color:#38bdf8;border-color:rgba(56,189,248,0.35);">
+              <i class="fa-solid fa-comment-dots"></i> Zalo
+            </a>
+            <button type="button" class="contact-action-btn" onclick="copyContactText('0975448616', 'it_support_phone_label')" data-i18n-title="it_support_copy_btn" title="Copy">
               <i class="fa-regular fa-copy"></i> <span data-i18n="it_support_copy_btn">Copy</span>
             </button>
           </div>
@@ -413,6 +410,23 @@
       </button>
       <button type="button" class="btn btn-primary" onclick="closeContactSupportModal()" style="font-size:12px; height:36px; padding:0 18px; background:#2563eb; color:#ffffff; border:none; border-radius:8px; cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
         <i class="fa-solid fa-check"></i> <span data-i18n="it_support_btn_close">Đóng</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRMATION MODAL -->
+<div class="erp-logout-backdrop" id="erpLogoutConfirmModal" style="display:none;" onclick="if(event.target===this) closeLogoutConfirmModal()">
+  <div class="erp-logout-card">
+    <div class="erp-logout-icon">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </div>
+    <h3 class="erp-logout-title" data-i18n="logout_modal_title">Sign Out of System?</h3>
+    <p class="erp-logout-msg" data-i18n="logout_modal_msg">Are you sure you want to end your current ERP session?</p>
+    <div class="erp-logout-actions">
+      <button type="button" class="erp-logout-btn cancel" onclick="closeLogoutConfirmModal()" data-i18n="logout_btn_cancel">Cancel</button>
+      <button type="button" class="erp-logout-btn confirm" onclick="confirmLogoutAction()">
+        <i class="fa-solid fa-power-off"></i> <span data-i18n="logout_btn_confirm">Sign Out</span>
       </button>
     </div>
   </div>
