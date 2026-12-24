@@ -7744,6 +7744,7 @@ function setLanguage(langCode) {
 
   updateLanguageSelectorUi();
   applyTranslations();
+  if (typeof window.populateGfPeriodSelects_ === 'function') window.populateGfPeriodSelects_();
 
   // Dispatch custom event for views to re-render if needed
   window.dispatchEvent(new CustomEvent('erpLanguageChanged', { detail: { lang: langCode } }));
@@ -8031,6 +8032,7 @@ function seedLanguageDatabaseIfEmpty() {
 document.addEventListener('DOMContentLoaded', function() {
   updateLanguageSelectorUi();
   applyTranslations();
+  if (typeof window.populateGfPeriodSelects_ === 'function') window.populateGfPeriodSelects_();
   // Gọi đồng bộ ngầm sau 1.5 giây để không ảnh hưởng tải trang chính
   setTimeout(function() {
     seedLanguageDatabaseIfEmpty();

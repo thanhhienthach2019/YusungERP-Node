@@ -31,7 +31,7 @@
         document.head.appendChild(preloadStyle);
 
         var sc = localStorage.getItem('erp_sidebar_collapsed');
-        if (sc === '1' && window.innerWidth > 980) {
+        if (sc !== '0' && window.innerWidth > 980) {
           htmlEl.classList.add('sidebar-collapsed');
         }
       } catch(e) {}
@@ -8643,6 +8643,30 @@
       border-color: #e2e8f0 !important;
     }
 
+    /* Modern Sidebar Icon Hover Effects & Executive Topbar Title */
+    .nav a i:first-child, .nav-parent i:first-child {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, filter 0.2s ease !important;
+    }
+    .nav a:hover i:first-child, .nav-parent:hover i:first-child {
+      transform: scale(1.22) translateY(-1px) !important;
+      color: #38bdf8 !important;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+    }
+    .nav a.active i:first-child {
+      color: #60a5fa !important;
+      filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.55));
+    }
+    body.sidebar-collapsed .nav a:hover {
+      background: rgba(56, 189, 248, 0.14) !important;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+    }
+    .exec-topbar-brand { display: flex; align-items: center; gap: 12px; }
+    .exec-topbar-accent { width: 4px; height: 32px; border-radius: 999px; background: linear-gradient(180deg, #38bdf8, #6366f1); box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+    .exec-topbar-title-row { display: flex; align-items: center; gap: 8px; }
+    .exec-live-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); text-transform: uppercase; }
+    .exec-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; animation: execPulse 1.6s infinite; }
+    @keyframes execPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+
     /* ==========================================================================
        GRAFANA-INSPIRED EXECUTIVE ERP OBSERVABILITY DASHBOARD
        ========================================================================== */
@@ -9463,13 +9487,15 @@
     <header class="topbar">
 
       <div class="topbar-left">
-        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-
-        <div class="page-title">
-          <h1 id="pageTitle" data-i18n="dash_executive_title">Executive Dashboard</h1>
-          <p id="welcomeText" data-i18n="dash_welcome_back">Welcome back</p>
+        <div class="exec-topbar-brand">
+          <div class="exec-topbar-accent"></div>
+          <div class="page-title">
+            <div class="exec-topbar-title-row">
+              <h1 id="pageTitle" data-i18n="dash_executive_title" style="margin:0;">Executive Dashboard</h1>
+              <span class="exec-live-badge"><span class="exec-live-dot"></span> LIVE</span>
+            </div>
+            <p id="welcomeText" data-i18n="dash_welcome_back" style="margin:2px 0 0;">Welcome back</p>
+          </div>
         </div>
       </div>
 
@@ -9547,9 +9573,9 @@
           <div class="gf-ctrl-left">
             <span class="gf-pill"><i class="fa-solid fa-wave-square"></i> <span data-i18n="gf_live_telemetry">YUSUNG ERP • Live Plant Telemetry</span></span>
             <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_from">Order Period From:</label>
-            <input type="month" class="gf-date" id="gfOrderMonthFrom" onchange="loadDashboard()" />
+            <select class="gf-select" id="gfOrderMonthFrom" onchange="loadDashboard()"></select>
             <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_to">Order Period To:</label>
-            <input type="month" class="gf-date" id="gfOrderMonthTo" onchange="loadDashboard()" />
+            <select class="gf-select" id="gfOrderMonthTo" onchange="loadDashboard()"></select>
           </div>
           <div class="gf-ctrl-right">
             <select class="gf-select" id="gfAutoRefresh" onchange="setGfAutoRefresh(this.value)" title="Auto refresh">
@@ -11065,19 +11091,49 @@
   }
   window.setGfAutoRefresh = setGfAutoRefresh;
 
+  function formatGfMonthLabel_(ym) {
+    var lang = 'en';
+    try { lang = String((window.ERP_I18N && window.ERP_I18N.currentLang) || localStorage.getItem('ERP_LANGUAGE') || localStorage.getItem('ERP_LANG') || 'vi').toLowerCase(); } catch(_) {}
+    var yr = ym.slice(0, 4);
+    var mo = parseInt(ym.slice(5, 7), 10);
+    var enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    if (lang === 'vi') return 'Tháng ' + String(mo).padStart(2, '0') + ' / ' + yr;
+    if (lang === 'ko') return yr + '년 ' + String(mo).padStart(2, '0') + '월';
+    if (lang === 'zh') return yr + '年 ' + String(mo).padStart(2, '0') + '月';
+    return (enMonths[mo - 1] || mo) + ' ' + yr;
+  }
+
+  function populateGfPeriodSelects_() {
+    var mFromEl = document.getElementById('gfOrderMonthFrom');
+    var mToEl = document.getElementById('gfOrderMonthTo');
+    if (!mFromEl || !mToEl) return;
+    var today = new Date();
+    var curYm = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+    var prevFrom = mFromEl.value || curYm;
+    var prevTo = mToEl.value || curYm;
+
+    var opts = [];
+    for (var offset = -12; offset <= 6; offset++) {
+      var d = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+      var ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      opts.push('<option value="' + ym + '">' + formatGfMonthLabel_(ym) + '</option>');
+    }
+    var html = opts.join('');
+    mFromEl.innerHTML = html;
+    mToEl.innerHTML = html;
+    mFromEl.value = prevFrom;
+    mToEl.value = prevTo;
+    if (!mFromEl.value) mFromEl.value = curYm;
+    if (!mToEl.value) mToEl.value = curYm;
+  }
+  window.populateGfPeriodSelects_ = populateGfPeriodSelects_;
+
   function loadDashboard() {
     var token = requireSession();
     if (!token) return;
     if (!document.getElementById('gfFlowChart')) return;
 
-    var mFromEl = document.getElementById('gfOrderMonthFrom');
-    var mToEl = document.getElementById('gfOrderMonthTo');
-    if (mFromEl && !mFromEl.value) {
-      var today = new Date();
-      var curYm = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
-      mFromEl.value = curYm;
-      if (mToEl && !mToEl.value) mToEl.value = curYm;
-    }
+    populateGfPeriodSelects_();
 
     var filters = getFilters();
     try {
@@ -11851,12 +11907,14 @@
 
   function initializeSidebar() {
     try {
-      var isCollapsed = localStorage.getItem('erp_sidebar_collapsed') === '1';
+      var isCollapsed = localStorage.getItem('erp_sidebar_collapsed') !== '0';
       if (isCollapsed && window.innerWidth > 980) {
         document.body.classList.add('sidebar-collapsed');
         document.documentElement.classList.add('sidebar-collapsed');
         updateSidebarCollapseUI(true);
       } else {
+        document.body.classList.remove('sidebar-collapsed');
+        document.documentElement.classList.remove('sidebar-collapsed');
         updateSidebarCollapseUI(false);
       }
     } catch(e) {}
