@@ -68,12 +68,26 @@ function renderHtmlView(viewName) {
     return fs.existsSync(incPath) ? fs.readFileSync(incPath, 'utf8') : '';
   });
 
-  // Inject google.script.run shim right after <head>
-  if (html.includes('<head>')) {
-    html = html.replace('<head>', '<head>\n  <script src="/js/gas-shim.js"></script>');
-  } else {
-    html = '<script src="/js/gas-shim.js"></script>\n' + html;
+  // Compute build version automatically (git commit count -> Render commit -> fallback)
+  let ERP_BUILD_VERSION = 'v1.0.0 Enterprise';
+  try {
+    const { execSync } = require('child_process');
+    const cnt = execSync('git rev-list --count HEAD', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    if (/^\d+$/.test(cnt)) ERP_BUILD_VERSION = `v1.0.${cnt} Enterprise`;
+  } catch (_) {
+    if (process.env.RENDER_GIT_COMMIT) {
+      ERP_BUILD_VERSION = `v1.0.${String(process.env.RENDER_GIT_COMMIT).slice(0, 7)} Enterprise`;
+    }
   }
+
+  // Inject google.script.run shim & build version right after <head>
+  const headScript = `<script>window.ERP_APP_VERSION=${JSON.stringify(ERP_BUILD_VERSION)};</script>\n  <script src="/js/gas-shim.js"></script>`;
+  if (html.includes('<head>')) {
+    html = html.replace('<head>', '<head>\n  ' + headScript);
+  } else {
+    html = headScript + '\n' + html;
+  }
+  html = html.replace(/v1\.0\.0 Enterprise/g, ERP_BUILD_VERSION);
   return html;
 }
 

@@ -22,7 +22,7 @@
             </script>
           </div>
           <div class="gf-ctrl-right">
-            <span class="exec-live-badge" style="padding:4px 12px;font-size:11.5px;text-transform:none;letter-spacing:0.2px;"><span class="exec-live-dot"></span> <span data-i18n="gf_auto_sync">Live Auto-Sync Active</span></span>
+            <span class="exec-live-badge" style="padding:4px 12px;font-size:11.5px;text-transform:none;letter-spacing:0.2px;"><span class="exec-live-dot"></span> <span data-i18n="gf_auto_sync">Real-time ERP analytics powered by live synchronized production &amp; order data</span></span>
           </div>
         </div>
 
@@ -92,15 +92,14 @@
                   <tr>
                     <th data-i18n="qcs_col_model">Model</th>
                     <th data-i18n="gf_col_customer">Customer</th>
-                    <th data-i18n="gf_col_etd">Fixed ETD</th>
                     <th style="text-align:right;" data-i18n="gf_col_ordered">Ordered</th>
                     <th style="text-align:right;" data-i18n="gf_col_shipped">Shipped</th>
                     <th style="text-align:right;" data-i18n="gf_col_balance">Balance</th>
                     <th style="text-align:right;">%</th>
-                    <th data-i18n="gf_col_status">Status</th>
                   </tr>
                 </thead>
                 <tbody id="gfDeliveryBody"></tbody>
+                <tfoot id="gfDeliveryFoot"></tfoot>
               </table>
             </div>
           </div>
@@ -229,7 +228,7 @@
           <div class="gf-footer-right">
             <span>© 2026 YUSUNG TECH. All rights reserved.</span>
             <span class="gf-footer-sep">•</span>
-            <span class="gf-footer-ver">v1.0.0 Enterprise</span>
+            <span class="gf-footer-ver" id="gfBuildVer">v1.0.0 Enterprise</span>
           </div>
         </footer>
       </div>

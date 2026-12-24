@@ -1282,6 +1282,7 @@
     var dr = data.dateRange || {};
     setText('gfRangeLabel', (dr.orderMonthFrom || '') + ' → ' + (dr.orderMonthTo || ''));
     setText('gfDeliveryPeriodBadge', (dr.orderMonthFrom || '') + ' → ' + (dr.orderMonthTo || ''));
+    if (window.ERP_APP_VERSION) setText('gfBuildVer', window.ERP_APP_VERSION);
 
     setText('gfKpiOrders', Number(k.orderTotalPairs || 0).toLocaleString());
     setText('gfKpiOrdersSub', (dr.orderMonthFrom || '') + ' ~ ' + (dr.orderMonthTo || ''));
@@ -1323,27 +1324,41 @@
       scrapCard.classList.add(k.qcScrapPairs > 0 ? 'gf-bg-red' : 'gf-bg-green');
     }
 
-    // Delivery Watchlist table
+    // Delivery Watchlist table (Model + Customer summary with Total footer)
     var delBody = document.getElementById('gfDeliveryBody');
+    var delFoot = document.getElementById('gfDeliveryFoot');
     if (delBody) {
       var dw = data.deliveryWatchlist || [];
       if (!dw.length) {
-        delBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:18px;">No orders in selected period</td></tr>';
+        delBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px;">No orders in selected period</td></tr>';
+        if (delFoot) delFoot.innerHTML = '';
       } else {
+        var sumOrd = 0, sumShip = 0, sumBal = 0;
         delBody.innerHTML = dw.map(function(r) {
-          var badgeCls = r.status === 'Completed' ? 'healthy' : (r.status === 'Late' ? 'alert' : (r.status === 'Due Soon' ? 'active' : 'idle'));
-          var stLbl = r.status === 'Late' ? ('LATE +' + r.daysLate + 'd') : r.status;
+          var ord = Number(r.ordered || 0);
+          var shp = Number(r.shipped || 0);
+          var bal = Number(r.balance || 0);
+          sumOrd += ord; sumShip += shp; sumBal += bal;
           return '<tr onclick="openOrderBalance(event)">' +
             '<td style="font-weight:700;">' + r.modelCode + '</td>' +
             '<td>' + r.customer + '</td>' +
-            '<td>' + r.fixedEtd + '</td>' +
-            '<td style="text-align:right;">' + Number(r.ordered || 0).toLocaleString() + '</td>' +
-            '<td class="gf-td-shipped" style="text-align:right;">' + Number(r.shipped || 0).toLocaleString() + '</td>' +
-            '<td style="text-align:right;font-weight:700;color:#fbbf24;">' + Number(r.balance || 0).toLocaleString() + '</td>' +
+            '<td style="text-align:right;">' + ord.toLocaleString() + '</td>' +
+            '<td class="gf-td-shipped" style="text-align:right;">' + shp.toLocaleString() + '</td>' +
+            '<td style="text-align:right;font-weight:700;color:#fbbf24;">' + bal.toLocaleString() + '</td>' +
             '<td style="text-align:right;">' + r.progressPct + '%</td>' +
-            '<td><span class="gf-badge ' + badgeCls + '">' + stLbl + '</span></td>' +
           '</tr>';
         }).join('');
+        if (delFoot) {
+          var totPct = sumOrd > 0 ? Math.round((sumShip / sumOrd) * 1000) / 10 : 0;
+          delFoot.innerHTML = '<tr>' +
+            '<td style="color:#38bdf8;">TOTAL (' + dw.length + ')</td>' +
+            '<td></td>' +
+            '<td style="text-align:right;">' + sumOrd.toLocaleString() + '</td>' +
+            '<td class="gf-td-shipped" style="text-align:right;">' + sumShip.toLocaleString() + '</td>' +
+            '<td style="text-align:right;color:#fbbf24;">' + sumBal.toLocaleString() + '</td>' +
+            '<td style="text-align:right;color:#38bdf8;">' + totPct + '%</td>' +
+          '</tr>';
+        }
       }
     }
 

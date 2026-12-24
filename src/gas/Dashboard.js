@@ -3765,7 +3765,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       completedCount: 0, onTrackCount: 0, dueSoonCount: 0, lateCount: 0,
       completedPairs: 0, onTrackPairs: 0, dueSoonPairs: 0, latePairs: 0
     };
-    const deliveryWatchlist = [];
+    const watchlistAggMap = {};
 
     orderedGroups.forEach(function(g) {
       const mpKey = String(g.modelCode || '').toUpperCase() + '|||' + String(g.pantoneCode || '').toUpperCase();
@@ -3773,31 +3773,37 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       const allocated = Math.min(g.ordered, avail);
       remainingShippedMp[mpKey] = Math.max(0, avail - allocated);
       const bal = Math.max(0, g.ordered - allocated);
-      const pct = g.ordered > 0 ? Math.round((allocated / g.ordered) * 1000) / 10 : 100;
 
       if (modelTotals[g.modelCode]) modelTotals[g.modelCode].shipped += allocated;
       if (custMap[g.customer]) custMap[g.customer].shipped += allocated;
 
-      let status = 'On-Track';
-      let daysLate = 0;
+      const mcKey = String(g.modelCode || '').trim() + '|||' + String(g.customer || '').trim();
+      if (!watchlistAggMap[mcKey]) {
+        watchlistAggMap[mcKey] = {
+          modelCode: g.modelCode,
+          customer: g.customer,
+          ordered: 0,
+          shipped: 0,
+          balance: 0
+        };
+      }
+      watchlistAggMap[mcKey].ordered += g.ordered;
+      watchlistAggMap[mcKey].shipped += allocated;
+      watchlistAggMap[mcKey].balance += bal;
+
       if (bal <= 0) {
-        status = 'Completed';
-        deliveryHealth.completedCount++;
+        deliveryHealth.completedCount += (g.orderCount || 1);
         deliveryHealth.completedPairs += g.ordered;
       } else if (g.fixedEtd) {
         const etdMs = new Date(g.fixedEtd + 'T00:00:00Z').getTime();
         const diffDays = Math.round((etdMs - todayMs) / 86400000);
         if (diffDays < 0) {
-          status = 'Late';
-          daysLate = Math.abs(diffDays);
           deliveryHealth.lateCount += (g.orderCount || 1);
           deliveryHealth.latePairs += bal;
         } else if (diffDays <= 3) {
-          status = 'Due Soon';
           deliveryHealth.dueSoonCount += (g.orderCount || 1);
           deliveryHealth.dueSoonPairs += bal;
         } else {
-          status = 'On-Track';
           deliveryHealth.onTrackCount += (g.orderCount || 1);
           deliveryHealth.onTrackPairs += bal;
         }
@@ -3805,26 +3811,15 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
         deliveryHealth.onTrackCount += (g.orderCount || 1);
         deliveryHealth.onTrackPairs += bal;
       }
-
-      deliveryWatchlist.push({
-        modelCode: g.modelCode,
-        pantoneCode: g.pantoneCode,
-        customer: g.customer,
-        fixedEtd: g.fixedEtd || '-',
-        ordered: g.ordered,
-        shipped: allocated,
-        balance: bal,
-        progressPct: pct,
-        status: status,
-        daysLate: daysLate
-      });
     });
 
-    deliveryWatchlist.sort(function(a, b) {
-      const rank = { 'Late': 0, 'Due Soon': 1, 'On-Track': 2, 'Completed': 3 };
-      if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
-      if (a.daysLate !== b.daysLate) return b.daysLate - a.daysLate;
-      return b.balance - a.balance;
+    const deliveryWatchlist = Object.keys(watchlistAggMap).map(function(k) {
+      const w = watchlistAggMap[k];
+      w.progressPct = w.ordered > 0 ? Math.round((w.shipped / w.ordered) * 1000) / 10 : 100;
+      return w;
+    }).sort(function(a, b) {
+      if (b.ordered !== a.ordered) return b.ordered - a.ordered;
+      return String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
     });
 
     const totalBalancePairs = Math.max(0, orderTotalPairs - shippedTotalPairs);
@@ -4114,7 +4109,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
           scrapYs2Total: scrapYs2Total
         },
         deliveryHealth: deliveryHealth,
-        deliveryWatchlist: deliveryWatchlist.slice(0, 15),
+        deliveryWatchlist: deliveryWatchlist,
         byCustomer: byCustomer,
         compoundStockTop: compoundStockTop.slice(0, 8),
         pipelineTable: pipelineTable,
