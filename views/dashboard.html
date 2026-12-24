@@ -8644,6 +8644,77 @@
     }
 
     /* ==========================================================================
+       GRAFANA-INSPIRED EXECUTIVE ERP OBSERVABILITY DASHBOARD
+       ========================================================================== */
+    .gf-wrap { display: flex; flex-direction: column; gap: 10px; font-family: 'Inter', system-ui, sans-serif; }
+    .gf-ctrl-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.16); background: #181b1f; }
+    .gf-ctrl-left, .gf-ctrl-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gf-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 700; background: rgba(56,189,248,0.12); color: #38bdf8; border: 1px solid rgba(56,189,248,0.22); }
+    .gf-select, .gf-date { height: 30px; padding: 0 9px; border-radius: 4px; font-size: 12px; border: 1px solid rgba(148,163,184,0.22); background: #111217; color: #e2e8f0; outline: none; }
+    .gf-btn { height: 30px; padding: 0 11px; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(148,163,184,0.22); background: #22252b; color: #e2e8f0; transition: all .15s; }
+    .gf-btn:hover { background: #2c3038; }
+    .gf-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .gf-btn-primary:hover { background: #1d4ed8; }
+
+    .gf-panel { background: #181b1f; border: 1px solid rgba(148,163,184,0.16); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; position: relative; }
+    .gf-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .gf-panel-title { font-size: 12px; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+    .gf-panel-title i.gf-info { font-size: 11px; color: #64748b; }
+    .gf-panel-sub { font-size: 10.5px; color: #64748b; }
+
+    .gf-stat-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .gf-stat-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1280px) { .gf-stat-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .gf-stat-grid-6, .gf-stat-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .gf-stat-card { border-radius: 6px; padding: 10px 12px; border: 1px solid rgba(148,163,184,0.16); background: #181b1f; display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; cursor: pointer; transition: transform .12s, border-color .15s; }
+    .gf-stat-card:hover { transform: translateY(-1px); border-color: rgba(56,189,248,0.45); }
+    .gf-stat-lbl { font-size: 11px; font-weight: 700; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gf-stat-val { font-size: 30px; font-weight: 800; text-align: center; letter-spacing: -0.02em; line-height: 1.1; margin: 6px 0 2px; }
+    .gf-stat-foot { font-size: 10.5px; color: #94a3b8; text-align: center; }
+
+    .gf-stat-card.gf-bg-green { background: linear-gradient(135deg, #2e7d32, #388e3c); border-color: rgba(134,239,172,0.3); }
+    .gf-stat-card.gf-bg-green .gf-stat-lbl, .gf-stat-card.gf-bg-green .gf-stat-val, .gf-stat-card.gf-bg-green .gf-stat-foot { color: #ffffff !important; }
+    .gf-stat-card.gf-bg-amber { background: linear-gradient(135deg, #b45309, #d97706); border-color: rgba(253,224,71,0.3); }
+    .gf-stat-card.gf-bg-amber .gf-stat-lbl, .gf-stat-card.gf-bg-amber .gf-stat-val, .gf-stat-card.gf-bg-amber .gf-stat-foot { color: #ffffff !important; }
+    .gf-stat-card.gf-bg-red { background: linear-gradient(135deg, #991b1b, #dc2626); border-color: rgba(252,165,165,0.3); }
+    .gf-stat-card.gf-bg-red .gf-stat-lbl, .gf-stat-card.gf-bg-red .gf-stat-val, .gf-stat-card.gf-bg-red .gf-stat-foot { color: #ffffff !important; }
+
+    .gf-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1000px) { .gf-grid-2 { grid-template-columns: 1fr; } }
+    .gf-chart-box { position: relative; height: 225px; width: 100%; }
+
+    .gf-table-wrap { overflow-x: auto; }
+    .gf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .gf-table th { text-align: left; font-size: 11px; font-weight: 700; color: #38bdf8; padding: 7px 10px; border-bottom: 1px solid rgba(148,163,184,0.18); white-space: nowrap; }
+    .gf-table td { padding: 7px 10px; border-bottom: 1px solid rgba(148,163,184,0.10); color: #e2e8f0; white-space: nowrap; }
+    .gf-table tbody tr { cursor: pointer; transition: background .12s; }
+    .gf-table tbody tr:hover td { background: rgba(56,189,248,0.06); }
+    .gf-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .gf-badge.healthy { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .gf-badge.active { background: rgba(56,189,248,0.16); color: #38bdf8; }
+    .gf-badge.alert { background: rgba(239,68,68,0.18); color: #f87171; }
+    .gf-badge.idle { background: rgba(148,163,184,0.16); color: #94a3b8; }
+
+    html:not(.theme-dark) body:not(.theme-dark) .gf-ctrl-bar,
+    html:not(.theme-dark) body:not(.theme-dark) .gf-panel,
+    html:not(.theme-dark) body:not(.theme-dark) .gf-stat-card:not(.gf-bg-green):not(.gf-bg-amber):not(.gf-bg-red) {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) .gf-panel-title,
+    html:not(.theme-dark) body:not(.theme-dark) .gf-stat-card:not(.gf-bg-green):not(.gf-bg-amber):not(.gf-bg-red) .gf-stat-lbl,
+    html:not(.theme-dark) body:not(.theme-dark) .gf-table td { color: #0f172a !important; }
+    html:not(.theme-dark) body:not(.theme-dark) .gf-select,
+    html:not(.theme-dark) body:not(.theme-dark) .gf-date,
+    html:not(.theme-dark) body:not(.theme-dark) .gf-btn:not(.gf-btn-primary) {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    /* ==========================================================================
        LUCIAN OBSIDIAN & LIGHT SYNC: PACKING PRODUCTION & FG WAREHOUSE
        ========================================================================== */
     body.theme-dark #mainContent .pk-header,
@@ -9468,331 +9539,161 @@
 
     <!-- CONTENT -->
     <section class="content" id="mainContent">
-
-      <!-- TOOLBAR -->
-      <div class="toolbar">
-
-        <div class="toolbar-left">
-          <select class="select" id="periodFilter">
-            <option value="today" data-i18n="opt_today">Today</option>
-            <option value="7d" selected data-i18n="opt_last_7_days">Last 7 Days</option>
-            <option value="30d" data-i18n="opt_last_30_days">Last 30 Days</option>
-            <option value="month" data-i18n="opt_this_month">This Month</option>
-            <option value="quarter" data-i18n="opt_this_quarter">This Quarter</option>
-          </select>
-
-          <select class="select" id="siteFilter">
-            <option value="all" selected data-i18n="opt_all_sites">All Sites</option>
-            <option value="site-a">Site A</option>
-            <option value="site-b">Site B</option>
-            <option value="site-c">Site C</option>
-          </select>
-
-          <select class="select" id="departmentFilter">
-            <option value="all" selected data-i18n="opt_all_departments">All Departments</option>
-            <option value="production" data-i18n="nav_production">Production</option>
-            <option value="quality" data-i18n="nav_quality">Quality</option>
-            <option value="warehouse" data-i18n="nav_inventory">Warehouse</option>
-          </select>
-        </div>
-
-        <div class="toolbar-right">
-          <button class="btn" type="button" onclick="showToast('Export feature is ready for server integration.')">
-            <i class="fa-solid fa-download"></i>
-            <span data-i18n="btn_export">Export</span>
-          </button>
-          <button class="btn btn-primary" type="button" onclick="refreshDashboard()">
-            <i class="fa-solid fa-rotate"></i>
-            <span data-i18n="btn_refresh_data">Refresh Data</span>
-          </button>
-        </div>
-
-      </div>
-
-
-      <!-- KPI GRID -->
-      <section class="kpi-grid">
-
-        <article class="kpi-card blue">
-          <div class="kpi-top">
-            <div>
-              <div class="kpi-label" data-i18n="dash_kpi_output">Production Output</div>
-              <div class="kpi-value" id="kpiOutput">128,450</div>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-industry"></i></div>
+      <div class="gf-wrap">
+        <!-- Grafana-style Control Bar -->
+        <div class="gf-ctrl-bar">
+          <div class="gf-ctrl-left">
+            <span class="gf-pill"><i class="fa-solid fa-wave-square"></i> <span data-i18n="gf_live_telemetry">YUSUNG ERP • Live Plant Telemetry</span></span>
+            <select class="gf-select" id="periodFilter" onchange="onGfPeriodChange()">
+              <option value="today" data-i18n="opt_today">Today</option>
+              <option value="7d" selected data-i18n="opt_last_7_days">Last 7 Days</option>
+              <option value="30d" data-i18n="opt_last_30_days">Last 30 Days</option>
+              <option value="month" data-i18n="opt_this_month">This Month</option>
+            </select>
+            <input type="date" class="gf-date" id="gfFromDate" onchange="loadDashboard()" />
+            <span style="font-size:11px;color:#64748b;">→</span>
+            <input type="date" class="gf-date" id="gfToDate" onchange="loadDashboard()" />
           </div>
-          <div class="kpi-footer">
-            <span class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> 8.4%</span>
-            <span class="kpi-note" data-i18n="lbl_vs_previous_period">vs previous period</span>
-          </div>
-        </article>
-
-        <article class="kpi-card green">
-          <div class="kpi-top">
-            <div>
-              <div class="kpi-label" data-i18n="dash_kpi_quality">Quality Rate</div>
-              <div class="kpi-value" id="kpiQuality">98.7%</div>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-shield-check"></i></div>
-          </div>
-          <div class="kpi-footer">
-            <span class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> 1.2%</span>
-            <span class="kpi-note" data-i18n="lbl_above_target">above target</span>
-          </div>
-        </article>
-
-        <article class="kpi-card orange">
-          <div class="kpi-top">
-            <div>
-              <div class="kpi-label" data-i18n="dash_kpi_inventory">Inventory Value</div>
-              <div class="kpi-value" id="kpiInventory">$2.48M</div>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
-          </div>
-          <div class="kpi-footer">
-            <span class="trend down"><i class="fa-solid fa-arrow-trend-down"></i> 2.1%</span>
-            <span class="kpi-note" data-i18n="lbl_optimized_stock">optimized stock</span>
-          </div>
-        </article>
-
-        <article class="kpi-card purple">
-          <div class="kpi-top">
-            <div>
-              <div class="kpi-label" data-i18n="dash_kpi_otd">On-Time Delivery</div>
-              <div class="kpi-value" id="kpiOtd">96.4%</div>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-truck-fast"></i></div>
-          </div>
-          <div class="kpi-footer">
-            <span class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> 3.8%</span>
-            <span class="kpi-note" data-i18n="lbl_vs_previous_period">vs previous period</span>
-          </div>
-        </article>
-
-      </section>
-
-
-      <!-- MAIN CHARTS -->
-      <section class="grid-2-1">
-
-        <!-- Production Trend -->
-        <article class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <strong>Production Performance</strong>
-              <span>Actual output vs production target</span>
-            </div>
-            <button class="card-action" type="button" onclick="showToast('Detailed production analytics can be opened here.')">
-              View details <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <div class="gf-ctrl-right">
+            <select class="gf-select" id="gfAutoRefresh" onchange="setGfAutoRefresh(this.value)" title="Auto refresh">
+              <option value="0">Auto: Off</option>
+              <option value="30">30s</option>
+              <option value="60">60s</option>
+            </select>
+            <button class="gf-btn gf-btn-primary" type="button" onclick="refreshDashboard()">
+              <i class="fa-solid fa-rotate"></i>
+              <span data-i18n="btn_refresh_data">Refresh</span>
             </button>
           </div>
-          <div class="chart-wrap">
-            <canvas id="productionTrendChart"></canvas>
-          </div>
-        </article>
-
-        <!-- OEE -->
-        <article class="card" style="padding:0;overflow:hidden;">
-          <div class="score-card">
-            <div class="score-card-head">
-              <div>
-                <strong>Overall Equipment Effectiveness</strong>
-                <span style="display:block;margin-top:5px;">Current plant performance</span>
-              </div>
-              <i class="fa-solid fa-gauge-high" style="font-size:20px;color:#67e8f9;"></i>
-            </div>
-
-            <div class="oee-value" id="oeeGauge">
-              <div class="oee-value-inner">
-                <strong id="oeeValue">84%</strong>
-                <span>Excellent</span>
-              </div>
-            </div>
-
-            <div class="score-metrics">
-              <div class="score-metric">
-                <strong id="oeeAvailability">91%</strong>
-                <span>Availability</span>
-              </div>
-              <div class="score-metric">
-                <strong id="oeePerformance">93%</strong>
-                <span>Performance</span>
-              </div>
-              <div class="score-metric">
-                <strong id="oeeQuality">99%</strong>
-                <span>Quality</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-      </section>
-
-
-      <!-- SECONDARY CHARTS -->
-      <section class="grid-3">
-
-        <!-- Quality / Defect -->
-        <article class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <strong>Defect Distribution</strong>
-              <span>Top rejection categories</span>
-            </div>
-          </div>
-          <div class="chart-wrap small">
-            <canvas id="defectChart"></canvas>
-          </div>
-        </article>
-
-        <!-- Downtime -->
-        <article class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <strong>Downtime Analysis</strong>
-              <span>Loss hours by reason</span>
-            </div>
-          </div>
-          <div class="chart-wrap small">
-            <canvas id="downtimeChart"></canvas>
-          </div>
-        </article>
-
-        <!-- Inventory -->
-        <article class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <strong>Inventory Health</strong>
-              <span>Current stock composition</span>
-            </div>
-          </div>
-          <div class="chart-wrap small">
-            <canvas id="inventoryChart"></canvas>
-          </div>
-        </article>
-
-      </section>
-
-
-      <!-- DEPARTMENT + ALERTS -->
-      <section class="grid-2-1">
-
-        <article class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <strong>Department Performance</strong>
-              <span>Output comparison across major departments</span>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="departmentChart"></canvas>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <strong>Alerts & Exceptions</strong>
-              <span>Items that require attention</span>
-            </div>
-            <span class="badge danger">4 Active</span>
-          </div>
-
-          <div class="alert-list">
-            <div class="alert-item danger">
-              <div class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-              <div class="alert-text">
-                <strong>Quality rejection above threshold</strong>
-                <span>Line 03 has exceeded the daily reject limit.</span>
-              </div>
-            </div>
-
-            <div class="alert-item warning">
-              <div class="alert-icon"><i class="fa-solid fa-box-open"></i></div>
-              <div class="alert-text">
-                <strong>Low inventory level</strong>
-                <span>Material RM-204 is below the safety stock level.</span>
-              </div>
-            </div>
-
-            <div class="alert-item info">
-              <div class="alert-icon"><i class="fa-solid fa-calendar-check"></i></div>
-              <div class="alert-text">
-                <strong>Production plan due</strong>
-                <span>Weekly production plan requires supervisor approval.</span>
-              </div>
-            </div>
-
-            <div class="alert-item warning">
-              <div class="alert-icon"><i class="fa-solid fa-wrench"></i></div>
-              <div class="alert-text">
-                <strong>Maintenance window approaching</strong>
-                <span>Machine M-12 scheduled for preventive maintenance.</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-      </section>
-
-
-      <!-- RECENT ACTIVITY -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title">
-            <strong>Recent System Activity</strong>
-            <span>Latest transactions and workflow actions</span>
-          </div>
-          <button class="card-action" type="button" onclick="showToast('Full activity log can be connected to ACTIVITY_LOG.')">
-            View all <i class="fa-solid fa-arrow-right"></i>
-          </button>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>User</th>
-                <th>Module</th>
-                <th>Activity</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="activityTableBody">
-              <tr>
-                <td>10:42</td>
-                <td><strong>Thach Thanh Hien</strong></td>
-                <td>Production</td>
-                <td>Approved daily production plan</td>
-                <td><span class="badge success">Success</span></td>
-              </tr>
-              <tr>
-                <td>10:18</td>
-                <td><strong>Admin</strong></td>
-                <td>Inventory</td>
-                <td>Updated safety stock rules</td>
-                <td><span class="badge info">Updated</span></td>
-              </tr>
-              <tr>
-                <td>09:55</td>
-                <td><strong>QC Manager</strong></td>
-                <td>Quality</td>
-                <td>Closed quality issue Q-2026-081</td>
-                <td><span class="badge success">Closed</span></td>
-              </tr>
-              <tr>
-                <td>09:31</td>
-                <td><strong>Warehouse</strong></td>
-                <td>Inventory</td>
-                <td>Material issue posted for order P-10245</td>
-                <td><span class="badge warning">Posted</span></td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Row 1: 6 Executive End-to-End KPI Stat Tiles -->
+        <div class="gf-stat-grid-6">
+          <div class="gf-stat-card" onclick="openOrderList(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_orders">Sales Orders (Pairs)</div>
+            <div class="gf-stat-val" id="gfKpiOrders" style="color:#60a5fa;">0</div>
+            <div class="gf-stat-foot" id="gfKpiOrdersSub">Order List</div>
+          </div>
+          <div class="gf-stat-card gf-bg-green" id="gfCardFulfill" onclick="openShippingList(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_shipped">Shipped & Fulfillment</div>
+            <div class="gf-stat-val" id="gfKpiFulfill">0%</div>
+            <div class="gf-stat-foot" id="gfKpiShippedSub">0 prs shipped</div>
+          </div>
+          <div class="gf-stat-card" onclick="openIpProduction(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_ip">IP Molding Output</div>
+            <div class="gf-stat-val" id="gfKpiIp" style="color:#38bdf8;">0</div>
+            <div class="gf-stat-foot">prs produced</div>
+          </div>
+          <div class="gf-stat-card" onclick="openPackingProduction(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_packing">Packing Inbound (IN)</div>
+            <div class="gf-stat-val" id="gfKpiPacking" style="color:#4ade80;">0</div>
+            <div class="gf-stat-foot">prs packed</div>
+          </div>
+          <div class="gf-stat-card" onclick="openFgInventoryReport(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_fg_stock">FG Stock Onhand</div>
+            <div class="gf-stat-val" id="gfKpiFgStock" style="color:#c084fc;">0</div>
+            <div class="gf-stat-foot" id="gfKpiFgOutSub">0 prs outbound</div>
+          </div>
+          <div class="gf-stat-card gf-bg-green" id="gfCardScrap" onclick="openQualityReport(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_scrap">QC Scrap & Rate</div>
+            <div class="gf-stat-val" id="gfKpiScrap">0</div>
+            <div class="gf-stat-foot" id="gfKpiScrapSub">0.0% scrap rate</div>
+          </div>
         </div>
-      </section>
 
+        <!-- Row 2: Dual Crisp Time-Series Charts -->
+        <div class="gf-grid-2">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_chart_flow">Production & Warehouse Flow (Pairs / Day)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub">IP Molding • Packing IN • FG Outbound</span>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfFlowChart"></canvas></div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_chart_scrap">Quality Scrap Telemetry (Pcs / Day)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub">Total • CHUYỀN NÓNG • CHUYỀN LẠNH</span>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfScrapChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Row 3: Full-Width End-to-End ERP Pipeline Telemetry Table -->
+        <div class="gf-panel">
+          <div class="gf-panel-head">
+            <div class="gf-panel-title"><span data-i18n="gf_pipeline_title">End-to-End ERP Module Telemetry</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            <span class="gf-panel-sub" id="gfRangeLabel">-</span>
+          </div>
+          <div class="gf-table-wrap">
+            <table class="gf-table">
+              <thead>
+                <tr>
+                  <th data-i18n="gf_col_stage">ERP Stage / Module</th>
+                  <th data-i18n="gf_col_source">Data Source</th>
+                  <th style="text-align:right;" data-i18n="gf_col_records">Records</th>
+                  <th style="text-align:right;" data-i18n="gf_col_volume">Primary Volume</th>
+                  <th data-i18n="gf_col_status">Status</th>
+                  <th style="text-align:right;" data-i18n="col_actions">Action</th>
+                </tr>
+              </thead>
+              <tbody id="gfPipelineBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Row 4: 4 Upstream & Warehouse Stat Tiles -->
+        <div class="gf-stat-grid-4">
+          <div class="gf-stat-card" onclick="openRawMaterialOrderModule(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_rm">Purchasing Orders (RM)</div>
+            <div class="gf-stat-val" id="gfKpiRm" style="color:#4ade80;">0</div>
+            <div class="gf-stat-foot" id="gfKpiRmSub">0 POs</div>
+          </div>
+          <div class="gf-stat-card" onclick="openCompoundOrderModule(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_cpd">Compound Requests</div>
+            <div class="gf-stat-val" id="gfKpiCpd" style="color:#facc15;">0</div>
+            <div class="gf-stat-foot" id="gfKpiCpdSub">0 kg</div>
+          </div>
+          <div class="gf-stat-card" onclick="openCpProduction(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_cp">CP Production (kg)</div>
+            <div class="gf-stat-val" id="gfKpiCp" style="color:#4ade80;">0</div>
+            <div class="gf-stat-foot">Raw Material Prod</div>
+          </div>
+          <div class="gf-stat-card" onclick="openFgOutbound(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_fg_out">FG Outbound (OUT)</div>
+            <div class="gf-stat-val" id="gfKpiFgOut" style="color:#38bdf8;">0</div>
+            <div class="gf-stat-foot">Dispatched pairs</div>
+          </div>
+        </div>
+
+        <!-- Row 5: Top Models + Top QC Defects & Live Events -->
+        <div class="gf-grid-2">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_top_models">Top Models: Orders vs IP Prod vs FG Stock</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfTopModelsChart"></canvas></div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_top_defects">Top Quality Defects & Recent Events</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-table-wrap" style="max-height:225px;">
+              <table class="gf-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="qcd_col_code">Code</th>
+                    <th data-i18n="qcd_col_name">Defect</th>
+                    <th style="text-align:right;" data-i18n="qcr_col_qty">Qty</th>
+                    <th style="text-align:right;">%</th>
+                  </tr>
+                </thead>
+                <tbody id="gfTopDefectsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -11094,129 +10995,243 @@
      LOAD DASHBOARD
   ======================================================== */
 
+  var gfCharts_ = {};
+  var gfAutoTimer_ = null;
+
+  function setGfAutoRefresh(secStr) {
+    if (gfAutoTimer_) { clearInterval(gfAutoTimer_); gfAutoTimer_ = null; }
+    var sec = Number(secStr) || 0;
+    if (sec > 0) {
+      gfAutoTimer_ = setInterval(function() {
+        if (document.getElementById('gfFlowChart')) loadDashboard();
+        else { clearInterval(gfAutoTimer_); gfAutoTimer_ = null; }
+      }, sec * 1000);
+    }
+  }
+  window.setGfAutoRefresh = setGfAutoRefresh;
+
+  function onGfPeriodChange() {
+    var p = (document.getElementById('periodFilter') || {}).value || '7d';
+    var today = new Date();
+    var fmt = function(d) { return d.toISOString().slice(0, 10); };
+    var toStr = fmt(today);
+    var fromStr = toStr;
+    if (p === '7d') fromStr = fmt(new Date(today.getTime() - 6 * 86400000));
+    else if (p === '30d') fromStr = fmt(new Date(today.getTime() - 29 * 86400000));
+    else if (p === 'month') fromStr = toStr.slice(0, 8) + '01';
+    if (document.getElementById('gfFromDate')) document.getElementById('gfFromDate').value = fromStr;
+    if (document.getElementById('gfToDate')) document.getElementById('gfToDate').value = toStr;
+    loadDashboard();
+  }
+  window.onGfPeriodChange = onGfPeriodChange;
+
   function loadDashboard() {
     var token = requireSession();
     if (!token) return;
+    if (!document.getElementById('gfFlowChart')) return;
+
+    var fromEl = document.getElementById('gfFromDate');
+    var toEl = document.getElementById('gfToDate');
+    if (fromEl && !fromEl.value) {
+      var today = new Date();
+      toEl.value = today.toISOString().slice(0, 10);
+      fromEl.value = new Date(today.getTime() - 6 * 86400000).toISOString().slice(0, 10);
+    }
 
     var filters = getFilters();
-
-    // Tối ưu: Hiển thị ngay tức thì từ bộ nhớ tạm (0.01s) - Chỉ áp dụng nếu thuộc user hiện tại
     try {
-      var cachedRaw = sessionStorage.getItem('ERP_DASHBOARD_CACHE');
+      var cachedRaw = sessionStorage.getItem('ERP_EXEC_DASH_CACHE');
       if (cachedRaw) {
         var cachedObj = JSON.parse(cachedRaw);
-        if (cachedObj && cachedObj.data) {
-          var curU = window.currentUser ? String(window.currentUser.username || '').toLowerCase() : '';
-          var cachedU = (cachedObj.data.user && cachedObj.data.user.username) ? String(cachedObj.data.user.username).toLowerCase() : '';
-          if (!curU || curU === cachedU) {
-            applyDashboardData(cachedObj.data);
-          }
-        }
+        if (cachedObj && cachedObj.data) applyDashboardData(cachedObj.data);
       }
     } catch (e) {}
 
     if (typeof google !== 'undefined' && google.script && google.script.run) {
       google.script.run
         .withSuccessHandler(function(result) {
-          handleDashboardData(result);
-          try {
-            if (result && (result.data || result.status !== false)) {
-              sessionStorage.setItem('ERP_DASHBOARD_CACHE', JSON.stringify({ data: result.data || result, time: Date.now() }));
-            }
-          } catch (e) {}
+          if (!result || result.status === false) {
+            if (result && result.code === 'UNAUTHORIZED') redirectToLogin();
+            return;
+          }
+          var d = result.data || result;
+          applyDashboardData(d);
+          try { sessionStorage.setItem('ERP_EXEC_DASH_CACHE', JSON.stringify({ data: d, time: Date.now() })); } catch (_) {}
         })
         .withFailureHandler(handleDashboardError)
-        .getDashboardData(token, filters);
-    } else {
-      handleDashboardData(getDemoDashboardData());
+        .getExecutiveErpDashboardData(token, filters);
     }
   }
-
-
-  function handleDashboardData(result) {
-    if (!result) {
-      handleDashboardData(getDemoDashboardData());
-      return;
-    }
-
-    if (result.status === false && result.code === 'UNAUTHORIZED') {
-      redirectToLogin();
-      return;
-    }
-
-    dashboardData = result.data || result;
-    applyDashboardData(dashboardData);
-  }
-
 
   function handleDashboardError(error) {
     console.error('Dashboard error:', error);
-    showToast('Live data unavailable. Showing demo dashboard data.');
-    applyDashboardData(getDemoDashboardData());
   }
 
-
   function refreshDashboard() {
-    showToast('Refreshing dashboard...');
+    if (typeof showToast === 'function') showToast('Refreshing live telemetry...');
     loadDashboard();
   }
 
-
-  /* ========================================================
-     FILTERS
-  ======================================================== */
-
-  function initializeFilters() {
-    ['periodFilter', 'siteFilter', 'departmentFilter'].forEach(function(id) {
-      document.getElementById(id).addEventListener('change', function() {
-        loadDashboard();
-      });
-    });
-  }
-
+  function initializeFilters() {}
 
   function getFilters() {
     return {
-      period: document.getElementById('periodFilter').value,
-      site: document.getElementById('siteFilter').value,
-      department: document.getElementById('departmentFilter').value
+      period: (document.getElementById('periodFilter') || {}).value || '7d',
+      fromDate: (document.getElementById('gfFromDate') || {}).value || '',
+      toDate: (document.getElementById('gfToDate') || {}).value || ''
     };
   }
 
-
-  /* ========================================================
-     APPLY DATA
-  ======================================================== */
+  function destroyDashboardCharts() {
+    Object.keys(gfCharts_).forEach(function(k) {
+      try { if (gfCharts_[k]) gfCharts_[k].destroy(); } catch (_) {}
+    });
+    gfCharts_ = {};
+  }
+  window.destroyDashboardCharts = destroyDashboardCharts;
 
   function applyDashboardData(data) {
-    if (!data) return;
+    if (!data || !document.getElementById('gfFlowChart')) return;
+    var k = data.kpis || {};
+    var dr = data.dateRange || {};
+    setText('gfRangeLabel', (dr.fromDate || '') + ' → ' + (dr.toDate || ''));
 
-    if (data.user) {
-      var curU = window.currentUser ? String(window.currentUser.username || '').toLowerCase() : '';
-      var dataU = String(data.user.username || '').toLowerCase();
-      if (!curU || curU === dataU) {
-        applyCurrentUser(data.user);
-        try { localStorage.setItem('ERP_USER', JSON.stringify(data.user)); } catch(e) {}
+    setText('gfKpiOrders', Number(k.orderTotalPairs || 0).toLocaleString());
+    setText('gfKpiFulfill', (k.fulfillmentRate || 0) + '%');
+    setText('gfKpiShippedSub', Number(k.shippedTotalPairs || 0).toLocaleString() + ' prs shipped');
+    setText('gfKpiIp', Number(k.ipProducedPairs || 0).toLocaleString());
+    setText('gfKpiPacking', Number(k.packingInboundPairs || 0).toLocaleString());
+    setText('gfKpiFgStock', Number(k.fgStockOnhand || 0).toLocaleString());
+    setText('gfKpiFgOutSub', Number(k.fgOutboundPairs || 0).toLocaleString() + ' prs outbound');
+    setText('gfKpiScrap', Number(k.qcScrapPairs || 0).toLocaleString());
+    setText('gfKpiScrapSub', (k.qcScrapRate || 0) + '% scrap rate');
+
+    setText('gfKpiRm', Number(k.rmOrderKg || 0).toLocaleString());
+    setText('gfKpiRmSub', Number(k.rmOrderCount || 0).toLocaleString() + ' POs');
+    setText('gfKpiCpd', Number(k.cpdRangeCount || 0).toLocaleString());
+    setText('gfKpiCpdSub', Number(k.cpdTotalKg || 0).toLocaleString() + ' kg');
+    setText('gfKpiCp', Number(k.cpProducedKg || 0).toLocaleString());
+    setText('gfKpiFgOut', Number(k.fgOutboundPairs || 0).toLocaleString());
+
+    // Semantic card colors (Grafana green/amber/red)
+    var scrapCard = document.getElementById('gfCardScrap');
+    if (scrapCard) {
+      scrapCard.classList.remove('gf-bg-green', 'gf-bg-amber', 'gf-bg-red');
+      scrapCard.classList.add(k.qcScrapRate > 5 ? 'gf-bg-red' : (k.qcScrapRate > 2 ? 'gf-bg-amber' : 'gf-bg-green'));
+    }
+
+    // Pipeline table
+    var pBody = document.getElementById('gfPipelineBody');
+    if (pBody && Array.isArray(data.pipelineTable)) {
+      pBody.innerHTML = data.pipelineTable.map(function(r) {
+        var stCls = String(r.status || 'Idle').toLowerCase();
+        return '<tr onclick="erpRouteByCurrentPath(\'' + r.route + '\')">' +
+          '<td style="font-weight:700;">' + r.stage + '</td>' +
+          '<td style="font-family:monospace;color:#94a3b8;">' + r.table + '</td>' +
+          '<td style="text-align:right;">' + Number(r.records || 0).toLocaleString() + '</td>' +
+          '<td style="text-align:right;font-weight:700;">' + Number(r.volume || 0).toLocaleString() + ' ' + r.unit + '</td>' +
+          '<td><span class="gf-badge ' + stCls + '">' + r.status + '</span></td>' +
+          '<td style="text-align:right;"><span style="color:#38bdf8;font-weight:700;">Open →</span></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // Top defects table
+    var dBody = document.getElementById('gfTopDefectsBody');
+    if (dBody) {
+      var defs = data.topDefects || [];
+      if (!defs.length) {
+        dBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:18px;">No scrap defects in selected period</td></tr>';
+      } else {
+        dBody.innerHTML = defs.map(function(d) {
+          return '<tr>' +
+            '<td style="font-family:monospace;font-weight:700;color:#60a5fa;">' + d.code + '</td>' +
+            '<td>' + d.name + ' <span style="color:#64748b;font-size:11px;">(' + d.nameEn + ')</span></td>' +
+            '<td style="text-align:right;font-weight:700;color:#f87171;">' + Number(d.qty || 0).toLocaleString() + '</td>' +
+            '<td style="text-align:right;color:#fbbf24;">' + d.pct + '%</td>' +
+          '</tr>';
+        }).join('');
       }
     }
 
-    if (data.kpi) {
-      setText('kpiOutput', formatNumber(data.kpi.output));
-      setText('kpiQuality', formatPercent(data.kpi.quality));
-      setText('kpiInventory', formatCurrencyShort(data.kpi.inventoryValue));
-      setText('kpiOtd', formatPercent(data.kpi.otd));
-    }
+    // Render Grafana-style charts
+    if (typeof Chart !== 'undefined') {
+      destroyDashboardCharts();
+      var isDark = document.body.classList.contains('theme-dark');
+      var tickCol = isDark ? '#94a3b8' : '#475569';
+      var gridCol = isDark ? 'rgba(148,163,184,0.09)' : 'rgba(15,23,42,0.07)';
+      var ts = data.timeSeries || { dates: [], ipOutput: [], packingIn: [], fgOut: [], qcScrap: [], scrapHot: [], scrapCold: [] };
+      var shortDates = (ts.dates || []).map(function(d) { return d.slice(5); });
 
-    if (data.oee) {
-      updateOEE(data.oee);
-    }
+      var c1 = document.getElementById('gfFlowChart');
+      if (c1) {
+        gfCharts_.flow = new Chart(c1, {
+          type: 'line',
+          data: {
+            labels: shortDates,
+            datasets: [
+              { label: 'IP Molding', data: ts.ipOutput, borderColor: '#73bf69', backgroundColor: '#73bf69', borderWidth: 1.8, pointRadius: 2.5, tension: 0.2 },
+              { label: 'Packing IN', data: ts.packingIn, borderColor: '#fade2a', backgroundColor: '#fade2a', borderWidth: 1.8, pointRadius: 2.5, tension: 0.2 },
+              { label: 'FG Outbound', data: ts.fgOut, borderColor: '#5794f2', backgroundColor: '#5794f2', borderWidth: 1.8, pointRadius: 2.5, tension: 0.2 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', align: 'start', labels: { color: tickCol, boxWidth: 10, boxHeight: 3, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } },
+              y: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } }
+            }
+          }
+        });
+      }
 
-    if (data.charts) {
-      updateCharts(data.charts);
-    }
+      var c2 = document.getElementById('gfScrapChart');
+      if (c2) {
+        gfCharts_.scrap = new Chart(c2, {
+          type: 'line',
+          data: {
+            labels: shortDates,
+            datasets: [
+              { label: 'Total Scrap', data: ts.qcScrap, borderColor: '#f2495c', backgroundColor: '#f2495c', borderWidth: 1.8, pointRadius: 2.5, tension: 0.2 },
+              { label: 'CHUYỀN NÓNG', data: ts.scrapHot, borderColor: '#ff9830', backgroundColor: '#ff9830', borderWidth: 1.6, pointRadius: 2.2, tension: 0.2 },
+              { label: 'CHUYỀN LẠNH', data: ts.scrapCold, borderColor: '#5794f2', backgroundColor: '#5794f2', borderWidth: 1.6, pointRadius: 2.2, tension: 0.2 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', align: 'start', labels: { color: tickCol, boxWidth: 10, boxHeight: 3, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } },
+              y: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } }
+            }
+          }
+        });
+      }
 
-    if (Array.isArray(data.activities)) {
-      renderActivities(data.activities);
+      var c3 = document.getElementById('gfTopModelsChart');
+      var tMods = data.topModels || [];
+      if (c3) {
+        gfCharts_.models = new Chart(c3, {
+          type: 'bar',
+          data: {
+            labels: tMods.map(function(m) { return m.modelCode; }),
+            datasets: [
+              { label: 'Orders', data: tMods.map(function(m) { return m.ordered; }), backgroundColor: '#5794f2', borderRadius: 4 },
+              { label: 'IP Prod', data: tMods.map(function(m) { return m.ipProd; }), backgroundColor: '#73bf69', borderRadius: 4 },
+              { label: 'FG Stock', data: tMods.map(function(m) { return m.fgStock; }), backgroundColor: '#b877d9', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', align: 'start', labels: { color: tickCol, boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: tickCol, font: { size: 10 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } }
+            }
+          }
+        });
+      }
     }
 
     if (Array.isArray(data.alerts)) {

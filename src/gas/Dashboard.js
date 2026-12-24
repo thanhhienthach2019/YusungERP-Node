@@ -3484,3 +3484,325 @@ function testDashboard(
   return result;
 
 }
+
+/**
+ * ============================================================
+ * EXECUTIVE END-TO-END ERP DASHBOARD (SUPABASE LIVE TELEMETRY)
+ * Aggregates live metrics across:
+ *   Purchasing, Sales & Orders, Compound, CP, IP, TM, Quality, Packing & FG
+ * ============================================================
+ */
+function execDashFetchSafe_(path) {
+  try {
+    const res = supabaseFetch_(path);
+    return (res && Array.isArray(res.json)) ? res.json : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function execDashNormDate_(val) {
+  const s = String(val || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s);
+  if (m) return m[3] + '-' + m[2] + '-' + m[1];
+  return s.slice(0, 10);
+}
+
+function getExecutiveErpDashboardData(sessionToken, filters) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: 'UNAUTHORIZED', message: 'Session expired.' };
+  }
+
+  try {
+    filters = filters || {};
+    const period = String(filters.period || '7d').trim();
+    const today = new Date();
+    const fmtIso = function(d) {
+      return Utilities.formatDate(d, 'GMT+7', 'yyyy-MM-dd');
+    };
+    let toDate = String(filters.toDate || '').trim() || fmtIso(today);
+    let fromDate = String(filters.fromDate || '').trim();
+
+    if (!fromDate) {
+      if (period === 'today') {
+        fromDate = toDate;
+      } else if (period === '30d') {
+        fromDate = fmtIso(new Date(today.getTime() - 29 * 86400000));
+      } else if (period === 'month') {
+        fromDate = toDate.slice(0, 8) + '01';
+      } else {
+        fromDate = fmtIso(new Date(today.getTime() - 6 * 86400000));
+      }
+    }
+
+    const inRange = function(dtStr) {
+      const d = execDashNormDate_(dtStr);
+      if (!d) return false;
+      if (fromDate && d < fromDate) return false;
+      if (toDate && d > toDate) return false;
+      return true;
+    };
+
+    // Fetch lightweight slices from all active ERP tables
+    const rmOrders = execDashFetchSafe_('/rest/v1/raw_material_orders?select=id,order_date,total_qty,created_at&limit=5000');
+    const orders = execDashFetchSafe_('/rest/v1/order_list?select=id,order_date,fixed_etd,model_code,customer_name,total&order=id.desc&limit=5000');
+    const shipped = execDashFetchSafe_('/rest/v1/shipped_list?select=id,ship_date,model_code,total&order=id.desc&limit=5000');
+    const cpdOrders = execDashFetchSafe_('/rest/v1/cpd_order_request?select=id,order_date,total_kg,created_at&limit=5000');
+    const cpProd = execDashFetchSafe_('/rest/v1/cp_production?select=id,prod_date,actual_qty,model_code,created_at&limit=5000');
+    const ipProd = execDashFetchSafe_('/rest/v1/ip_production?select=id,product_date,model_code,total,created_at&limit=5000');
+    const pkProd = execDashFetchSafe_('/rest/v1/pk_production?select=id,product_date,model_code,total,created_at&limit=5000');
+    const fgTx = execDashFetchSafe_('/rest/v1/fg_transactions?select=id,tx_id,tx_type,tx_date,model_code,total,created_at&order=id.desc&limit=5000');
+    const qcScrap = execDashFetchSafe_('/rest/v1/qc_scrap_records?select=id,record_id,scrap_date,location,workshop,shift,model_code,total_qty,defect_details,created_at&order=id.desc&limit=5000');
+    const qcDefs = execDashFetchSafe_('/rest/v1/qc_defect_codes?select=defect_code,defect_name,defect_name_en,note&limit=500');
+
+    // 1. Purchasing
+    let rmOrderKg = 0;
+    let rmOrderRangeCount = 0;
+    rmOrders.forEach(function(r) {
+      const dt = execDashNormDate_(r.order_date || r.created_at);
+      if (!dt || inRange(dt)) {
+        rmOrderRangeCount++;
+        rmOrderKg += Number(r.total_qty || 0);
+      }
+    });
+
+    // 2. Sales & Orders
+    let orderTotalPairs = 0;
+    let orderRangeCount = 0;
+    const modelTotals = {};
+    orders.forEach(function(r) {
+      const q = Number(r.total || 0);
+      orderTotalPairs += q;
+      orderRangeCount++;
+      const mc = String(r.model_code || '').trim();
+      if (mc) {
+        if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, ipProd: 0, fgStock: 0, scrap: 0 };
+        modelTotals[mc].ordered += q;
+      }
+    });
+
+    let shippedTotalPairs = 0;
+    shipped.forEach(function(r) {
+      shippedTotalPairs += Number(r.total || 0);
+    });
+    const fulfillmentRate = orderTotalPairs > 0 ? Math.min(100, Math.round((shippedTotalPairs / orderTotalPairs) * 1000) / 10) : 0;
+
+    // 3. Compound
+    let cpdTotalKg = 0;
+    let cpdRangeCount = 0;
+    cpdOrders.forEach(function(r) {
+      const dt = execDashNormDate_(r.order_date || r.created_at);
+      if (!dt || inRange(dt)) {
+        cpdRangeCount++;
+        cpdTotalKg += Number(r.total_kg || 0);
+      }
+    });
+
+    // 4. CP Production
+    let cpProducedKg = 0;
+    let cpRangeCount = 0;
+    cpProd.forEach(function(r) {
+      const dt = execDashNormDate_(r.prod_date || r.created_at);
+      if (!dt || inRange(dt)) {
+        cpRangeCount++;
+        cpProducedKg += Number(r.actual_qty || 0);
+      }
+    });
+
+    // Daily time-series map
+    const dailyMap = {};
+    const ensureDay = function(d) {
+      if (!d) return null;
+      if (!dailyMap[d]) {
+        dailyMap[d] = { date: d, ipOutput: 0, packingIn: 0, fgOut: 0, qcScrap: 0, scrapHot: 0, scrapCold: 0 };
+      }
+      return dailyMap[d];
+    };
+
+    // Seed continuous date axis if range <= 45 days
+    try {
+      const d1 = new Date(fromDate + 'T00:00:00Z');
+      const d2 = new Date(toDate + 'T00:00:00Z');
+      const diffDays = Math.round((d2 - d1) / 86400000);
+      if (diffDays >= 0 && diffDays <= 45) {
+        for (let i = 0; i <= diffDays; i++) {
+          const cur = new Date(d1.getTime() + i * 86400000);
+          ensureDay(cur.toISOString().slice(0, 10));
+        }
+      }
+    } catch (_) {}
+
+    // 5. IP Molding
+    let ipProducedPairs = 0;
+    let ipRangeCount = 0;
+    ipProd.forEach(function(r) {
+      const dt = execDashNormDate_(r.product_date || r.created_at);
+      const q = Number(r.total || 0);
+      if (!dt || inRange(dt)) {
+        ipRangeCount++;
+        ipProducedPairs += q;
+        const dm = ensureDay(dt);
+        if (dm) dm.ipOutput += q;
+        const mc = String(r.model_code || '').trim();
+        if (mc) {
+          if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, ipProd: 0, fgStock: 0, scrap: 0 };
+          modelTotals[mc].ipProd += q;
+        }
+      }
+    });
+
+    // 6. Packing & FG Warehouse
+    let packingInboundPairs = 0;
+    let fgOutboundPairs = 0;
+    let fgStockOnhand = 0;
+    let fgInTotalAll = 0;
+    let fgOutTotalAll = 0;
+    fgTx.forEach(function(r) {
+      const tType = String(r.tx_type || '').toUpperCase();
+      const q = Number(r.total || 0);
+      const dt = execDashNormDate_(r.tx_date || r.created_at);
+      const mc = String(r.model_code || '').trim();
+      if (tType === 'IN') fgInTotalAll += q;
+      else if (tType === 'OUT') fgOutTotalAll += q;
+      if (mc) {
+        if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, ipProd: 0, fgStock: 0, scrap: 0 };
+        modelTotals[mc].fgStock += (tType === 'IN' ? q : -q);
+      }
+      if (!dt || inRange(dt)) {
+        const dm = ensureDay(dt);
+        if (tType === 'IN') {
+          packingInboundPairs += q;
+          if (dm) dm.packingIn += q;
+        } else if (tType === 'OUT') {
+          fgOutboundPairs += q;
+          if (dm) dm.fgOut += q;
+        }
+      }
+    });
+    fgStockOnhand = fgInTotalAll - fgOutTotalAll;
+
+    // 7. Quality Control (Scrap)
+    const defMeta = {};
+    qcDefs.forEach(function(d) {
+      defMeta[d.defect_code] = {
+        code: d.defect_code,
+        name: d.defect_name || d.defect_code,
+        nameEn: d.defect_name_en || d.defect_name || d.defect_code,
+        note: d.note || ''
+      };
+    });
+
+    let qcScrapPairs = 0;
+    let qcRangeCount = 0;
+    const defAgg = {};
+    qcScrap.forEach(function(r) {
+      const dt = execDashNormDate_(r.scrap_date || r.created_at);
+      if (!dt || inRange(dt)) {
+        qcRangeCount++;
+        const q = Number(r.total_qty || 0);
+        qcScrapPairs += q;
+        const dm = ensureDay(dt);
+        const ws = String(r.workshop || '').trim().toUpperCase();
+        if (dm) {
+          dm.qcScrap += q;
+          if (ws === 'CHUYỀN NÓNG' || ws === 'FACTORY C') dm.scrapHot += q;
+          else if (ws === 'CHUYỀN LẠNH' || ws === 'FACTORY D') dm.scrapCold += q;
+        }
+        const mc = String(r.model_code || '').trim();
+        if (mc) {
+          if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, ipProd: 0, fgStock: 0, scrap: 0 };
+          modelTotals[mc].scrap += q;
+        }
+        const det = (r.defect_details && typeof r.defect_details === 'object') ? r.defect_details : {};
+        Object.keys(det).forEach(function(dc) {
+          defAgg[dc] = (defAgg[dc] || 0) + Number(det[dc] || 0);
+        });
+      }
+    });
+
+    const prodBase = ipProducedPairs > 0 ? ipProducedPairs : packingInboundPairs;
+    const qcScrapRate = prodBase > 0 ? Math.round((qcScrapPairs / prodBase) * 1000) / 10 : 0;
+
+    const topDefects = Object.keys(defAgg).map(function(dc) {
+      const m = defMeta[dc] || { code: dc, name: dc, nameEn: dc, note: '' };
+      const qty = defAgg[dc];
+      return {
+        code: dc,
+        name: m.name,
+        nameEn: m.nameEn,
+        note: m.note,
+        qty: qty,
+        pct: qcScrapPairs > 0 ? Math.round((qty / qcScrapPairs) * 1000) / 10 : 0
+      };
+    }).sort(function(a, b) { return b.qty - a.qty; }).slice(0, 6);
+
+    const topModels = Object.keys(modelTotals).map(function(mc) {
+      return modelTotals[mc];
+    }).sort(function(a, b) {
+      return (b.ordered + b.ipProd + b.fgStock + b.scrap) - (a.ordered + a.ipProd + a.fgStock + a.scrap);
+    }).slice(0, 8);
+
+    const sortedDays = Object.keys(dailyMap).sort();
+    const timeSeries = {
+      dates: sortedDays,
+      ipOutput: sortedDays.map(function(d) { return dailyMap[d].ipOutput; }),
+      packingIn: sortedDays.map(function(d) { return dailyMap[d].packingIn; }),
+      fgOut: sortedDays.map(function(d) { return dailyMap[d].fgOut; }),
+      qcScrap: sortedDays.map(function(d) { return dailyMap[d].qcScrap; }),
+      scrapHot: sortedDays.map(function(d) { return dailyMap[d].scrapHot; }),
+      scrapCold: sortedDays.map(function(d) { return dailyMap[d].scrapCold; })
+    };
+
+    const pipelineTable = [
+      { stage: 'Purchasing (Raw Material)', table: 'raw_material_orders', records: rmOrderRangeCount, volume: rmOrderKg, unit: 'kg', status: rmOrderRangeCount > 0 ? 'Active' : 'Idle', route: '/raw-material-order' },
+      { stage: 'Sales & Orders', table: 'order_list', records: orderRangeCount, volume: orderTotalPairs, unit: 'prs', status: orderRangeCount > 0 ? 'Active' : 'Idle', route: '/order-list' },
+      { stage: 'Compound Batch', table: 'cpd_order_request', records: cpdRangeCount, volume: cpdTotalKg, unit: 'kg', status: cpdRangeCount > 0 ? 'Active' : 'Idle', route: '/compound-order' },
+      { stage: 'CP Raw Material Prod', table: 'cp_production', records: cpRangeCount, volume: cpProducedKg, unit: 'kg', status: cpRangeCount > 0 ? 'Healthy' : 'Idle', route: '/cp-production' },
+      { stage: 'IP Sole Molding', table: 'ip_production', records: ipRangeCount, volume: ipProducedPairs, unit: 'prs', status: ipRangeCount > 0 ? 'Healthy' : 'Idle', route: '/ip-production' },
+      { stage: 'Quality Control (Scrap)', table: 'qc_scrap_records', records: qcRangeCount, volume: qcScrapPairs, unit: 'pcs', status: qcScrapRate > 5 ? 'Alert' : 'Healthy', route: '/quality-report' },
+      { stage: 'Packing Entry (Inbound)', table: 'pk_production', records: pkProd.length, volume: packingInboundPairs, unit: 'prs', status: packingInboundPairs > 0 ? 'Healthy' : 'Idle', route: '/packing-production' },
+      { stage: 'FG Warehouse & Outbound', table: 'fg_transactions', records: fgTx.length, volume: fgStockOnhand, unit: 'prs', status: fgStockOnhand >= 0 ? 'Healthy' : 'Alert', route: '/fg-inventory-report' }
+    ];
+
+    const recentEvents = [];
+    qcScrap.slice(0, 4).forEach(function(r) {
+      recentEvents.push({ time: r.scrap_date || '', module: 'Quality', detail: (r.model_code || '-') + ' • ' + (r.workshop || '-') + ' • ' + Number(r.total_qty || 0) + ' pcs' });
+    });
+    fgTx.slice(0, 4).forEach(function(r) {
+      recentEvents.push({ time: r.tx_date || '', module: 'Warehouse (' + (r.tx_type || '') + ')', detail: (r.model_code || '-') + ' • ' + Number(r.total || 0) + ' prs' });
+    });
+
+    return {
+      status: true,
+      data: {
+        dateRange: { fromDate: fromDate, toDate: toDate },
+        kpis: {
+          orderTotalPairs: orderTotalPairs,
+          shippedTotalPairs: shippedTotalPairs,
+          fulfillmentRate: fulfillmentRate,
+          rmOrderCount: rmOrderRangeCount,
+          rmOrderKg: rmOrderKg,
+          cpdRangeCount: cpdRangeCount,
+          cpdTotalKg: cpdTotalKg,
+          cpProducedKg: cpProducedKg,
+          ipProducedPairs: ipProducedPairs,
+          packingInboundPairs: packingInboundPairs,
+          fgOutboundPairs: fgOutboundPairs,
+          fgStockOnhand: fgStockOnhand,
+          qcScrapPairs: qcScrapPairs,
+          qcScrapRate: qcScrapRate
+        },
+        pipelineTable: pipelineTable,
+        timeSeries: timeSeries,
+        topDefects: topDefects,
+        topModels: topModels,
+        recentEvents: recentEvents.slice(0, 6)
+      }
+    };
+  } catch (e) {
+    return { status: false, message: e.message };
+  }
+}
