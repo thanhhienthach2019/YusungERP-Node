@@ -2129,9 +2129,6 @@
   function toggleNavGroup(event) {
     if (event && event.preventDefault) event.preventDefault();
     if (event && event.stopPropagation) event.stopPropagation();
-    if (document.body.classList.contains('sidebar-collapsed')) {
-      toggleSidebarCollapse();
-    }
     var group = event.currentTarget.closest('.nav-group');
     if (group) {
       group.classList.toggle('open');

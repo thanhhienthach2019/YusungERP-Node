@@ -4376,6 +4376,73 @@
     body.sidebar-collapsed .sidebar-collapse-btn {
       right: -10px;
     }
+
+    /* Hover-to-Expand when Sidebar is Collapsed (Unpinned) on Desktop */
+    @media (min-width: 981px) {
+      body.sidebar-collapsed .sidebar:hover,
+      html.sidebar-collapsed body .sidebar:hover {
+        width: 265px !important;
+        z-index: 1050;
+        box-shadow: 12px 0 36px rgba(2, 6, 23, 0.45);
+      }
+      body.sidebar-collapsed .sidebar:hover .brand,
+      html.sidebar-collapsed body .sidebar:hover .brand {
+        padding: 14px 12px 18px;
+        gap: 12px;
+      }
+      body.sidebar-collapsed .sidebar:hover .brand-logo-wrap,
+      html.sidebar-collapsed body .sidebar:hover .brand-logo-wrap {
+        width: 44px;
+        height: 44px;
+        padding: 4px;
+        border-radius: 10px;
+      }
+      body.sidebar-collapsed .sidebar:hover .brand-text,
+      body.sidebar-collapsed .sidebar:hover .nav-section-title,
+      body.sidebar-collapsed .sidebar:hover .nav a span,
+      body.sidebar-collapsed .sidebar:hover .nav-chevron,
+      body.sidebar-collapsed .sidebar:hover .sidebar-contact-card .contact-card-info,
+      body.sidebar-collapsed .sidebar:hover .sidebar-contact-card .contact-card-action,
+      body.sidebar-collapsed .sidebar:hover .system-status {
+        display: block !important;
+      }
+      body.sidebar-collapsed .sidebar:hover .brand-text {
+        display: flex !important;
+      }
+      body.sidebar-collapsed .sidebar:hover .nav a span {
+        display: inline !important;
+      }
+      body.sidebar-collapsed .sidebar:hover .nav-chevron {
+        display: inline-flex !important;
+      }
+      body.sidebar-collapsed .sidebar:hover .nav {
+        gap: 4px;
+      }
+      body.sidebar-collapsed .sidebar:hover .nav a {
+        justify-content: flex-start;
+        padding: 10px 12px;
+        gap: 12px;
+      }
+      body.sidebar-collapsed .sidebar:hover .nav a i {
+        font-size: 15px;
+        width: 18px;
+      }
+      body.sidebar-collapsed .sidebar:hover .nav-submenu {
+        padding-left: 16px;
+      }
+      body.sidebar-collapsed .sidebar:hover .nav-submenu a {
+        padding: 8px 12px !important;
+        justify-content: flex-start;
+      }
+      body.sidebar-collapsed .sidebar:hover .sidebar-contact-card {
+        justify-content: space-between;
+        padding: 10px 12px;
+      }
+      body.sidebar-collapsed .sidebar:hover .sidebar-collapse-btn {
+        right: -12px;
+      }
+    }
+
     @media (max-width: 980px) {
       .sidebar-collapse-btn { display: none; }
     }
