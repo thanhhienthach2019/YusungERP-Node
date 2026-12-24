@@ -3518,25 +3518,28 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
 
   try {
     filters = filters || {};
-    const period = String(filters.period || '7d').trim();
     const today = new Date();
     const fmtIso = function(d) {
       return Utilities.formatDate(d, 'GMT+7', 'yyyy-MM-dd');
     };
-    let toDate = String(filters.toDate || '').trim() || fmtIso(today);
-    let fromDate = String(filters.fromDate || '').trim();
+    const todayIso = fmtIso(today);
 
-    if (!fromDate) {
-      if (period === 'today') {
-        fromDate = toDate;
-      } else if (period === '30d') {
-        fromDate = fmtIso(new Date(today.getTime() - 29 * 86400000));
-      } else if (period === 'month') {
-        fromDate = toDate.slice(0, 8) + '01';
-      } else {
-        fromDate = fmtIso(new Date(today.getTime() - 6 * 86400000));
-      }
+    // Order Period (YYYY-MM, default current month)
+    let orderMonth = String(filters.orderMonth || '').trim(); // YYYY-MM
+    if (!/^\d{4}-\d{2}$/.test(orderMonth)) {
+      orderMonth = todayIso.slice(0, 7);
     }
+    const yr = parseInt(orderMonth.slice(0, 4), 10);
+    const mo = parseInt(orderMonth.slice(5, 7), 10);
+    const lastDay = new Date(yr, mo, 0).getDate();
+    const monthStart = orderMonth + '-01';
+    const monthEnd = orderMonth + '-' + String(lastDay).padStart(2, '0');
+
+    let fromDate = String(filters.fromDate || '').trim() || monthStart;
+    let toDate = String(filters.toDate || '').trim() || monthEnd;
+
+    const mmYyyy = String(mo).padStart(2, '0') + '-' + yr;
+    const yyyyMm = orderMonth;
 
     const inRange = function(dtStr) {
       const d = execDashNormDate_(dtStr);
@@ -3546,10 +3549,19 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       return true;
     };
 
+    const matchOrderPeriod = function(r) {
+      const p = String(r.period || '').trim();
+      if (p) {
+        if (p.indexOf(mmYyyy) !== -1 || p.indexOf(yyyyMm) !== -1) return true;
+      }
+      const etd = execDashNormDate_(r.fixed_etd || r.order_date);
+      return etd ? inRange(etd) : false;
+    };
+
     // Fetch lightweight slices from all active ERP tables
     const rmOrders = execDashFetchSafe_('/rest/v1/raw_material_orders?select=id,order_date,total_qty,created_at&limit=5000');
-    const orders = execDashFetchSafe_('/rest/v1/order_list?select=id,order_date,fixed_etd,model_code,customer_name,total&order=id.desc&limit=5000');
-    const shipped = execDashFetchSafe_('/rest/v1/shipped_list?select=id,ship_date,model_code,total&order=id.desc&limit=5000');
+    const orders = execDashFetchSafe_('/rest/v1/order_list?select=id,period,order_date,fixed_etd,model_code,pantone_code,customer_name,total&order=id.desc&limit=8000');
+    const shipped = execDashFetchSafe_('/rest/v1/shipped_list?select=id,ship_date,model_code,pantone_code,customer_name,total&order=id.desc&limit=8000');
     const cpdOrders = execDashFetchSafe_('/rest/v1/cpd_order_request?select=id,order_date,total_kg,created_at&limit=5000');
     const cpProd = execDashFetchSafe_('/rest/v1/cp_production?select=id,prod_date,actual_qty,model_code,created_at&limit=5000');
     const ipProd = execDashFetchSafe_('/rest/v1/ip_production?select=id,product_date,model_code,total,created_at&limit=5000');
@@ -3569,25 +3581,121 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       }
     });
 
-    // 2. Sales & Orders
+    // 2. Sales & Orders + Shipped + Delivery Health
     let orderTotalPairs = 0;
     let orderRangeCount = 0;
     const modelTotals = {};
+    const custMap = {};
+    const orderGroupMap = {};
+
+    const shippedByMp = {};
+    let shippedTotalPairs = 0;
+    shipped.forEach(function(r) {
+      const dt = execDashNormDate_(r.ship_date);
+      const q = Number(r.total || 0);
+      if (!dt || inRange(dt)) {
+        shippedTotalPairs += q;
+      }
+      const mpKey = String(r.model_code || '').trim().toUpperCase() + '|||' + String(r.pantone_code || '').trim().toUpperCase();
+      shippedByMp[mpKey] = (shippedByMp[mpKey] || 0) + q;
+    });
+
     orders.forEach(function(r) {
+      if (!matchOrderPeriod(r)) return;
       const q = Number(r.total || 0);
       orderTotalPairs += q;
       orderRangeCount++;
       const mc = String(r.model_code || '').trim();
+      const pc = String(r.pantone_code || '').trim();
+      const cust = String(r.customer_name || '').trim() || 'Other';
+      const etd = execDashNormDate_(r.fixed_etd);
       if (mc) {
-        if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, ipProd: 0, fgStock: 0, scrap: 0 };
+        if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, shipped: 0, ipProd: 0, fgStock: 0, scrap: 0 };
         modelTotals[mc].ordered += q;
       }
+      if (!custMap[cust]) custMap[cust] = { customer: cust, ordered: 0, shipped: 0 };
+      custMap[cust].ordered += q;
+
+      const gk = [mc, pc, cust, etd].join('|||');
+      if (!orderGroupMap[gk]) {
+        orderGroupMap[gk] = { modelCode: mc, pantoneCode: pc, customer: cust, fixedEtd: etd, ordered: 0 };
+      }
+      orderGroupMap[gk].ordered += q;
     });
 
-    let shippedTotalPairs = 0;
-    shipped.forEach(function(r) {
-      shippedTotalPairs += Number(r.total || 0);
+    // Allocate shipped quantities across matching order groups (FIFO by ETD)
+    const remainingShippedMp = Object.assign({}, shippedByMp);
+    const orderedGroups = Object.keys(orderGroupMap).map(function(k) { return orderGroupMap[k]; })
+      .sort(function(a, b) { return String(a.fixedEtd || '9999').localeCompare(String(b.fixedEtd || '9999')); });
+
+    const todayMs = new Date(todayIso + 'T00:00:00Z').getTime();
+    const deliveryHealth = {
+      completedCount: 0, onTrackCount: 0, dueSoonCount: 0, lateCount: 0,
+      completedPairs: 0, onTrackPairs: 0, dueSoonPairs: 0, latePairs: 0
+    };
+    const deliveryWatchlist = [];
+
+    orderedGroups.forEach(function(g) {
+      const mpKey = String(g.modelCode || '').toUpperCase() + '|||' + String(g.pantoneCode || '').toUpperCase();
+      const avail = remainingShippedMp[mpKey] || 0;
+      const allocated = Math.min(g.ordered, avail);
+      remainingShippedMp[mpKey] = Math.max(0, avail - allocated);
+      const bal = Math.max(0, g.ordered - allocated);
+      const pct = g.ordered > 0 ? Math.round((allocated / g.ordered) * 1000) / 10 : 100;
+
+      if (modelTotals[g.modelCode]) modelTotals[g.modelCode].shipped += allocated;
+      if (custMap[g.customer]) custMap[g.customer].shipped += allocated;
+
+      let status = 'On-Track';
+      let daysLate = 0;
+      if (bal <= 0) {
+        status = 'Completed';
+        deliveryHealth.completedCount++;
+        deliveryHealth.completedPairs += g.ordered;
+      } else if (g.fixedEtd) {
+        const etdMs = new Date(g.fixedEtd + 'T00:00:00Z').getTime();
+        const diffDays = Math.round((etdMs - todayMs) / 86400000);
+        if (diffDays < 0) {
+          status = 'Late';
+          daysLate = Math.abs(diffDays);
+          deliveryHealth.lateCount++;
+          deliveryHealth.latePairs += bal;
+        } else if (diffDays <= 3) {
+          status = 'Due Soon';
+          deliveryHealth.dueSoonCount++;
+          deliveryHealth.dueSoonPairs += bal;
+        } else {
+          status = 'On-Track';
+          deliveryHealth.onTrackCount++;
+          deliveryHealth.onTrackPairs += bal;
+        }
+      } else {
+        deliveryHealth.onTrackCount++;
+        deliveryHealth.onTrackPairs += bal;
+      }
+
+      deliveryWatchlist.push({
+        modelCode: g.modelCode,
+        pantoneCode: g.pantoneCode,
+        customer: g.customer,
+        fixedEtd: g.fixedEtd || '-',
+        ordered: g.ordered,
+        shipped: allocated,
+        balance: bal,
+        progressPct: pct,
+        status: status,
+        daysLate: daysLate
+      });
     });
+
+    deliveryWatchlist.sort(function(a, b) {
+      const rank = { 'Late': 0, 'Due Soon': 1, 'On-Track': 2, 'Completed': 3 };
+      if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+      if (a.daysLate !== b.daysLate) return b.daysLate - a.daysLate;
+      return b.balance - a.balance;
+    });
+
+    const totalBalancePairs = Math.max(0, orderTotalPairs - shippedTotalPairs);
     const fulfillmentRate = orderTotalPairs > 0 ? Math.min(100, Math.round((shippedTotalPairs / orderTotalPairs) * 1000) / 10) : 0;
 
     // 3. Compound
@@ -3622,7 +3730,6 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       return dailyMap[d];
     };
 
-    // Seed continuous date axis if range <= 45 days
     try {
       const d1 = new Date(fromDate + 'T00:00:00Z');
       const d2 = new Date(toDate + 'T00:00:00Z');
@@ -3648,7 +3755,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
         if (dm) dm.ipOutput += q;
         const mc = String(r.model_code || '').trim();
         if (mc) {
-          if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, ipProd: 0, fgStock: 0, scrap: 0 };
+          if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, shipped: 0, ipProd: 0, fgStock: 0, scrap: 0 };
           modelTotals[mc].ipProd += q;
         }
       }
@@ -3657,7 +3764,6 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     // 6. Packing & FG Warehouse
     let packingInboundPairs = 0;
     let fgOutboundPairs = 0;
-    let fgStockOnhand = 0;
     let fgInTotalAll = 0;
     let fgOutTotalAll = 0;
     fgTx.forEach(function(r) {
@@ -3668,7 +3774,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       if (tType === 'IN') fgInTotalAll += q;
       else if (tType === 'OUT') fgOutTotalAll += q;
       if (mc) {
-        if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, ipProd: 0, fgStock: 0, scrap: 0 };
+        if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, shipped: 0, ipProd: 0, fgStock: 0, scrap: 0 };
         modelTotals[mc].fgStock += (tType === 'IN' ? q : -q);
       }
       if (!dt || inRange(dt)) {
@@ -3682,7 +3788,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
         }
       }
     });
-    fgStockOnhand = fgInTotalAll - fgOutTotalAll;
+    const fgStockOnhand = fgInTotalAll - fgOutTotalAll;
 
     // 7. Quality Control (Scrap)
     const defMeta = {};
@@ -3697,7 +3803,12 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
 
     let qcScrapPairs = 0;
     let qcRangeCount = 0;
+    let scrapHotTotal = 0;
+    let scrapColdTotal = 0;
+    let scrapYs1Total = 0;
+    let scrapYs2Total = 0;
     const defAgg = {};
+
     qcScrap.forEach(function(r) {
       const dt = execDashNormDate_(r.scrap_date || r.created_at);
       if (!dt || inRange(dt)) {
@@ -3706,6 +3817,12 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
         qcScrapPairs += q;
         const dm = ensureDay(dt);
         const ws = String(r.workshop || '').trim().toUpperCase();
+        const loc = String(r.location || '').trim().toUpperCase();
+        if (ws === 'CHUYỀN NÓNG' || ws === 'FACTORY C') scrapHotTotal += q;
+        else if (ws === 'CHUYỀN LẠNH' || ws === 'FACTORY D') scrapColdTotal += q;
+        if (loc === 'YS1') scrapYs1Total += q;
+        else if (loc === 'YS2') scrapYs2Total += q;
+
         if (dm) {
           dm.qcScrap += q;
           if (ws === 'CHUYỀN NÓNG' || ws === 'FACTORY C') dm.scrapHot += q;
@@ -3713,7 +3830,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
         }
         const mc = String(r.model_code || '').trim();
         if (mc) {
-          if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, ipProd: 0, fgStock: 0, scrap: 0 };
+          if (!modelTotals[mc]) modelTotals[mc] = { modelCode: mc, ordered: 0, shipped: 0, ipProd: 0, fgStock: 0, scrap: 0 };
           modelTotals[mc].scrap += q;
         }
         const det = (r.defect_details && typeof r.defect_details === 'object') ? r.defect_details : {};
@@ -3730,20 +3847,17 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       const m = defMeta[dc] || { code: dc, name: dc, nameEn: dc, note: '' };
       const qty = defAgg[dc];
       return {
-        code: dc,
-        name: m.name,
-        nameEn: m.nameEn,
-        note: m.note,
-        qty: qty,
+        code: dc, name: m.name, nameEn: m.nameEn, note: m.note, qty: qty,
         pct: qcScrapPairs > 0 ? Math.round((qty / qcScrapPairs) * 1000) / 10 : 0
       };
-    }).sort(function(a, b) { return b.qty - a.qty; }).slice(0, 6);
+    }).sort(function(a, b) { return b.qty - a.qty; }).slice(0, 8);
 
-    const topModels = Object.keys(modelTotals).map(function(mc) {
-      return modelTotals[mc];
-    }).sort(function(a, b) {
-      return (b.ordered + b.ipProd + b.fgStock + b.scrap) - (a.ordered + a.ipProd + a.fgStock + a.scrap);
-    }).slice(0, 8);
+    const topModels = Object.keys(modelTotals).map(function(mc) { return modelTotals[mc]; })
+      .sort(function(a, b) { return (b.ordered + b.ipProd + b.fgStock + b.scrap) - (a.ordered + a.ipProd + a.fgStock + a.scrap); })
+      .slice(0, 8);
+
+    const byCustomer = Object.keys(custMap).map(function(c) { return custMap[c]; })
+      .sort(function(a, b) { return b.ordered - a.ordered; }).slice(0, 6);
 
     const sortedDays = Object.keys(dailyMap).sort();
     const timeSeries = {
@@ -3758,7 +3872,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
 
     const pipelineTable = [
       { stage: 'Purchasing (Raw Material)', table: 'raw_material_orders', records: rmOrderRangeCount, volume: rmOrderKg, unit: 'kg', status: rmOrderRangeCount > 0 ? 'Active' : 'Idle', route: '/raw-material-order' },
-      { stage: 'Sales & Orders', table: 'order_list', records: orderRangeCount, volume: orderTotalPairs, unit: 'prs', status: orderRangeCount > 0 ? 'Active' : 'Idle', route: '/order-list' },
+      { stage: 'Sales & Orders', table: 'order_list', records: orderRangeCount, volume: orderTotalPairs, unit: 'prs', status: deliveryHealth.lateCount > 0 ? 'Alert' : (orderRangeCount > 0 ? 'Active' : 'Idle'), route: '/order-list' },
       { stage: 'Compound Batch', table: 'cpd_order_request', records: cpdRangeCount, volume: cpdTotalKg, unit: 'kg', status: cpdRangeCount > 0 ? 'Active' : 'Idle', route: '/compound-order' },
       { stage: 'CP Raw Material Prod', table: 'cp_production', records: cpRangeCount, volume: cpProducedKg, unit: 'kg', status: cpRangeCount > 0 ? 'Healthy' : 'Idle', route: '/cp-production' },
       { stage: 'IP Sole Molding', table: 'ip_production', records: ipRangeCount, volume: ipProducedPairs, unit: 'prs', status: ipRangeCount > 0 ? 'Healthy' : 'Idle', route: '/ip-production' },
@@ -3767,22 +3881,18 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       { stage: 'FG Warehouse & Outbound', table: 'fg_transactions', records: fgTx.length, volume: fgStockOnhand, unit: 'prs', status: fgStockOnhand >= 0 ? 'Healthy' : 'Alert', route: '/fg-inventory-report' }
     ];
 
-    const recentEvents = [];
-    qcScrap.slice(0, 4).forEach(function(r) {
-      recentEvents.push({ time: r.scrap_date || '', module: 'Quality', detail: (r.model_code || '-') + ' • ' + (r.workshop || '-') + ' • ' + Number(r.total_qty || 0) + ' pcs' });
-    });
-    fgTx.slice(0, 4).forEach(function(r) {
-      recentEvents.push({ time: r.tx_date || '', module: 'Warehouse (' + (r.tx_type || '') + ')', detail: (r.model_code || '-') + ' • ' + Number(r.total || 0) + ' prs' });
-    });
-
     return {
       status: true,
       data: {
-        dateRange: { fromDate: fromDate, toDate: toDate },
+        dateRange: { orderMonth: orderMonth, mmYyyy: mmYyyy, fromDate: fromDate, toDate: toDate },
         kpis: {
           orderTotalPairs: orderTotalPairs,
           shippedTotalPairs: shippedTotalPairs,
+          totalBalancePairs: totalBalancePairs,
           fulfillmentRate: fulfillmentRate,
+          lateOrdersCount: deliveryHealth.lateCount,
+          latePairs: deliveryHealth.latePairs,
+          dueSoonCount: deliveryHealth.dueSoonCount,
           rmOrderCount: rmOrderRangeCount,
           rmOrderKg: rmOrderKg,
           cpdRangeCount: cpdRangeCount,
@@ -3793,13 +3903,19 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
           fgOutboundPairs: fgOutboundPairs,
           fgStockOnhand: fgStockOnhand,
           qcScrapPairs: qcScrapPairs,
-          qcScrapRate: qcScrapRate
+          qcScrapRate: qcScrapRate,
+          scrapHotTotal: scrapHotTotal,
+          scrapColdTotal: scrapColdTotal,
+          scrapYs1Total: scrapYs1Total,
+          scrapYs2Total: scrapYs2Total
         },
+        deliveryHealth: deliveryHealth,
+        deliveryWatchlist: deliveryWatchlist.slice(0, 15),
+        byCustomer: byCustomer,
         pipelineTable: pipelineTable,
         timeSeries: timeSeries,
         topDefects: topDefects,
-        topModels: topModels,
-        recentEvents: recentEvents.slice(0, 6)
+        topModels: topModels
       }
     };
   } catch (e) {

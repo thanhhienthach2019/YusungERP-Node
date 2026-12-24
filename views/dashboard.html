@@ -8680,6 +8680,8 @@
     .gf-stat-card.gf-bg-red { background: linear-gradient(135deg, #991b1b, #dc2626); border-color: rgba(252,165,165,0.3); }
     .gf-stat-card.gf-bg-red .gf-stat-lbl, .gf-stat-card.gf-bg-red .gf-stat-val, .gf-stat-card.gf-bg-red .gf-stat-foot { color: #ffffff !important; }
 
+    .gf-grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    @media (max-width: 1100px) { .gf-grid-2-1 { grid-template-columns: 1fr; } }
     .gf-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 1000px) { .gf-grid-2 { grid-template-columns: 1fr; } }
     .gf-chart-box { position: relative; height: 225px; width: 100%; }
@@ -9544,12 +9546,8 @@
         <div class="gf-ctrl-bar">
           <div class="gf-ctrl-left">
             <span class="gf-pill"><i class="fa-solid fa-wave-square"></i> <span data-i18n="gf_live_telemetry">YUSUNG ERP • Live Plant Telemetry</span></span>
-            <select class="gf-select" id="periodFilter" onchange="onGfPeriodChange()">
-              <option value="today" data-i18n="opt_today">Today</option>
-              <option value="7d" selected data-i18n="opt_last_7_days">Last 7 Days</option>
-              <option value="30d" data-i18n="opt_last_30_days">Last 30 Days</option>
-              <option value="month" data-i18n="opt_this_month">This Month</option>
-            </select>
+            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_order_period">Order Period:</label>
+            <input type="month" class="gf-date" id="gfOrderMonth" onchange="onGfMonthChange()" />
             <input type="date" class="gf-date" id="gfFromDate" onchange="loadDashboard()" />
             <span style="font-size:11px;color:#64748b;">→</span>
             <input type="date" class="gf-date" id="gfToDate" onchange="loadDashboard()" />
@@ -9572,27 +9570,27 @@
           <div class="gf-stat-card" onclick="openOrderList(event)">
             <div class="gf-stat-lbl" data-i18n="gf_kpi_orders">Sales Orders (Pairs)</div>
             <div class="gf-stat-val" id="gfKpiOrders" style="color:#60a5fa;">0</div>
-            <div class="gf-stat-foot" id="gfKpiOrdersSub">Order List</div>
+            <div class="gf-stat-foot" id="gfKpiOrdersSub">Order Period</div>
           </div>
           <div class="gf-stat-card gf-bg-green" id="gfCardFulfill" onclick="openShippingList(event)">
             <div class="gf-stat-lbl" data-i18n="gf_kpi_shipped">Shipped & Fulfillment</div>
             <div class="gf-stat-val" id="gfKpiFulfill">0%</div>
             <div class="gf-stat-foot" id="gfKpiShippedSub">0 prs shipped</div>
           </div>
+          <div class="gf-stat-card" onclick="openOrderBalance(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_balance">Open Balance (Pairs)</div>
+            <div class="gf-stat-val" id="gfKpiBalance" style="color:#fbbf24;">0</div>
+            <div class="gf-stat-foot" id="gfKpiDueSoonSub">0 due soon</div>
+          </div>
+          <div class="gf-stat-card gf-bg-green" id="gfCardLate" onclick="openOrderBalance(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_late">Late / Overdue Orders</div>
+            <div class="gf-stat-val" id="gfKpiLate">0</div>
+            <div class="gf-stat-foot" id="gfKpiLateSub">0 prs overdue</div>
+          </div>
           <div class="gf-stat-card" onclick="openIpProduction(event)">
             <div class="gf-stat-lbl" data-i18n="gf_kpi_ip">IP Molding Output</div>
             <div class="gf-stat-val" id="gfKpiIp" style="color:#38bdf8;">0</div>
-            <div class="gf-stat-foot">prs produced</div>
-          </div>
-          <div class="gf-stat-card" onclick="openPackingProduction(event)">
-            <div class="gf-stat-lbl" data-i18n="gf_kpi_packing">Packing Inbound (IN)</div>
-            <div class="gf-stat-val" id="gfKpiPacking" style="color:#4ade80;">0</div>
-            <div class="gf-stat-foot">prs packed</div>
-          </div>
-          <div class="gf-stat-card" onclick="openFgInventoryReport(event)">
-            <div class="gf-stat-lbl" data-i18n="gf_kpi_fg_stock">FG Stock Onhand</div>
-            <div class="gf-stat-val" id="gfKpiFgStock" style="color:#c084fc;">0</div>
-            <div class="gf-stat-foot" id="gfKpiFgOutSub">0 prs outbound</div>
+            <div class="gf-stat-foot" id="gfKpiPackingSub">0 prs packed</div>
           </div>
           <div class="gf-stat-card gf-bg-green" id="gfCardScrap" onclick="openQualityReport(event)">
             <div class="gf-stat-lbl" data-i18n="gf_kpi_scrap">QC Scrap & Rate</div>
@@ -9619,30 +9617,56 @@
           </div>
         </div>
 
-        <!-- Row 3: Full-Width End-to-End ERP Pipeline Telemetry Table -->
-        <div class="gf-panel">
-          <div class="gf-panel-head">
-            <div class="gf-panel-title"><span data-i18n="gf_pipeline_title">End-to-End ERP Module Telemetry</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
-            <span class="gf-panel-sub" id="gfRangeLabel">-</span>
+        <!-- Row 3: Order Delivery Progress, Late Watchlist & Delivery Health -->
+        <div class="gf-grid-2-1">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_delivery_watch">Order Delivery Progress & Late Watchlist</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub" id="gfDeliveryPeriodBadge">-</span>
+            </div>
+            <div class="gf-table-wrap" style="max-height:255px;">
+              <table class="gf-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="qcs_col_model">Model</th>
+                    <th data-i18n="gf_col_customer">Customer</th>
+                    <th data-i18n="gf_col_etd">Fixed ETD</th>
+                    <th style="text-align:right;" data-i18n="gf_col_ordered">Ordered</th>
+                    <th style="text-align:right;" data-i18n="gf_col_shipped">Shipped</th>
+                    <th style="text-align:right;" data-i18n="gf_col_balance">Balance</th>
+                    <th style="text-align:right;">%</th>
+                    <th data-i18n="gf_col_status">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="gfDeliveryBody"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="gf-table-wrap">
-            <table class="gf-table">
-              <thead>
-                <tr>
-                  <th data-i18n="gf_col_stage">ERP Stage / Module</th>
-                  <th data-i18n="gf_col_source">Data Source</th>
-                  <th style="text-align:right;" data-i18n="gf_col_records">Records</th>
-                  <th style="text-align:right;" data-i18n="gf_col_volume">Primary Volume</th>
-                  <th data-i18n="gf_col_status">Status</th>
-                  <th style="text-align:right;" data-i18n="col_actions">Action</th>
-                </tr>
-              </thead>
-              <tbody id="gfPipelineBody"></tbody>
-            </table>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_delivery_health">Delivery Schedule Health</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box" style="height:255px;"><canvas id="gfDeliveryHealthChart"></canvas></div>
           </div>
         </div>
 
-        <!-- Row 4: 4 Upstream & Warehouse Stat Tiles -->
+        <!-- Row 4: Customer Orders vs Shipped + Top Models -->
+        <div class="gf-grid-2">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_cust_progress">Customer Orders vs Shipped (Pairs)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfCustomerChart"></canvas></div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_top_models">Top Models: Orders vs IP Prod vs FG Stock</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfTopModelsChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Row 5: 4 Upstream & Warehouse Stat Tiles -->
         <div class="gf-stat-grid-4">
           <div class="gf-stat-card" onclick="openRawMaterialOrderModule(event)">
             <div class="gf-stat-lbl" data-i18n="gf_kpi_rm">Purchasing Orders (RM)</div>
@@ -9659,26 +9683,41 @@
             <div class="gf-stat-val" id="gfKpiCp" style="color:#4ade80;">0</div>
             <div class="gf-stat-foot">Raw Material Prod</div>
           </div>
-          <div class="gf-stat-card" onclick="openFgOutbound(event)">
-            <div class="gf-stat-lbl" data-i18n="gf_kpi_fg_out">FG Outbound (OUT)</div>
-            <div class="gf-stat-val" id="gfKpiFgOut" style="color:#38bdf8;">0</div>
-            <div class="gf-stat-foot">Dispatched pairs</div>
+          <div class="gf-stat-card" onclick="openFgInventoryReport(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_fg_stock">FG Stock Onhand</div>
+            <div class="gf-stat-val" id="gfKpiFgStock" style="color:#c084fc;">0</div>
+            <div class="gf-stat-foot" id="gfKpiFgOutSub">0 prs outbound</div>
           </div>
         </div>
 
-        <!-- Row 5: Top Models + Top QC Defects & Live Events -->
-        <div class="gf-grid-2">
+        <!-- Row 6: Full-Width End-to-End ERP Pipeline + Top Quality Defects -->
+        <div class="gf-grid-2-1">
           <div class="gf-panel">
             <div class="gf-panel-head">
-              <div class="gf-panel-title"><span data-i18n="gf_top_models">Top Models: Orders vs IP Prod vs FG Stock</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <div class="gf-panel-title"><span data-i18n="gf_pipeline_title">End-to-End ERP Module Telemetry</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub" id="gfRangeLabel">-</span>
             </div>
-            <div class="gf-chart-box"><canvas id="gfTopModelsChart"></canvas></div>
+            <div class="gf-table-wrap">
+              <table class="gf-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="gf_col_stage">ERP Stage / Module</th>
+                    <th data-i18n="gf_col_source">Data Source</th>
+                    <th style="text-align:right;" data-i18n="gf_col_records">Records</th>
+                    <th style="text-align:right;" data-i18n="gf_col_volume">Primary Volume</th>
+                    <th data-i18n="gf_col_status">Status</th>
+                    <th style="text-align:right;" data-i18n="col_actions">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="gfPipelineBody"></tbody>
+              </table>
+            </div>
           </div>
           <div class="gf-panel">
             <div class="gf-panel-head">
-              <div class="gf-panel-title"><span data-i18n="gf_top_defects">Top Quality Defects & Recent Events</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <div class="gf-panel-title"><span data-i18n="gf_top_defects">Top Quality Defects</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
             </div>
-            <div class="gf-table-wrap" style="max-height:225px;">
+            <div class="gf-table-wrap" style="max-height:270px;">
               <table class="gf-table">
                 <thead>
                   <tr>
@@ -11010,32 +11049,35 @@
   }
   window.setGfAutoRefresh = setGfAutoRefresh;
 
-  function onGfPeriodChange() {
-    var p = (document.getElementById('periodFilter') || {}).value || '7d';
-    var today = new Date();
-    var fmt = function(d) { return d.toISOString().slice(0, 10); };
-    var toStr = fmt(today);
-    var fromStr = toStr;
-    if (p === '7d') fromStr = fmt(new Date(today.getTime() - 6 * 86400000));
-    else if (p === '30d') fromStr = fmt(new Date(today.getTime() - 29 * 86400000));
-    else if (p === 'month') fromStr = toStr.slice(0, 8) + '01';
-    if (document.getElementById('gfFromDate')) document.getElementById('gfFromDate').value = fromStr;
-    if (document.getElementById('gfToDate')) document.getElementById('gfToDate').value = toStr;
+  function setGfMonthRange_(ym) {
+    if (!/^\d{4}-\d{2}$/.test(ym)) return;
+    var yr = parseInt(ym.slice(0, 4), 10);
+    var mo = parseInt(ym.slice(5, 7), 10);
+    var lastDay = new Date(yr, mo, 0).getDate();
+    if (document.getElementById('gfFromDate')) document.getElementById('gfFromDate').value = ym + '-01';
+    if (document.getElementById('gfToDate')) document.getElementById('gfToDate').value = ym + '-' + String(lastDay).padStart(2, '0');
+  }
+
+  function onGfMonthChange() {
+    var mEl = document.getElementById('gfOrderMonth');
+    if (mEl && mEl.value) setGfMonthRange_(mEl.value);
     loadDashboard();
   }
-  window.onGfPeriodChange = onGfPeriodChange;
+  window.onGfMonthChange = onGfMonthChange;
 
   function loadDashboard() {
     var token = requireSession();
     if (!token) return;
     if (!document.getElementById('gfFlowChart')) return;
 
+    var mEl = document.getElementById('gfOrderMonth');
     var fromEl = document.getElementById('gfFromDate');
     var toEl = document.getElementById('gfToDate');
-    if (fromEl && !fromEl.value) {
+    if (mEl && !mEl.value) {
       var today = new Date();
-      toEl.value = today.toISOString().slice(0, 10);
-      fromEl.value = new Date(today.getTime() - 6 * 86400000).toISOString().slice(0, 10);
+      var curYm = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+      mEl.value = curYm;
+      setGfMonthRange_(curYm);
     }
 
     var filters = getFilters();
@@ -11076,7 +11118,7 @@
 
   function getFilters() {
     return {
-      period: (document.getElementById('periodFilter') || {}).value || '7d',
+      orderMonth: (document.getElementById('gfOrderMonth') || {}).value || '',
       fromDate: (document.getElementById('gfFromDate') || {}).value || '',
       toDate: (document.getElementById('gfToDate') || {}).value || ''
     };
@@ -11095,12 +11137,18 @@
     var k = data.kpis || {};
     var dr = data.dateRange || {};
     setText('gfRangeLabel', (dr.fromDate || '') + ' → ' + (dr.toDate || ''));
+    setText('gfDeliveryPeriodBadge', 'Period: ' + (dr.mmYyyy || ''));
 
     setText('gfKpiOrders', Number(k.orderTotalPairs || 0).toLocaleString());
+    setText('gfKpiOrdersSub', 'Period ' + (dr.mmYyyy || ''));
     setText('gfKpiFulfill', (k.fulfillmentRate || 0) + '%');
     setText('gfKpiShippedSub', Number(k.shippedTotalPairs || 0).toLocaleString() + ' prs shipped');
+    setText('gfKpiBalance', Number(k.totalBalancePairs || 0).toLocaleString());
+    setText('gfKpiDueSoonSub', Number(k.dueSoonCount || 0) + ' due ≤ 3d');
+    setText('gfKpiLate', Number(k.lateOrdersCount || 0).toLocaleString());
+    setText('gfKpiLateSub', Number(k.latePairs || 0).toLocaleString() + ' prs overdue');
     setText('gfKpiIp', Number(k.ipProducedPairs || 0).toLocaleString());
-    setText('gfKpiPacking', Number(k.packingInboundPairs || 0).toLocaleString());
+    setText('gfKpiPackingSub', Number(k.packingInboundPairs || 0).toLocaleString() + ' prs packed');
     setText('gfKpiFgStock', Number(k.fgStockOnhand || 0).toLocaleString());
     setText('gfKpiFgOutSub', Number(k.fgOutboundPairs || 0).toLocaleString() + ' prs outbound');
     setText('gfKpiScrap', Number(k.qcScrapPairs || 0).toLocaleString());
@@ -11111,13 +11159,45 @@
     setText('gfKpiCpd', Number(k.cpdRangeCount || 0).toLocaleString());
     setText('gfKpiCpdSub', Number(k.cpdTotalKg || 0).toLocaleString() + ' kg');
     setText('gfKpiCp', Number(k.cpProducedKg || 0).toLocaleString());
-    setText('gfKpiFgOut', Number(k.fgOutboundPairs || 0).toLocaleString());
 
-    // Semantic card colors (Grafana green/amber/red)
+    var lateCard = document.getElementById('gfCardLate');
+    if (lateCard) {
+      lateCard.classList.remove('gf-bg-green', 'gf-bg-amber', 'gf-bg-red');
+      lateCard.classList.add(k.lateOrdersCount > 0 ? 'gf-bg-red' : 'gf-bg-green');
+    }
+    var fulfillCard = document.getElementById('gfCardFulfill');
+    if (fulfillCard) {
+      fulfillCard.classList.remove('gf-bg-green', 'gf-bg-amber', 'gf-bg-red');
+      fulfillCard.classList.add(k.fulfillmentRate >= 80 ? 'gf-bg-green' : (k.fulfillmentRate >= 40 ? 'gf-bg-amber' : 'gf-bg-red'));
+    }
     var scrapCard = document.getElementById('gfCardScrap');
     if (scrapCard) {
       scrapCard.classList.remove('gf-bg-green', 'gf-bg-amber', 'gf-bg-red');
       scrapCard.classList.add(k.qcScrapRate > 5 ? 'gf-bg-red' : (k.qcScrapRate > 2 ? 'gf-bg-amber' : 'gf-bg-green'));
+    }
+
+    // Delivery Watchlist table
+    var delBody = document.getElementById('gfDeliveryBody');
+    if (delBody) {
+      var dw = data.deliveryWatchlist || [];
+      if (!dw.length) {
+        delBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:18px;">No orders in selected period</td></tr>';
+      } else {
+        delBody.innerHTML = dw.map(function(r) {
+          var badgeCls = r.status === 'Completed' ? 'healthy' : (r.status === 'Late' ? 'alert' : (r.status === 'Due Soon' ? 'active' : 'idle'));
+          var stLbl = r.status === 'Late' ? ('LATE +' + r.daysLate + 'd') : r.status;
+          return '<tr onclick="openOrderBalance(event)">' +
+            '<td style="font-weight:700;">' + r.modelCode + '</td>' +
+            '<td>' + r.customer + '</td>' +
+            '<td>' + r.fixedEtd + '</td>' +
+            '<td style="text-align:right;">' + Number(r.ordered || 0).toLocaleString() + '</td>' +
+            '<td style="text-align:right;color:#4ade80;">' + Number(r.shipped || 0).toLocaleString() + '</td>' +
+            '<td style="text-align:right;font-weight:700;color:#fbbf24;">' + Number(r.balance || 0).toLocaleString() + '</td>' +
+            '<td style="text-align:right;">' + r.progressPct + '%</td>' +
+            '<td><span class="gf-badge ' + badgeCls + '">' + stLbl + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
     }
 
     // Pipeline table
@@ -11220,6 +11300,49 @@
               { label: 'Orders', data: tMods.map(function(m) { return m.ordered; }), backgroundColor: '#5794f2', borderRadius: 4 },
               { label: 'IP Prod', data: tMods.map(function(m) { return m.ipProd; }), backgroundColor: '#73bf69', borderRadius: 4 },
               { label: 'FG Stock', data: tMods.map(function(m) { return m.fgStock; }), backgroundColor: '#b877d9', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', align: 'start', labels: { color: tickCol, boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: tickCol, font: { size: 10 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } }
+            }
+          }
+        });
+      }
+
+      var c4 = document.getElementById('gfDeliveryHealthChart');
+      var dh = data.deliveryHealth || {};
+      if (c4) {
+        gfCharts_.dh = new Chart(c4, {
+          type: 'doughnut',
+          data: {
+            labels: ['Completed', 'On-Track', 'Due ≤3d', 'Late / Overdue'],
+            datasets: [{
+              data: [dh.completedCount || 0, dh.onTrackCount || 0, dh.dueSoonCount || 0, dh.lateCount || 0],
+              backgroundColor: ['#73bf69', '#5794f2', '#ff9830', '#f2495c'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, cutout: '62%',
+            plugins: { legend: { position: 'bottom', labels: { color: tickCol, boxWidth: 10, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      var c5 = document.getElementById('gfCustomerChart');
+      var byCust = data.byCustomer || [];
+      if (c5) {
+        gfCharts_.cust = new Chart(c5, {
+          type: 'bar',
+          data: {
+            labels: byCust.map(function(c) { return c.customer; }),
+            datasets: [
+              { label: 'Ordered', data: byCust.map(function(c) { return c.ordered; }), backgroundColor: '#5794f2', borderRadius: 4 },
+              { label: 'Shipped', data: byCust.map(function(c) { return c.shipped; }), backgroundColor: '#73bf69', borderRadius: 4 }
             ]
           },
           options: {
