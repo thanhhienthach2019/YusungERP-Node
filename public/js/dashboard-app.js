@@ -1276,8 +1276,8 @@
     setText('gfKpiCpPlanSub', 'Plan: ' + Number(k.cpPlannedKg || 0).toLocaleString() + ' kg');
     setText('gfKpiCpInv', Number(k.cpInventoryKg || 0).toLocaleString());
     setText('gfKpiRmSub', Number(k.rmOrderCount || 0).toLocaleString() + ' RM POs (' + Number(k.rmOrderKg || 0).toLocaleString() + ' kg)');
-    setText('gfKpiCpdStock', Number(k.cpdStockKg || 0).toLocaleString());
-    setText('gfKpiCpdSub', Number(k.cpdStockCount || 0) + ' items in stock');
+    setText('gfKpiTrimmingWip', Number(k.trimmingWorkshopWip || 0).toLocaleString());
+    setText('gfKpiTrimmingSub', 'Workshop D In: ' + Number(k.tmWorkshopIn || 0).toLocaleString() + ' | Out: ' + Number(k.tmOutsourceOut || 0).toLocaleString());
     setText('gfCpPlanRatio', 'Actual: ' + Number(k.cpProducedKg || 0).toLocaleString() + ' kg / Plan: ' + Number(k.cpPlannedKg || 0).toLocaleString() + ' kg');
 
     var lateCard = document.getElementById('gfCardLate');

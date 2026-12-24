@@ -3670,7 +3670,9 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       '/rest/v1/pk_production?select=id&limit=1000',
       '/rest/v1/fg_transactions?select=id,tx_id,tx_type,tx_date,model_code,total&order=id.desc&limit=4000',
       '/rest/v1/qc_scrap_records?scrap_date=gte.' + encFrom + '&scrap_date=lte.' + encTo + '&select=id,record_id,scrap_date,location,workshop,shift,model_code,total_qty,defect_details&order=id.desc&limit=3000',
-      '/rest/v1/qc_defect_codes?select=defect_code,defect_name,defect_name_en,note&limit=300'
+      '/rest/v1/qc_defect_codes?select=defect_code,defect_name,defect_name_en,note&limit=300',
+      '/rest/v1/tm_in_internal?select=total_pairs',
+      '/rest/v1/tm_out_internal?select=total_pairs'
     ]);
 
     const rmOrders = batchResults[0];
@@ -3687,6 +3689,14 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const fgTx = batchResults[11];
     const qcScrap = batchResults[12];
     const qcDefs = batchResults[13];
+    const tmInRows = batchResults[14] || [];
+    const tmOutRows = batchResults[15] || [];
+
+    let tmWorkshopIn = 0;
+    tmInRows.forEach(function(r) { tmWorkshopIn += Math.abs(Number(r.total_pairs || 0)); });
+    let tmOutsourceOut = 0;
+    tmOutRows.forEach(function(r) { tmOutsourceOut += Math.abs(Number(r.total_pairs || 0)); });
+    const trimmingWorkshopWip = Math.max(0, tmWorkshopIn - tmOutsourceOut);
 
     // 1. Purchasing
     let rmOrderKg = 0;
@@ -4062,6 +4072,9 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
           cpdTotalKg: cpdTotalKg,
           cpdStockKg: cpdStockKg,
           cpdStockCount: cpdStockCount,
+          trimmingWorkshopWip: trimmingWorkshopWip,
+          tmWorkshopIn: tmWorkshopIn,
+          tmOutsourceOut: tmOutsourceOut,
           cpPlannedKg: cpPlannedKg,
           cpProducedKg: cpProducedKg,
           cpInventoryKg: cpInventoryKg,
