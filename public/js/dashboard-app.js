@@ -1290,12 +1290,12 @@
     var fulfillCard = document.getElementById('gfCardFulfill');
     if (fulfillCard) {
       fulfillCard.classList.remove('gf-bg-green', 'gf-bg-amber', 'gf-bg-red');
-      fulfillCard.classList.add(k.fulfillmentRate >= 80 ? 'gf-bg-green' : (k.fulfillmentRate >= 40 ? 'gf-bg-amber' : 'gf-bg-red'));
+      fulfillCard.classList.add('gf-theme-shipped');
     }
     var scrapCard = document.getElementById('gfCardScrap');
     if (scrapCard) {
       scrapCard.classList.remove('gf-bg-green', 'gf-bg-amber', 'gf-bg-red');
-      scrapCard.classList.add(k.qcScrapRate > 5 ? 'gf-bg-red' : (k.qcScrapRate > 2 ? 'gf-bg-amber' : 'gf-bg-green'));
+      scrapCard.classList.add(k.qcScrapPairs > 0 ? 'gf-bg-red' : 'gf-bg-green');
     }
 
     // Delivery Watchlist table
@@ -1372,9 +1372,9 @@
           data: {
             labels: shortDates,
             datasets: [
-              { label: 'IP Molding', data: ts.ipOutput, borderColor: '#73bf69', backgroundColor: '#73bf69', borderWidth: 1.8, pointRadius: 2.5, tension: 0.2 },
-              { label: 'Packing IN', data: ts.packingIn, borderColor: '#fade2a', backgroundColor: '#fade2a', borderWidth: 1.8, pointRadius: 2.5, tension: 0.2 },
-              { label: 'FG Outbound', data: ts.fgOut, borderColor: '#5794f2', backgroundColor: '#5794f2', borderWidth: 1.8, pointRadius: 2.5, tension: 0.2 }
+              { label: 'IP Molding', data: ts.ipOutput, borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0.3 },
+              { label: 'Packing IN', data: ts.packingIn, borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,0.12)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0.3 },
+              { label: 'FG Outbound', data: ts.fgOut, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.12)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0.3 }
             ]
           },
           options: {
@@ -1395,9 +1395,9 @@
           data: {
             labels: shortDates,
             datasets: [
-              { label: 'Total Scrap', data: ts.qcScrap, borderColor: '#f2495c', backgroundColor: '#f2495c', borderWidth: 1.8, pointRadius: 2.5, tension: 0.2 },
-              { label: 'CHUYỀN NÓNG', data: ts.scrapHot, borderColor: '#ff9830', backgroundColor: '#ff9830', borderWidth: 1.6, pointRadius: 2.2, tension: 0.2 },
-              { label: 'CHUYỀN LẠNH', data: ts.scrapCold, borderColor: '#5794f2', backgroundColor: '#5794f2', borderWidth: 1.6, pointRadius: 2.2, tension: 0.2 }
+              { label: 'Total Scrap', data: ts.qcScrap, borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.14)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0.3 },
+              { label: 'CHUYỀN NÓNG', data: ts.scrapHot, borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.08)', fill: false, borderWidth: 1.8, pointRadius: 2.2, tension: 0.3 },
+              { label: 'CHUYỀN LẠNH', data: ts.scrapCold, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.08)', fill: false, borderWidth: 1.8, pointRadius: 2.2, tension: 0.3 }
             ]
           },
           options: {
