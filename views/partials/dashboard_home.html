@@ -77,7 +77,8 @@
         </div>
 
         <!-- Row 3: Order Delivery Progress, Late Watchlist & Delivery Health -->
-        <div class="gf-grid-2-1">
+        <!-- Row 3: Delivery Watchlist (25%) + Delivery Health (25%) + Operational Pulse Radar (50%) -->
+        <div class="gf-grid-1-1-2">
           <div class="gf-panel">
             <div class="gf-panel-head">
               <div class="gf-panel-title"><span data-i18n="gf_delivery_watch">Order Delivery Progress & Late Watchlist</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
@@ -106,6 +107,13 @@
               <div class="gf-panel-title"><span data-i18n="gf_delivery_health">Delivery Schedule Health</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
             </div>
             <div class="gf-chart-box" style="height:255px;"><canvas id="gfDeliveryHealthChart"></canvas></div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_op_pulse">Enterprise Operational Pulse (KPI Index %)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub">Actual vs Target (100%)</span>
+            </div>
+            <div class="gf-chart-box" style="height:255px;"><canvas id="gfPulseRadarChart"></canvas></div>
           </div>
         </div>
 

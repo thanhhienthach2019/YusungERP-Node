@@ -3582,9 +3582,10 @@ function execDashNormDate_(val) {
   const s = String(val || '').trim();
   if (!s) return '';
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s);
+  if (/^\d{4}\/\d{2}\/\d{2}/.test(s)) return s.slice(0, 10).replace(/\//g, '-');
+  const m = /^(\d{2})[\/-](\d{2})[\/-](\d{4})/.exec(s);
   if (m) return m[3] + '-' + m[2] + '-' + m[1];
-  return s.slice(0, 10);
+  return s.slice(0, 10).replace(/\//g, '-');
 }
 
 function getExecutiveErpDashboardData(sessionToken, filters) {
@@ -3736,9 +3737,10 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
 
       const gk = [mc, pc, cust, etd].join('|||');
       if (!orderGroupMap[gk]) {
-        orderGroupMap[gk] = { modelCode: mc, pantoneCode: pc, customer: cust, fixedEtd: etd, ordered: 0 };
+        orderGroupMap[gk] = { modelCode: mc, pantoneCode: pc, customer: cust, fixedEtd: etd, ordered: 0, orderCount: 0 };
       }
       orderGroupMap[gk].ordered += q;
+      orderGroupMap[gk].orderCount += 1;
     });
 
     // Allocate shipped quantities across matching order groups (FIFO by ETD)
@@ -3776,19 +3778,19 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
         if (diffDays < 0) {
           status = 'Late';
           daysLate = Math.abs(diffDays);
-          deliveryHealth.lateCount++;
+          deliveryHealth.lateCount += (g.orderCount || 1);
           deliveryHealth.latePairs += bal;
         } else if (diffDays <= 3) {
           status = 'Due Soon';
-          deliveryHealth.dueSoonCount++;
+          deliveryHealth.dueSoonCount += (g.orderCount || 1);
           deliveryHealth.dueSoonPairs += bal;
         } else {
           status = 'On-Track';
-          deliveryHealth.onTrackCount++;
+          deliveryHealth.onTrackCount += (g.orderCount || 1);
           deliveryHealth.onTrackPairs += bal;
         }
       } else {
-        deliveryHealth.onTrackCount++;
+        deliveryHealth.onTrackCount += (g.orderCount || 1);
         deliveryHealth.onTrackPairs += bal;
       }
 
@@ -3999,7 +4001,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       }
     });
 
-    const prodBase = ipProducedPairs > 0 ? ipProducedPairs : packingInboundPairs;
+    const prodBase = ipProducedPairs + packingInboundPairs;
     const qcScrapRate = prodBase > 0 ? Math.round((qcScrapPairs / prodBase) * 1000) / 10 : 0;
 
     const topDefects = Object.keys(defAgg).map(function(dc) {

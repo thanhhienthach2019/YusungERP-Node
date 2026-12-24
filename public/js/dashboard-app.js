@@ -1453,6 +1453,63 @@
         });
       }
 
+      var cPulse = document.getElementById('gfPulseRadarChart');
+      if (cPulse) {
+        var totalOrdersCnt = (dh.completedCount || 0) + (dh.onTrackCount || 0) + (dh.dueSoonCount || 0) + (dh.lateCount || 0);
+        var onTimePct = totalOrdersCnt > 0 ? Math.max(0, Math.round(((totalOrdersCnt - (dh.lateCount || 0)) / totalOrdersCnt) * 1000) / 10) : 100;
+        var ipPct = (k.ipPlannedPairs > 0) ? Math.min(100, Math.round((k.ipProducedPairs / k.ipPlannedPairs) * 1000) / 10) : (k.ipProducedPairs > 0 ? 100 : 0);
+        var cpPct = (k.cpPlannedKg > 0) ? Math.min(100, Math.round((k.cpProducedKg / k.cpPlannedKg) * 1000) / 10) : (k.cpProducedKg > 0 ? 100 : 0);
+        var qualityPassPct = Math.max(0, Math.round((100 - (k.qcScrapRate || 0)) * 10) / 10);
+        var packingPct = (k.ipProducedPairs > 0) ? Math.min(100, Math.round((k.packingInboundPairs / k.ipProducedPairs) * 1000) / 10) : (k.packingInboundPairs > 0 ? 100 : 0);
+        var fulfillPct = Math.min(100, Number(k.fulfillmentRate || 0));
+
+        gfCharts_.pulse = new Chart(cPulse, {
+          type: 'radar',
+          data: {
+            labels: ['Fulfillment %', 'On-Time Delivery %', 'IP Plan %', 'CP Plan %', 'Quality Pass %', 'Packing Flow %'],
+            datasets: [
+              {
+                label: 'Current Period (%)',
+                data: [fulfillPct, onTimePct, ipPct, cpPct, qualityPassPct, packingPct],
+                backgroundColor: 'rgba(56, 189, 248, 0.24)',
+                borderColor: '#38bdf8',
+                borderWidth: 2,
+                pointBackgroundColor: '#38bdf8',
+                pointBorderColor: '#0f172a',
+                pointRadius: 3.5,
+                pointHoverRadius: 5
+              },
+              {
+                label: 'Target (100%)',
+                data: [100, 100, 100, 100, 100, 100],
+                backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                borderColor: 'rgba(16, 185, 129, 0.45)',
+                borderWidth: 1.5,
+                borderDash: [4, 4],
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { stepSize: 25, color: tickCol, backdropColor: 'transparent', font: { size: 9 } },
+                grid: { color: gridCol },
+                angleLines: { color: gridCol },
+                pointLabels: { color: tickCol, font: { size: 11, weight: '600' } }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { color: tickCol, boxWidth: 10, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
       var c5 = document.getElementById('gfCustomerChart');
       var byCust = data.byCustomer || [];
       if (c5) {
