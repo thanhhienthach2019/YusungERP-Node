@@ -1134,24 +1134,55 @@
   var gfCharts_ = {};
 
   (function initErpRealtimeSse_() {
-    if (typeof EventSource === 'undefined') return;
     var debounceTimer = null;
-    try {
-      var es = new EventSource('/api/events/erp');
-      es.onmessage = function(ev) {
+    function scheduleRealtimeReload_() {
+      if (!document.getElementById('gfFlowChart')) return;
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function() {
+        try { sessionStorage.removeItem('ERP_EXEC_DASH_CACHE'); } catch (_) {}
+        loadDashboard();
+      }, 350);
+    }
+
+    if (typeof EventSource !== 'undefined') {
+      var connectSse = function() {
         try {
-          var msg = JSON.parse(ev.data || '{}');
-          if (msg && msg.type === 'erp:data_updated') {
-            if (!document.getElementById('gfFlowChart')) return;
-            if (debounceTimer) clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(function() {
-              try { sessionStorage.removeItem('ERP_EXEC_DASH_CACHE'); } catch (_) {}
-              loadDashboard();
-            }, 600);
-          }
+          var es = new EventSource('/api/events/erp');
+          es.onmessage = function(ev) {
+            try {
+              var msg = JSON.parse(ev.data || '{}');
+              if (msg && msg.type === 'erp:data_updated') {
+                scheduleRealtimeReload_();
+              }
+            } catch (_) {}
+          };
+          es.onerror = function() {
+            if (es.readyState === 2) {
+              try { es.close(); } catch (_) {}
+              setTimeout(connectSse, 3000);
+            }
+          };
         } catch (_) {}
       };
-    } catch (_) {}
+      connectSse();
+    }
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        var bc = new BroadcastChannel('yusung_erp_realtime');
+        bc.onmessage = function(ev) {
+          if (ev && ev.data && ev.data.type === 'erp:data_updated') {
+            scheduleRealtimeReload_();
+          }
+        };
+      } catch (_) {}
+    }
+
+    window.addEventListener('storage', function(ev) {
+      if (ev && ev.key === 'YUSUNG_ERP_REALTIME_PING' && ev.newValue) {
+        scheduleRealtimeReload_();
+      }
+    });
   })();
 
   function loadDashboard() {

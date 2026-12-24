@@ -10,7 +10,13 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const VIEWS_DIR = path.join(__dirname, 'views');
 
-app.use(compression());
+app.use(compression({
+  filter: (req, res) => {
+    if (req.path && req.path.startsWith('/api/events/')) return false;
+    if (req.headers.accept && req.headers.accept.indexOf('text/event-stream') !== -1) return false;
+    return compression.filter(req, res);
+  }
+}));
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -192,6 +198,7 @@ function broadcastMappingUpdated(reason) {
   mappingSseClients.forEach((clientRes) => {
     try {
       clientRes.write(payload);
+      if (typeof clientRes.flush === 'function') clientRes.flush();
     } catch (_) {
       mappingSseClients.delete(clientRes);
     }
@@ -200,17 +207,20 @@ function broadcastMappingUpdated(reason) {
 
 app.get('/api/events/mapping', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
+  res.setHeader('Content-Encoding', 'none');
   res.setHeader('X-Accel-Buffering', 'no');
   if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
   mappingSseClients.add(res);
   res.write(`data: ${JSON.stringify({ type: 'connected', version: mappingVersion })}\n\n`);
+  if (typeof res.flush === 'function') res.flush();
 
   const heartbeat = setInterval(() => {
     try {
       res.write(': ping\n\n');
+      if (typeof res.flush === 'function') res.flush();
     } catch (_) {
       clearInterval(heartbeat);
       mappingSseClients.delete(res);
@@ -241,6 +251,7 @@ redisSvc.subscribeErpEvents((evt) => {
   erpSseClients.forEach((clientRes) => {
     try {
       clientRes.write(payload);
+      if (typeof clientRes.flush === 'function') clientRes.flush();
     } catch (_) {
       erpSseClients.delete(clientRes);
     }
@@ -249,17 +260,20 @@ redisSvc.subscribeErpEvents((evt) => {
 
 app.get('/api/events/erp', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
+  res.setHeader('Content-Encoding', 'none');
   res.setHeader('X-Accel-Buffering', 'no');
   if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
   erpSseClients.add(res);
   res.write(`data: ${JSON.stringify({ type: 'connected', redisReady: redisSvc.isRedisReady(), ts: Date.now() })}\n\n`);
+  if (typeof res.flush === 'function') res.flush();
 
   const heartbeat = setInterval(() => {
     try {
       res.write(': ping\n\n');
+      if (typeof res.flush === 'function') res.flush();
     } catch (_) {
       clearInterval(heartbeat);
       erpSseClients.delete(res);
@@ -301,6 +315,7 @@ app.post('/api/rpc/:fn', async (req, res) => {
     if (ERP_MUTATION_REGEX.test(fnName) && result && result.status !== false) {
       await redisSvc.cacheDelPrefix('erp:dash:');
       await redisSvc.publishErpEvent({ type: 'erp:data_updated', fn: fnName });
+      console.log('[Realtime SSE] Published erp:data_updated:', fnName, 'clients:', erpSseClients.size);
     }
     res.json({ result });
   } catch (err) {

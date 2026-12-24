@@ -38,6 +38,18 @@
               });
             })
             .then(function (result) {
+              try {
+                var fnStr = String(prop || '');
+                if (/^(save|delete|add|update|adjust|seed|sync|create|remove)/i.test(fnStr) && (!result || result.status !== false)) {
+                  var evtPayload = { type: 'erp:data_updated', fn: fnStr, ts: Date.now() };
+                  if (typeof BroadcastChannel !== 'undefined') {
+                    var bc = new BroadcastChannel('yusung_erp_realtime');
+                    bc.postMessage(evtPayload);
+                    bc.close();
+                  }
+                  try { localStorage.setItem('YUSUNG_ERP_REALTIME_PING', JSON.stringify(evtPayload)); } catch (_) {}
+                }
+              } catch (_) {}
               if (typeof successHandler === 'function') {
                 successHandler(result, userObject);
               }
