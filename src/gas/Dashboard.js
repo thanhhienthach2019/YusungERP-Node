@@ -3498,9 +3498,14 @@ function execDashFetchAllSafe_(paths) {
     'Authorization': 'Bearer ' + SUPABASE_CONFIG.API_KEY,
     'Content-Type': 'application/json'
   };
+  const makePageUrl = function(p, offset) {
+    const clean = String(p).replace(/([?&])limit=\d+&?/g, '$1').replace(/([?&])offset=\d+&?/g, '$1').replace(/[?&]$/, '');
+    const sep = clean.indexOf('?') === -1 ? '?' : '&';
+    return SUPABASE_CONFIG.URL + clean + sep + 'limit=1000&offset=' + offset;
+  };
   const reqs = paths.map(function(p) {
     return {
-      url: SUPABASE_CONFIG.URL + p,
+      url: makePageUrl(p, 0),
       method: 'get',
       headers: baseHeaders,
       muteHttpExceptions: true
@@ -3508,7 +3513,7 @@ function execDashFetchAllSafe_(paths) {
   });
   try {
     const responses = UrlFetchApp.fetchAll(reqs);
-    return responses.map(function(resp) {
+    const results = responses.map(function(resp) {
       try {
         if (!resp || resp.getResponseCode() < 200 || resp.getResponseCode() >= 300) return [];
         const txt = resp.getContentText();
@@ -3518,6 +3523,47 @@ function execDashFetchAllSafe_(paths) {
         return [];
       }
     });
+
+    // Auto-paginate any table that hit Supabase PostgREST's 1000-row per-request limit
+    let offset = 1000;
+    let needMore = [];
+    for (let i = 0; i < results.length; i++) {
+      if (results[i].length === 1000) needMore.push(i);
+    }
+    while (needMore.length > 0 && offset < 20000) {
+      const nextReqs = needMore.map(function(idx) {
+        return {
+          url: makePageUrl(paths[idx], offset),
+          method: 'get',
+          headers: baseHeaders,
+          muteHttpExceptions: true
+        };
+      });
+      const nextResps = UrlFetchApp.fetchAll(nextReqs);
+      const stillMore = [];
+      for (let j = 0; j < needMore.length; j++) {
+        const idx = needMore[j];
+        const resp = nextResps[j];
+        let chunk = [];
+        try {
+          if (resp && resp.getResponseCode() >= 200 && resp.getResponseCode() < 300) {
+            const txt = resp.getContentText();
+            const parsed = (txt && txt.length > 0) ? JSON.parse(txt) : [];
+            if (Array.isArray(parsed)) chunk = parsed;
+          }
+        } catch (_) {}
+        if (chunk.length > 0) {
+          results[idx] = results[idx].concat(chunk);
+        }
+        if (chunk.length === 1000) {
+          stillMore.push(idx);
+        }
+      }
+      needMore = stillMore;
+      offset += 1000;
+    }
+
+    return results;
   } catch (e) {
     return paths.map(function(p) { return execDashFetchSafe_(p); });
   }
