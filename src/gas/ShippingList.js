@@ -1563,4 +1563,83 @@ function validateShippingAgainstOrders(sessionToken, payload) {
   };
 }
 
+/**
+ * Lookup Period from Order List by (Customer PO, Model Code, Pantone Code, Separator).
+ * Returns { status: true, period: 'YYYY-MM' } or { status: true, period: '' } when not found.
+ */
+function lookupOrderPeriodForShipping(sessionToken, payload) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Your session has expired. Please login again." };
+  }
+
+  payload = payload || {};
+  const po = normalizeOrderKeyPart_(payload.customerPo);
+  const model = normalizeOrderKeyPart_(payload.modelCode);
+  const pantone = normalizeOrderKeyPart_(payload.pantoneCode);
+  const sep = normalizeSeparatorKeyPart_(payload.separator);
+
+  if (!po || !model || !pantone) {
+    return { status: true, period: "" };
+  }
+
+  try {
+    if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled() && typeof supabaseFetch_ === 'function') {
+      const q = [
+        "select=customer_po,model_code,pantone_code,separator,period",
+        "customer_po=ilike." + encodeURIComponent(po),
+        "model_code=ilike." + encodeURIComponent(model),
+        "pantone_code=ilike." + encodeURIComponent(pantone),
+        "order=id.asc",
+        "limit=20"
+      ].join("&");
+      const res = supabaseFetch_("/rest/v1/order_list?" + q);
+      const rows = (res && Array.isArray(res.json)) ? res.json : [];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (
+          normalizeOrderKeyPart_(r.customer_po) === po &&
+          normalizeOrderKeyPart_(r.model_code) === model &&
+          normalizeOrderKeyPart_(r.pantone_code) === pantone &&
+          normalizeSeparatorKeyPart_(r.separator) === sep
+        ) {
+          const p = String(r.period || "").trim();
+          if (p) return { status: true, period: p };
+        }
+      }
+      return { status: true, period: "" };
+    }
+
+    // Fallback to Google Sheets ORDER_LIST
+    const orderSheet = getDataSheet("ERP_MASTER", "ORDER_LIST");
+    const data = orderSheet.getDataRange().getDisplayValues();
+    if (!data || data.length < 2) return { status: true, period: "" };
+    const headers = data[0];
+    const idxPo = getShippingColumnIndex_(headers, 'CUSTOMER PO NUMBER');
+    const idxModel = getShippingColumnIndex_(headers, 'MODEL CODE');
+    const idxPantone = getShippingColumnIndex_(headers, 'PANTONE CODE');
+    const idxSep = getShippingColumnIndex_(headers, 'SEPARATOR');
+    const idxPeriod = getShippingColumnIndex_(headers, 'PERIOD');
+    if (idxPo < 0 || idxModel < 0 || idxPantone < 0 || idxPeriod < 0) return { status: true, period: "" };
+
+    for (let i = 1; i < data.length; i++) {
+      const r = data[i];
+      if (
+        normalizeOrderKeyPart_(r[idxPo]) === po &&
+        normalizeOrderKeyPart_(r[idxModel]) === model &&
+        normalizeOrderKeyPart_(r[idxPantone]) === pantone &&
+        normalizeSeparatorKeyPart_(idxSep >= 0 ? r[idxSep] : "") === sep
+      ) {
+        const p = String(r[idxPeriod] || "").trim();
+        if (p) return { status: true, period: p };
+      }
+    }
+    return { status: true, period: "" };
+  } catch (e) {
+    Logger.log("lookupOrderPeriodForShipping error: " + e.message);
+    return { status: true, period: "" };
+  }
+}
+
+
 

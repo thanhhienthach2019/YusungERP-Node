@@ -705,7 +705,7 @@ function testSupabaseAuth() {
  */
 
 /**
- * 41 Headers chuẩn của bảng SHIPPED_LIST (12 cột thông tin + 29 size chuẩn)
+ * 42 Headers chuẩn của bảng SHIPPED_LIST (13 cột thông tin + 29 size chuẩn)
  */
 const SUPABASE_SHIPPING_HEADERS = [
   'NO.',
@@ -719,6 +719,7 @@ const SUPABASE_SHIPPING_HEADERS = [
   'SEPARATOR',
   'PAYMENT CODE',
   'SHIP DATE',
+  'PERIOD',
   'TOTAL',
   '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5',
   '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10',
@@ -726,10 +727,10 @@ const SUPABASE_SHIPPING_HEADERS = [
 ];
 
 /**
- * Chuyển 1 bản ghi Supabase thành mảng 41 phần tử tương thích UI ShippingList
+ * Chuyển 1 bản ghi Supabase thành mảng 42 phần tử tương thích UI ShippingList
  */
 function supabaseRecordToShippingRow_(record) {
-  const row = new Array(41).fill('');
+  const row = new Array(42).fill('');
   row[0] = record.no !== undefined && record.no !== null ? record.no : (record.id || '');
   row[1] = record.order_type || '';
   row[2] = record.division || '';
@@ -741,11 +742,12 @@ function supabaseRecordToShippingRow_(record) {
   row[8] = record.separator || '';
   row[9] = record.payment_code || '';
   row[10] = record.ship_date || '';
-  row[11] = (record.total !== undefined && record.total !== null && record.total !== 0) ? record.total : '-';
+  row[11] = record.period || '';
+  row[12] = (record.total !== undefined && record.total !== null && record.total !== 0) ? record.total : '-';
 
   SUPABASE_SIZE_COLS.forEach(function(item, idx) {
     const val = record[item.col];
-    row[12 + idx] = (val !== undefined && val !== null && val !== 0 && val !== '') ? val : '-';
+    row[13 + idx] = (val !== undefined && val !== null && val !== 0 && val !== '') ? val : '-';
   });
 
   return row;
@@ -786,6 +788,7 @@ function shippingRowToSupabaseRecord_(headers, row, existingId) {
     separator: getVal(['SEPARATOR']),
     payment_code: getVal(['PAYMENT CODE', 'PAYMENT']),
     ship_date: getVal(['SHIP DATE', 'SHIPPING DATE', 'SHIP_DATE', 'ORDER DATE']),
+    period: getVal(['PERIOD']),
     planning_code: getVal(['PLANNING CODE']),
     remark: getVal(['REMARK', 'NOTE']),
     total: getNumVal(['TOTAL'])
@@ -860,8 +863,8 @@ function getSupabaseShippingListData(sessionToken, page, pageSize, search, filte
     const etdFromNum = toSupabaseDateNumber_(filters.etdFrom);
     const etdToNum = toSupabaseDateNumber_(filters.etdTo);
     const periodFilter = String(filters.period || "").trim().toLowerCase();
-    const needsOrderJoin = Boolean(etdFromNum || etdToNum || periodFilter);
-    const hasCustomFilter = Boolean(shipDateFromNum || shipDateToNum || needsOrderJoin);
+    const needsOrderJoin = Boolean(etdFromNum || etdToNum);
+    const hasCustomFilter = Boolean(shipDateFromNum || shipDateToNum || periodFilter || needsOrderJoin);
 
     let records = [];
     let totalRows = 0;
@@ -895,6 +898,15 @@ function getSupabaseShippingListData(sessionToken, page, pageSize, search, filte
           const sdNum = toSupabaseDateNumber_(rec.ship_date);
           if (shipDateFromNum && (!sdNum || sdNum < shipDateFromNum)) return false;
           if (shipDateToNum && (!sdNum || sdNum > shipDateToNum)) return false;
+        }
+        if (periodFilter) {
+          const recPeriod = String(rec.period || "").trim().toLowerCase();
+          const periodNorm = periodFilter.replace(/-/g, "/");
+          if (recPeriod) {
+            if (recPeriod.indexOf(periodFilter) === -1 && recPeriod.indexOf(periodNorm) === -1) return false;
+          } else {
+            return false;
+          }
         }
         if (needsOrderJoin) {
           const normPart = function(v) { return String(v || "").replace(/\s+/g, " ").trim().toUpperCase(); };

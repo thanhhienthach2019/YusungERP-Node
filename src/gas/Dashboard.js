@@ -3570,17 +3570,16 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const fromDate = orderMonthFrom + '-01';
     const toDate = orderMonthTo + '-' + String(lastDayTo).padStart(2, '0');
 
-    // Build set of valid period tokens (MM-YYYY & YYYY-MM) between orderMonthFrom and orderMonthTo
+    // Build set of valid period tokens (MM-YYYY, YYYY-MM, MM/YYYY, YYYY/MM) between orderMonthFrom and orderMonthTo
     const periodTokens = [];
     let curY = parseInt(orderMonthFrom.slice(0, 4), 10);
     let curM = parseInt(orderMonthFrom.slice(5, 7), 10);
     while (curY < yrTo || (curY === yrTo && curM <= moTo)) {
-      const ym = curY + '-' + String(curM).padStart(2, '0');
-      const my = String(curM).padStart(2, '0') + '-' + curY;
-      periodTokens.push(ym, my);
+      const mm = String(curM).padStart(2, '0');
+      periodTokens.push(curY + '-' + mm, mm + '-' + curY, curY + '/' + mm, mm + '/' + curY);
       curM++;
       if (curM > 12) { curM = 1; curY++; }
-      if (periodTokens.length > 72) break;
+      if (periodTokens.length > 144) break;
     }
 
     const inRange = function(dtStr) {
@@ -3591,13 +3590,18 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       return true;
     };
 
+    const matchPeriodOnly = function(pVal) {
+      const p = String(pVal || '').trim();
+      if (!p) return false;
+      for (let i = 0; i < periodTokens.length; i++) {
+        if (p.indexOf(periodTokens[i]) !== -1) return true;
+      }
+      return false;
+    };
+
     const matchOrderPeriod = function(r) {
       const p = String(r.period || '').trim();
-      if (p) {
-        for (let i = 0; i < periodTokens.length; i++) {
-          if (p.indexOf(periodTokens[i]) !== -1) return true;
-        }
-      }
+      if (p) return matchPeriodOnly(p);
       const etd = execDashNormDate_(r.fixed_etd || r.order_date);
       return etd ? inRange(etd) : false;
     };
@@ -3608,7 +3612,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const batchResults = execDashFetchAllSafe_([
       '/rest/v1/raw_material_orders?select=id,order_date,total_qty,created_at&limit=3000',
       '/rest/v1/order_list?select=id,period,order_date,fixed_etd,model_code,pantone_code,customer_name,total&order=id.desc&limit=5000',
-      '/rest/v1/shipped_list?select=id,ship_date,model_code,pantone_code,customer_name,total&order=id.desc&limit=5000',
+      '/rest/v1/shipped_list?select=*&order=id.desc&limit=5000',
       '/rest/v1/cpd_order_request?select=id,order_date,total_kg,created_at&limit=3000',
       '/rest/v1/cpd_stock?select=*&limit=1000',
       '/rest/v1/cp_production_plan?plan_date=gte.' + encFrom + '&plan_date=lte.' + encTo + '&select=id,plan_date,target_qty,planned_qty,total_qty&limit=3000',
@@ -3658,11 +3662,12 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const shippedByMp = {};
     let shippedTotalPairs = 0;
     shipped.forEach(function(r) {
+      const hasPeriodCol = (r.period !== undefined);
       const dt = execDashNormDate_(r.ship_date);
+      const matched = hasPeriodCol ? matchPeriodOnly(r.period) : (!dt || inRange(dt));
+      if (!matched) return;
       const q = Number(r.total || 0);
-      if (!dt || inRange(dt)) {
-        shippedTotalPairs += q;
-      }
+      shippedTotalPairs += q;
       const mpKey = String(r.model_code || '').trim().toUpperCase() + '|||' + String(r.pantone_code || '').trim().toUpperCase();
       shippedByMp[mpKey] = (shippedByMp[mpKey] || 0) + q;
     });
@@ -3824,7 +3829,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       const d1 = new Date(fromDate + 'T00:00:00Z');
       const d2 = new Date(toDate + 'T00:00:00Z');
       const diffDays = Math.round((d2 - d1) / 86400000);
-      if (diffDays >= 0 && diffDays <= 45) {
+      if (diffDays >= 0 && diffDays <= 125) {
         for (let i = 0; i <= diffDays; i++) {
           const cur = new Date(d1.getTime() + i * 86400000);
           ensureDay(cur.toISOString().slice(0, 10));

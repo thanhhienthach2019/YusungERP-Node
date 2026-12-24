@@ -20,7 +20,7 @@
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
-
+ 
 .shipping-list-page .ol-toolbar-left,
 .shipping-list-page .ol-toolbar-right {
   display: flex;
@@ -354,6 +354,13 @@
   width: 115px !important;
   min-width: 115px !important;
   max-width: 115px !important;
+  text-align: center !important;
+}
+.shipping-list-page .ol-table th.ol-col-period,
+.shipping-list-page .ol-table td.ol-col-period {
+  width: 90px !important;
+  min-width: 90px !important;
+  max-width: 90px !important;
   text-align: center !important;
 }
 .shipping-list-page .ol-table th.ol-col-total,
@@ -1494,6 +1501,7 @@ function getShippingColumnClass(header, index) {
   if (h === 'SEPARATOR') return 'ol-col-separator';
   if (h === 'PAYMENT CODE' || h === 'PAYMENT') return 'ol-col-payment';
   if (h === 'SHIP DATE' || h === 'SHIPPING DATE' || h === 'SHIP_DATE' || h === 'ORDER DATE') return 'ol-col-ship-date';
+  if (h === 'PERIOD') return 'ol-col-period';
   if (h === 'TOTAL') return 'ol-col-total';
   if (isShippingSizeColumn(header, index)) return 'ol-col-size';
   return 'ol-col-default';
@@ -1589,7 +1597,13 @@ function bindShippingTableEvents() {
       }
       if (newRow !== undefined) {
         var row = shippingListState.newRows[Number(newRow)];
-        if (row) row[col] = combo.value;
+        if (row) {
+          row[col] = combo.value;
+          var comboHeader = String(shippingListState.headers[col] || '').trim().toUpperCase();
+          if (comboHeader === 'MODEL CODE' || comboHeader === 'MODEL' || comboHeader === 'PANTONE CODE' || comboHeader === 'PANTONE' || comboHeader === 'SEPARATOR') {
+            scheduleAutoLookupShippingPeriod(Number(newRow));
+          }
+        }
       }
       return;
     }
@@ -1669,6 +1683,18 @@ function bindShippingTableEvents() {
         if (isShippingSizeColumn(header, col)) {
           updateShippingTotal(row, cell.closest('tr'));
           validateShippingRowSizes(row);
+        } else {
+          var upperH = String(header || '').trim().toUpperCase();
+          if (upperH === 'PERIOD') {
+            validateShippingPeriodCell(cell);
+            return;
+          }
+          if (upperH === 'CUSTOMER PO NUMBER' || upperH === 'PO NUMBER' || upperH === 'PO NO' || upperH === 'PO' ||
+              upperH === 'MODEL CODE' || upperH === 'MODEL' ||
+              upperH === 'PANTONE CODE' || upperH === 'PANTONE' ||
+              upperH === 'SEPARATOR') {
+            scheduleAutoLookupShippingPeriod(Number(newRow));
+          }
         }
       }
     } else if (sheetRow) {
@@ -1684,6 +1710,10 @@ function bindShippingTableEvents() {
           validateShippingRowSizes(existingRow.values);
         } else {
           existingRow.values[col] = cell.innerText;
+          if (String(header || '').trim().toUpperCase() === 'PERIOD') {
+            validateShippingPeriodCell(cell);
+            return;
+          }
         }
       }
     }
@@ -1880,6 +1910,95 @@ function validateShippingNumberInput(input) {
   }
 }
 
+function validateShippingPeriodCell(cell) {
+  if (!cell) return true;
+  var value = '';
+  var input = cell.querySelector('input');
+  if (input) {
+    value = input.value.trim();
+  } else {
+    value = (cell.innerText || '').trim();
+  }
+
+  if (!value) {
+    cell.classList.add('ol-invalid', 'ol-no-border');
+    cell.title = 'Required field';
+    return false;
+  }
+
+  var regex = /^\d{4}[-/]\d{2}$/;
+  if (!regex.test(value)) {
+    cell.classList.add('ol-invalid', 'ol-no-border');
+    cell.title = 'Invalid period format. Expected yyyy-mm or yyyy/mm';
+    if (input) input.setAttribute('aria-invalid', 'true');
+    return false;
+  } else {
+    clearShippingPeriodCell(cell);
+    return true;
+  }
+}
+
+function clearShippingPeriodCell(cell) {
+  if (!cell) return;
+  cell.classList.remove('ol-invalid', 'ol-no-border');
+  cell.removeAttribute('title');
+  var input = cell.querySelector('input');
+  if (input) input.removeAttribute('aria-invalid');
+}
+
+var shippingPeriodLookupTimers_ = {};
+function scheduleAutoLookupShippingPeriod(newRowIndex) {
+  if (newRowIndex === undefined || newRowIndex === null || isNaN(newRowIndex)) return;
+  if (shippingPeriodLookupTimers_[newRowIndex]) {
+    clearTimeout(shippingPeriodLookupTimers_[newRowIndex]);
+  }
+  shippingPeriodLookupTimers_[newRowIndex] = setTimeout(function() {
+    var row = shippingListState.newRows[newRowIndex];
+    if (!row) return;
+    var poCol = getShippingColumnIndex('CUSTOMER PO NUMBER');
+    var modelCol = getShippingColumnIndex('MODEL CODE');
+    var pantoneCol = getShippingColumnIndex('PANTONE CODE');
+    var sepCol = getShippingColumnIndex('SEPARATOR');
+    var periodCol = getShippingColumnIndex('PERIOD');
+    if (periodCol < 0) return;
+
+    var po = poCol >= 0 ? String(row[poCol] || '').trim() : '';
+    var model = modelCol >= 0 ? String(row[modelCol] || '').trim() : '';
+    var pantone = pantoneCol >= 0 ? String(row[pantoneCol] || '').trim() : '';
+    var separator = sepCol >= 0 ? String(row[sepCol] || '').trim() : '';
+
+    if (!po || !model || !pantone) return;
+    var token = requireSession();
+    if (!token) return;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        var curRow = shippingListState.newRows[newRowIndex];
+        if (!curRow) return;
+        var foundPeriod = (res && res.status && res.period) ? String(res.period).trim() : '';
+        curRow[periodCol] = foundPeriod;
+        var tr = document.querySelector('tr.ol-new-row[data-new-row="' + newRowIndex + '"]');
+        if (tr) {
+          var pCell = tr.querySelector('.ol-cell[data-col="' + periodCol + '"]');
+          if (pCell) {
+            pCell.innerText = foundPeriod;
+            if (foundPeriod) {
+              validateShippingPeriodCell(pCell);
+            } else {
+              clearShippingPeriodCell(pCell);
+            }
+          }
+        }
+      })
+      .lookupOrderPeriodForShipping(token, {
+        customerPo: po,
+        modelCode: model,
+        pantoneCode: pantone,
+        separator: separator
+      });
+  }, 250);
+}
+
 function validateShippingRequiredCell(cell) {
   if (!cell) return true;
   var value = '';
@@ -1995,6 +2114,8 @@ function validateAllRows() {
     .map(function(h) { return headerIndexMap[h.trim().toUpperCase()]; })
     .filter(function(idx) { return idx !== undefined; });
 
+  var periodColIndex = getShippingColumnIndex('PERIOD');
+
   rows.forEach(function(row) {
     // 1. Kiểm tra combo
     row.querySelectorAll('.ol-combo').forEach(function(combo) {
@@ -2004,7 +2125,13 @@ function validateAllRows() {
     row.querySelectorAll('.ol-date[type="text"]').forEach(function(input) {
       if (!validateShippingDateTextInput(input)) hasError = true;
     });
-    // 3. Kiểm tra number (Size columns)
+    // 3. Kiểm tra Period
+    if (periodColIndex >= 0) {
+      row.querySelectorAll('.ol-cell[data-col="' + periodColIndex + '"]').forEach(function(cell) {
+        if (!validateShippingPeriodCell(cell)) hasError = true;
+      });
+    }
+    // 4. Kiểm tra number (Size columns)
     row.querySelectorAll('.ol-number').forEach(function(input) {
       if (!validateShippingNumberInput(input)) hasError = true;
     });
@@ -3071,6 +3198,12 @@ function validateShippingPastedCell(cell) {
     if (validateShippingComboInput(combo)) {
       validateShippingRequiredCell(cell);
     }
+    if (cell.dataset.newRow !== undefined) {
+      var uHeader = String(header || '').trim().toUpperCase();
+      if (uHeader === 'MODEL CODE' || uHeader === 'MODEL' || uHeader === 'PANTONE CODE' || uHeader === 'PANTONE' || uHeader === 'SEPARATOR') {
+        scheduleAutoLookupShippingPeriod(Number(cell.dataset.newRow));
+      }
+    }
     return;
   }
 
@@ -3093,7 +3226,20 @@ function validateShippingPastedCell(cell) {
   }
 
   if (!isShippingSizeColumn(header, col)) {
-    validateShippingRequiredCell(cell);
+    var upperH = String(header || '').trim().toUpperCase();
+    if (upperH === 'PERIOD') {
+      validateShippingPeriodCell(cell);
+    } else {
+      validateShippingRequiredCell(cell);
+      if (cell.dataset.newRow !== undefined && (
+        upperH === 'CUSTOMER PO NUMBER' || upperH === 'PO NUMBER' || upperH === 'PO NO' || upperH === 'PO' ||
+        upperH === 'MODEL CODE' || upperH === 'MODEL' ||
+        upperH === 'PANTONE CODE' || upperH === 'PANTONE' ||
+        upperH === 'SEPARATOR'
+      )) {
+        scheduleAutoLookupShippingPeriod(Number(cell.dataset.newRow));
+      }
+    }
   }
 }
 
