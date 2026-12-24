@@ -1262,7 +1262,9 @@
     };
   }
 
+  var lastAppliedDashSig_ = '';
   function destroyDashboardCharts() {
+    lastAppliedDashSig_ = '';
     Object.keys(gfCharts_).forEach(function(k) {
       try { if (gfCharts_[k]) gfCharts_[k].destroy(); } catch (_) {}
     });
@@ -1270,7 +1272,6 @@
   }
   window.destroyDashboardCharts = destroyDashboardCharts;
 
-  var lastAppliedDashSig_ = '';
   function applyDashboardData(data) {
     if (!data || !document.getElementById('gfFlowChart')) return;
     var isDarkMode = document.body.classList.contains('theme-dark');
