@@ -1,15 +1,22 @@
 <script>
 function logout() {
-  var lang = (window.ERP_CURRENT_LANG || localStorage.getItem("ERP_LANG") || "vi").toLowerCase();
-  var confirmMsg = "Bạn có chắc chắn muốn đăng xuất?";
-  if (lang === "en") confirmMsg = "Are you sure you want to log out?";
-  else if (lang === "ko") confirmMsg = "로그아웃 하시겠습니까?";
-  else if (lang === "zh") confirmMsg = "您确定要退出登录吗？";
-
-  if (!confirm(confirmMsg)) {
+  var modal = document.getElementById('erpLogoutConfirmModal');
+  if (modal) {
+    if (typeof applyTranslations === 'function') applyTranslations();
+    modal.style.display = 'flex';
     return;
   }
+  confirmLogoutAction();
+}
 
+function closeLogoutConfirmModal() {
+  var modal = document.getElementById('erpLogoutConfirmModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function confirmLogoutAction() {
+  closeLogoutConfirmModal();
+  var lang = (typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : (window.ERP_CURRENT_LANG || localStorage.getItem("ERP_LANG") || "en")).toLowerCase();
   var token = localStorage.getItem("ERP_SESSION");
   try {
     sessionStorage.clear();
@@ -60,7 +67,7 @@ function logout() {
   }
 
   if (typeof showDashboardToast === 'function') {
-    showDashboardToast(lang === "vi" ? "Đã đăng xuất thành công." : "Logged out successfully.", "info");
+    showDashboardToast(lang === 'vi' ? 'Đã đăng xuất thành công.' : 'Logged out successfully.', 'info');
   }
 }
 </script>
