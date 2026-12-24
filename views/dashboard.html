@@ -11478,13 +11478,6 @@
 
   function initializeCharts() {
     destroyDashboardCharts();
-    var data = getDemoDashboardData().charts;
-
-    productionTrendChart = createProductionTrendChart(data.productionTrend);
-    defectChart = createDefectChart(data.defects);
-    downtimeChart = createDowntimeChart(data.downtime);
-    inventoryChart = createInventoryChart(data.inventory);
-    departmentChart = createDepartmentChart(data.department);
   }
 
 
