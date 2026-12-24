@@ -3524,22 +3524,33 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     };
     const todayIso = fmtIso(today);
 
-    // Order Period (YYYY-MM, default current month)
-    let orderMonth = String(filters.orderMonth || '').trim(); // YYYY-MM
-    if (!/^\d{4}-\d{2}$/.test(orderMonth)) {
-      orderMonth = todayIso.slice(0, 7);
+    // Order Period From -> Order Period To (YYYY-MM, default current month)
+    let orderMonthFrom = String(filters.orderMonthFrom || '').trim();
+    let orderMonthTo = String(filters.orderMonthTo || '').trim();
+    if (!/^\d{4}-\d{2}$/.test(orderMonthFrom)) orderMonthFrom = todayIso.slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(orderMonthTo)) orderMonthTo = orderMonthFrom;
+    if (orderMonthTo < orderMonthFrom) {
+      const tmp = orderMonthFrom; orderMonthFrom = orderMonthTo; orderMonthTo = tmp;
     }
-    const yr = parseInt(orderMonth.slice(0, 4), 10);
-    const mo = parseInt(orderMonth.slice(5, 7), 10);
-    const lastDay = new Date(yr, mo, 0).getDate();
-    const monthStart = orderMonth + '-01';
-    const monthEnd = orderMonth + '-' + String(lastDay).padStart(2, '0');
 
-    let fromDate = String(filters.fromDate || '').trim() || monthStart;
-    let toDate = String(filters.toDate || '').trim() || monthEnd;
+    const yrTo = parseInt(orderMonthTo.slice(0, 4), 10);
+    const moTo = parseInt(orderMonthTo.slice(5, 7), 10);
+    const lastDayTo = new Date(yrTo, moTo, 0).getDate();
+    const fromDate = orderMonthFrom + '-01';
+    const toDate = orderMonthTo + '-' + String(lastDayTo).padStart(2, '0');
 
-    const mmYyyy = String(mo).padStart(2, '0') + '-' + yr;
-    const yyyyMm = orderMonth;
+    // Build set of valid period tokens (MM-YYYY & YYYY-MM) between orderMonthFrom and orderMonthTo
+    const periodTokens = [];
+    let curY = parseInt(orderMonthFrom.slice(0, 4), 10);
+    let curM = parseInt(orderMonthFrom.slice(5, 7), 10);
+    while (curY < yrTo || (curY === yrTo && curM <= moTo)) {
+      const ym = curY + '-' + String(curM).padStart(2, '0');
+      const my = String(curM).padStart(2, '0') + '-' + curY;
+      periodTokens.push(ym, my);
+      curM++;
+      if (curM > 12) { curM = 1; curY++; }
+      if (periodTokens.length > 72) break;
+    }
 
     const inRange = function(dtStr) {
       const d = execDashNormDate_(dtStr);
@@ -3552,7 +3563,9 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const matchOrderPeriod = function(r) {
       const p = String(r.period || '').trim();
       if (p) {
-        if (p.indexOf(mmYyyy) !== -1 || p.indexOf(yyyyMm) !== -1) return true;
+        for (let i = 0; i < periodTokens.length; i++) {
+          if (p.indexOf(periodTokens[i]) !== -1) return true;
+        }
       }
       const etd = execDashNormDate_(r.fixed_etd || r.order_date);
       return etd ? inRange(etd) : false;
@@ -3563,7 +3576,11 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const orders = execDashFetchSafe_('/rest/v1/order_list?select=id,period,order_date,fixed_etd,model_code,pantone_code,customer_name,total&order=id.desc&limit=8000');
     const shipped = execDashFetchSafe_('/rest/v1/shipped_list?select=id,ship_date,model_code,pantone_code,customer_name,total&order=id.desc&limit=8000');
     const cpdOrders = execDashFetchSafe_('/rest/v1/cpd_order_request?select=id,order_date,total_kg,created_at&limit=5000');
+    const cpdStock = execDashFetchSafe_('/rest/v1/cpd_stock?select=*&limit=2000');
+    const cpPlan = execDashFetchSafe_('/rest/v1/cp_production_plan?select=id,plan_date,target_qty,planned_qty,total_qty&limit=5000');
     const cpProd = execDashFetchSafe_('/rest/v1/cp_production?select=id,prod_date,actual_qty,model_code,created_at&limit=5000');
+    const rmTx = execDashFetchSafe_('/rest/v1/raw_material_transactions?select=id,tx_type,qty,quantity,total_qty&limit=5000');
+    const ipPlan = execDashFetchSafe_('/rest/v1/ip_production_plan?select=id,plan_date,total&limit=5000');
     const ipProd = execDashFetchSafe_('/rest/v1/ip_production?select=id,product_date,model_code,total,created_at&limit=5000');
     const pkProd = execDashFetchSafe_('/rest/v1/pk_production?select=id,product_date,model_code,total,created_at&limit=5000');
     const fgTx = execDashFetchSafe_('/rest/v1/fg_transactions?select=id,tx_id,tx_type,tx_date,model_code,total,created_at&order=id.desc&limit=5000');
@@ -3698,7 +3715,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const totalBalancePairs = Math.max(0, orderTotalPairs - shippedTotalPairs);
     const fulfillmentRate = orderTotalPairs > 0 ? Math.min(100, Math.round((shippedTotalPairs / orderTotalPairs) * 1000) / 10) : 0;
 
-    // 3. Compound
+    // 3. Compound & Compound Stock
     let cpdTotalKg = 0;
     let cpdRangeCount = 0;
     cpdOrders.forEach(function(r) {
@@ -3709,15 +3726,38 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       }
     });
 
-    // 4. CP Production
+    let cpdStockKg = 0;
+    let cpdStockCount = 0;
+    const compoundStockTop = [];
+    cpdStock.forEach(function(r) {
+      const q = Number(r.stock_qty !== undefined ? r.stock_qty : (r.qty !== undefined ? r.qty : (r.quantity !== undefined ? r.quantity : (r.total_kg || 0))));
+      if (q > 0) cpdStockCount++;
+      cpdStockKg += q;
+      compoundStockTop.push({
+        name: String(r.compound_code || r.material_code || r.code || r.name || ('Item #' + r.id)),
+        qty: q
+      });
+    });
+    compoundStockTop.sort(function(a, b) { return b.qty - a.qty; });
+
+    // 4. CP Production & CP Inventory
+    let cpPlannedKg = 0;
+    cpPlan.forEach(function(r) {
+      const dt = execDashNormDate_(r.plan_date);
+      if (!dt || inRange(dt)) {
+        cpPlannedKg += Number(r.planned_qty || r.target_qty || r.total_qty || 0);
+      }
+    });
+
     let cpProducedKg = 0;
     let cpRangeCount = 0;
-    cpProd.forEach(function(r) {
-      const dt = execDashNormDate_(r.prod_date || r.created_at);
-      if (!dt || inRange(dt)) {
-        cpRangeCount++;
-        cpProducedKg += Number(r.actual_qty || 0);
-      }
+
+    let cpInventoryKg = 0;
+    rmTx.forEach(function(r) {
+      const t = String(r.tx_type || '').toUpperCase();
+      const q = Number(r.qty !== undefined ? r.qty : (r.quantity !== undefined ? r.quantity : (r.total_qty || 0)));
+      if (t === 'OUT') cpInventoryKg -= q;
+      else cpInventoryKg += q;
     });
 
     // Daily time-series map
@@ -3725,7 +3765,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const ensureDay = function(d) {
       if (!d) return null;
       if (!dailyMap[d]) {
-        dailyMap[d] = { date: d, ipOutput: 0, packingIn: 0, fgOut: 0, qcScrap: 0, scrapHot: 0, scrapCold: 0 };
+        dailyMap[d] = { date: d, cpOutput: 0, ipOutput: 0, packingIn: 0, fgOut: 0, qcScrap: 0, scrapHot: 0, scrapCold: 0 };
       }
       return dailyMap[d];
     };
@@ -3742,7 +3782,25 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       }
     } catch (_) {}
 
-    // 5. IP Molding
+    cpProd.forEach(function(r) {
+      const dt = execDashNormDate_(r.prod_date || r.created_at);
+      const q = Number(r.actual_qty || 0);
+      if (!dt || inRange(dt)) {
+        cpRangeCount++;
+        cpProducedKg += q;
+        const dm = ensureDay(dt);
+        if (dm) dm.cpOutput += q;
+      }
+    });
+
+    // 5. IP Molding (Planned vs Produced)
+    let ipPlannedPairs = 0;
+    ipPlan.forEach(function(r) {
+      const dt = execDashNormDate_(r.plan_date);
+      if (!dt || inRange(dt)) {
+        ipPlannedPairs += Number(r.total || 0);
+      }
+    });
     let ipProducedPairs = 0;
     let ipRangeCount = 0;
     ipProd.forEach(function(r) {
@@ -3862,6 +3920,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const sortedDays = Object.keys(dailyMap).sort();
     const timeSeries = {
       dates: sortedDays,
+      cpOutput: sortedDays.map(function(d) { return dailyMap[d].cpOutput; }),
       ipOutput: sortedDays.map(function(d) { return dailyMap[d].ipOutput; }),
       packingIn: sortedDays.map(function(d) { return dailyMap[d].packingIn; }),
       fgOut: sortedDays.map(function(d) { return dailyMap[d].fgOut; }),
@@ -3873,8 +3932,9 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const pipelineTable = [
       { stage: 'Purchasing (Raw Material)', table: 'raw_material_orders', records: rmOrderRangeCount, volume: rmOrderKg, unit: 'kg', status: rmOrderRangeCount > 0 ? 'Active' : 'Idle', route: '/raw-material-order' },
       { stage: 'Sales & Orders', table: 'order_list', records: orderRangeCount, volume: orderTotalPairs, unit: 'prs', status: deliveryHealth.lateCount > 0 ? 'Alert' : (orderRangeCount > 0 ? 'Active' : 'Idle'), route: '/order-list' },
-      { stage: 'Compound Batch', table: 'cpd_order_request', records: cpdRangeCount, volume: cpdTotalKg, unit: 'kg', status: cpdRangeCount > 0 ? 'Active' : 'Idle', route: '/compound-order' },
+      { stage: 'Compound Stock & Batch', table: 'cpd_stock', records: cpdStockCount, volume: cpdStockKg, unit: 'kg', status: cpdStockKg > 0 ? 'Healthy' : 'Idle', route: '/compound' },
       { stage: 'CP Raw Material Prod', table: 'cp_production', records: cpRangeCount, volume: cpProducedKg, unit: 'kg', status: cpRangeCount > 0 ? 'Healthy' : 'Idle', route: '/cp-production' },
+      { stage: 'CP Inventory Stock', table: 'raw_material_transactions', records: rmTx.length, volume: cpInventoryKg, unit: 'kg', status: cpInventoryKg > 0 ? 'Healthy' : 'Idle', route: '/cp-inventory' },
       { stage: 'IP Sole Molding', table: 'ip_production', records: ipRangeCount, volume: ipProducedPairs, unit: 'prs', status: ipRangeCount > 0 ? 'Healthy' : 'Idle', route: '/ip-production' },
       { stage: 'Quality Control (Scrap)', table: 'qc_scrap_records', records: qcRangeCount, volume: qcScrapPairs, unit: 'pcs', status: qcScrapRate > 5 ? 'Alert' : 'Healthy', route: '/quality-report' },
       { stage: 'Packing Entry (Inbound)', table: 'pk_production', records: pkProd.length, volume: packingInboundPairs, unit: 'prs', status: packingInboundPairs > 0 ? 'Healthy' : 'Idle', route: '/packing-production' },
@@ -3884,7 +3944,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     return {
       status: true,
       data: {
-        dateRange: { orderMonth: orderMonth, mmYyyy: mmYyyy, fromDate: fromDate, toDate: toDate },
+        dateRange: { orderMonthFrom: orderMonthFrom, orderMonthTo: orderMonthTo, fromDate: fromDate, toDate: toDate },
         kpis: {
           orderTotalPairs: orderTotalPairs,
           shippedTotalPairs: shippedTotalPairs,
@@ -3897,7 +3957,12 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
           rmOrderKg: rmOrderKg,
           cpdRangeCount: cpdRangeCount,
           cpdTotalKg: cpdTotalKg,
+          cpdStockKg: cpdStockKg,
+          cpdStockCount: cpdStockCount,
+          cpPlannedKg: cpPlannedKg,
           cpProducedKg: cpProducedKg,
+          cpInventoryKg: cpInventoryKg,
+          ipPlannedPairs: ipPlannedPairs,
           ipProducedPairs: ipProducedPairs,
           packingInboundPairs: packingInboundPairs,
           fgOutboundPairs: fgOutboundPairs,
@@ -3912,6 +3977,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
         deliveryHealth: deliveryHealth,
         deliveryWatchlist: deliveryWatchlist.slice(0, 15),
         byCustomer: byCustomer,
+        compoundStockTop: compoundStockTop.slice(0, 8),
         pipelineTable: pipelineTable,
         timeSeries: timeSeries,
         topDefects: topDefects,

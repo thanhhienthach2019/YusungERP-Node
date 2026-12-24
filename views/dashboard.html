@@ -9546,11 +9546,10 @@
         <div class="gf-ctrl-bar">
           <div class="gf-ctrl-left">
             <span class="gf-pill"><i class="fa-solid fa-wave-square"></i> <span data-i18n="gf_live_telemetry">YUSUNG ERP • Live Plant Telemetry</span></span>
-            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_order_period">Order Period:</label>
-            <input type="month" class="gf-date" id="gfOrderMonth" onchange="onGfMonthChange()" />
-            <input type="date" class="gf-date" id="gfFromDate" onchange="loadDashboard()" />
-            <span style="font-size:11px;color:#64748b;">→</span>
-            <input type="date" class="gf-date" id="gfToDate" onchange="loadDashboard()" />
+            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_from">Order Period From:</label>
+            <input type="month" class="gf-date" id="gfOrderMonthFrom" onchange="loadDashboard()" />
+            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_to">Order Period To:</label>
+            <input type="month" class="gf-date" id="gfOrderMonthTo" onchange="loadDashboard()" />
           </div>
           <div class="gf-ctrl-right">
             <select class="gf-select" id="gfAutoRefresh" onchange="setGfAutoRefresh(this.value)" title="Auto refresh">
@@ -9666,27 +9665,44 @@
           </div>
         </div>
 
-        <!-- Row 5: 4 Upstream & Warehouse Stat Tiles -->
+        <!-- Row 5: 4 Upstream & Inventory Stat Tiles -->
         <div class="gf-stat-grid-4">
-          <div class="gf-stat-card" onclick="openRawMaterialOrderModule(event)">
-            <div class="gf-stat-lbl" data-i18n="gf_kpi_rm">Purchasing Orders (RM)</div>
-            <div class="gf-stat-val" id="gfKpiRm" style="color:#4ade80;">0</div>
-            <div class="gf-stat-foot" id="gfKpiRmSub">0 POs</div>
-          </div>
-          <div class="gf-stat-card" onclick="openCompoundOrderModule(event)">
-            <div class="gf-stat-lbl" data-i18n="gf_kpi_cpd">Compound Requests</div>
-            <div class="gf-stat-val" id="gfKpiCpd" style="color:#facc15;">0</div>
-            <div class="gf-stat-foot" id="gfKpiCpdSub">0 kg</div>
-          </div>
           <div class="gf-stat-card" onclick="openCpProduction(event)">
             <div class="gf-stat-lbl" data-i18n="gf_kpi_cp">CP Production (kg)</div>
             <div class="gf-stat-val" id="gfKpiCp" style="color:#4ade80;">0</div>
-            <div class="gf-stat-foot">Raw Material Prod</div>
+            <div class="gf-stat-foot" id="gfKpiCpPlanSub">Plan: 0 kg</div>
+          </div>
+          <div class="gf-stat-card" onclick="openCpInventory(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_cp_inv">CP Inventory (kg)</div>
+            <div class="gf-stat-val" id="gfKpiCpInv" style="color:#38bdf8;">0</div>
+            <div class="gf-stat-foot" id="gfKpiRmSub">0 RM POs</div>
+          </div>
+          <div class="gf-stat-card" onclick="openCompoundModule(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_cpd_stock">Compound Stock (kg)</div>
+            <div class="gf-stat-val" id="gfKpiCpdStock" style="color:#facc15;">0</div>
+            <div class="gf-stat-foot" id="gfKpiCpdSub">0 items in stock</div>
           </div>
           <div class="gf-stat-card" onclick="openFgInventoryReport(event)">
             <div class="gf-stat-lbl" data-i18n="gf_kpi_fg_stock">FG Stock Onhand</div>
             <div class="gf-stat-val" id="gfKpiFgStock" style="color:#c084fc;">0</div>
             <div class="gf-stat-foot" id="gfKpiFgOutSub">0 prs outbound</div>
+          </div>
+        </div>
+
+        <!-- Row 5b: CP & IP Plan vs Actual + Compound & FG Inventory Charts -->
+        <div class="gf-grid-2">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_chart_cp_daily">CP Production Daily Output (kg / Day)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub" id="gfCpPlanRatio">-</span>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfCpDailyChart"></canvas></div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_chart_cpd_stock">Top Compound & Material Inventory (kg)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfCpdStockChart"></canvas></div>
           </div>
         </div>
 
@@ -11049,35 +11065,18 @@
   }
   window.setGfAutoRefresh = setGfAutoRefresh;
 
-  function setGfMonthRange_(ym) {
-    if (!/^\d{4}-\d{2}$/.test(ym)) return;
-    var yr = parseInt(ym.slice(0, 4), 10);
-    var mo = parseInt(ym.slice(5, 7), 10);
-    var lastDay = new Date(yr, mo, 0).getDate();
-    if (document.getElementById('gfFromDate')) document.getElementById('gfFromDate').value = ym + '-01';
-    if (document.getElementById('gfToDate')) document.getElementById('gfToDate').value = ym + '-' + String(lastDay).padStart(2, '0');
-  }
-
-  function onGfMonthChange() {
-    var mEl = document.getElementById('gfOrderMonth');
-    if (mEl && mEl.value) setGfMonthRange_(mEl.value);
-    loadDashboard();
-  }
-  window.onGfMonthChange = onGfMonthChange;
-
   function loadDashboard() {
     var token = requireSession();
     if (!token) return;
     if (!document.getElementById('gfFlowChart')) return;
 
-    var mEl = document.getElementById('gfOrderMonth');
-    var fromEl = document.getElementById('gfFromDate');
-    var toEl = document.getElementById('gfToDate');
-    if (mEl && !mEl.value) {
+    var mFromEl = document.getElementById('gfOrderMonthFrom');
+    var mToEl = document.getElementById('gfOrderMonthTo');
+    if (mFromEl && !mFromEl.value) {
       var today = new Date();
       var curYm = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
-      mEl.value = curYm;
-      setGfMonthRange_(curYm);
+      mFromEl.value = curYm;
+      if (mToEl && !mToEl.value) mToEl.value = curYm;
     }
 
     var filters = getFilters();
@@ -11118,9 +11117,8 @@
 
   function getFilters() {
     return {
-      orderMonth: (document.getElementById('gfOrderMonth') || {}).value || '',
-      fromDate: (document.getElementById('gfFromDate') || {}).value || '',
-      toDate: (document.getElementById('gfToDate') || {}).value || ''
+      orderMonthFrom: (document.getElementById('gfOrderMonthFrom') || {}).value || '',
+      orderMonthTo: (document.getElementById('gfOrderMonthTo') || {}).value || ''
     };
   }
 
@@ -11136,11 +11134,11 @@
     if (!data || !document.getElementById('gfFlowChart')) return;
     var k = data.kpis || {};
     var dr = data.dateRange || {};
-    setText('gfRangeLabel', (dr.fromDate || '') + ' → ' + (dr.toDate || ''));
-    setText('gfDeliveryPeriodBadge', 'Period: ' + (dr.mmYyyy || ''));
+    setText('gfRangeLabel', (dr.orderMonthFrom || '') + ' → ' + (dr.orderMonthTo || ''));
+    setText('gfDeliveryPeriodBadge', (dr.orderMonthFrom || '') + ' → ' + (dr.orderMonthTo || ''));
 
     setText('gfKpiOrders', Number(k.orderTotalPairs || 0).toLocaleString());
-    setText('gfKpiOrdersSub', 'Period ' + (dr.mmYyyy || ''));
+    setText('gfKpiOrdersSub', (dr.orderMonthFrom || '') + ' ~ ' + (dr.orderMonthTo || ''));
     setText('gfKpiFulfill', (k.fulfillmentRate || 0) + '%');
     setText('gfKpiShippedSub', Number(k.shippedTotalPairs || 0).toLocaleString() + ' prs shipped');
     setText('gfKpiBalance', Number(k.totalBalancePairs || 0).toLocaleString());
@@ -11148,17 +11146,19 @@
     setText('gfKpiLate', Number(k.lateOrdersCount || 0).toLocaleString());
     setText('gfKpiLateSub', Number(k.latePairs || 0).toLocaleString() + ' prs overdue');
     setText('gfKpiIp', Number(k.ipProducedPairs || 0).toLocaleString());
-    setText('gfKpiPackingSub', Number(k.packingInboundPairs || 0).toLocaleString() + ' prs packed');
+    setText('gfKpiPackingSub', 'Plan: ' + Number(k.ipPlannedPairs || 0).toLocaleString() + ' | Pack: ' + Number(k.packingInboundPairs || 0).toLocaleString());
     setText('gfKpiFgStock', Number(k.fgStockOnhand || 0).toLocaleString());
     setText('gfKpiFgOutSub', Number(k.fgOutboundPairs || 0).toLocaleString() + ' prs outbound');
     setText('gfKpiScrap', Number(k.qcScrapPairs || 0).toLocaleString());
     setText('gfKpiScrapSub', (k.qcScrapRate || 0) + '% scrap rate');
 
-    setText('gfKpiRm', Number(k.rmOrderKg || 0).toLocaleString());
-    setText('gfKpiRmSub', Number(k.rmOrderCount || 0).toLocaleString() + ' POs');
-    setText('gfKpiCpd', Number(k.cpdRangeCount || 0).toLocaleString());
-    setText('gfKpiCpdSub', Number(k.cpdTotalKg || 0).toLocaleString() + ' kg');
     setText('gfKpiCp', Number(k.cpProducedKg || 0).toLocaleString());
+    setText('gfKpiCpPlanSub', 'Plan: ' + Number(k.cpPlannedKg || 0).toLocaleString() + ' kg');
+    setText('gfKpiCpInv', Number(k.cpInventoryKg || 0).toLocaleString());
+    setText('gfKpiRmSub', Number(k.rmOrderCount || 0).toLocaleString() + ' RM POs (' + Number(k.rmOrderKg || 0).toLocaleString() + ' kg)');
+    setText('gfKpiCpdStock', Number(k.cpdStockKg || 0).toLocaleString());
+    setText('gfKpiCpdSub', Number(k.cpdStockCount || 0) + ' items in stock');
+    setText('gfCpPlanRatio', 'Actual: ' + Number(k.cpProducedKg || 0).toLocaleString() + ' kg / Plan: ' + Number(k.cpPlannedKg || 0).toLocaleString() + ' kg');
 
     var lateCard = document.getElementById('gfCardLate');
     if (lateCard) {
@@ -11351,6 +11351,53 @@
             scales: {
               x: { ticks: { color: tickCol, font: { size: 10 } }, grid: { display: false } },
               y: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } }
+            }
+          }
+        });
+      }
+
+      var c6 = document.getElementById('gfCpDailyChart');
+      if (c6) {
+        gfCharts_.cpDaily = new Chart(c6, {
+          type: 'line',
+          data: {
+            labels: shortDates,
+            datasets: [
+              { label: 'CP Produced (kg)', data: ts.cpOutput || [], borderColor: '#73bf69', backgroundColor: 'rgba(115,191,105,0.16)', fill: true, borderWidth: 1.8, pointRadius: 2.5, tension: 0.25 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', align: 'start', labels: { color: tickCol, boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } },
+              y: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } }
+            }
+          }
+        });
+      }
+
+      var c7 = document.getElementById('gfCpdStockChart');
+      var cpdTop = data.compoundStockTop || [];
+      if (c7) {
+        gfCharts_.cpdStock = new Chart(c7, {
+          type: 'bar',
+          data: {
+            labels: cpdTop.map(function(x) { return x.name; }),
+            datasets: [{
+              label: 'Stock (kg)',
+              data: cpdTop.map(function(x) { return x.qty; }),
+              backgroundColor: '#facc15',
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } },
+              y: { ticks: { color: tickCol, font: { size: 10 } }, grid: { display: false } }
             }
           }
         });
