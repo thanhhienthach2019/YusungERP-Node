@@ -68,17 +68,17 @@ function renderHtmlView(viewName) {
     return fs.existsSync(incPath) ? fs.readFileSync(incPath, 'utf8') : '';
   });
 
-  // Compute build version automatically (git commit count -> Render commit -> fallback)
-  let ERP_BUILD_VERSION = 'v1.0.0 Enterprise';
+  // Compute build version automatically (git commit count -> package.json version)
+  let ERP_BUILD_VERSION = 'v1.0.187 Enterprise';
+  try {
+    const pkg = require('./package.json');
+    if (pkg && pkg.version) ERP_BUILD_VERSION = `v${pkg.version} Enterprise`;
+  } catch (_) {}
   try {
     const { execSync } = require('child_process');
     const cnt = execSync('git rev-list --count HEAD', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
     if (/^\d+$/.test(cnt)) ERP_BUILD_VERSION = `v1.0.${cnt} Enterprise`;
-  } catch (_) {
-    if (process.env.RENDER_GIT_COMMIT) {
-      ERP_BUILD_VERSION = `v1.0.${String(process.env.RENDER_GIT_COMMIT).slice(0, 7)} Enterprise`;
-    }
-  }
+  } catch (_) {}
 
   // Inject google.script.run shim & build version right after <head>
   const headScript = `<script>window.ERP_APP_VERSION=${JSON.stringify(ERP_BUILD_VERSION)};</script>\n  <script src="/js/gas-shim.js"></script>`;

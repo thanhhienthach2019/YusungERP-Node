@@ -107,7 +107,7 @@
  * Global I18N Engine & Built-in Dictionary
  */
 window.ERP_I18N = {
-  currentLang: localStorage.getItem('ERP_LANGUAGE') || 'vi',
+  currentLang: localStorage.getItem('ERP_LANGUAGE') || 'en',
   
   languages: [
     { code: 'vi', name: 'Tiếng Việt', flag: '🇻🇳', label: 'VI' },
@@ -1211,6 +1211,8 @@ window.ERP_I18N = {
       gf_lbl_period_from: "Từ Kỳ:",
       gf_lbl_period_to: "Đến:",
       gf_auto_sync: "Biểu đồ tổng hợp hệ thống ERP sử dụng dữ liệu đồng bộ theo thời gian thực",
+      gf_loading_title: "Đang tải dữ liệu điều hành...",
+      gf_loading_sub: "Đang đồng bộ đơn hàng, sản xuất & tồn kho theo thời gian thực",
       gf_kpi_cp_inv: "Tồn Kho CP (kg)",
       gf_kpi_cpd_stock: "Tồn Kho Compound (kg)",
       gf_kpi_trimming_wip: "Tồn Cắt Biên & WIP (Xưởng D)",
@@ -3106,6 +3108,8 @@ window.ERP_I18N = {
       gf_lbl_period_from: "기간 시작:",
       gf_lbl_period_to: "종료:",
       gf_auto_sync: "실시간 동기화 데이터를 기반으로 한 통합 ERP 운영 현황",
+      gf_loading_title: "경영 대시보드 데이터 불러오는 중...",
+      gf_loading_sub: "실시간 수주, 생산 및 재고 현황을 동기화하고 있습니다",
       gf_kpi_cp_inv: "CP 자재 재고 (kg)",
       gf_kpi_cpd_stock: "배합 재고 (kg)",
       gf_kpi_trimming_wip: "트리밍 재공 (D공장 WIP)",
@@ -5001,6 +5005,8 @@ window.ERP_I18N = {
       gf_lbl_period_from: "期间从:",
       gf_lbl_period_to: "至:",
       gf_auto_sync: "基于实时同步数据的 ERP 综合运营分析",
+      gf_loading_title: "正在加载实时运营数据...",
+      gf_loading_sub: "正在同步订单、生产与库存实时数据",
       gf_kpi_cp_inv: "CP 原料库存 (kg)",
       gf_kpi_cpd_stock: "混炼料库存 (kg)",
       gf_kpi_trimming_wip: "修边在制品 (D车间 WIP)",
@@ -6906,6 +6912,8 @@ window.ERP_I18N = {
       gf_lbl_period_from: "Period From:",
       gf_lbl_period_to: "To:",
       gf_auto_sync: "Real-time ERP analytics powered by live synchronized production & order data",
+      gf_loading_title: "Loading Executive Telemetry...",
+      gf_loading_sub: "Synchronizing real-time ERP orders, production & inventory",
       gf_kpi_cp_inv: "CP Inventory (kg)",
       gf_kpi_cpd_stock: "Compound Stock (kg)",
       gf_kpi_trimming_wip: "Trimming & WIP (Workshop D)",

@@ -398,12 +398,12 @@
   var currentAuthTab = 'login';
 
   function getCurrentAuthLang() {
-    return (localStorage.getItem('ERP_LANGUAGE') || localStorage.getItem('ERP_LANG') || 'vi').toLowerCase();
+    return (localStorage.getItem('ERP_LANGUAGE') || localStorage.getItem('ERP_LANG') || 'en').toLowerCase();
   }
 
   function changeAuthLanguage(lang) {
-    lang = (lang || 'vi').toLowerCase();
-    if (!authI18n[lang]) lang = 'vi';
+    lang = (lang || 'en').toLowerCase();
+    if (!authI18n[lang]) lang = 'en';
 
     try {
       localStorage.setItem('ERP_LANGUAGE', lang);
@@ -629,7 +629,24 @@
     showAuthLoginScreen();
   }
 
+  function showAuthError(msg) {
+    var banner = document.getElementById('authErrorBanner');
+    var txt = document.getElementById('authErrorText');
+    if (banner && txt) {
+      txt.textContent = msg;
+      banner.style.display = 'flex';
+    }
+    if (typeof showDashboardToast === 'function') {
+      showDashboardToast(msg, 'error');
+    }
+  }
+  function clearAuthError() {
+    var banner = document.getElementById('authErrorBanner');
+    if (banner) banner.style.display = 'none';
+  }
+
   function handleAuthLogin() {
+    clearAuthError();
     var uEl = document.getElementById('authUsername');
     var pEl = document.getElementById('authPassword');
     var rEl = document.getElementById('authRememberMe');
@@ -638,10 +655,10 @@
     var pass = pEl ? pEl.value : '';
     var rememberMe = rEl ? rEl.checked : false;
     var lang = getCurrentAuthLang();
-    var t = authI18n[lang] || authI18n.vi;
+    var t = authI18n[lang] || authI18n.en;
 
     if (!user || !pass) {
-      alert(t.err_missing_login);
+      showAuthError(t.err_missing_login);
       if (!user && uEl) uEl.focus();
       else if (!pass && pEl) pEl.focus();
       return;
@@ -674,19 +691,25 @@
               applyCurrentUser(result.user);
             }
 
-            // 4. Đảm bảo load giao diện dark mode nếu state chưa có lưu
+            // 4. Đảm bảo load giao diện dark mode & áp dụng đúng ngôn ngữ đã chọn ở màn hình Login
             initAppTheme();
+            if (typeof setLanguage === 'function') {
+              try { setLanguage(lang); } catch(e) {}
+            }
 
             // 5. Làm mới lại hoàn toàn giao diện về Dashboard ban đầu (xoá sạch form cũ đang thao tác)
             if (typeof resetToDashboardView === 'function') {
               resetToDashboardView();
             }
 
-            // 6. Hiển thị Dashboard
+            // 6. Hiển thị Dashboard (cùng màn hình loading cho đến khi dữ liệu tải xong)
             showAppDashboard();
             initializeSidebar();
             initializeFilters();
             initializeCharts();
+            if (typeof setLanguage === 'function') {
+              try { setLanguage(lang); } catch(e) {}
+            }
 
             // 7. Tải phân quyền menu và dữ liệu dashboard mới cho user
             fetchUserMenuPermissions();
@@ -696,15 +719,15 @@
               erpRouteByCurrentPath(pendingP);
             } else {
               if (typeof erpSetModuleUrl === 'function') erpSetModuleUrl('/');
-              loadDashboard();
+              loadDashboard(true);
             }
 
             if (typeof showDashboardToast === 'function') {
               showDashboardToast(result.message || t.btn_login, 'success');
             }
           } else {
-            var msg = (result && result.message) ? result.message : 'Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản.';
-            alert(msg);
+            var msg = (result && result.message) ? result.message : (t.err_invalid_login || 'Invalid username or password.');
+            showAuthError(msg);
             if (pEl) {
               pEl.value = '';
               pEl.focus();
@@ -713,12 +736,12 @@
         })
         .withFailureHandler(function(err) {
           setAuthLoginLoading(false);
-          alert('Lỗi máy chủ khi đăng nhập:\n\n' + (err && err.message ? err.message : String(err)));
+          showAuthError(err && err.message ? err.message : String(err));
         })
         .checkLogin(user, pass, rememberMe, lang);
     } else {
       setAuthLoginLoading(false);
-      alert('Môi trường cục bộ: Vui lòng chạy trên Google Apps Script Web App.');
+      showAuthError('RPC service is unavailable.');
     }
   }
 
@@ -816,7 +839,7 @@
       var stored = localStorage.getItem('ERP_LANGUAGE') || localStorage.getItem('ERP_LANG');
       if (stored) return stored.toLowerCase();
     } catch(e) {}
-    return 'vi';
+    return 'en';
   }
   window.getCurrentLanguage = getCurrentLanguage;
 
@@ -1203,7 +1226,12 @@
     });
   })();
 
-  function loadDashboard() {
+  function setDashLoaderVisible(visible) {
+    var loader = document.getElementById('gfDashLoader');
+    if (loader) loader.style.display = visible ? 'flex' : 'none';
+  }
+
+  function loadDashboard(showLoader) {
     var token = requireSession();
     if (!token) return;
     if (!document.getElementById('gfFlowChart')) return;
@@ -1220,17 +1248,26 @@
     }
 
     var filters = getFilters();
+    var hasCached = false;
     try {
       var cachedRaw = sessionStorage.getItem('ERP_EXEC_DASH_CACHE');
       if (cachedRaw) {
         var cachedObj = JSON.parse(cachedRaw);
-        if (cachedObj && cachedObj.data) applyDashboardData(cachedObj.data);
+        if (cachedObj && cachedObj.data) {
+          applyDashboardData(cachedObj.data);
+          hasCached = true;
+        }
       }
     } catch (e) {}
+
+    if ((showLoader || !hasCached) && !lastAppliedDashSig_) {
+      setDashLoaderVisible(true);
+    }
 
     if (typeof google !== 'undefined' && google.script && google.script.run) {
       google.script.run
         .withSuccessHandler(function(result) {
+          setDashLoaderVisible(false);
           if (!result || result.status === false) {
             if (result && result.code === 'UNAUTHORIZED') redirectToLogin();
             return;
@@ -1239,8 +1276,13 @@
           applyDashboardData(d);
           try { sessionStorage.setItem('ERP_EXEC_DASH_CACHE', JSON.stringify({ data: d, time: Date.now() })); } catch (_) {}
         })
-        .withFailureHandler(handleDashboardError)
+        .withFailureHandler(function(err) {
+          setDashLoaderVisible(false);
+          handleDashboardError(err);
+        })
         .getExecutiveErpDashboardData(token, filters);
+    } else {
+      setDashLoaderVisible(false);
     }
   }
 

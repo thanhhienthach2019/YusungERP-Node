@@ -84,8 +84,8 @@
 
       <!-- MULTI-LANGUAGE SELECTOR -->
       <div class="auth-lang-picker">
-        <button type="button" class="auth-lang-btn active" data-auth-lang="vi" onclick="changeAuthLanguage('vi')">🇻🇳 VI</button>
-        <button type="button" class="auth-lang-btn" data-auth-lang="en" onclick="changeAuthLanguage('en')">🇺🇸 EN</button>
+        <button type="button" class="auth-lang-btn" data-auth-lang="vi" onclick="changeAuthLanguage('vi')">🇻🇳 VI</button>
+        <button type="button" class="auth-lang-btn active" data-auth-lang="en" onclick="changeAuthLanguage('en')">🇺🇸 EN</button>
         <button type="button" class="auth-lang-btn" data-auth-lang="ko" onclick="changeAuthLanguage('ko')">🇰🇷 KO</button>
         <button type="button" class="auth-lang-btn" data-auth-lang="zh" onclick="changeAuthLanguage('zh')">🇨🇳 ZH</button>
       </div>
@@ -107,7 +107,11 @@
       </div>
 
       <!-- LOGIN FORM -->
-      <form id="authLoginForm" onsubmit="event.preventDefault(); handleAuthLogin();" autocomplete="on">
+      <form id="authLoginForm" onsubmit="event.preventDefault(); handleAuthLogin();" autocomplete="on" novalidate>
+        <div id="authErrorBanner" class="auth-error-banner" style="display:none;" role="alert">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="authErrorText"></span>
+        </div>
         
         <!-- USERNAME -->
         <div class="auth-form-group">

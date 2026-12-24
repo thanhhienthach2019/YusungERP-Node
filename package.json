@@ -1,6 +1,6 @@
 {
   "name": "yusung-erp-node",
-  "version": "1.0.0",
+  "version": "1.0.187",
   "description": "YUSUNG TECH ERP Production System (Node.js + Supabase + Docker) - Master Data & Sales & Orders",
   "main": "server.js",
   "scripts": {
