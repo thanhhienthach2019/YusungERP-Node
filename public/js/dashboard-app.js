@@ -1304,6 +1304,7 @@
     setText('gfKpiTrimmingWip', Number(k.trimmingWorkshopWip || 0).toLocaleString());
     setText('gfKpiTrimmingSub', 'Workshop D In: ' + Number(k.tmWorkshopIn || 0).toLocaleString() + ' | Out: ' + Number(k.tmOutsourceOut || 0).toLocaleString());
     setText('gfCpPlanRatio', 'Actual: ' + Number(k.cpProducedKg || 0).toLocaleString() + ' kg / Plan: ' + Number(k.cpPlannedKg || 0).toLocaleString() + ' kg');
+    setText('gfCpdReqRatio', 'Req: ' + Number(k.cpdReqTotalKg || 0).toLocaleString() + ' kg | Net: ' + Number(k.cpdNetTotalKg || 0).toLocaleString() + ' kg');
 
     var lateCard = document.getElementById('gfCardLate');
     if (lateCard) {
@@ -1336,7 +1337,7 @@
             '<td>' + r.customer + '</td>' +
             '<td>' + r.fixedEtd + '</td>' +
             '<td style="text-align:right;">' + Number(r.ordered || 0).toLocaleString() + '</td>' +
-            '<td style="text-align:right;color:#4ade80;">' + Number(r.shipped || 0).toLocaleString() + '</td>' +
+            '<td class="gf-td-shipped" style="text-align:right;">' + Number(r.shipped || 0).toLocaleString() + '</td>' +
             '<td style="text-align:right;font-weight:700;color:#fbbf24;">' + Number(r.balance || 0).toLocaleString() + '</td>' +
             '<td style="text-align:right;">' + r.progressPct + '%</td>' +
             '<td><span class="gf-badge ' + badgeCls + '">' + stLbl + '</span></td>' +
@@ -1579,27 +1580,43 @@
         });
       }
 
-      var c7 = document.getElementById('gfCpdStockChart');
-      var cpdTop = data.compoundStockTop || [];
+      var c7 = document.getElementById('gfCpdReqDailyChart');
       if (c7) {
-        gfCharts_.cpdStock = new Chart(c7, {
+        gfCharts_.cpdReqDaily = new Chart(c7, {
           type: 'bar',
           data: {
-            labels: cpdTop.map(function(x) { return x.name; }),
-            datasets: [{
-              label: 'Stock (kg)',
-              data: cpdTop.map(function(x) { return x.qty; }),
-              backgroundColor: '#facc15',
-              borderRadius: 4
-            }]
+            labels: shortDates,
+            datasets: [
+              {
+                label: 'Order Compound Net (kg)',
+                type: 'line',
+                data: ts.cpdNetKg || [],
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(56,189,248,0.14)',
+                fill: true,
+                borderWidth: 2,
+                pointRadius: 2.5,
+                tension: 0.3,
+                order: 1
+              },
+              {
+                label: 'Required Material (kg)',
+                data: ts.cpdReqKg || [],
+                backgroundColor: 'rgba(245,158,11,0.72)',
+                borderColor: '#f59e0b',
+                borderWidth: 1,
+                borderRadius: 4,
+                order: 2
+              }
+            ]
           },
           options: {
-            indexAxis: 'y',
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', align: 'start', labels: { color: tickCol, boxWidth: 10, font: { size: 11 } } } },
             scales: {
-              x: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } },
-              y: { ticks: { color: tickCol, font: { size: 10 } }, grid: { display: false } }
+              x: { ticks: { color: tickCol, font: { size: 10 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: tickCol, font: { size: 10 } }, grid: { color: gridCol } }
             }
           }
         });

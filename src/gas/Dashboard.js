@@ -3672,7 +3672,8 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       '/rest/v1/qc_scrap_records?scrap_date=gte.' + encFrom + '&scrap_date=lte.' + encTo + '&select=id,record_id,scrap_date,location,workshop,shift,model_code,total_qty,defect_details&order=id.desc&limit=3000',
       '/rest/v1/qc_defect_codes?select=defect_code,defect_name,defect_name_en,note&limit=300',
       '/rest/v1/tm_in_internal?select=total_pairs',
-      '/rest/v1/tm_out_internal?select=total_pairs'
+      '/rest/v1/tm_out_internal?select=total_pairs',
+      '/rest/v1/cpd_requirement?reg_date=gte.' + encFrom + '&reg_date=lte.' + encTo + '&select=reg_date,req_material_kg,net_total_kg'
     ]);
 
     const rmOrders = batchResults[0];
@@ -3691,6 +3692,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const qcDefs = batchResults[13];
     const tmInRows = batchResults[14] || [];
     const tmOutRows = batchResults[15] || [];
+    const cpdReqRows = batchResults[16] || [];
 
     let tmWorkshopIn = 0;
     tmInRows.forEach(function(r) { tmWorkshopIn += Math.abs(Number(r.total_pairs || 0)); });
@@ -3878,7 +3880,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const ensureDay = function(d) {
       if (!d) return null;
       if (!dailyMap[d]) {
-        dailyMap[d] = { date: d, cpOutput: 0, ipOutput: 0, packingIn: 0, fgOut: 0, qcScrap: 0, scrapHot: 0, scrapCold: 0 };
+        dailyMap[d] = { date: d, cpOutput: 0, ipOutput: 0, packingIn: 0, fgOut: 0, qcScrap: 0, scrapHot: 0, scrapCold: 0, cpdReqKg: 0, cpdNetKg: 0 };
       }
       return dailyMap[d];
     };
@@ -3894,6 +3896,23 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
         }
       }
     } catch (_) {}
+
+    let cpdReqTotalKg = 0;
+    let cpdNetTotalKg = 0;
+    cpdReqRows.forEach(function(r) {
+      const dt = execDashNormDate_(r.reg_date);
+      if (!dt || inRange(dt)) {
+        const reqKg = Number(r.req_material_kg || 0);
+        const netKg = Number(r.net_total_kg || 0);
+        cpdReqTotalKg += reqKg;
+        cpdNetTotalKg += netKg;
+        const dm = ensureDay(dt);
+        if (dm) {
+          dm.cpdReqKg += reqKg;
+          dm.cpdNetKg += netKg;
+        }
+      }
+    });
 
     cpProd.forEach(function(r) {
       const dt = execDashNormDate_(r.prod_date || r.created_at);
@@ -4039,7 +4058,9 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
       fgOut: sortedDays.map(function(d) { return dailyMap[d].fgOut; }),
       qcScrap: sortedDays.map(function(d) { return dailyMap[d].qcScrap; }),
       scrapHot: sortedDays.map(function(d) { return dailyMap[d].scrapHot; }),
-      scrapCold: sortedDays.map(function(d) { return dailyMap[d].scrapCold; })
+      scrapCold: sortedDays.map(function(d) { return dailyMap[d].scrapCold; }),
+      cpdReqKg: sortedDays.map(function(d) { return dailyMap[d].cpdReqKg; }),
+      cpdNetKg: sortedDays.map(function(d) { return dailyMap[d].cpdNetKg; })
     };
 
     const pipelineTable = [
@@ -4072,6 +4093,8 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
           cpdTotalKg: cpdTotalKg,
           cpdStockKg: cpdStockKg,
           cpdStockCount: cpdStockCount,
+          cpdReqTotalKg: cpdReqTotalKg,
+          cpdNetTotalKg: cpdNetTotalKg,
           trimmingWorkshopWip: trimmingWorkshopWip,
           tmWorkshopIn: tmWorkshopIn,
           tmOutsourceOut: tmOutsourceOut,
