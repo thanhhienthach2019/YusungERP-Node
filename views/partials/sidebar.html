@@ -1,0 +1,277 @@
+  <aside class="sidebar" id="sidebar">
+    <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" onclick="toggleSidebarCollapse()" title="Thu nhỏ / Mở rộng menu" aria-label="Toggle menu collapse">
+      <i class="fa-solid fa-angles-left" id="sidebarCollapseIcon"></i>
+    </button>
+
+    <div class="brand">
+      <div class="brand-logo-wrap">
+        <img src="https://lh3.googleusercontent.com/d/1d7IJwULlKEVvqJK93Po1WAWK6ynfXI8x" 
+             alt="Yusung Advanced Tech" 
+             class="brand-logo-img" 
+             onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=download&id=1d7IJwULlKEVvqJK93Po1WAWK6ynfXI8x';">
+      </div>
+      <div class="brand-text">
+        <strong class="brand-company">YUSUNG TECH</strong>
+        <span class="brand-desc">ERP Production System</span>
+        <span class="brand-pill"><i class="fa-solid fa-shield-halved"></i> Enterprise</span>
+      </div>
+    </div>
+
+    <div class="nav-section-title" data-i18n="nav_workspace">Workspace</div>
+
+    <nav class="nav">
+      <a href="/" class="active" data-page="dashboard" onclick="openDashboardPage(event)">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span data-i18n="nav_dashboard">Dashboard</span>
+      </a>
+            
+      <a href="/master-data" data-page="mapping-settings" onclick="openMappingSettingsModule(event)">
+        <i class="fa-solid fa-sliders"></i>
+        <span data-i18n="nav_mapping_settings">Master Data</span>
+      </a>
+
+      <!-- Purchasing -->
+      <div class="nav-group" id="purchasingNavGroup">
+        <a href="javascript:void(0)" class="nav-parent" data-page="purchasing" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span data-i18n="nav_purchasing">Purchasing</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="purchasingSubmenu">
+          <a href="/raw-material-order" data-page="raw-material-order" onclick="openRawMaterialOrderModule(event)">
+            <i class="fa-solid fa-flask-vial"></i>
+            <span data-i18n="nav_raw_material_order">Raw Material Order</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="nav-group" id="salesNavGroup">
+        <a href="#" class="nav-parent" data-page="sales" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-chart-line"></i>
+          <span data-i18n="nav_sales_orders">Sales & Orders</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="salesSubmenu">
+          <a href="/sales-order" data-page="order-list" onclick="openOrderList(event)">
+            <i class="fa-solid fa-list-check"></i>
+            <span data-i18n="nav_order_list">Order List</span>
+          </a>
+          <a href="/shipping-list" data-page="shipping-list" onclick="openShippingList(event)">
+            <i class="fa-solid fa-truck-fast"></i>
+            <span data-i18n="nav_shipping_list">Shipping List</span>
+          </a>
+          <a href="/order-balance" data-page="order-balance" onclick="openOrderBalance(event)">
+            <i class="fa-solid fa-scale-balanced"></i>
+            <span data-i18n="nav_order_balance">Order Balance</span>
+          </a>
+          <a href="/order-report" data-page="order-report" onclick="openOrderReport(event)">
+            <i class="fa-solid fa-chart-column"></i>
+            <span data-i18n="nav_order_report">Report</span>
+          </a>
+          <a href="/shipping-report" data-page="shipping-report" onclick="openShippingReport(event)">
+            <i class="fa-solid fa-truck-ramp-box"></i>
+            <span data-i18n="nav_shipping_report">Shipping Report</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Phân hệ Pha Chế & Định Lượng (Compound) -->
+      <div class="nav-group" id="compoundNavGroup">
+        <a href="#" class="nav-parent" data-page="compound" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-flask-vial"></i>
+          <span data-i18n="nav_compound">Raw Material & Formulation</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="compoundSubmenu">
+          <a href="/compound" data-page="compound-main" onclick="openCompoundModule(event, 'materials')">
+            <i class="fa-solid fa-layer-group"></i>
+            <span data-i18n="nav_compound_bom_management">Compound & BOM</span>
+          </a>
+          <a href="/compound-order" data-page="compound-order" onclick="openCompoundOrderModule(event, 'order')">
+            <i class="fa-solid fa-cart-flatbed"></i>
+            <span data-i18n="nav_compound_order">Compound Batch Order</span>
+          </a>
+          <a href="/compound-report" data-page="compound-report" onclick="openCompoundReportModule(event)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span data-i18n="nav_compound_report">Compound Order Report</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Phân hệ Sản Xuất Compound (CP Manufacturing (CP_MM)) -->
+      <div class="nav-group" id="cpMfgNavGroup">
+        <a href="#" class="nav-parent" data-page="cp-mfg" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-industry"></i>
+          <span data-i18n="nav_cp_mfg">Raw Material Production</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="cpMfgSubmenu">
+          <a href="/cp-planning" data-page="cp-planning" onclick="openCpPlanning(event)">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span data-i18n="nav_cp_planning">Production Planning</span>
+          </a>
+          <a href="/cp-production" data-page="cp-production" onclick="openCpProduction(event)">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span data-i18n="nav_cp_production">Production Progress</span>
+          </a>
+          <a href="/cp-outbound" data-page="cp-outbound" onclick="openCpOutbound(event)">
+            <i class="fa-solid fa-dolly"></i>
+            <span data-i18n="nav_cp_outbound">Raw Material Outbound</span>
+          </a>
+          <a href="/cp-inventory" data-page="cp-inventory" onclick="openCpInventory(event)">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span data-i18n="nav_cp_inventory">Raw Material Inventory</span>
+          </a>
+          <a href="/cp-info" data-page="cp-info" onclick="openCpInfo(event)">
+            <i class="fa-solid fa-circle-info"></i>
+            <span data-i18n="nav_cp_info">Production Plan Tracking</span>
+          </a>
+          <a href="/cp-barcode" data-page="cp-barcode" onclick="openCpBarcode(event)">
+            <i class="fa-solid fa-barcode"></i>
+            <span data-i18n="nav_cp_barcode">Barcode Label Printing</span>
+          </a>
+          <a href="/cp-report" data-page="cp-report" onclick="openCpReport(event)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span data-i18n="nav_cp_report">Reports</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="nav-group" id="mfgNavGroup">
+        <a href="#" class="nav-parent" data-page="manufacturing" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-industry"></i>
+          <span data-i18n="nav_manufacturing">IP Sole Molding</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="mfgSubmenu">
+          <a href="/production-planning" data-page="production-planning" onclick="openProductionPlanning(event)">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span data-i18n="nav_production_planning">Production Planning</span>
+          </a>
+          <a href="/ip-production" data-page="ip-production" onclick="openIpProduction(event)">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span data-i18n="nav_ip_production">Production Progress</span>
+          </a>
+          <a href="/production-info" data-page="production-info" onclick="openProductionInfo(event)">
+            <i class="fa-solid fa-circle-info"></i>
+            <span data-i18n="nav_production_info">Production Plan Tracking</span>
+          </a>
+          <a href="/barcode-production" data-page="barcode-production" onclick="openBarcodeProduction(event)">
+            <i class="fa-solid fa-barcode"></i>
+            <span data-i18n="nav_barcode_production">Barcode Label Printing</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Phân hệ Cắt Biên (TM Manufacturing (TM_MM)) -->
+      <div class="nav-group" id="tmMfgNavGroup">
+        <a href="#" class="nav-parent" data-page="tm-mfg" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-scissors"></i>
+          <span data-i18n="nav_tm_mfg">Progress - Edge Trimming</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="tmMfgSubmenu">
+          <a href="/tm-production" data-page="tm-production" onclick="openTmProduction(event)">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span data-i18n="nav_tm_production">Production Output Entry</span>
+          </a>
+          <a href="/tm-report" data-page="tm-report" onclick="openTmReport(event)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span data-i18n="nav_tm_report">Reports</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 7. Quality Control -->
+      <div class="nav-group" id="qualityNavGroup">
+        <a href="javascript:void(0)" class="nav-parent" data-page="quality" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-circle-check"></i>
+          <span data-i18n="nav_quality">Quality</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="qualitySubmenu">
+          <a href="/quality-defects" data-page="quality-defects" onclick="openQualityDefects(event)">
+            <i class="fa-solid fa-tags"></i>
+            <span data-i18n="nav_quality_defects">Defect Codes</span>
+          </a>
+          <a href="/quality-scrap" data-page="quality-scrap" onclick="openQualityScrap(event)">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span data-i18n="nav_quality_scrap">Scrap Entry</span>
+          </a>
+          <a href="/quality-report" data-page="quality-report" onclick="openQualityReport(event)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span data-i18n="nav_quality_report">Scrap Report</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 6b. Packing & Finished Goods Warehouse -->
+      <div class="nav-group" id="packingNavGroup">
+        <a href="javascript:void(0)" class="nav-parent" data-page="packing-warehouse" onclick="toggleNavGroup(event)">
+          <i class="fa-solid fa-box-open"></i>
+          <span data-i18n="nav_packing_warehouse">Packing & Warehouse</span>
+          <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        </a>
+        <div class="nav-submenu" id="packingSubmenu">
+          <a href="/packing-production" data-page="packing-production" onclick="openPackingProduction(event)">
+            <i class="fa-solid fa-boxes-packing"></i>
+            <span data-i18n="nav_packing_production">Packing Entry (Inbound)</span>
+          </a>
+          <a href="/fg-outbound" data-page="fg-outbound" onclick="openFgOutbound(event)">
+            <i class="fa-solid fa-dolly"></i>
+            <span data-i18n="nav_fg_outbound">Warehouse Outbound</span>
+          </a>
+        </div>
+      </div>
+
+      <a href="/fg-inventory-report" data-page="fg-inventory-report" onclick="openFgInventoryReport(event)">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <span data-i18n="nav_inventory">Inventory</span>
+      </a>
+    </nav>
+
+    <div class="nav-section-title" style="margin-top:22px;" data-i18n="nav_system">System</div>
+
+    <nav class="nav">
+      <a href="/user-management" data-page="users" onclick="openUserManagement(event)">
+        <i class="fa-solid fa-users-gear"></i>
+        <span data-i18n="nav_user_management">User Management</span>
+      </a>
+
+      <a href="#" data-page="settings">
+        <i class="fa-solid fa-gear"></i>
+        <span data-i18n="nav_settings">Settings</span>
+      </a>
+
+      <!-- <a href="javascript:void(0)" data-page="it-support" onclick="openContactSupportModal(event)">
+        <i class="fa-solid fa-headset" style="color:#38bdf8;"></i>
+        <span data-i18n="nav_it_support">Hỗ Trợ Kỹ Thuật (IT)</span>
+      </a> -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-contact-card" onclick="openContactSupportModal(event)" data-i18n-title="it_support_tooltip" title="Bấm để xem thông tin liên hệ và hỗ trợ IT">
+        <div class="contact-card-avatar">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div class="contact-card-info">
+          <div class="contact-card-name" data-i18n="it_support_sidebar_title">Thạch Thanh Hiền</div>
+          <div class="contact-card-role" data-i18n="it_support_sidebar_role">IT Executive • Support</div>
+        </div>
+        <div class="contact-card-action">
+          <i class="fa-solid fa-phone"></i>
+        </div>
+      </div>
+
+      <div class="system-status">
+        <div class="system-status-row">
+          <span class="status-dot"></span>
+          <span data-i18n="nav_services_online">ERP services online</span>
+        </div>
+        <div style="margin-top:7px;color:rgba(255,255,255,.35);font-size:9px;">
+          Production Management System • v1.0.0
+        </div>
+      </div>
+    </div>
+
+  </aside>

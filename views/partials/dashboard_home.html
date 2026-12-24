@@ -1,0 +1,220 @@
+    <section class="content" id="mainContent">
+      <div class="gf-wrap">
+        <!-- Grafana-style Control Bar -->
+        <div class="gf-ctrl-bar">
+          <div class="gf-ctrl-left">
+            <span class="gf-pill"><i class="fa-solid fa-wave-square"></i> <span data-i18n="gf_live_telemetry">YUSUNG ERP • Live Plant Telemetry</span></span>
+            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_from">Order Period From:</label>
+            <input type="month" class="gf-date" id="gfOrderMonthFrom" onchange="loadDashboard()" />
+            <label style="font-size:11px;font-weight:700;color:#94a3b8;" data-i18n="gf_lbl_period_to">Order Period To:</label>
+            <input type="month" class="gf-date" id="gfOrderMonthTo" onchange="loadDashboard()" />
+            <script>
+              (function(){
+                var d = new Date();
+                var ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                var f = document.getElementById('gfOrderMonthFrom');
+                var t = document.getElementById('gfOrderMonthTo');
+                if (f && !f.value) f.value = ym;
+                if (t && !t.value) t.value = ym;
+              })();
+            </script>
+          </div>
+          <div class="gf-ctrl-right">
+            <select class="gf-select" id="gfAutoRefresh" onchange="setGfAutoRefresh(this.value)" title="Auto refresh">
+              <option value="0">Auto: Off</option>
+              <option value="30">30s</option>
+              <option value="60">60s</option>
+            </select>
+            <button class="gf-btn gf-btn-primary" type="button" onclick="refreshDashboard()">
+              <i class="fa-solid fa-rotate"></i>
+              <span data-i18n="btn_refresh_data">Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 1: 6 Executive End-to-End KPI Stat Tiles -->
+        <div class="gf-stat-grid-6">
+          <div class="gf-stat-card" onclick="openOrderList(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_orders">Sales Orders (Pairs)</div>
+            <div class="gf-stat-val" id="gfKpiOrders" style="color:#60a5fa;">0</div>
+            <div class="gf-stat-foot" id="gfKpiOrdersSub">Order Period</div>
+          </div>
+          <div class="gf-stat-card gf-bg-green" id="gfCardFulfill" onclick="openShippingList(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_shipped">Shipped & Fulfillment</div>
+            <div class="gf-stat-val" id="gfKpiFulfill">0%</div>
+            <div class="gf-stat-foot" id="gfKpiShippedSub">0 prs shipped</div>
+          </div>
+          <div class="gf-stat-card" onclick="openOrderBalance(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_balance">Open Balance (Pairs)</div>
+            <div class="gf-stat-val" id="gfKpiBalance" style="color:#fbbf24;">0</div>
+            <div class="gf-stat-foot" id="gfKpiDueSoonSub">0 due soon</div>
+          </div>
+          <div class="gf-stat-card gf-bg-green" id="gfCardLate" onclick="openOrderBalance(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_late">Late / Overdue Orders</div>
+            <div class="gf-stat-val" id="gfKpiLate">0</div>
+            <div class="gf-stat-foot" id="gfKpiLateSub">0 prs overdue</div>
+          </div>
+          <div class="gf-stat-card" onclick="openIpProduction(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_ip">IP Molding Output</div>
+            <div class="gf-stat-val" id="gfKpiIp" style="color:#38bdf8;">0</div>
+            <div class="gf-stat-foot" id="gfKpiPackingSub">0 prs packed</div>
+          </div>
+          <div class="gf-stat-card gf-bg-green" id="gfCardScrap" onclick="openQualityReport(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_scrap">QC Scrap & Rate</div>
+            <div class="gf-stat-val" id="gfKpiScrap">0</div>
+            <div class="gf-stat-foot" id="gfKpiScrapSub">0.0% scrap rate</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Dual Crisp Time-Series Charts -->
+        <div class="gf-grid-2">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_chart_flow">Production & Warehouse Flow (Pairs / Day)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub">IP Molding • Packing IN • FG Outbound</span>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfFlowChart"></canvas></div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_chart_scrap">Quality Scrap Telemetry (Pcs / Day)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub">Total • CHUYỀN NÓNG • CHUYỀN LẠNH</span>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfScrapChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Row 3: Order Delivery Progress, Late Watchlist & Delivery Health -->
+        <div class="gf-grid-2-1">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_delivery_watch">Order Delivery Progress & Late Watchlist</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub" id="gfDeliveryPeriodBadge">-</span>
+            </div>
+            <div class="gf-table-wrap" style="max-height:255px;">
+              <table class="gf-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="qcs_col_model">Model</th>
+                    <th data-i18n="gf_col_customer">Customer</th>
+                    <th data-i18n="gf_col_etd">Fixed ETD</th>
+                    <th style="text-align:right;" data-i18n="gf_col_ordered">Ordered</th>
+                    <th style="text-align:right;" data-i18n="gf_col_shipped">Shipped</th>
+                    <th style="text-align:right;" data-i18n="gf_col_balance">Balance</th>
+                    <th style="text-align:right;">%</th>
+                    <th data-i18n="gf_col_status">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="gfDeliveryBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_delivery_health">Delivery Schedule Health</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box" style="height:255px;"><canvas id="gfDeliveryHealthChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Row 4: Customer Orders vs Shipped + Top Models -->
+        <div class="gf-grid-2">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_cust_progress">Customer Orders vs Shipped (Pairs)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfCustomerChart"></canvas></div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_top_models">Top Models: Orders vs IP Prod vs FG Stock</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfTopModelsChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Row 5: 4 Upstream & Inventory Stat Tiles -->
+        <div class="gf-stat-grid-4">
+          <div class="gf-stat-card" onclick="openCpProduction(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_cp">CP Production (kg)</div>
+            <div class="gf-stat-val" id="gfKpiCp" style="color:#4ade80;">0</div>
+            <div class="gf-stat-foot" id="gfKpiCpPlanSub">Plan: 0 kg</div>
+          </div>
+          <div class="gf-stat-card" onclick="openCpInventory(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_cp_inv">CP Inventory (kg)</div>
+            <div class="gf-stat-val" id="gfKpiCpInv" style="color:#38bdf8;">0</div>
+            <div class="gf-stat-foot" id="gfKpiRmSub">0 RM POs</div>
+          </div>
+          <div class="gf-stat-card" onclick="openCompoundModule(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_cpd_stock">Compound Stock (kg)</div>
+            <div class="gf-stat-val" id="gfKpiCpdStock" style="color:#facc15;">0</div>
+            <div class="gf-stat-foot" id="gfKpiCpdSub">0 items in stock</div>
+          </div>
+          <div class="gf-stat-card" onclick="openFgInventoryReport(event)">
+            <div class="gf-stat-lbl" data-i18n="gf_kpi_fg_stock">FG Stock Onhand</div>
+            <div class="gf-stat-val" id="gfKpiFgStock" style="color:#c084fc;">0</div>
+            <div class="gf-stat-foot" id="gfKpiFgOutSub">0 prs outbound</div>
+          </div>
+        </div>
+
+        <!-- Row 5b: CP & IP Plan vs Actual + Compound & FG Inventory Charts -->
+        <div class="gf-grid-2">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_chart_cp_daily">CP Production Daily Output (kg / Day)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub" id="gfCpPlanRatio">-</span>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfCpDailyChart"></canvas></div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_chart_cpd_stock">Top Compound & Material Inventory (kg)</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-chart-box"><canvas id="gfCpdStockChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Row 6: Full-Width End-to-End ERP Pipeline + Top Quality Defects -->
+        <div class="gf-grid-2-1">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_pipeline_title">End-to-End ERP Module Telemetry</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+              <span class="gf-panel-sub" id="gfRangeLabel">-</span>
+            </div>
+            <div class="gf-table-wrap">
+              <table class="gf-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="gf_col_stage">ERP Stage / Module</th>
+                    <th data-i18n="gf_col_source">Data Source</th>
+                    <th style="text-align:right;" data-i18n="gf_col_records">Records</th>
+                    <th style="text-align:right;" data-i18n="gf_col_volume">Primary Volume</th>
+                    <th data-i18n="gf_col_status">Status</th>
+                    <th style="text-align:right;" data-i18n="col_actions">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="gfPipelineBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <div class="gf-panel-title"><span data-i18n="gf_top_defects">Top Quality Defects</span> <i class="fa-regular fa-circle-info gf-info"></i></div>
+            </div>
+            <div class="gf-table-wrap" style="max-height:270px;">
+              <table class="gf-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="qcd_col_code">Code</th>
+                    <th data-i18n="qcd_col_name">Defect</th>
+                    <th style="text-align:right;" data-i18n="qcr_col_qty">Qty</th>
+                    <th style="text-align:right;">%</th>
+                  </tr>
+                </thead>
+                <tbody id="gfTopDefectsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
