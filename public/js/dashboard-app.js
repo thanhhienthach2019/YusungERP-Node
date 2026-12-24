@@ -1146,6 +1146,27 @@
   }
   window.setGfAutoRefresh = setGfAutoRefresh;
 
+  (function initErpRealtimeSse_() {
+    if (typeof EventSource === 'undefined') return;
+    var debounceTimer = null;
+    try {
+      var es = new EventSource('/api/events/erp');
+      es.onmessage = function(ev) {
+        try {
+          var msg = JSON.parse(ev.data || '{}');
+          if (msg && msg.type === 'erp:data_updated') {
+            if (!document.getElementById('gfFlowChart')) return;
+            if (debounceTimer) clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function() {
+              try { sessionStorage.removeItem('ERP_EXEC_DASH_CACHE'); } catch (_) {}
+              loadDashboard();
+            }, 600);
+          }
+        } catch (_) {}
+      };
+    } catch (_) {}
+  })();
+
   function loadDashboard() {
     var token = requireSession();
     if (!token) return;

@@ -4,6 +4,7 @@ const compression = require('compression');
 const fs = require('fs');
 const path = require('path');
 const { Worker } = require('worker_threads');
+const redisSvc = require('./src/redis-service');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -222,13 +223,84 @@ app.get('/api/events/mapping', (req, res) => {
   });
 });
 
+app.get('/api/redis/health', async (_req, res) => {
+  try {
+    const ready = redisSvc.isRedisReady();
+    if (ready) {
+      await redisSvc.cacheSet('erp:health:ping', { ok: true, ts: Date.now() }, 30);
+    }
+    res.json({ status: true, redisReady: ready, mode: ready ? 'redis' : 'in-memory-fallback' });
+  } catch (e) {
+    res.json({ status: false, redisReady: false, message: e.message });
+  }
+});
+
+const erpSseClients = new Set();
+redisSvc.subscribeErpEvents((evt) => {
+  const payload = `data: ${JSON.stringify(evt)}\n\n`;
+  erpSseClients.forEach((clientRes) => {
+    try {
+      clientRes.write(payload);
+    } catch (_) {
+      erpSseClients.delete(clientRes);
+    }
+  });
+});
+
+app.get('/api/events/erp', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  erpSseClients.add(res);
+  res.write(`data: ${JSON.stringify({ type: 'connected', redisReady: redisSvc.isRedisReady(), ts: Date.now() })}\n\n`);
+
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch (_) {
+      clearInterval(heartbeat);
+      erpSseClients.delete(res);
+    }
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    erpSseClients.delete(res);
+  });
+});
+
+const ERP_MUTATION_REGEX = /^(save|delete|add|update|adjust|seed|sync|create|remove)/i;
+
 app.post('/api/rpc/:fn', async (req, res) => {
   const fnName = String(req.params.fn || '').trim();
   const args = (req.body && Array.isArray(req.body.args)) ? req.body.args : [];
   try {
+    // 1. Redis Cache Read for Executive Dashboard
+    if (fnName === 'getExecutiveErpDashboardData') {
+      const f = (args[1] && typeof args[1] === 'object') ? args[1] : {};
+      const cacheKey = `erp:dash:${f.orderMonthFrom || 'cur'}:${f.orderMonthTo || 'cur'}`;
+      const cached = await redisSvc.cacheGet(cacheKey);
+      if (cached) {
+        return res.json({ result: cached, cached: true });
+      }
+      const result = await callGasRpc(fnName, args);
+      if (result && result.status === true) {
+        await redisSvc.cacheSet(cacheKey, result, 45);
+      }
+      return res.json({ result });
+    }
+
     const result = await callGasRpc(fnName, args);
     if (MAPPING_MUTATION_FNS.has(fnName) && result && result.status !== false) {
       broadcastMappingUpdated(fnName);
+    }
+    // 2. Invalidate Dashboard cache & broadcast realtime event via Redis Pub/Sub on mutations
+    if (ERP_MUTATION_REGEX.test(fnName) && result && result.status !== false) {
+      await redisSvc.cacheDelPrefix('erp:dash:');
+      await redisSvc.publishErpEvent({ type: 'erp:data_updated', fn: fnName });
     }
     res.json({ result });
   } catch (err) {
