@@ -1370,7 +1370,7 @@ function renderOrderTable() {
         <span>Please check ERP_MASTER → ORDER_LIST.</span>
       </div>
     `;
-    container.insertAdjacentHTML('beforeend', renderOrderDatalists());
+    ensureOrderDatalistsMounted_();
     return;
   }
 
@@ -1445,9 +1445,25 @@ function renderOrderTable() {
   html += '</tbody><tfoot id="orderTableFoot"></tfoot></table>';
 
   container.innerHTML = html;
-  container.insertAdjacentHTML('beforeend', renderOrderDatalists());
+  ensureOrderDatalistsMounted_();
   bindOrderTableEvents();
   updateOrderSummaryFooter();
+}
+
+var lastOrderDatalistSig_ = '';
+function ensureOrderDatalistsMounted_() {
+  var host = document.getElementById('orderDatalistsHost');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'orderDatalistsHost';
+    host.style.display = 'none';
+    document.body.appendChild(host);
+  }
+  var sig = JSON.stringify(orderListState.mapping || {});
+  if (sig !== lastOrderDatalistSig_) {
+    lastOrderDatalistSig_ = sig;
+    host.innerHTML = renderOrderDatalists();
+  }
 }
 
 function isOrderHiddenColumn(header) {
@@ -3310,25 +3326,19 @@ function handleOrderExcelPaste(event) {
     });
 
     renderOrderTable();
-    pastedNewCoords.forEach(function(coord) {
-      var pastedCell = document.querySelector('.ol-cell[data-new-row="' + coord.row + '"][data-col="' + coord.col + '"]');
-      if (pastedCell) validateOrderPastedCell(pastedCell);
-    });
-    setTimeout(function() {
-      var newRowIndex2 = firstNewRowIndex + matrix.length - 1;
-      var finalVisualCell = cells[Math.min(startVisualColIndex + matrix[matrix.length - 1].length - 1, cells.length - 1)];
-      var finalColIndex = finalVisualCell ? Number(finalVisualCell.dataset.col) : Number(target.dataset.col);
-      var finalCell = document.querySelector('.ol-cell[data-new-row="' + newRowIndex2 + '"][data-col="' + finalColIndex + '"]');
-      if (finalCell) {
-        finalCell.focus();
-        var range = document.createRange();
-        var selection = window.getSelection();
-        range.selectNodeContents(finalCell);
-        range.collapse(false);
-        selection.removeAllRanges();
-        selection.addRange(range);
+    requestAnimationFrame(function() {
+      pastedNewCoords.forEach(function(coord) {
+        var pastedCell = document.querySelector('.ol-cell[data-new-row="' + coord.row + '"][data-col="' + coord.col + '"]');
+        if (pastedCell) validateOrderPastedCell(pastedCell);
+      });
+      var firstColIdx = Number(target.dataset.col);
+      var firstCell = document.querySelector('.ol-cell[data-new-row="' + firstNewRowIndex + '"][data-col="' + firstColIdx + '"]');
+      if (firstCell) {
+        firstCell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        var focusTarget = firstCell.querySelector('input') || firstCell;
+        focusTarget.focus();
       }
-    }, 50);
+    });
     return;
   }
 

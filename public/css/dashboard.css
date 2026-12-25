@@ -295,9 +295,8 @@
       top: 0;
       z-index: 100;
       height: 72px;
-      background: rgba(244,247,251,.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(231,235,241,.85);
+      background: rgba(244,247,251,.96);
+      border-bottom: 1px solid rgba(231,235,241,.95);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -4790,17 +4789,13 @@
       color: #1d4ed8 !important;
     }
 
-    /* Topbar frosted glass */
+    /* Topbar solid high-perf header */
     body.theme-dark .topbar {
-      background: rgba(9, 9, 11, 0.78) !important;
-      backdrop-filter: blur(14px) !important;
-      -webkit-backdrop-filter: blur(14px) !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+      background: #0b0f19 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
     body:not(.theme-dark) .topbar {
-      background: rgba(255, 255, 255, 0.84) !important;
-      backdrop-filter: blur(14px) !important;
-      -webkit-backdrop-filter: blur(14px) !important;
+      background: #ffffff !important;
       border-bottom: 1px solid #e2e8f0 !important;
     }
 

@@ -1268,7 +1268,7 @@ function renderShippingTable() {
         <span>Please check SHIPPED_LIST spreadsheet.</span>
       </div>
     `;
-    container.insertAdjacentHTML('beforeend', renderShippingDatalists());
+    ensureShippingDatalistsMounted_();
     return;
   }
 
@@ -1332,8 +1332,24 @@ function renderShippingTable() {
   html += '</tbody></table>';
 
   container.innerHTML = html;
-  container.insertAdjacentHTML('beforeend', renderShippingDatalists());
+  ensureShippingDatalistsMounted_();
   bindShippingTableEvents();
+}
+
+var lastShippingDatalistSig_ = '';
+function ensureShippingDatalistsMounted_() {
+  var host = document.getElementById('shippingDatalistsHost');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'shippingDatalistsHost';
+    host.style.display = 'none';
+    document.body.appendChild(host);
+  }
+  var sig = JSON.stringify(shippingListState.mapping || {});
+  if (sig !== lastShippingDatalistSig_) {
+    lastShippingDatalistSig_ = sig;
+    host.innerHTML = renderShippingDatalists();
+  }
 }
 
 /* ============================================================
@@ -3036,24 +3052,18 @@ function handleShippingExcelPaste(event) {
     });
 
     renderShippingTable();
-    pastedNewCoords.forEach(function(coord) {
-      var pastedCell = document.querySelector('.ol-cell[data-new-row="' + coord.row + '"][data-col="' + coord.col + '"]');
-      if (pastedCell) validateShippingPastedCell(pastedCell);
-    });
-    setTimeout(function() {
-      var newRowIndex2 = firstNewRowIndex + matrix.length - 1;
-      var finalColIndex = Math.min(startColIndex + matrix[matrix.length - 1].length - 1, shippingListState.headers.length - 1);
-      var finalCell = document.querySelector('.ol-cell[data-new-row="' + newRowIndex2 + '"][data-col="' + finalColIndex + '"]');
-      if (finalCell) {
-        finalCell.focus();
-        var range = document.createRange();
-        var selection = window.getSelection();
-        range.selectNodeContents(finalCell);
-        range.collapse(false);
-        selection.removeAllRanges();
-        selection.addRange(range);
+    requestAnimationFrame(function() {
+      pastedNewCoords.forEach(function(coord) {
+        var pastedCell = document.querySelector('.ol-cell[data-new-row="' + coord.row + '"][data-col="' + coord.col + '"]');
+        if (pastedCell) validateShippingPastedCell(pastedCell);
+      });
+      var firstCell = document.querySelector('.ol-cell[data-new-row="' + firstNewRowIndex + '"][data-col="' + startColIndex + '"]');
+      if (firstCell) {
+        firstCell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        var focusTarget = firstCell.querySelector('input') || firstCell;
+        focusTarget.focus();
       }
-    }, 50);
+    });
     return;
   }
 
