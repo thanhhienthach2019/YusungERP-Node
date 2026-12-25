@@ -1026,6 +1026,7 @@
     'mapping-settings': '/master-data',
     'users': '/user-management',
     'user-management': '/user-management',
+    'settings': '/settings',
     'order-list': '/sales-order',
     'shipping-list': '/shipping-list',
     'order-balance': '/order-balance',
@@ -2872,6 +2873,7 @@
     var routeMap = {
       '/master-data': function() { if (typeof openMappingSettingsModule === 'function') openMappingSettingsModule(); },
       '/user-management': function() { if (typeof openUserManagement === 'function') openUserManagement(); },
+      '/settings': function() { if (typeof openSettingsPage === 'function') openSettingsPage(); },
       '/sales-order': function() { if (typeof openOrderList === 'function') openOrderList(); },
       '/order-list': function() { if (typeof openOrderList === 'function') openOrderList(); },
       '/shipping-list': function() { if (typeof openShippingList === 'function') openShippingList(); },
@@ -3069,6 +3071,26 @@
     });
   }
   window.openUserManagement = openUserManagement;
+
+  function openSettingsPage(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (!canAccessMenu('settings')) {
+      showAccessDeniedModal('settings');
+      return;
+    }
+    erpSetModuleUrl('/settings');
+    document.body.classList.remove('sidebar-open');
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var target = document.querySelector('.nav a[data-page="settings"]');
+    if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_settings', 'Settings') : 'Settings');
+    loadModuleAndExecute('settings', function() {
+      if (typeof loadSettingsModuleData === 'function') {
+        loadSettingsModuleData();
+      }
+    });
+  }
+  window.openSettingsPage = openSettingsPage;
 
   /* ========================================================
      CONTACT & IT SUPPORT MODAL HANDLERS

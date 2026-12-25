@@ -1,0 +1,608 @@
+<style>
+.stg-wrap { display: flex; flex-direction: column; gap: 14px; font-family: 'Inter', system-ui, sans-serif; }
+.stg-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  padding: 16px 20px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.9));
+  border: 1px solid rgba(56,189,248,0.2);
+}
+.stg-title-box { display: flex; align-items: center; gap: 12px; }
+.stg-icon-badge {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px;
+  box-shadow: 0 6px 18px rgba(37,99,235,0.35);
+}
+.stg-title { font-size: 18px; font-weight: 800; color: #f8fafc; margin: 0; }
+.stg-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+.stg-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  padding: 6px; border-radius: 12px;
+  background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.16);
+}
+.stg-tab-btn {
+  height: 36px; padding: 0 16px; border-radius: 9px; border: none;
+  background: transparent; color: #94a3b8; font-size: 12.5px; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all .15s;
+}
+.stg-tab-btn:hover { color: #f1f5f9; background: rgba(148,163,184,0.1); }
+.stg-tab-btn.active {
+  background: linear-gradient(135deg, #2563eb, #0284c7); color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+}
+
+.stg-card {
+  border-radius: 14px; padding: 20px;
+  background: #141a26; border: 1px solid rgba(148,163,184,0.16);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.stg-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,0.14);
+}
+.stg-card-title { font-size: 14px; font-weight: 800; color: #f1f5f9; display: flex; align-items: center; gap: 8px; }
+.stg-card-title i { color: #38bdf8; }
+
+.stg-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.stg-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.stg-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1000px) { .stg-grid-3, .stg-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .stg-grid-2, .stg-grid-3, .stg-grid-4 { grid-template-columns: 1fr; } }
+
+.stg-field { display: flex; flex-direction: column; gap: 6px; }
+.stg-field label { font-size: 11.5px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.3px; }
+.stg-input {
+  height: 38px; padding: 0 12px; border-radius: 9px; font-size: 13px;
+  background: #0b101b; border: 1px solid rgba(148,163,184,0.22); color: #f1f5f9; outline: none;
+}
+.stg-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.14); }
+
+.stg-stat-tile {
+  padding: 14px 16px; border-radius: 12px;
+  background: rgba(15,23,42,0.8); border: 1px solid rgba(148,163,184,0.16);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.stg-stat-lbl { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+.stg-stat-val { font-size: 18px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+.stg-dot-ok { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; display: inline-block; }
+.stg-dot-warn { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 8px #f59e0b; display: inline-block; }
+
+.stg-table-wrap { width: 100%; overflow-x: auto; border: 1px solid rgba(148,163,184,0.16); border-radius: 10px; }
+.stg-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.stg-table th {
+  text-align: left; padding: 9px 10px; font-size: 11px; font-weight: 800; color: #38bdf8;
+  background: #0f172a; border-bottom: 1px solid rgba(148,163,184,0.18); white-space: nowrap;
+}
+.stg-table td {
+  padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,0.1); color: #e2e8f0; vertical-align: middle;
+}
+.stg-table tbody tr:hover td { background: rgba(56,189,248,0.06); }
+
+.stg-warn-banner {
+  padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+  background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fbbf24;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* Light Mode */
+body:not(.theme-dark) .stg-header,
+body:not(.theme-dark) .stg-tabs,
+body:not(.theme-dark) .stg-card,
+body:not(.theme-dark) .stg-stat-tile { background: #ffffff !important; border-color: #e2e8f0 !important; }
+body:not(.theme-dark) .stg-title,
+body:not(.theme-dark) .stg-card-title,
+body:not(.theme-dark) .stg-stat-val,
+body:not(.theme-dark) .stg-table td { color: #0f172a !important; }
+body:not(.theme-dark) .stg-input { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d4ed8 !important; }
+</style>
+
+<div class="stg-wrap">
+  <div class="stg-header">
+    <div class="stg-title-box">
+      <div class="stg-icon-badge"><i class="fa-solid fa-sliders"></i></div>
+      <div>
+        <h2 class="stg-title" data-i18n="settings_title">System Settings &amp; Configuration</h2>
+        <div class="stg-sub" data-i18n="settings_subtitle">Manage company branding, KPI thresholds, production defaults, Redis cache &amp; translations</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" class="btn" onclick="loadSettingsModuleData()" style="height:36px; border-radius:9px;">
+        <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="stgDbNotice" class="stg-warn-banner" style="display:none;">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span>Table <code>public.erp_settings</code> is not initialized in Supabase yet. Run <code>database/settings_schema.sql</code> in Supabase SQL Editor to persist changes.</span>
+  </div>
+
+  <div class="stg-tabs">
+    <button type="button" class="stg-tab-btn active" data-stg-tab="company" onclick="switchSettingsTab('company')">
+      <i class="fa-solid fa-building"></i> <span data-i18n="stg_tab_company">Company &amp; Reports</span>
+    </button>
+    <button type="button" class="stg-tab-btn" data-stg-tab="kpi" onclick="switchSettingsTab('kpi')">
+      <i class="fa-solid fa-gauge-high"></i> <span data-i18n="stg_tab_kpi">KPI &amp; Production Rules</span>
+    </button>
+    <button type="button" class="stg-tab-btn" data-stg-tab="system" onclick="switchSettingsTab('system')">
+      <i class="fa-solid fa-server"></i> <span data-i18n="stg_tab_system">System &amp; Redis Cache</span>
+    </button>
+    <button type="button" class="stg-tab-btn" data-stg-tab="i18n" onclick="switchSettingsTab('i18n')">
+      <i class="fa-solid fa-language"></i> <span data-i18n="stg_tab_i18n">I18N Dictionary</span>
+    </button>
+  </div>
+
+  <!-- TAB 1: COMPANY & REPORTS -->
+  <div id="stgPane_company" class="stg-card">
+    <div class="stg-card-head">
+      <div class="stg-card-title"><i class="fa-solid fa-building"></i> <span data-i18n="stg_company_heading">Company Profile &amp; Report Branding</span></div>
+      <button type="button" class="btn btn-primary" onclick="saveSettingsCategory('company')" style="height:36px; border-radius:9px;">
+        <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">Save</span>
+      </button>
+    </div>
+    <div class="stg-grid-2">
+      <div class="stg-field">
+        <label>Company Name</label>
+        <input type="text" id="stgCompanyName" class="stg-input">
+      </div>
+      <div class="stg-field">
+        <label>Tax Code</label>
+        <input type="text" id="stgTaxCode" class="stg-input">
+      </div>
+      <div class="stg-field">
+        <label>Phone / Hotline</label>
+        <input type="text" id="stgPhone" class="stg-input">
+      </div>
+      <div class="stg-field">
+        <label>Support / Contact Email</label>
+        <input type="email" id="stgEmail" class="stg-input">
+      </div>
+    </div>
+    <div class="stg-field">
+      <label>Head Office Address</label>
+      <input type="text" id="stgAddress" class="stg-input">
+    </div>
+    <div class="stg-grid-3">
+      <div class="stg-field">
+        <label>Signature 1 (Prepared By)</label>
+        <input type="text" id="stgPreparedBy" class="stg-input">
+      </div>
+      <div class="stg-field">
+        <label>Signature 2 (Checked By)</label>
+        <input type="text" id="stgCheckedBy" class="stg-input">
+      </div>
+      <div class="stg-field">
+        <label>Signature 3 (Approved By)</label>
+        <input type="text" id="stgApprovedBy" class="stg-input">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: KPI & PRODUCTION RULES -->
+  <div id="stgPane_kpi" class="stg-card" style="display:none;">
+    <div class="stg-card-head">
+      <div class="stg-card-title"><i class="fa-solid fa-gauge-high"></i> <span data-i18n="stg_kpi_heading">Dashboard KPI Thresholds &amp; Production Defaults</span></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-primary" onclick="saveKpiAndProductionSettings()" style="height:36px; border-radius:9px;">
+          <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">Save</span>
+        </button>
+      </div>
+    </div>
+    <div class="stg-grid-3">
+      <div class="stg-field">
+        <label>Due Soon Warning (Days before ETD)</label>
+        <input type="number" id="stgDueSoonDays" class="stg-input" min="1" max="30">
+      </div>
+      <div class="stg-field">
+        <label>QC Scrap Warning Rate (%)</label>
+        <input type="number" id="stgScrapWarnPct" class="stg-input" step="0.1" min="0">
+      </div>
+      <div class="stg-field">
+        <label>QC Scrap Critical Rate (%)</label>
+        <input type="number" id="stgScrapCritPct" class="stg-input" step="0.1" min="0">
+      </div>
+      <div class="stg-field">
+        <label>Default Compound Loss Rate (%)</label>
+        <input type="number" id="stgCompoundLossRate" class="stg-input" step="0.5" min="0" max="100">
+      </div>
+      <div class="stg-field">
+        <label>Default Barcode Format</label>
+        <select id="stgDefaultBarcodeFormat" class="stg-input">
+          <option value="2D">QR Code (2D)</option>
+          <option value="1D">Code 128 (1D)</option>
+        </select>
+      </div>
+      <div class="stg-field">
+        <label>Default Barcode Division</label>
+        <input type="text" id="stgDefaultDivision" class="stg-input">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SYSTEM & REDIS CACHE -->
+  <div id="stgPane_system" class="stg-card" style="display:none;">
+    <div class="stg-card-head">
+      <div class="stg-card-title"><i class="fa-solid fa-server"></i> <span data-i18n="stg_system_heading">Runtime Health, Redis Cache &amp; UI Preferences</span></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="testSettingsRedisHealth()" style="height:36px; border-radius:9px;">
+          <i class="fa-solid fa-heart-pulse"></i> Check Health
+        </button>
+        <button type="button" class="btn btn-primary" onclick="clearErpRedisCacheFromSettings()" style="height:36px; border-radius:9px;">
+          <i class="fa-solid fa-broom"></i> Clear Redis Cache &amp; Sync
+        </button>
+      </div>
+    </div>
+    <div class="stg-grid-4">
+      <div class="stg-stat-tile">
+        <div class="stg-stat-lbl">Upstash Redis Pub/Sub</div>
+        <div class="stg-stat-val" id="stgRedisStatus"><span class="stg-dot-warn"></span> Checking...</div>
+      </div>
+      <div class="stg-stat-tile">
+        <div class="stg-stat-lbl">Supabase Cloud DB</div>
+        <div class="stg-stat-val" id="stgSupaStatus"><span class="stg-dot-ok"></span> Connected</div>
+      </div>
+      <div class="stg-stat-tile">
+        <div class="stg-stat-lbl">I18N Dictionary Keys</div>
+        <div class="stg-stat-val" id="stgLangCount">0</div>
+      </div>
+      <div class="stg-stat-tile">
+        <div class="stg-stat-lbl">Build Version</div>
+        <div class="stg-stat-val" id="stgBuildVersion">v1.0.0</div>
+      </div>
+    </div>
+
+    <div class="stg-grid-3" style="padding-top:6px;">
+      <div class="stg-field">
+        <label>Default Theme Mode</label>
+        <select id="stgPrefTheme" class="stg-input" onchange="applySettingsThemePref(this.value)">
+          <option value="dark">Dark Mode (Enterprise)</option>
+          <option value="light">Light Mode</option>
+        </select>
+      </div>
+      <div class="stg-field">
+        <label>Active Language</label>
+        <select id="stgPrefLang" class="stg-input" onchange="if(typeof setLanguage==='function') setLanguage(this.value);">
+          <option value="en">English (EN)</option>
+          <option value="vi">Tiếng Việt (VI)</option>
+          <option value="ko">한국어 (KO)</option>
+          <option value="zh">中文 (ZH)</option>
+        </select>
+      </div>
+      <div class="stg-field">
+        <label>Sidebar Default Mode</label>
+        <select id="stgPrefSidebar" class="stg-input" onchange="applySettingsSidebarPref(this.value)">
+          <option value="1">Auto-Collapse + Hover Expand</option>
+          <option value="0">Pinned Expanded</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: I18N DICTIONARY -->
+  <div id="stgPane_i18n" class="stg-card" style="display:none;">
+    <div class="stg-card-head">
+      <div class="stg-card-title"><i class="fa-solid fa-language"></i> <span data-i18n="stg_i18n_heading">Multi-Language Dictionary (public.languages)</span></div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="text" id="stgI18nSearch" class="stg-input" placeholder="Search key or text..." style="width:240px; height:34px;" onkeydown="if(event.key==='Enter') loadSettingsI18n(1)">
+        <button type="button" class="btn btn-primary" onclick="loadSettingsI18n(1)" style="height:34px; border-radius:8px;">
+          <i class="fa-solid fa-magnifying-glass"></i> Search
+        </button>
+      </div>
+    </div>
+    <div class="stg-table-wrap">
+      <table class="stg-table">
+        <thead>
+          <tr>
+            <th style="width:180px;">Key</th>
+            <th>Vietnamese (VI)</th>
+            <th>English (EN)</th>
+            <th>Korean (KO)</th>
+            <th>Chinese (ZH)</th>
+            <th style="width:76px; text-align:center;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="stgI18nBody"></tbody>
+      </table>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8;">
+      <span id="stgI18nPageInfo">-</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn" id="stgI18nPrevBtn" onclick="loadSettingsI18n(stgI18nState.page - 1)" style="height:30px; padding:0 12px;">Prev</button>
+        <button type="button" class="btn" id="stgI18nNextBtn" onclick="loadSettingsI18n(stgI18nState.page + 1)" style="height:30px; padding:0 12px;">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- I18N EDIT MODAL -->
+<div id="stgI18nModal" style="display:none; position:fixed; inset:0; z-index:2500; background:rgba(2,6,23,0.78); align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeStgI18nModal()">
+  <div class="stg-card" style="width:100%; max-width:560px;">
+    <div class="stg-card-head">
+      <div class="stg-card-title"><i class="fa-solid fa-pen-to-square"></i> Edit Translation Key</div>
+      <button type="button" class="btn" onclick="closeStgI18nModal()" style="height:30px; padding:0 10px;">✕</button>
+    </div>
+    <div class="stg-field">
+      <label>Key</label>
+      <input type="text" id="stgEditKey" class="stg-input" readonly>
+    </div>
+    <div class="stg-field">
+      <label>Vietnamese (VI)</label>
+      <input type="text" id="stgEditVi" class="stg-input">
+    </div>
+    <div class="stg-field">
+      <label>English (EN)</label>
+      <input type="text" id="stgEditEn" class="stg-input">
+    </div>
+    <div class="stg-field">
+      <label>Korean (KO)</label>
+      <input type="text" id="stgEditKo" class="stg-input">
+    </div>
+    <div class="stg-field">
+      <label>Chinese (ZH)</label>
+      <input type="text" id="stgEditZh" class="stg-input">
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn" onclick="closeStgI18nModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="saveStgI18nEdit()">Save Translation</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var stgI18nState = { page: 1, totalPages: 1, rows: [] };
+
+function switchSettingsTab(tab) {
+  ['company', 'kpi', 'system', 'i18n'].forEach(function(t) {
+    var pane = document.getElementById('stgPane_' + t);
+    var btn = document.querySelector('.stg-tab-btn[data-stg-tab="' + t + '"]');
+    if (pane) pane.style.display = (t === tab) ? 'flex' : 'none';
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
+  if (tab === 'system') testSettingsRedisHealth();
+  if (tab === 'i18n' && stgI18nState.rows.length === 0) loadSettingsI18n(1);
+}
+
+function loadSettingsModuleData() {
+  var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
+  if (!token) return;
+
+  var verEl = document.getElementById('stgBuildVersion');
+  if (verEl) verEl.textContent = window.ERP_APP_VERSION || 'v1.0.0 Enterprise';
+
+  var themeEl = document.getElementById('stgPrefTheme');
+  if (themeEl) themeEl.value = localStorage.getItem('erp_theme') || 'dark';
+  var langEl = document.getElementById('stgPrefLang');
+  if (langEl && typeof getCurrentLanguage === 'function') langEl.value = getCurrentLanguage();
+  var sbEl = document.getElementById('stgPrefSidebar');
+  if (sbEl) sbEl.value = (localStorage.getItem('erp_sidebar_collapsed') === '0') ? '0' : '1';
+
+  testSettingsRedisHealth();
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || res.status !== true) return;
+        var d = res.data || {};
+        var s = d.settings || {};
+        var notice = document.getElementById('stgDbNotice');
+        if (notice) notice.style.display = d.tableReady === false ? 'flex' : 'none';
+
+        var lCnt = document.getElementById('stgLangCount');
+        if (lCnt) lCnt.textContent = Number(d.langCount || 0).toLocaleString();
+
+        var c = s.company || {};
+        setVal('stgCompanyName', c.companyName || '');
+        setVal('stgTaxCode', c.taxCode || '');
+        setVal('stgPhone', c.phone || '');
+        setVal('stgEmail', c.email || '');
+        setVal('stgAddress', c.address || '');
+        setVal('stgPreparedBy', c.preparedBy || '');
+        setVal('stgCheckedBy', c.checkedBy || '');
+        setVal('stgApprovedBy', c.approvedBy || '');
+
+        var k = s.kpi || {};
+        setVal('stgDueSoonDays', k.dueSoonDays !== undefined ? k.dueSoonDays : 3);
+        setVal('stgScrapWarnPct', k.scrapWarnPct !== undefined ? k.scrapWarnPct : 2);
+        setVal('stgScrapCritPct', k.scrapCritPct !== undefined ? k.scrapCritPct : 5);
+
+        var p = s.production || {};
+        setVal('stgCompoundLossRate', p.compoundLossRate !== undefined ? p.compoundLossRate : 15);
+        setVal('stgDefaultBarcodeFormat', p.defaultBarcodeFormat || '2D');
+        setVal('stgDefaultDivision', p.defaultDivision || 'IP Size');
+      })
+      .getErpSettings(token);
+  }
+}
+
+function setVal(id, v) {
+  var el = document.getElementById(id);
+  if (el) el.value = v;
+}
+
+function saveSettingsCategory(cat) {
+  var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
+  if (!token) return;
+  var value = {};
+  if (cat === 'company') {
+    value = {
+      companyName: (document.getElementById('stgCompanyName') || {}).value || '',
+      taxCode: (document.getElementById('stgTaxCode') || {}).value || '',
+      phone: (document.getElementById('stgPhone') || {}).value || '',
+      email: (document.getElementById('stgEmail') || {}).value || '',
+      address: (document.getElementById('stgAddress') || {}).value || '',
+      preparedBy: (document.getElementById('stgPreparedBy') || {}).value || '',
+      checkedBy: (document.getElementById('stgCheckedBy') || {}).value || '',
+      approvedBy: (document.getElementById('stgApprovedBy') || {}).value || ''
+    };
+  }
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status) {
+        if (typeof showToast === 'function') showToast(res.message || 'Settings saved!', 'success');
+      } else {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to save settings', 'error');
+      }
+    })
+    .saveErpSettings(token, { key: cat, value: value });
+}
+
+function saveKpiAndProductionSettings() {
+  var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
+  if (!token) return;
+  var kpiVal = {
+    dueSoonDays: Number((document.getElementById('stgDueSoonDays') || {}).value || 3),
+    scrapWarnPct: Number((document.getElementById('stgScrapWarnPct') || {}).value || 2),
+    scrapCritPct: Number((document.getElementById('stgScrapCritPct') || {}).value || 5)
+  };
+  var prodVal = {
+    compoundLossRate: Number((document.getElementById('stgCompoundLossRate') || {}).value || 15),
+    defaultBarcodeFormat: (document.getElementById('stgDefaultBarcodeFormat') || {}).value || '2D',
+    defaultDivision: (document.getElementById('stgDefaultDivision') || {}).value || 'IP Size'
+  };
+  google.script.run
+    .withSuccessHandler(function(r1) {
+      if (!r1 || !r1.status) {
+        if (typeof showToast === 'function') showToast((r1 && r1.message) || 'Save failed', 'error');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(r2) {
+          if (typeof showToast === 'function') showToast((r2 && r2.status) ? 'KPI & Production settings saved!' : ((r2 && r2.message) || 'Save failed'), (r2 && r2.status) ? 'success' : 'error');
+        })
+        .saveErpSettings(token, { key: 'production', value: prodVal });
+    })
+    .saveErpSettings(token, { key: 'kpi', value: kpiVal });
+}
+
+function testSettingsRedisHealth() {
+  var el = document.getElementById('stgRedisStatus');
+  fetch('/api/redis/health')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (!el) return;
+      if (d && d.redisReady) {
+        el.innerHTML = '<span class="stg-dot-ok"></span> Connected (Upstash)';
+      } else {
+        el.innerHTML = '<span class="stg-dot-warn"></span> In-Memory Fallback';
+      }
+    })
+    .catch(function() {
+      if (el) el.innerHTML = '<span class="stg-dot-warn"></span> Unavailable';
+    });
+}
+
+function clearErpRedisCacheFromSettings() {
+  fetch('/api/redis/clear-cache', { method: 'POST' })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (typeof showToast === 'function') {
+        showToast(d && d.status ? 'Redis cache cleared & realtime sync broadcast sent!' : 'Failed to clear cache', d && d.status ? 'success' : 'error');
+      }
+    })
+    .catch(function() {
+      if (typeof showToast === 'function') showToast('Error clearing Redis cache', 'error');
+    });
+}
+
+function applySettingsThemePref(theme) {
+  if (typeof applyAppTheme === 'function') {
+    applyAppTheme(theme);
+  } else {
+    localStorage.setItem('erp_theme', theme);
+  }
+}
+
+function applySettingsSidebarPref(collapsedVal) {
+  localStorage.setItem('erp_sidebar_collapsed', collapsedVal);
+  var isCol = collapsedVal === '1';
+  document.body.classList.toggle('sidebar-collapsed', isCol);
+  document.documentElement.classList.toggle('sidebar-collapsed', isCol);
+  if (typeof updateSidebarCollapseUI === 'function') updateSidebarCollapseUI(isCol);
+}
+
+function loadSettingsI18n(page) {
+  var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
+  if (!token) return;
+  page = Math.max(1, Number(page || 1));
+  var q = (document.getElementById('stgI18nSearch') || {}).value || '';
+  var tbody = document.getElementById('stgI18nBody');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#94a3b8;">Loading...</td></tr>';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.status || !res.data) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#f87171;">Failed to load translations</td></tr>';
+        return;
+      }
+      var d = res.data;
+      stgI18nState.page = d.page || 1;
+      stgI18nState.totalPages = d.totalPages || 1;
+      stgI18nState.rows = d.rows || [];
+      if (tbody) {
+        if (!stgI18nState.rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#94a3b8;">No matching keys</td></tr>';
+        } else {
+          tbody.innerHTML = stgI18nState.rows.map(function(r, idx) {
+            return '<tr>' +
+              '<td style="font-family:monospace; font-weight:700; color:#38bdf8;">' + escapeHtml(r.key) + '</td>' +
+              '<td>' + escapeHtml(r.vi || '') + '</td>' +
+              '<td>' + escapeHtml(r.en || '') + '</td>' +
+              '<td>' + escapeHtml(r.ko || '') + '</td>' +
+              '<td>' + escapeHtml(r.zh || '') + '</td>' +
+              '<td style="text-align:center;"><button type="button" class="btn" style="height:26px; padding:0 10px; font-size:11px;" onclick="openStgI18nModal(' + idx + ')">Edit</button></td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+      var info = document.getElementById('stgI18nPageInfo');
+      if (info) info.textContent = 'Page ' + stgI18nState.page + ' / ' + stgI18nState.totalPages + ' (' + (d.totalRows || 0) + ' keys)';
+      var prev = document.getElementById('stgI18nPrevBtn');
+      var next = document.getElementById('stgI18nNextBtn');
+      if (prev) prev.disabled = stgI18nState.page <= 1;
+      if (next) next.disabled = stgI18nState.page >= stgI18nState.totalPages;
+    })
+    .getSettingsI18nList(token, q, page, 25);
+}
+
+function openStgI18nModal(idx) {
+  var r = stgI18nState.rows[idx];
+  if (!r) return;
+  setVal('stgEditKey', r.key || '');
+  setVal('stgEditVi', r.vi || '');
+  setVal('stgEditEn', r.en || '');
+  setVal('stgEditKo', r.ko || '');
+  setVal('stgEditZh', r.zh || '');
+  var m = document.getElementById('stgI18nModal');
+  if (m) m.style.display = 'flex';
+}
+
+function closeStgI18nModal() {
+  var m = document.getElementById('stgI18nModal');
+  if (m) m.style.display = 'none';
+}
+
+function saveStgI18nEdit() {
+  var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
+  if (!token) return;
+  var row = {
+    key: (document.getElementById('stgEditKey') || {}).value || '',
+    vi: (document.getElementById('stgEditVi') || {}).value || '',
+    en: (document.getElementById('stgEditEn') || {}).value || '',
+    ko: (document.getElementById('stgEditKo') || {}).value || '',
+    zh: (document.getElementById('stgEditZh') || {}).value || ''
+  };
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.status) {
+        closeStgI18nModal();
+        if (typeof showToast === 'function') showToast('Translation updated!', 'success');
+        loadSettingsI18n(stgI18nState.page);
+      } else {
+        if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to save', 'error');
+      }
+    })
+    .saveSettingsI18nRow(token, row);
+}
+</script>

@@ -300,7 +300,7 @@ function getModuleHtml(moduleName) {
     'tmproduction', 'tmreport',
     'packingproduction', 'fgoutbound', 'fginventoryreport',
     'qualitydefects', 'qualityscrap', 'qualityreport',
-    'mappingsettings', 'usermanagement'
+    'mappingsettings', 'usermanagement', 'settings'
   ];
   var m = String(moduleName || '').toLowerCase().trim();
   if (allowed.indexOf(m) === -1) {

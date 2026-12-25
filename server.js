@@ -138,6 +138,7 @@ const SPA_ROUTES = [
   '/login',
   '/master-data',
   '/user-management',
+  '/settings',
   '/sales-order',
   '/order-list',
   '/shipping-list',
@@ -256,6 +257,16 @@ app.get('/api/redis/health', async (_req, res) => {
     res.json({ status: true, redisReady: ready, mode: ready ? 'redis' : 'in-memory-fallback' });
   } catch (e) {
     res.json({ status: false, redisReady: false, message: e.message });
+  }
+});
+
+app.post('/api/redis/clear-cache', async (_req, res) => {
+  try {
+    await redisSvc.cacheDelPrefix('erp:dash:');
+    await redisSvc.publishErpEvent({ type: 'erp:data_updated', fn: 'clearErpRedisCache' });
+    res.json({ status: true, redisReady: redisSvc.isRedisReady(), ts: Date.now() });
+  } catch (e) {
+    res.status(500).json({ status: false, message: e.message });
   }
 });
 
