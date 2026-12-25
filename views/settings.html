@@ -3,8 +3,10 @@
 .stg-header {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
   padding: 16px 20px; border-radius: 14px;
-  background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.9));
-  border: 1px solid rgba(56,189,248,0.2);
+  background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(30,41,59,0.92));
+  border: 1px solid rgba(56,189,248,0.22);
+  border-top: 2px solid #38bdf8;
+  box-shadow: 0 8px 24px rgba(2,6,23,0.3);
 }
 .stg-title-box { display: flex; align-items: center; gap: 12px; }
 .stg-icon-badge {
@@ -34,8 +36,19 @@
 
 .stg-card {
   border-radius: 14px; padding: 20px;
-  background: #141a26; border: 1px solid rgba(148,163,184,0.16);
-  display: flex; flex-direction: column; gap: 16px;
+  background: linear-gradient(180deg, rgba(20,26,38,0.98), rgba(15,20,30,0.98));
+  border: 1px solid rgba(148,163,184,0.16);
+  display: flex; flex-direction: column; gap: 18px;
+  box-shadow: 0 6px 20px rgba(2,6,23,0.25);
+}
+.stg-subpanel {
+  padding: 16px; border-radius: 12px;
+  background: rgba(15,23,42,0.55); border: 1px solid rgba(148,163,184,0.12);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.stg-subpanel-title {
+  font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;
+  display: flex; align-items: center; gap: 7px;
 }
 .stg-card-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -89,6 +102,7 @@
 body:not(.theme-dark) .stg-header,
 body:not(.theme-dark) .stg-tabs,
 body:not(.theme-dark) .stg-card,
+body:not(.theme-dark) .stg-subpanel,
 body:not(.theme-dark) .stg-stat-tile { background: #ffffff !important; border-color: #e2e8f0 !important; }
 body:not(.theme-dark) .stg-title,
 body:not(.theme-dark) .stg-card-title,
@@ -143,40 +157,46 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
         <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">Save</span>
       </button>
     </div>
-    <div class="stg-grid-2">
-      <div class="stg-field">
-        <label>Company Name</label>
-        <input type="text" id="stgCompanyName" class="stg-input">
+    <div class="stg-subpanel">
+      <div class="stg-subpanel-title"><i class="fa-solid fa-id-card"></i> <span data-i18n="stg_sec_company_info">Legal &amp; Contact Information</span></div>
+      <div class="stg-grid-2">
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_company_name">Company Name</label>
+          <input type="text" id="stgCompanyName" class="stg-input">
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_tax_code">Tax Code</label>
+          <input type="text" id="stgTaxCode" class="stg-input">
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_phone">Phone / Hotline</label>
+          <input type="text" id="stgPhone" class="stg-input">
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_email">Support / Contact Email</label>
+          <input type="email" id="stgEmail" class="stg-input">
+        </div>
       </div>
       <div class="stg-field">
-        <label>Tax Code</label>
-        <input type="text" id="stgTaxCode" class="stg-input">
-      </div>
-      <div class="stg-field">
-        <label>Phone / Hotline</label>
-        <input type="text" id="stgPhone" class="stg-input">
-      </div>
-      <div class="stg-field">
-        <label>Support / Contact Email</label>
-        <input type="email" id="stgEmail" class="stg-input">
+        <label data-i18n="stg_lbl_address">Head Office Address</label>
+        <input type="text" id="stgAddress" class="stg-input">
       </div>
     </div>
-    <div class="stg-field">
-      <label>Head Office Address</label>
-      <input type="text" id="stgAddress" class="stg-input">
-    </div>
-    <div class="stg-grid-3">
-      <div class="stg-field">
-        <label>Signature 1 (Prepared By)</label>
-        <input type="text" id="stgPreparedBy" class="stg-input">
-      </div>
-      <div class="stg-field">
-        <label>Signature 2 (Checked By)</label>
-        <input type="text" id="stgCheckedBy" class="stg-input">
-      </div>
-      <div class="stg-field">
-        <label>Signature 3 (Approved By)</label>
-        <input type="text" id="stgApprovedBy" class="stg-input">
+    <div class="stg-subpanel">
+      <div class="stg-subpanel-title"><i class="fa-solid fa-file-signature"></i> <span data-i18n="stg_sec_signatures">Report Sign-Off Labels</span></div>
+      <div class="stg-grid-3">
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_sig1">Signature 1 (Prepared By)</label>
+          <input type="text" id="stgPreparedBy" class="stg-input">
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_sig2">Signature 2 (Checked By)</label>
+          <input type="text" id="stgCheckedBy" class="stg-input">
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_sig3">Signature 3 (Approved By)</label>
+          <input type="text" id="stgApprovedBy" class="stg-input">
+        </div>
       </div>
     </div>
   </div>
@@ -191,33 +211,41 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
         </button>
       </div>
     </div>
-    <div class="stg-grid-3">
-      <div class="stg-field">
-        <label>Due Soon Warning (Days before ETD)</label>
-        <input type="number" id="stgDueSoonDays" class="stg-input" min="1" max="30">
+    <div class="stg-subpanel">
+      <div class="stg-subpanel-title"><i class="fa-solid fa-chart-line"></i> <span data-i18n="stg_sec_kpi_thresholds">Executive Dashboard Alert Thresholds</span></div>
+      <div class="stg-grid-3">
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_due_days">Due Soon Warning (Days before ETD)</label>
+          <input type="number" id="stgDueSoonDays" class="stg-input" min="1" max="30">
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_scrap_warn">QC Scrap Warning Rate (%)</label>
+          <input type="number" id="stgScrapWarnPct" class="stg-input" step="0.1" min="0">
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_scrap_crit">QC Scrap Critical Rate (%)</label>
+          <input type="number" id="stgScrapCritPct" class="stg-input" step="0.1" min="0">
+        </div>
       </div>
-      <div class="stg-field">
-        <label>QC Scrap Warning Rate (%)</label>
-        <input type="number" id="stgScrapWarnPct" class="stg-input" step="0.1" min="0">
-      </div>
-      <div class="stg-field">
-        <label>QC Scrap Critical Rate (%)</label>
-        <input type="number" id="stgScrapCritPct" class="stg-input" step="0.1" min="0">
-      </div>
-      <div class="stg-field">
-        <label>Default Compound Loss Rate (%)</label>
-        <input type="number" id="stgCompoundLossRate" class="stg-input" step="0.5" min="0" max="100">
-      </div>
-      <div class="stg-field">
-        <label>Default Barcode Format</label>
-        <select id="stgDefaultBarcodeFormat" class="stg-input">
-          <option value="2D">QR Code (2D)</option>
-          <option value="1D">Code 128 (1D)</option>
-        </select>
-      </div>
-      <div class="stg-field">
-        <label>Default Barcode Division</label>
-        <input type="text" id="stgDefaultDivision" class="stg-input">
+    </div>
+    <div class="stg-subpanel">
+      <div class="stg-subpanel-title"><i class="fa-solid fa-industry"></i> <span data-i18n="stg_sec_prod_defaults">Production &amp; Barcode Defaults</span></div>
+      <div class="stg-grid-3">
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_loss_rate">Default Compound Loss Rate (%)</label>
+          <input type="number" id="stgCompoundLossRate" class="stg-input" step="0.5" min="0" max="100">
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_barcode_fmt">Default Barcode Format</label>
+          <select id="stgDefaultBarcodeFormat" class="stg-input">
+            <option value="2D">QR Code (2D)</option>
+            <option value="1D">Code 128 (1D)</option>
+          </select>
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_division">Default Barcode Division</label>
+          <input type="text" id="stgDefaultDivision" class="stg-input">
+        </div>
       </div>
     </div>
   </div>
@@ -228,55 +256,58 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
       <div class="stg-card-title"><i class="fa-solid fa-server"></i> <span data-i18n="stg_system_heading">Runtime Health, Redis Cache &amp; UI Preferences</span></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn" onclick="testSettingsRedisHealth()" style="height:36px; border-radius:9px;">
-          <i class="fa-solid fa-heart-pulse"></i> Check Health
+          <i class="fa-solid fa-heart-pulse"></i> <span data-i18n="stg_btn_check_health">Check Health</span>
         </button>
         <button type="button" class="btn btn-primary" onclick="clearErpRedisCacheFromSettings()" style="height:36px; border-radius:9px;">
-          <i class="fa-solid fa-broom"></i> Clear Redis Cache &amp; Sync
+          <i class="fa-solid fa-broom"></i> <span data-i18n="stg_btn_clear_cache">Clear Redis Cache &amp; Sync</span>
         </button>
       </div>
     </div>
     <div class="stg-grid-4">
       <div class="stg-stat-tile">
-        <div class="stg-stat-lbl">Upstash Redis Pub/Sub</div>
+        <div class="stg-stat-lbl" data-i18n="stg_lbl_redis">Upstash Redis Pub/Sub</div>
         <div class="stg-stat-val" id="stgRedisStatus"><span class="stg-dot-warn"></span> Checking...</div>
       </div>
       <div class="stg-stat-tile">
-        <div class="stg-stat-lbl">Supabase Cloud DB</div>
+        <div class="stg-stat-lbl" data-i18n="stg_lbl_supabase">Supabase Cloud DB</div>
         <div class="stg-stat-val" id="stgSupaStatus"><span class="stg-dot-ok"></span> Connected</div>
       </div>
       <div class="stg-stat-tile">
-        <div class="stg-stat-lbl">I18N Dictionary Keys</div>
+        <div class="stg-stat-lbl" data-i18n="stg_lbl_i18n_cnt">I18N Dictionary Keys</div>
         <div class="stg-stat-val" id="stgLangCount">0</div>
       </div>
       <div class="stg-stat-tile">
-        <div class="stg-stat-lbl">Build Version</div>
+        <div class="stg-stat-lbl" data-i18n="stg_lbl_build_ver">Build Version</div>
         <div class="stg-stat-val" id="stgBuildVersion">v1.0.0</div>
       </div>
     </div>
 
-    <div class="stg-grid-3" style="padding-top:6px;">
-      <div class="stg-field">
-        <label>Default Theme Mode</label>
-        <select id="stgPrefTheme" class="stg-input" onchange="applySettingsThemePref(this.value)">
-          <option value="dark">Dark Mode (Enterprise)</option>
-          <option value="light">Light Mode</option>
-        </select>
-      </div>
-      <div class="stg-field">
-        <label>Active Language</label>
-        <select id="stgPrefLang" class="stg-input" onchange="if(typeof setLanguage==='function') setLanguage(this.value);">
-          <option value="en">English (EN)</option>
-          <option value="vi">Tiếng Việt (VI)</option>
-          <option value="ko">한국어 (KO)</option>
-          <option value="zh">中文 (ZH)</option>
-        </select>
-      </div>
-      <div class="stg-field">
-        <label>Sidebar Default Mode</label>
-        <select id="stgPrefSidebar" class="stg-input" onchange="applySettingsSidebarPref(this.value)">
-          <option value="1">Auto-Collapse + Hover Expand</option>
-          <option value="0">Pinned Expanded</option>
-        </select>
+    <div class="stg-subpanel">
+      <div class="stg-subpanel-title"><i class="fa-solid fa-sliders"></i> <span data-i18n="stg_sec_ui_prefs">Workspace &amp; Display Preferences</span></div>
+      <div class="stg-grid-3">
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_theme">Default Theme Mode</label>
+          <select id="stgPrefTheme" class="stg-input" onchange="applySettingsThemePref(this.value)">
+            <option value="dark">Dark Mode (Enterprise)</option>
+            <option value="light">Light Mode</option>
+          </select>
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_lang">Active Language</label>
+          <select id="stgPrefLang" class="stg-input" onchange="if(typeof setLanguage==='function') setLanguage(this.value);">
+            <option value="en">English (EN)</option>
+            <option value="vi">Tiếng Việt (VI)</option>
+            <option value="ko">한국어 (KO)</option>
+            <option value="zh">中文 (ZH)</option>
+          </select>
+        </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_sidebar">Sidebar Default Mode</label>
+          <select id="stgPrefSidebar" class="stg-input" onchange="applySettingsSidebarPref(this.value)">
+            <option value="1">Auto-Collapse + Hover Expand</option>
+            <option value="0">Pinned Expanded</option>
+          </select>
+        </div>
       </div>
     </div>
   </div>
