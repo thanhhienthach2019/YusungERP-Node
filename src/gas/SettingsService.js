@@ -47,7 +47,7 @@ function getErpSettings(sessionToken) {
   try {
     if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled() && typeof supabaseFetch_ === 'function') {
       const res = supabaseFetch_("/rest/v1/erp_settings?select=key,value,updated_by,updated_at");
-      if (res && res.status >= 200 && res.status < 300 && Array.isArray(res.json)) {
+      if (res && res.code >= 200 && res.code < 300 && Array.isArray(res.json)) {
         res.json.forEach(function(row) {
           if (row && row.key && merged[row.key] && row.value && typeof row.value === 'object') {
             merged[row.key] = Object.assign({}, merged[row.key], row.value);
@@ -108,7 +108,7 @@ function saveErpSettings(sessionToken, payload) {
       headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
       payload: row
     });
-    if (!res || res.status < 200 || res.status >= 300) {
+    if (!res || res.code < 200 || res.code >= 300) {
       return {
         status: false,
         message: "Table erp_settings not found or write failed. Please run database/settings_schema.sql in Supabase SQL Editor."
@@ -188,7 +188,7 @@ function saveSettingsI18nRow(sessionToken, row) {
       headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
       payload: payload
     });
-    if (!res || res.status < 200 || res.status >= 300) {
+    if (!res || res.code < 200 || res.code >= 300) {
       return { status: false, message: "Failed to save translation key." };
     }
     return { status: true, message: "Translation saved." };
