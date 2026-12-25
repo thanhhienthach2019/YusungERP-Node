@@ -3096,7 +3096,7 @@
     var getTxt = function(k, fb) { return typeof t === 'function' ? t(k, fb) : fb; };
     var header = getTxt('it_support_summary_header', 'THÔNG TIN LIÊN HỆ & HỖ TRỢ KỸ THUẬT ERP');
     var name = getTxt('it_support_name', 'Thạch Thanh Hiền');
-    var role = getTxt('it_support_role', 'IT Executive | System & Data Support');
+    var role = getTxt('it_support_role', 'Senior IT Specialist | ERP Systems & Infrastructure');
     var company = getTxt('it_support_company_name', 'YUSUNG ATECH VINA CO.,LTD');
     var addr = getTxt('it_support_address_val', '16B Vsip II-A, Road No. 26, Vietnam - Singapore Industrial Park II-A, Vinh Tan Ward, Ho Chi Minh City, Vietnam');
     var labelAll = getTxt('it_support_copy_all_btn', 'toàn bộ thông tin hỗ trợ');
