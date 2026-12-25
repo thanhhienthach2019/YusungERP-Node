@@ -4447,6 +4447,27 @@
 
     body.sidebar-collapsed .nav {
       gap: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+    }
+    body.sidebar-collapsed .sidebar:not(:hover) .nav {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    body.sidebar-collapsed .sidebar:not(:hover) .nav::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    .sidebar .nav::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar .nav::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar .nav::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 99px;
     }
     body.sidebar-collapsed .nav a {
       justify-content: center;
