@@ -1438,18 +1438,52 @@
       }
     }
 
-    // Render Grafana-style charts
+    // Render or smoothly update Grafana-style charts in-place (zero flicker on realtime updates)
     if (typeof Chart !== 'undefined') {
-      destroyDashboardCharts();
       var isDark = document.body.classList.contains('theme-dark');
       var tickCol = isDark ? '#94a3b8' : '#475569';
       var gridCol = isDark ? 'rgba(148,163,184,0.09)' : 'rgba(15,23,42,0.07)';
       var ts = data.timeSeries || { dates: [], ipOutput: [], packingIn: [], fgOut: [], qcScrap: [], scrapHot: [], scrapCold: [] };
       var shortDates = (ts.dates || []).map(function(d) { return d.slice(5); });
 
+      var upsertGfChart_ = function(key, canvasEl, cfg) {
+        if (!canvasEl) return;
+        var existing = gfCharts_[key];
+        if (existing && existing.canvas === canvasEl) {
+          existing.data.labels = cfg.data.labels;
+          for (var i = 0; i < cfg.data.datasets.length; i++) {
+            if (existing.data.datasets[i]) {
+              existing.data.datasets[i].data = cfg.data.datasets[i].data;
+            } else {
+              existing.data.datasets.push(cfg.data.datasets[i]);
+            }
+          }
+          if (existing.options && existing.options.plugins && existing.options.plugins.legend && existing.options.plugins.legend.labels) {
+            existing.options.plugins.legend.labels.color = tickCol;
+          }
+          if (existing.options && existing.options.scales) {
+            ['x', 'y', 'r'].forEach(function(ax) {
+              var sc = existing.options.scales[ax];
+              if (sc) {
+                if (sc.ticks) sc.ticks.color = tickCol;
+                if (sc.grid && sc.grid.display !== false) sc.grid.color = gridCol;
+                if (sc.angleLines) sc.angleLines.color = gridCol;
+                if (sc.pointLabels) sc.pointLabels.color = tickCol;
+              }
+            });
+          }
+          existing.update('none');
+          return;
+        }
+        if (existing) {
+          try { existing.destroy(); } catch (_) {}
+        }
+        gfCharts_[key] = new Chart(canvasEl, cfg);
+      };
+
       var c1 = document.getElementById('gfFlowChart');
       if (c1) {
-        gfCharts_.flow = new Chart(c1, {
+        upsertGfChart_('flow', c1, {
           type: 'line',
           data: {
             labels: shortDates,
@@ -1472,7 +1506,7 @@
 
       var c2 = document.getElementById('gfScrapChart');
       if (c2) {
-        gfCharts_.scrap = new Chart(c2, {
+        upsertGfChart_('scrap', c2, {
           type: 'line',
           data: {
             labels: shortDates,
@@ -1496,7 +1530,7 @@
       var c3 = document.getElementById('gfTopModelsChart');
       var tMods = data.topModels || [];
       if (c3) {
-        gfCharts_.models = new Chart(c3, {
+        upsertGfChart_('models', c3, {
           type: 'bar',
           data: {
             labels: tMods.map(function(m) { return m.modelCode; }),
@@ -1520,7 +1554,7 @@
       var c4 = document.getElementById('gfDeliveryHealthChart');
       var dh = data.deliveryHealth || {};
       if (c4) {
-        gfCharts_.dh = new Chart(c4, {
+        upsertGfChart_('dh', c4, {
           type: 'doughnut',
           data: {
             labels: ['Completed', 'On-Track', 'Due ≤3d', 'Late / Overdue'],
@@ -1547,7 +1581,7 @@
         var packingPct = (k.ipProducedPairs > 0) ? Math.min(100, Math.round((k.packingInboundPairs / k.ipProducedPairs) * 1000) / 10) : (k.packingInboundPairs > 0 ? 100 : 0);
         var fulfillPct = Math.min(100, Number(k.fulfillmentRate || 0));
 
-        gfCharts_.pulse = new Chart(cPulse, {
+        upsertGfChart_('pulse', cPulse, {
           type: 'radar',
           data: {
             labels: ['Fulfillment %', 'On-Time Delivery %', 'IP Plan %', 'CP Plan %', 'Quality Pass %', 'Packing Flow %'],
@@ -1597,7 +1631,7 @@
       var c5 = document.getElementById('gfCustomerChart');
       var byCust = data.byCustomer || [];
       if (c5) {
-        gfCharts_.cust = new Chart(c5, {
+        upsertGfChart_('cust', c5, {
           type: 'bar',
           data: {
             labels: byCust.map(function(c) { return c.customer; }),
@@ -1619,7 +1653,7 @@
 
       var c6 = document.getElementById('gfCpDailyChart');
       if (c6) {
-        gfCharts_.cpDaily = new Chart(c6, {
+        upsertGfChart_('cpDaily', c6, {
           type: 'line',
           data: {
             labels: shortDates,
@@ -1640,7 +1674,7 @@
 
       var c7 = document.getElementById('gfCpdReqDailyChart');
       if (c7) {
-        gfCharts_.cpdReqDaily = new Chart(c7, {
+        upsertGfChart_('cpdReqDaily', c7, {
           type: 'bar',
           data: {
             labels: shortDates,

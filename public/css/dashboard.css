@@ -1521,31 +1521,28 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(11, 15, 25, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(2, 6, 23, 0.72);
     }
     .gf-dash-loader-card {
-      background: rgba(18, 24, 38, 0.96);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 16px;
-      padding: 28px 36px;
+      border-radius: 14px;
+      padding: 20px 28px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      max-width: 360px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      min-width: 210px;
     }
     .gf-dash-spinner {
-      width: 42px;
-      height: 42px;
-      margin: 0 auto 14px;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 10px;
       border-radius: 50%;
       border: 3px solid rgba(56, 189, 248, 0.18);
       border-top-color: #38bdf8;
-      animation: gfSpin 0.8s linear infinite;
+      animation: gfSpin 0.75s linear infinite;
     }
     @keyframes gfSpin { to { transform: rotate(360deg); } }
-    .gf-dash-loader-title { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
-    .gf-dash-loader-sub { font-size: 12px; color: #94a3b8; }
+    .gf-dash-loader-title { font-size: 13.5px; font-weight: 700; color: #f1f5f9; }
 
     /* Professional Logout Confirmation Modal */
     .erp-logout-backdrop {
