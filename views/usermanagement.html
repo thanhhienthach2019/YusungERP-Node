@@ -380,8 +380,7 @@
 .um-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(2, 6, 23, 0.76);
   z-index: 9999;
   display: flex;
   align-items: center;
@@ -389,7 +388,7 @@
   padding: 16px;
   opacity: 0;
   visibility: hidden;
-  transition: all .2s ease;
+  transition: opacity .14s ease;
 }
 
 .um-modal-overlay.active {
@@ -608,8 +607,7 @@
 .access-denied-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(5px);
+  background: rgba(2, 6, 23, 0.78);
   z-index: 10000;
   display: flex;
   align-items: center;
@@ -617,7 +615,7 @@
   padding: 16px;
   opacity: 0;
   visibility: hidden;
-  transition: all .2s ease;
+  transition: opacity .14s ease;
 }
 
 .access-denied-overlay.active {
