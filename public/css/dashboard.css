@@ -4459,6 +4459,17 @@
       width: 0;
       height: 0;
     }
+    body.sidebar-collapsed .sidebar:not(:hover) .nav-submenu {
+      display: none !important;
+    }
+    body.sidebar-collapsed .sidebar:not(:hover) .nav-group:has(.nav-submenu a.active) > .nav-parent {
+      background: rgba(56, 189, 248, 0.14) !important;
+      color: #38bdf8 !important;
+      box-shadow: inset 3px 0 0 #38bdf8 !important;
+    }
+    body.sidebar-collapsed .sidebar:not(:hover) .nav-group:has(.nav-submenu a.active) > .nav-parent i {
+      color: #38bdf8 !important;
+    }
     .sidebar .nav::-webkit-scrollbar {
       width: 4px;
     }
