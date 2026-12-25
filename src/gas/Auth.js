@@ -83,6 +83,12 @@ function getAuthMsg_(key, lang, params) {
       ko: "귀하의 계정은 관리자 승인 대기 중입니다. 로그인하기 전에 관리자에게 문의하여 계정을 활성화하십시오.",
       zh: "您的账户正在等待管理员审核批准。请联系管理员激活后再登录。"
     },
+    account_admin_locked: {
+      vi: "Tài khoản của bạn đã bị Quản trị viên khóa. Vui lòng liên hệ Root/Admin để mở khóa.",
+      en: "Your account has been locked by Administrator. Please contact Admin to unlock.",
+      ko: "귀하의 계정은 관리자에 의해 잠겼습니다. 잠금 해제를 위해 관리자에게 문의하십시오.",
+      zh: "您的账户已被管理员锁定，请联系管理员解锁。"
+    },
     account_locked: {
       vi: "Tài khoản đã bị tạm khoá do nhập sai mật khẩu quá 5 lần. Vui lòng thử lại sau " + (params.minutes || 15) + " phút hoặc liên hệ Quản trị viên.",
       en: "Account is temporarily locked due to 5 consecutive failed login attempts. Please try again in " + (params.minutes || 15) + " minute(s) or contact Admin.",
@@ -247,8 +253,8 @@ function checkLogin(username, password, rememberMe, lang) {
           } catch(e) {}
           return {
             status: false,
-            pendingApproval: true,
-            message: getAuthMsg_("account_pending", lang)
+            pendingApproval: status !== "2",
+            message: getAuthMsg_(status === "2" ? "account_admin_locked" : "account_pending", lang)
           };
         }
 

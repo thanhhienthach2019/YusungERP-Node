@@ -627,10 +627,15 @@ function saveUser(sessionToken, userData) {
             });
           } catch(pe) {}
 
-          // Xóa cache
+          // Xóa cache & thu hồi phiên đăng nhập nếu đổi mật khẩu hoặc khóa/chuyển chờ duyệt
           try {
             CacheService.getScriptCache().remove("ERP_USER_OBJ_" + normalizeUsername_(username));
           } catch(ce) {}
+          if ((password && password.length >= 6) || status !== "1") {
+            if (typeof invalidateUserSessions === "function") {
+              invalidateUserSessions(username);
+            }
+          }
 
           return { status: true, message: "Cập nhật tài khoản [" + username + "] thành công!" };
         }
@@ -899,6 +904,10 @@ function resetUserPasswordDirect(sessionToken, targetUsername, newPassword) {
           }
         });
 
+        if (typeof invalidateUserSessions === "function") {
+          invalidateUserSessions(targetUsername);
+        }
+
         return { status: true, message: "Đã đặt lại mật khẩu mới cho tài khoản [" + targetUsername + "] thành công!" };
       } catch(sbErr) {
         Logger.log("resetUserPasswordDirect Supabase error: " + sbErr.message);
@@ -921,7 +930,8 @@ function toggleUserStatus(sessionToken, targetUsername, newStatus) {
   try {
     checkRootSession_(sessionToken);
     targetUsername = String(targetUsername || "").trim();
-    newStatus = String(newStatus === 1 || newStatus === "1" ? "1" : "0");
+    var rawSt = String(newStatus === undefined || newStatus === null ? "0" : newStatus).trim();
+    newStatus = (rawSt === "1") ? "1" : ((rawSt === "2") ? "2" : "0");
 
     var normTarget = normalizeUsername_(targetUsername);
     if (normTarget === "thanhhien" && newStatus !== "1") {
@@ -940,6 +950,9 @@ function toggleUserStatus(sessionToken, targetUsername, newStatus) {
           method: "patch",
           payload: patchPayload
         });
+        if (newStatus !== "1" && typeof invalidateUserSessions === "function") {
+          invalidateUserSessions(targetUsername);
+        }
         try {
           supabaseFetch_("/rest/v1/user_permissions?username=eq." + encodeURIComponent(targetUsername), {
             method: "patch",

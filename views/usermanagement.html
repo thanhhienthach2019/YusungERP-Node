@@ -984,8 +984,9 @@ function renderUserManagementPage() {
 
           <select id="umStatusFilter" class="um-select" onchange="filterUserTable()">
             <option value="" data-i18n="um_filter_all_status">-- Tất cả Trạng thái --</option>
-            <option value="1" data-i18n="um_filter_status_active">Đang hoạt động (Status = 1)</option>
-            <option value="0" data-i18n="um_filter_status_pending">Chờ duyệt / Khóa (Status = 0)</option>
+            <option value="1" data-i18n="um_filter_status_active">Đang hoạt động (Active)</option>
+            <option value="0" data-i18n="um_filter_status_pending">Chờ duyệt (Pending)</option>
+            <option value="2" data-i18n="um_filter_status_locked">Đã khóa (Locked)</option>
           </select>
         </div>
 
@@ -1089,8 +1090,9 @@ function renderUserManagementPage() {
             <div class="um-form-group">
               <label data-i18n="um_lbl_status">Trạng thái tài khoản *</label>
               <select id="umStatus" class="um-form-control">
-                <option value="1" selected data-i18n="um_status_active_opt">1 - Kích hoạt (Hoạt động)</option>
-                <option value="0" data-i18n="um_status_pending_opt">0 - Chờ duyệt / Tạm khóa</option>
+                <option value="1" selected data-i18n="um_status_active_opt">1 - Kích hoạt (Active)</option>
+                <option value="0" data-i18n="um_status_pending_opt">0 - Chờ duyệt (Pending)</option>
+                <option value="2" data-i18n="um_status_locked_opt">2 - Đã khóa (Locked)</option>
               </select>
             </div>
           </div>
@@ -1444,16 +1446,20 @@ function formatLastLoginDate(val) {
     else if (rLower === 'admin') roleBadgeClass = 'um-role-admin';
     else if (rLower === 'manager') roleBadgeClass = 'um-role-manager';
 
-    var isActive = String(u.status) === '1';
-    var statusText = typeof t === 'function' 
-      ? (isActive ? t('um_status_active', 'Hoạt động') : t('um_status_pending', 'Chờ duyệt'))
-      : (isActive ? 'Hoạt động' : 'Chờ duyệt');
+    var stStr = String(u.status || '0');
+    var isActive = stStr === '1';
+    var isLocked = stStr === '2';
+    var statusText = typeof t === 'function'
+      ? (isActive ? t('um_status_active', 'Hoạt động') : (isLocked ? t('um_status_locked', 'Đã khóa') : t('um_status_pending', 'Chờ duyệt')))
+      : (isActive ? 'Hoạt động' : (isLocked ? 'Đã khóa' : 'Chờ duyệt'));
     var statusTitle = typeof t === 'function'
-      ? (isActive ? t('um_title_lock_user', 'Bấm để khóa / chuyển sang chờ duyệt') : t('um_title_activate_user', 'Bấm để kích hoạt tài khoản'))
-      : (isActive ? 'Bấm để khóa / chuyển sang chờ duyệt' : 'Bấm để kích hoạt tài khoản');
+      ? (isActive ? t('um_title_lock_user', 'Bấm để khóa tài khoản') : t('um_title_activate_user', 'Bấm để kích hoạt tài khoản'))
+      : (isActive ? 'Bấm để khóa tài khoản' : 'Bấm để kích hoạt tài khoản');
     var statusBadge = isActive
       ? `<button type="button" class="um-status-btn um-status-active" onclick="toggleUserStatusAction('${escapeHtml(u.username)}', '1')" title="${escapeHtml(statusTitle)}"><i class="fa-solid fa-check"></i> ${escapeHtml(statusText)}</button>`
-      : `<button type="button" class="um-status-btn um-status-pending" onclick="toggleUserStatusAction('${escapeHtml(u.username)}', '0')" title="${escapeHtml(statusTitle)}"><i class="fa-solid fa-clock"></i> ${escapeHtml(statusText)}</button>`;
+      : (isLocked
+          ? `<button type="button" class="um-status-btn um-status-locked" style="background:rgba(239,68,68,0.16); color:#f87171; border:1px solid rgba(248,113,113,0.35);" onclick="toggleUserStatusAction('${escapeHtml(u.username)}', '2')" title="${escapeHtml(statusTitle)}"><i class="fa-solid fa-lock"></i> ${escapeHtml(statusText)}</button>`
+          : `<button type="button" class="um-status-btn um-status-pending" onclick="toggleUserStatusAction('${escapeHtml(u.username)}', '0')" title="${escapeHtml(statusTitle)}"><i class="fa-solid fa-clock"></i> ${escapeHtml(statusText)}</button>`);
 
     // Perm summary đa ngôn ngữ
     var permSummary = '';
@@ -1993,10 +1999,10 @@ function closeUmConfirmModal() {
 
 /* ----------------- TOGGLE STATUS & DELETE ----------------- */
 function toggleUserStatusAction(username, currentStatus) {
-  var newStatus = String(currentStatus) === '1' ? '0' : '1';
+  var newStatus = String(currentStatus) === '1' ? '2' : '1';
   var baseMsg = newStatus === '1'
     ? umTr_('um_confirm_activate_user', 'Bạn có chắc chắn muốn KÍCH HOẠT tài khoản này không?')
-    : umTr_('um_confirm_lock_user', 'Bạn có chắc chắn muốn KHÓA / CHUYỂN SANG CHỜ DUYỆT tài khoản này không?');
+    : umTr_('um_confirm_lock_user', 'Bạn có chắc chắn muốn KHÓA tài khoản này không?');
   var confirmMsg = baseMsg + ' [' + username + ']';
 
   umOpenConfirmModal_(confirmMsg, function() {

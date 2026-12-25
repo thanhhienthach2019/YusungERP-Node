@@ -910,6 +910,10 @@
     if (window.google && google.script && google.script.run) {
       google.script.run
         .withSuccessHandler(function(res) {
+          if (res && res.status === false && res.code === 'UNAUTHORIZED') {
+            if (typeof redirectToLogin === 'function') redirectToLogin();
+            return;
+          }
           if (res && res.status) {
             window.isRootUser = res.isRoot === true;
             window.currentUserPermissions = res.permissions || [];

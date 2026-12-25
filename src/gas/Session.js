@@ -59,7 +59,8 @@ function createSession(user, rememberMe) {
       fullName: user.fullName || user.username || "",
       email: user.email || "",
       department: user.department || "",
-      role: user.role || ""
+      role: user.role || "",
+      loginTime: now.getTime()
     };
     CacheService.getScriptCache().put("ERP_SESSION_" + token, JSON.stringify(userProfile), 1800);
     if (user.userId) CacheService.getScriptCache().put("ERP_USER_OBJ_" + String(user.userId).toLowerCase(), JSON.stringify(userProfile), 1800);
@@ -90,6 +91,14 @@ function validateSession(sessionToken) {
     const cached = CacheService.getScriptCache().get(cacheKey);
     if (cached) {
       const cachedProfile = JSON.parse(cached);
+      const uKey = String((cachedProfile && cachedProfile.username) || "").trim().toLowerCase();
+      if (uKey) {
+        const revokedAtRaw = CacheService.getScriptCache().get("ERP_USER_REVOKED_AT_" + uKey);
+        if (revokedAtRaw && Number(cachedProfile.loginTime || 0) <= Number(revokedAtRaw)) {
+          CacheService.getScriptCache().remove(cacheKey);
+          return { status: false, code: "UNAUTHORIZED" };
+        }
+      }
       return {
         status: true,
         user: cachedProfile
@@ -127,6 +136,16 @@ function validateSession(sessionToken) {
 
     // Lấy thông tin User Profile từ Supabase users
     const userProfile = getUserById_(session.user_id || session.username);
+    if (!userProfile || (userProfile.status !== undefined && String(userProfile.status) !== "1")) {
+      try {
+        supabaseFetch_("/rest/v1/user_sessions?session_id=eq." + encodeURIComponent(tokenStr), {
+          method: "patch",
+          payload: { status: "REVOKED" }
+        });
+      } catch (revErr) {}
+      return { status: false, code: "UNAUTHORIZED" };
+    }
+    userProfile.loginTime = session.login_time ? new Date(session.login_time).getTime() : Date.now();
 
     // Ghi vào CacheService
     try {
@@ -182,4 +201,24 @@ function logout(sessionToken) {
   }
 
   return { status: true, message: "Logged out successfully" };
+}
+
+/**
+ *Thu hồi toàn bộ phiên đăng nhập đang hoạt động của một user (khi đổi mật khẩu hoặc khóa tài khoản)
+ */
+function invalidateUserSessions(username) {
+  const uname = String(username || "").trim().toLowerCase();
+  if (!uname) return;
+  try {
+    CacheService.getScriptCache().put("ERP_USER_REVOKED_AT_" + uname, String(Date.now()), 3600);
+    CacheService.getScriptCache().remove("ERP_USER_OBJ_" + uname);
+  } catch (ce) {}
+  try {
+    supabaseFetch_("/rest/v1/user_sessions?username=ilike." + encodeURIComponent(uname) + "&status=eq.ACTIVE", {
+      method: "patch",
+      payload: { status: "REVOKED" }
+    });
+  } catch (e) {
+    Logger.log("invalidateUserSessions error: " + (e.message || e));
+  }
 }
