@@ -3085,7 +3085,9 @@
     if (target) target.classList.add('active');
     setText('pageTitle', typeof t === 'function' ? t('nav_settings', 'Settings') : 'Settings');
     loadModuleAndExecute('settings', function() {
-      if (typeof loadSettingsModuleData === 'function') {
+      if (typeof renderSettingsModulePage === 'function') {
+        renderSettingsModulePage();
+      } else if (typeof loadSettingsModuleData === 'function') {
         loadSettingsModuleData();
       }
     });

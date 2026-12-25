@@ -98,6 +98,7 @@ body:not(.theme-dark) .stg-input { background: #f8fafc !important; border-color:
 body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d4ed8 !important; }
 </style>
 
+<template id="settingsModuleTemplate">
 <div class="stg-wrap">
   <div class="stg-header">
     <div class="stg-title-box">
@@ -349,9 +350,20 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
     </div>
   </div>
 </div>
+</template>
 
 <script>
 var stgI18nState = { page: 1, totalPages: 1, rows: [] };
+
+function renderSettingsModulePage() {
+  var mc = document.getElementById('mainContent');
+  var tpl = document.getElementById('settingsModuleTemplate');
+  if (!mc || !tpl) return;
+  if (typeof destroyDashboardCharts === 'function') destroyDashboardCharts();
+  mc.innerHTML = tpl.innerHTML;
+  if (typeof applyTranslations === 'function') applyTranslations(mc);
+  loadSettingsModuleData();
+}
 
 function switchSettingsTab(tab) {
   ['company', 'kpi', 'system', 'i18n'].forEach(function(t) {
