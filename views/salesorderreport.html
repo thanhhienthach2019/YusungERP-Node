@@ -3051,6 +3051,29 @@ function renderSalesOrderPeriodView(container, comp) {
   var colSub = orTr('or_col_sub_orders', 'SUB-ORDERS');
   var colTotal = orTr('or_col_total_ordered', 'TOTAL ORDER');
 
+  // Build aligned master list of (CUSTOMER NAME, MODEL CODE) across all displayed periods
+  var masterMap = {};
+  var secMaps = sections.map(function(sec) {
+    var m = {};
+    (sec.rows || []).forEach(function(r) {
+      var cName = String(r.customerName || '').trim();
+      var mCode = String(r.modelCode || '').trim();
+      var key = cName.toUpperCase() + '|||' + mCode.toUpperCase();
+      m[key] = r;
+      if (!masterMap[key]) {
+        masterMap[key] = { key: key, customerName: cName, modelCode: mCode };
+      }
+    });
+    return m;
+  });
+
+  var masterKeys = Object.keys(masterMap).map(function(k) { return masterMap[k]; })
+    .sort(function(a, b) {
+      var cCmp = a.customerName.localeCompare(b.customerName);
+      if (cCmp !== 0) return cCmp;
+      return a.modelCode.localeCompare(b.modelCode);
+    });
+
   var html = '<div class="or-period-wrapper">';
   html += '<div class="or-period-grid">';
 
@@ -3070,7 +3093,7 @@ function renderSalesOrderPeriodView(container, comp) {
     html += '    </div>';
     html += '  </div>';
 
-    if (!sec.rows || sec.rows.length === 0) {
+    if (masterKeys.length === 0) {
       html += '  <div class="or-period-empty"><i class="fa-regular fa-calendar-xmark" style="font-size:20px; display:block; margin-bottom:6px; opacity:.55;"></i>' + orEsc(emptyPeriodTxt) + '</div>';
       html += '</div>';
       return;
@@ -3090,7 +3113,19 @@ function renderSalesOrderPeriodView(container, comp) {
     html += '      <th class="or-pm-total-th">' + orEsc(colTotal) + '</th>';
     html += '    </tr></thead><tbody>';
 
-    sec.rows.forEach(function(r) {
+    var secMap = secMaps[idx];
+    masterKeys.forEach(function(mk) {
+      var r = secMap[mk.key];
+      if (!r) {
+        html += '<tr class="or-period-data-row or-period-empty-row" style="opacity:0.55;">';
+        html += '  <td title="' + orEsc(mk.customerName) + '">' + orEsc(mk.customerName) + '</td>';
+        html += '  <td title="' + orEsc(mk.modelCode) + '">' + orEsc(mk.modelCode) + '</td>';
+        html += '  <td style="text-align:center; color:#64748b;">-</td>';
+        html += '  <td class="or-pm-total-td" style="color:#64748b;">-</td>';
+        html += '</tr>';
+        return;
+      }
+
       var isExp = salesOrderReportState.expandedGroups.has(r.groupId);
       var safeId = r.groupId.replace(/'/g, "\\'");
 
