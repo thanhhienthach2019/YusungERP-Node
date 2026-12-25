@@ -3061,27 +3061,34 @@ function renderSalesOrderPeriodView(container, comp) {
   var colTotal = orTr('or_col_total_ordered', 'TOTAL ORDER');
 
   // Build aligned master list of (CUSTOMER NAME, MODEL CODE) across all displayed periods
-  var masterMap = {};
-  var secMaps = sections.map(function(sec) {
-    var m = {};
-    (sec.rows || []).forEach(function(r) {
-      var cName = String(r.customerName || '').trim();
-      var mCode = String(r.modelCode || '').trim();
-      var key = cName.toUpperCase() + '|||' + mCode.toUpperCase();
-      m[key] = r;
-      if (!masterMap[key]) {
-        masterMap[key] = { key: key, customerName: cName, modelCode: mCode };
-      }
+  function buildAlignedPeriodRows_(secs) {
+    var masterMap = {};
+    var secMaps = secs.map(function(sec) {
+      var m = {};
+      (sec.rows || []).forEach(function(r) {
+        var cName = String(r.customerName || '').trim();
+        var mCode = String(r.modelCode || '').trim();
+        var key = cName.toUpperCase() + '|||' + mCode.toUpperCase();
+        m[key] = r;
+        if (!masterMap[key]) {
+          masterMap[key] = { key: key, customerName: cName, modelCode: mCode };
+        }
+      });
+      return m;
     });
-    return m;
-  });
+    var masterKeys = Object.keys(masterMap).map(function(k) { return masterMap[k]; })
+      .sort(function(a, b) {
+        var cCmp = a.customerName.localeCompare(b.customerName);
+        if (cCmp !== 0) return cCmp;
+        return a.modelCode.localeCompare(b.modelCode);
+      });
+    return { masterKeys: masterKeys, secMaps: secMaps };
+  }
+  window._orBuildAlignedPeriodRows = buildAlignedPeriodRows_;
 
-  var masterKeys = Object.keys(masterMap).map(function(k) { return masterMap[k]; })
-    .sort(function(a, b) {
-      var cCmp = a.customerName.localeCompare(b.customerName);
-      if (cCmp !== 0) return cCmp;
-      return a.modelCode.localeCompare(b.modelCode);
-    });
+  var aligned = buildAlignedPeriodRows_(sections);
+  var secMaps = aligned.secMaps;
+  var masterKeys = aligned.masterKeys;
 
   var html = '<div class="or-period-wrapper">';
   html += '<div class="or-period-grid">';
@@ -3612,20 +3619,26 @@ function exportSalesOrderReportExcel() {
           }
         });
 
-        // Data Rows aligned side-by-side
-        var maxRows = Math.max(1, secs[0].rows.length, secs[1].rows.length, secs[2].rows.length);
+        // Data Rows aligned side-by-side by (Customer Name, Model Code)
+        var alignedEx = (typeof window._orBuildAlignedPeriodRows === 'function')
+          ? window._orBuildAlignedPeriodRows(secs)
+          : { masterKeys: [], secMaps: secs.map(function(){ return {}; }) };
+        var exKeys = alignedEx.masterKeys;
+        var exMaps = alignedEx.secMaps;
+        var maxRows = Math.max(1, exKeys.length);
         for (var rIdx = 0; rIdx < maxRows; rIdx++) {
+          var mkEx = exKeys[rIdx];
           var lineArr = new Array(pTotalCols).fill('');
-          secs.forEach(function(sec, i) {
-            var cs = colStarts[i];
-            var r = sec.rows[rIdx];
-            if (r) {
-              lineArr[cs - 1] = r.customerName;
-              lineArr[cs] = r.modelCode;
-              lineArr[cs + 1] = r.itemCount;
-              lineArr[cs + 2] = r.orderTotal;
-            }
-          });
+          if (mkEx) {
+            secs.forEach(function(sec, i) {
+              var cs = colStarts[i];
+              var r = exMaps[i][mkEx.key];
+              lineArr[cs - 1] = mkEx.customerName;
+              lineArr[cs] = mkEx.modelCode;
+              lineArr[cs + 1] = r ? r.itemCount : '-';
+              lineArr[cs + 2] = r ? r.orderTotal : '-';
+            });
+          }
           var dRow = ws.addRow(lineArr);
           dRow.height = 20;
           var bg = (rIdx % 2 === 1) ? 'FFF8FAFC' : 'FFFFFFFF';
@@ -3958,18 +3971,36 @@ function _executePrintSalesOrderReport(comp) {
     var accColors = ['#1e40af', '#047857', '#6d28d9'];
     var accSoft = ['#dbeafe', '#d1fae5', '#ede9fe'];
 
+    var alignedPr = (typeof window._orBuildAlignedPeriodRows === 'function')
+      ? window._orBuildAlignedPeriodRows(comp.periodData.sections)
+      : { masterKeys: [], secMaps: comp.periodData.sections.map(function(){ return {}; }) };
+    var prKeys = alignedPr.masterKeys;
+    var prMaps = alignedPr.secMaps;
+
     comp.periodData.sections.forEach(function(sec, sIdx) {
       var rowsHtml = '';
-      if (!sec.rows || sec.rows.length === 0) {
+      if (prKeys.length === 0) {
         rowsHtml = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:14px;">' + orEsc(orTr('or_msg_no_orders_in_period', 'No orders in this period.')) + '</td></tr>';
       } else {
-        sec.rows.forEach(function(r, idx) {
-          rowsHtml += '<tr style="background:' + (idx % 2 === 0 ? '#ffffff' : '#f8fafc') + ';">' +
-            '<td><strong>' + orEsc(r.customerName) + '</strong></td>' +
-            '<td><strong>' + orEsc(r.modelCode) + '</strong></td>' +
-            '<td style="text-align:center;">' + orFmtNum(r.itemCount) + '</td>' +
-            '<td style="text-align:right; font-weight:bold; color:#1d4ed8;">' + orFmtNum(r.orderTotal) + '</td>' +
-          '</tr>';
+        var prMap = prMaps[sIdx];
+        prKeys.forEach(function(mk, idx) {
+          var r = prMap[mk.key];
+          var rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+          if (!r) {
+            rowsHtml += '<tr style="background:' + rowBg + '; height:22px; color:#64748b;">' +
+              '<td>' + orEsc(mk.customerName) + '</td>' +
+              '<td>' + orEsc(mk.modelCode) + '</td>' +
+              '<td style="text-align:center;">-</td>' +
+              '<td style="text-align:right;">-</td>' +
+            '</tr>';
+          } else {
+            rowsHtml += '<tr style="background:' + rowBg + '; height:22px;">' +
+              '<td><strong>' + orEsc(r.customerName) + '</strong></td>' +
+              '<td><strong>' + orEsc(r.modelCode) + '</strong></td>' +
+              '<td style="text-align:center;">' + orFmtNum(r.itemCount) + '</td>' +
+              '<td style="text-align:right; font-weight:bold; color:#1d4ed8;">' + orFmtNum(r.orderTotal) + '</td>' +
+            '</tr>';
+          }
         });
       }
       pCols += '<div class="p-period-col">' +
