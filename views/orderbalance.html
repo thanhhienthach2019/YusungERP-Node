@@ -418,9 +418,15 @@
 
 .ob-filter-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 12px;
+}
+@media (max-width: 1200px) {
+  .ob-filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .ob-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .ob-filter-group {
@@ -511,34 +517,39 @@
 .ob-sticky-col-1 {
   position: sticky;
   left: 0;
+  width: 42px;
+  min-width: 42px;
   z-index: 12;
   background: #fff;
 }
 .ob-table thead th.ob-sticky-col-1 {
-  z-index: 20;
+  z-index: 24;
   background: #f8fafc;
 }
 
 .ob-sticky-col-2 {
   position: sticky;
   left: 42px;
+  min-width: 140px;
+  width: 140px;
   z-index: 12;
   background: #fff;
 }
 .ob-table thead th.ob-sticky-col-2 {
-  z-index: 20;
+  z-index: 24;
   background: #f8fafc;
 }
 
 .ob-sticky-col-3 {
   position: sticky;
-  left: 170px;
+  left: 182px;
+  min-width: 115px;
   z-index: 12;
   background: #fff;
   box-shadow: 3px 0 6px rgba(0, 0, 0, .04);
 }
 .ob-table thead th.ob-sticky-col-3 {
-  z-index: 20;
+  z-index: 24;
   background: #f8fafc;
   box-shadow: 3px 0 6px rgba(0, 0, 0, .04);
 }
@@ -1064,34 +1075,35 @@ body.theme-dark .ob-table td {
 .ob-table tfoot td {
   position: sticky;
   bottom: 0;
-  z-index: 5;
-  background: #ecfdf5;
-  color: #047857;
+  z-index: 18;
+  background: #eff6ff;
+  color: #1e3a8a;
   font-weight: 800;
   font-size: 12px;
-  padding: 8px 10px;
-  border-top: 2px solid #10b981;
-  border-right: 1px solid #d1fae5;
+  padding: 9px 10px;
+  border-top: 2px solid #2563eb;
+  border-right: 1px solid #dbeafe;
   white-space: nowrap;
 }
 .ob-table tfoot td.ob-sticky-col-1,
 .ob-table tfoot td.ob-sticky-col-2,
 .ob-table tfoot td.ob-sticky-col-3 {
-  background: #ecfdf5 !important;
-  color: #047857 !important;
-  z-index: 6;
+  background: #eff6ff !important;
+  color: #1e40af !important;
+  z-index: 25 !important;
 }
 body.theme-dark .ob-table tfoot td {
-  background: #0f2922 !important;
-  color: #34d399 !important;
-  border-top: 2px solid #10b981 !important;
-  border-right-color: #1e3a34 !important;
+  background: #172554 !important;
+  color: #f8fafc !important;
+  border-top: 2px solid #38bdf8 !important;
+  border-right-color: #1e3a8a !important;
 }
 body.theme-dark .ob-table tfoot td.ob-sticky-col-1,
 body.theme-dark .ob-table tfoot td.ob-sticky-col-2,
 body.theme-dark .ob-table tfoot td.ob-sticky-col-3 {
-  background: #0f2922 !important;
-  color: #34d399 !important;
+  background: #172554 !important;
+  color: #38bdf8 !important;
+  z-index: 25 !important;
 }
 
 /* Sticky Headers & Columns */
@@ -1509,14 +1521,14 @@ function renderOrderBalancePage() {
             <input type="text" id="obFilterCustomerPO" class="ob-filter-input" data-i18n-placeholder="lbl_enter_customer_po" placeholder="Nhập Customer PO...">
           </div>
           <div class="ob-filter-group">
+            <label data-i18n="lbl_customer_name">Khách Hàng (Customer)</label>
+            <input type="text" id="obFilterCustomerName" class="ob-filter-input" list="obDatalistCustomerName" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="obDatalistCustomerName"></datalist>
+          </div>
+          <div class="ob-filter-group">
             <label data-i18n="lbl_model_code">Model Code</label>
             <input type="text" id="obFilterModelCode" class="ob-filter-input" list="obDatalistModelCode" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
             <datalist id="obDatalistModelCode"></datalist>
-          </div>
-          <div class="ob-filter-group">
-            <label data-i18n="lbl_separator">Phân Cách (Separator)</label>
-            <input type="text" id="obFilterSeparator" class="ob-filter-input" list="obDatalistSeparator" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
-            <datalist id="obDatalistSeparator"></datalist>
           </div>
           <div class="ob-filter-group">
             <label data-i18n="lbl_pantone_code">Pantone Code</label>
@@ -1524,9 +1536,9 @@ function renderOrderBalancePage() {
             <datalist id="obDatalistPantoneCode"></datalist>
           </div>
           <div class="ob-filter-group">
-            <label data-i18n="lbl_customer_name">Khách Hàng (Customer)</label>
-            <input type="text" id="obFilterCustomerName" class="ob-filter-input" list="obDatalistCustomerName" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
-            <datalist id="obDatalistCustomerName"></datalist>
+            <label data-i18n="lbl_separator">Phân Cách (Separator)</label>
+            <input type="text" id="obFilterSeparator" class="ob-filter-input" list="obDatalistSeparator" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="obDatalistSeparator"></datalist>
           </div>
         </div>
 
@@ -2028,10 +2040,9 @@ function renderOrderBalanceTable(data) {
     html += '<th class="ob-th-balance">' + t('col_total_balance', 'Còn Lại') + '</th>';
     html += '<th style="min-width: 60px; text-align:center;">' + t('col_rate', '% Đạt') + '</th>';
   } else if (viewMode === 'planning') {
-    html += '<th class="ob-sticky-col-1" style="width: 36px; text-align:center;"></th>';
-    html += '<th class="ob-sticky-col-2" style="min-width: 140px;">' + t('col_planning_code', 'Planning Code') + '</th>';
-    html += '<th class="ob-sticky-col-3" style="min-width: 150px;">' + t('col_customer_name', 'Customer Name') + '</th>';
-    html += '<th style="min-width: 110px;">' + t('col_model_code', 'Model Code') + '</th>';
+    html += '<th class="ob-sticky-col-1" style="width: 42px; text-align:center;"></th>';
+    html += '<th class="ob-sticky-col-2" style="min-width: 140px;">' + t('col_customer_name', 'Customer Name') + '</th>';
+    html += '<th class="ob-sticky-col-3" style="min-width: 115px;">' + t('col_model_code', 'Model Code') + '</th>';
     html += '<th style="min-width: 105px;">' + t('col_pantone_code', 'Pantone Code') + '</th>';
     html += '<th style="min-width: 75px; text-align:center;">' + t('col_separator', 'Separator') + '</th>';
     html += '<th style="min-width: 90px; text-align:center;">' + t('col_fixed_etd', 'Fixed ETD') + '</th>';
@@ -2095,7 +2106,7 @@ function renderOrderBalanceTable(data) {
   }
 
   var totalRate = sumOrdered > 0 ? (Math.round((sumShipped / sumOrdered) * 1000) / 10) : (sumShipped > 0 ? 100 : 0);
-  var emptyBeforeTotal = (viewMode === 'items') ? 4 : (viewMode === 'po' ? 9 : 7);
+  var emptyBeforeTotal = (viewMode === 'items') ? 4 : (viewMode === 'po' ? 9 : 6);
   var grandTotalLabel = (typeof t === 'function' ? t('lbl_grand_total', 'TỔNG CỘNG') : 'TỔNG CỘNG') + ' (' + totalCountDisplay + ')';
 
   html += '<tfoot><tr>';
@@ -2179,9 +2190,8 @@ function renderGroupRowHtml(group, type, displayMode) {
     html += '<td class="ob-td-center"><span class="ob-kpi-badge ob-badge-blue">' + group.itemCount + ' ' + orderWord + '</span></td>';
     html += '<td class="ob-td-center" style="font-size:10px; color:#64748b;">' + escapeHtml(group.latestShipDate || '-') + '</td>';
   } else if (type === 'planning') {
-    html += '<td class="ob-sticky-col-2" style="font-weight:800; color:#2563eb;">' + escapeHtml(group.planningCode) + '</td>';
-    html += '<td class="ob-sticky-col-3" style="font-weight:600;">' + escapeHtml(group.customerName || '-') + '</td>';
-    html += '<td style="font-weight:600;">' + escapeHtml(group.modelCode || '-') + '</td>';
+    html += '<td class="ob-sticky-col-2" style="font-weight:700;">' + escapeHtml(group.customerName || '-') + '</td>';
+    html += '<td class="ob-sticky-col-3" style="font-weight:700;">' + escapeHtml(group.modelCode || '-') + '</td>';
     html += '<td style="color:#475569;">' + escapeHtml(group.pantoneCode || '-') + '</td>';
     html += '<td class="ob-td-center">' + escapeHtml(group.separator || '-') + '</td>';
     html += '<td class="ob-td-center" style="font-size:10px; color:#64748b;">' + escapeHtml(group.fixedETD || '-') + '</td>';
