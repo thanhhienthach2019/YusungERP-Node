@@ -3043,8 +3043,10 @@
     if (e && e.preventDefault) e.preventDefault();
     var m = document.getElementById('contactSupportModal');
     if (m) {
-      if (typeof applyTranslations === 'function') {
+      var curLang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'en';
+      if (m.dataset.i18nLang !== curLang && typeof applyTranslations === 'function') {
         applyTranslations(m);
+        m.dataset.i18nLang = curLang;
       }
       m.classList.add('show');
     }
