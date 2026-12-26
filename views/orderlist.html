@@ -11,6 +11,22 @@
   width: 100%;
 }
 
+.order-list-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.order-list-page .ol-toolbar {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.order-list-page .ol-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+}
 .ol-toolbar {
   display: flex;
   justify-content: space-between;
@@ -625,9 +641,9 @@ thead .ol-sticky-planning {
   display: none;
 }
 .ol-filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
   margin-bottom: 10px;
 }
 .ol-filter-group {
@@ -1397,22 +1413,21 @@ function renderOrderTable() {
       displayHeader = sizeNumber + '<br>' + mm;
     }
 
-    // Custom width classes
-    switch (index) {
-      case 0: widthClass = ' ol-col-no'; break;
-      case 1: widthClass = ' ol-col-planning'; break;
-      case 2: widthClass = ' ol-col-order-type'; break;
-      case 3: widthClass = ' ol-col-division'; break;
-      case 4: widthClass = ' ol-col-stage'; break;
-      case 9: widthClass = ' ol-col-separator'; break;
-      case 10: case 11: case 12: case 13: case 14: widthClass = ' ol-col-etd'; break;
-      case 15: widthClass = ' ol-col-seq'; break;
-      case 18: widthClass = ' ol-col-order-date'; break;
-      case 19: widthClass = ' ol-col-divide'; break;
-      case 20: widthClass = ' ol-col-total'; break;
-    }
+    // Custom width classes by header name
+    var hUpper = String(header || '').trim().toUpperCase();
+    if (hUpper === 'NO.' || hUpper === 'NO') widthClass = ' ol-col-no';
+    else if (hUpper === 'PLANNING CODE') widthClass = ' ol-col-planning';
+    else if (hUpper === 'ORDER TYPE') widthClass = ' ol-col-order-type';
+    else if (hUpper === 'DIVISION' || hUpper === 'IP') widthClass = ' ol-col-division';
+    else if (hUpper === 'STAGE') widthClass = ' ol-col-stage';
+    else if (hUpper === 'SEPARATOR') widthClass = ' ol-col-separator';
+    else if (hUpper === 'ETD (1)' || hUpper === 'ETD (2)' || hUpper === 'ETD (3)' || hUpper === 'FIXED ETD' || hUpper === 'PERIOD') widthClass = ' ol-col-etd';
+    else if (hUpper === 'SEQ') widthClass = ' ol-col-seq';
+    else if (hUpper === 'ORDER DATE') widthClass = ' ol-col-order-date';
+    else if (hUpper === 'DIVIDE' || hUpper === 'SEASON') widthClass = ' ol-col-divide';
+    else if (hUpper === 'TOTAL') widthClass = ' ol-col-total';
 
-    if (index >= 21 && index <= 49) {
+    if (totalColIdx >= 0 && index > totalColIdx && index <= totalColIdx + 29) {
       html += '<th class="' + getOrderStickyClass(index) + widthClass + '">' + displayHeader + '</th>';
     } else {
       html += '<th class="' + getOrderStickyClass(index) + widthClass + '">' + escapeHtml(displayHeader) + '</th>';
@@ -1467,7 +1482,8 @@ function ensureOrderDatalistsMounted_() {
 }
 
 function isOrderHiddenColumn(header) {
-  return String(header || '').trim().toUpperCase() === 'STAGE_PRO';
+  var h = String(header || '').trim().toUpperCase();
+  return h === 'STAGE_PRO' || h === 'PLANNING CODE';
 }
 
 function updateOrderSummaryFooter() {
@@ -1510,10 +1526,12 @@ function updateOrderSummaryFooter() {
   var labelTxt = (typeof t === 'function' ? t('lbl_grand_total', 'TỔNG CỘNG') : 'TỔNG CỘNG') + ' (' + allDataRows.length + ')';
   var footHtml = '<tr><td class="ol-select-cell" style="text-align:center;"><i class="fa-solid fa-sigma"></i></td>';
 
+  var placedTotalLabel = false;
   orderListState.headers.forEach(function(header, colIndex) {
     if (isOrderHiddenColumn(header)) return;
     var stickyClass = getOrderStickyClass(colIndex);
-    if (colIndex === 1) {
+    if (colIndex > 0 && !placedTotalLabel) {
+      placedTotalLabel = true;
       footHtml += '<td class="' + stickyClass + '">' + escapeHtml(labelTxt) + '</td>';
     } else if (colIndex === totalCol) {
       footHtml += '<td class="' + stickyClass + '" style="text-align:right; font-size:13px;">' + grandTotal.toLocaleString('en-US') + '</td>';

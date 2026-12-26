@@ -33,7 +33,7 @@ function isSupabaseEnabled() {
 }
 
 /**
- * 50 Headers chuẩn của bảng ORDER_LIST đồng bộ giữa UI và Supabase
+ * 53 Headers chuẩn của bảng ORDER_LIST đồng bộ giữa UI và Supabase
  */
 const SUPABASE_ORDER_HEADERS = [
   'NO.',
@@ -53,9 +53,11 @@ const SUPABASE_ORDER_HEADERS = [
   'PERIOD',
   'SEQ',
   'PAYMENT CODE',
-  'REMARK',
+  'ARTICLE',
   'ORDER DATE',
   'DIVIDE',
+  'SEASON',
+  'REMARK',
   'TOTAL',
   '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5',
   '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10',
@@ -192,7 +194,7 @@ function fetchAllSupabaseRows_(tableName, selectQuery, orderQuery, extraFilter) 
  * Chuyển 1 bản ghi Supabase thành mảng 51 phần tử tương thích UI OrderList (bao gồm STAGE_PRO)
  */
 function supabaseRecordToOrderRow_(record) {
-  const row = new Array(51).fill('');
+  const row = new Array(53).fill('');
   row[0] = record.no !== undefined && record.no !== null ? record.no : (record.id || '');
   row[1] = record.planning_code || '';
   row[2] = record.order_type || '';
@@ -210,17 +212,19 @@ function supabaseRecordToOrderRow_(record) {
   row[14] = record.period || '';
   row[15] = record.seq || '';
   row[16] = record.payment_code || '';
-  row[17] = record.remark || '';
+  row[17] = record.article || '';
   row[18] = record.order_date || '';
   row[19] = record.divide || '';
-  row[20] = (record.total !== undefined && record.total !== null && record.total !== 0) ? record.total : '-';
+  row[20] = record.season || '';
+  row[21] = record.remark || '';
+  row[22] = (record.total !== undefined && record.total !== null && record.total !== 0) ? record.total : '-';
 
   SUPABASE_SIZE_COLS.forEach(function(item, idx) {
     const val = record[item.col];
-    row[21 + idx] = (val !== undefined && val !== null && val !== 0 && val !== '') ? val : '-';
+    row[23 + idx] = (val !== undefined && val !== null && val !== 0 && val !== '') ? val : '-';
   });
 
-  row[50] = record.stage_pro || '';
+  row[52] = record.stage_pro || '';
 
   return row;
 }
@@ -260,9 +264,11 @@ function orderRowToSupabaseRecord_(headers, row, existingId) {
     period: getVal('PERIOD'),
     seq: getVal('SEQ'),
     payment_code: getVal('PAYMENT CODE'),
-    remark: getVal('REMARK'),
+    article: getVal('ARTICLE'),
     order_date: getVal('ORDER DATE'),
     divide: getVal('DIVIDE'),
+    season: getVal('SEASON'),
+    remark: getVal('REMARK'),
     total: getNumVal('TOTAL')
   };
 
