@@ -1367,6 +1367,7 @@ function getMaterialOrderData(sessionToken, filterDate, filterBatch, optSs) {
       const sep = String(r.separator || "").trim();
       const etd = formatCompoundDate_(r.fixed_etd);
       const orderType = String(r.order_type || "Normal").trim();
+      const reqOrderType = String(r.req_order_type || "L/S").trim().toUpperCase() === "M" ? "M" : "L/S";
 
       const key = (model + "|" + pantone + "|" + sep + "|" + orderType + "|" + etd).toUpperCase();
       countTracker[key] = (countTracker[key] || 0) + 1;
@@ -1394,9 +1395,10 @@ function getMaterialOrderData(sessionToken, filterDate, filterBatch, optSs) {
         separator: sep,
         fixedEtd: etd,
         orderType: orderType,
+        reqOrderType: reqOrderType,
         reqCount: finalCount,
-        blendRatioL: (!isNaN(Number(r.blend_ratio_l)) && Number(r.blend_ratio_l) > 0 && Number(r.blend_ratio_l) <= 10) ? Number(r.blend_ratio_l) : 1.0,
-        blendRatioS: (!isNaN(Number(r.blend_ratio_s)) && Number(r.blend_ratio_s) > 0 && Number(r.blend_ratio_s) <= 10) ? Number(r.blend_ratio_s) : 1.0,
+        blendRatioL: reqOrderType === "M" ? "" : ((!isNaN(Number(r.blend_ratio_l)) && Number(r.blend_ratio_l) > 0 && Number(r.blend_ratio_l) <= 10) ? Number(r.blend_ratio_l) : 1.0),
+        blendRatioS: reqOrderType === "M" ? "" : ((!isNaN(Number(r.blend_ratio_s)) && Number(r.blend_ratio_s) > 0 && Number(r.blend_ratio_s) <= 10) ? Number(r.blend_ratio_s) : 1.0),
         lossRate: r.loss_rate !== "" && !isNaN(r.loss_rate) ? Number(r.loss_rate) : 15,
         totalQty: totalQty,
         sizes: sizes,
@@ -1467,6 +1469,7 @@ function saveMaterialOrders(sessionToken, payload) {
       const rDate = formatCpdIsoDate_(item.regDate || defaultDate);
       const fEtd = formatCpdIsoDate_(item.fixedEtd || "");
 
+      const reqOrderType = String(item.reqOrderType || "L/S").trim().toUpperCase() === "M" ? "M" : "L/S";
       const obj = {
         order_req_id: id,
         reg_date: rDate,
@@ -1475,9 +1478,10 @@ function saveMaterialOrders(sessionToken, payload) {
         separator: String(item.separator || "").trim(),
         fixed_etd: fEtd,
         order_type: String(item.orderType || "NORMAL").trim(),
+        req_order_type: reqOrderType,
         req_count: String(item.reqCount || "").trim(),
-        blend_ratio_l: Number(item.blendRatioL) || 1.0,
-        blend_ratio_s: Number(item.blendRatioS) || 1.0,
+        blend_ratio_l: reqOrderType === "M" ? null : (Number(item.blendRatioL) || 1.0),
+        blend_ratio_s: reqOrderType === "M" ? null : (Number(item.blendRatioS) || 1.0),
         loss_rate: Number(item.lossRate) || 15,
         total_qty: Number(item.totalQty) || 0
       };
@@ -1815,19 +1819,22 @@ function getMaterialRequirementHistory(sessionToken, filterDate, filterBatch, op
         fixedEtd: formatCompoundDate_(row.fixed_etd),
         cpEtd: formatCompoundDate_(row.cp_etd),
         orderType: String(row.order_type || "Normal").trim(),
+        reqOrderType: String(row.req_order_type || "L/S").trim().toUpperCase() === "M" ? "M" : "L/S",
         reqCount: String(row.req_count || "1st").trim(),
         totalPrs: Number(row.total_prs) || 0,
         reqMaterialKg: Number(row.req_material_kg) || 0,
         usageGPair: Number(row.usage_g_pair) || 0,
-        blendL: (!isNaN(Number(row.blend_l)) && Number(row.blend_l) > 0 && Number(row.blend_l) <= 10) ? Number(row.blend_l) : 1.0,
-        blendS: (!isNaN(Number(row.blend_s)) && Number(row.blend_s) > 0 && Number(row.blend_s) <= 10) ? Number(row.blend_s) : 1.0,
+        blendL: (String(row.req_order_type || "L/S").trim().toUpperCase() === "M") ? "" : ((!isNaN(Number(row.blend_l)) && Number(row.blend_l) > 0 && Number(row.blend_l) <= 10) ? Number(row.blend_l) : 1.0),
+        blendS: (String(row.req_order_type || "L/S").trim().toUpperCase() === "M") ? "" : ((!isNaN(Number(row.blend_s)) && Number(row.blend_s) > 0 && Number(row.blend_s) <= 10) ? Number(row.blend_s) : 1.0),
         invM: Number(row.inv_m) || 0,
         invL: Number(row.inv_l) || 0,
         invS: Number(row.inv_s) || 0,
+        shortageM: Number(row.shortage_m) || 0,
         shortageL: Number(row.shortage_l) || 0,
         shortageS: Number(row.shortage_s) || 0,
         lossRate: row.loss_rate !== null && row.loss_rate !== undefined && !isNaN(row.loss_rate) ? Number(row.loss_rate) : 15,
         netTotalKg: Number(row.net_total_kg) || 0,
+        netMKg: Number(row.net_m_kg) || 0,
         netLKg: Number(row.net_l_kg) || 0,
         netSKg: Number(row.net_s_kg) || 0,
         description: String(row.description || "").trim(),
@@ -1874,6 +1881,7 @@ function saveMaterialRequirements(sessionToken, payload) {
       let id = String(item.reqCalcId || "").trim();
       if (!id) id = "CALC-" + Utilities.formatDate(new Date(), "GMT+7", "yyyyMMdd-HHmmss") + "-" + (idx + 1);
 
+      const reqOrderType = String(item.reqOrderType || "L/S").trim().toUpperCase() === "M" ? "M" : "L/S";
       return {
         req_calc_id: id,
         slip_no: String(item.slipNo || "").trim(),
@@ -1884,19 +1892,22 @@ function saveMaterialRequirements(sessionToken, payload) {
         fixed_etd: formatCpdIsoDate_(item.fixedEtd || ""),
         cp_etd: formatCpdIsoDate_(item.cpEtd || ""),
         order_type: String(item.orderType || "NORMAL").trim(),
+        req_order_type: reqOrderType,
         req_count: String(item.reqCount || "1st").trim(),
         total_prs: Number(item.totalPrs) || 0,
         req_material_kg: Number(item.reqMaterialKg) || 0,
         usage_g_pair: Number(item.usageGPair) || 0,
-        blend_l: Number(item.blendL) || 1.0,
-        blend_s: Number(item.blendS) || 1.0,
+        blend_l: reqOrderType === "M" ? null : (Number(item.blendL) || 1.0),
+        blend_s: reqOrderType === "M" ? null : (Number(item.blendS) || 1.0),
         inv_m: Number(item.invM) || 0,
         inv_l: Number(item.invL) || 0,
         inv_s: Number(item.invS) || 0,
+        shortage_m: Number(item.shortageM) || 0,
         shortage_l: Number(item.shortageL) || 0,
         shortage_s: Number(item.shortageS) || 0,
         loss_rate: Number(item.lossRate) || 15,
         net_total_kg: Number(item.netTotalKg) || 0,
+        net_m_kg: Number(item.netMKg) || 0,
         net_l_kg: Number(item.netLKg) || 0,
         net_s_kg: Number(item.netSKg) || 0,
         description: String(item.description || "").trim(),

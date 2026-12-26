@@ -2417,6 +2417,9 @@
                   <span class="cpdo-th-title-vi" data-i18n="col_req_count">Lần Y/C</span>
                   <span class="cpdo-th-title-en">Re. Count</span>
                 </th>
+                <th rowspan="2" style="width:90px; min-width:90px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_order_type">Order Type</span>
+                </th>
                 <th colspan="2">
                   <span class="cpdo-th-title-vi" data-i18n="col_blend_ratio">Tỷ Lệ Phối Trộn</span>
                   <span class="cpdo-th-title-en">Blend Ratio (%)</span>
@@ -2464,6 +2467,7 @@
     if (typeof applyTranslations === 'function') {
       applyTranslations(area);
     }
+    cleanCpdoTableHeaders('cpdoOrderTable');
 
     // Gắn paste event listener, input validator & keyboard navigation
     var table = document.getElementById('cpdoOrderTable');
@@ -2548,10 +2552,19 @@
         allDivideOpts.push(currentType);
       }
 
-      var bRatioL = sanitizeRatio_(row.blendRatioL !== undefined ? row.blendRatioL : 1.0);
-      var bRatioS = sanitizeRatio_(row.blendRatioS !== undefined ? row.blendRatioS : 1.0);
-      row.blendRatioL = bRatioL;
-      row.blendRatioS = bRatioS;
+      var reqOrdType = (String(row.reqOrderType || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
+      row.reqOrderType = reqOrdType;
+      var bRatioL = '';
+      var bRatioS = '';
+      if (reqOrdType === 'M') {
+        row.blendRatioL = '';
+        row.blendRatioS = '';
+      } else {
+        bRatioL = sanitizeRatio_(row.blendRatioL !== undefined && row.blendRatioL !== '' ? row.blendRatioL : 1.0);
+        bRatioS = sanitizeRatio_(row.blendRatioS !== undefined && row.blendRatioS !== '' ? row.blendRatioS : 1.0);
+        row.blendRatioL = bRatioL;
+        row.blendRatioS = bRatioS;
+      }
 
       var totalQty = calculateRowTotalQty(row);
       row.totalQty = totalQty;
@@ -2585,8 +2598,14 @@
               }).join('')}
             </select>
           </td>
-          <td><input type="number" step="0.1" class="cpdo-cell-input" value="${bRatioL}" style="width:50px; font-weight:700;" onchange="onOrderCellChange(${idx}, 'blendRatioL', this.value)"></td>
-          <td><input type="number" step="0.1" class="cpdo-cell-input" value="${bRatioS}" style="width:50px; font-weight:700;" onchange="onOrderCellChange(${idx}, 'blendRatioS', this.value)"></td>
+          <td style="text-align:center; min-width:90px;">
+            <select class="cpdo-cell-input" data-field="reqOrderType" style="width:80px; height:32px; font-weight:800; text-align:center; border-radius:6px; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'reqOrderType', this.value)">
+              <option value="L/S" ${reqOrdType === 'L/S' ? 'selected' : ''}>L/S</option>
+              <option value="M" ${reqOrdType === 'M' ? 'selected' : ''}>M</option>
+            </select>
+          </td>
+          <td><input type="number" step="0.1" data-field="blendRatioL" class="cpdo-cell-input" value="${reqOrdType === 'M' ? '' : bRatioL}" ${reqOrdType === 'M' ? 'disabled readonly' : ''} style="width:50px; font-weight:700; ${reqOrdType === 'M' ? 'background:rgba(148,163,184,0.16); cursor:not-allowed; opacity:0.6;' : ''}" onchange="onOrderCellChange(${idx}, 'blendRatioL', this.value)"></td>
+          <td><input type="number" step="0.1" data-field="blendRatioS" class="cpdo-cell-input" value="${reqOrdType === 'M' ? '' : bRatioS}" ${reqOrdType === 'M' ? 'disabled readonly' : ''} style="width:50px; font-weight:700; ${reqOrdType === 'M' ? 'background:rgba(148,163,184,0.16); cursor:not-allowed; opacity:0.6;' : ''}" onchange="onOrderCellChange(${idx}, 'blendRatioS', this.value)"></td>
           <td><input type="number" step="1" class="cpdo-cell-input" value="${row.lossRate !== undefined ? row.lossRate : 15}" style="width:50px; font-weight:700;" onchange="onOrderCellChange(${idx}, 'lossRate', this.value)"></td>
           <td class="cpdo-col-total" id="cpdoRowTotal_${idx}" style="font-size:13px;">${totalQty > 0 ? formatNumber(totalQty) : '-'}</td>
           ${sizes.map(function(s) {
@@ -2659,6 +2678,24 @@
       }
       if (row.fixedEtd) {
         row.cpEtd = computeCpEtd(row.fixedEtd, row.regDate);
+      }
+    }
+    if (field === 'reqOrderType') {
+      var normType = (String(value || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
+      row.reqOrderType = normType;
+      var trType = document.querySelector('#cpdoOrderTable tr[data-row-idx="' + idx + '"]');
+      var inpL = trType ? trType.querySelector('input[data-field="blendRatioL"]') : null;
+      var inpS = trType ? trType.querySelector('input[data-field="blendRatioS"]') : null;
+      if (normType === 'M') {
+        row.blendRatioL = '';
+        row.blendRatioS = '';
+        if (inpL) { inpL.value = ''; inpL.disabled = true; inpL.readOnly = true; inpL.style.background = 'rgba(148,163,184,0.16)'; inpL.style.cursor = 'not-allowed'; inpL.style.opacity = '0.6'; }
+        if (inpS) { inpS.value = ''; inpS.disabled = true; inpS.readOnly = true; inpS.style.background = 'rgba(148,163,184,0.16)'; inpS.style.cursor = 'not-allowed'; inpS.style.opacity = '0.6'; }
+      } else {
+        if (row.blendRatioL === '' || row.blendRatioL === null || row.blendRatioL === undefined) row.blendRatioL = 1;
+        if (row.blendRatioS === '' || row.blendRatioS === null || row.blendRatioS === undefined) row.blendRatioS = 1;
+        if (inpL) { inpL.value = row.blendRatioL; inpL.disabled = false; inpL.readOnly = false; inpL.style.background = ''; inpL.style.cursor = ''; inpL.style.opacity = ''; }
+        if (inpS) { inpS.value = row.blendRatioS; inpS.disabled = false; inpS.readOnly = false; inpS.style.background = ''; inpS.style.cursor = ''; inpS.style.opacity = ''; }
       }
     }
     if (field === 'orderType') {
@@ -2906,6 +2943,7 @@
       fixedEtd: '',
       cpEtd: '',
       orderType: defaultDivide,
+      reqOrderType: 'L/S',
       reqCount: '',
       blendRatioL: 1.0,
       blendRatioS: 1.0,
@@ -3413,6 +3451,7 @@
     if (typeof applyTranslations === 'function') {
       applyTranslations(area);
     }
+    cleanCpdoTableHeaders('cpdoStockTable');
 
     // Gắn paste event listener, input validator & keyboard navigation cho bảng Stock
     var stockTable = document.getElementById('cpdoStockTable');
@@ -4256,40 +4295,58 @@
       var invL = stockPool.l;
       var invS = stockPool.s;
 
-      // 1. Trừ tồn kho Size M trước
-      var usedM = Math.min(stockPool.m, reqMatKg);
-      stockPool.m = Math.round((stockPool.m - usedM) * 10) / 10;
-      var needAfterM = reqMatKg - usedM;
-
-      // 2. Chia khối lượng còn lại theo tỷ lệ Blend Ratio L và S
-      var blendL = sanitizeRatio_(ord.blendRatioL);
-      var blendS = sanitizeRatio_(ord.blendRatioS);
-      var totBlend = blendL + blendS;
-      if (totBlend <= 0) totBlend = 2.0;
-
-      var needL = 0;
-      var needS = 0;
-      if (needAfterM > 0) {
-        needL = Math.ceil(needAfterM * (blendL / totBlend));
-        needS = Math.ceil(needAfterM * (blendS / totBlend));
-      }
-
-      // 3. Khấu trừ tồn kho Size L và Size S, tính Shortage
-      var usedL = Math.min(stockPool.l, needL);
-      stockPool.l = Math.round((stockPool.l - usedL) * 10) / 10;
-      var shortageL = (needL > usedL) ? (needL - usedL) : 0;
-
-      var usedS = Math.min(stockPool.s, needS);
-      stockPool.s = Math.round((stockPool.s - usedS) * 10) / 10;
-      var shortageS = (needS > usedS) ? (needS - usedS) : 0;
-
-      // 4. Tính Net Material Requirement theo tỷ lệ hao hụt lossRate (mặc định 15%)
+      // 1. Khấu trừ tồn kho & tính Shortage theo Order Type ('L/S' vs 'M')
+      var reqOrdType = (String(ord.reqOrderType || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
       var lossPct = ord.lossRate !== undefined && !isNaN(ord.lossRate) ? Number(ord.lossRate) : 15;
       var lossFactor = 1 + (lossPct / 100);
 
-      var netLKg = shortageL > 0 ? Math.ceil(shortageL * lossFactor) : 0;
-      var netSKg = shortageS > 0 ? Math.ceil(shortageS * lossFactor) : 0;
-      var netTotKg = netLKg + netSKg;
+      var blendL = '';
+      var blendS = '';
+      var shortageM = 0;
+      var shortageL = 0;
+      var shortageS = 0;
+      var netMKg = 0;
+      var netLKg = 0;
+      var netSKg = 0;
+      var netTotKg = 0;
+
+      if (reqOrdType === 'M') {
+        // Order Type = M: Không chia tỷ lệ L/S, lấy tồn kho Size M trừ trực tiếp
+        var usedMOnly = Math.min(stockPool.m, reqMatKg);
+        stockPool.m = Math.round((stockPool.m - usedMOnly) * 10) / 10;
+        shortageM = (reqMatKg > usedMOnly) ? Math.ceil(reqMatKg - usedMOnly) : 0;
+        netMKg = shortageM > 0 ? Math.ceil(shortageM * lossFactor) : 0;
+        netTotKg = netMKg;
+      } else {
+        // Order Type = L/S: Trừ M trước, sau đó chia L/S theo Blend Ratio
+        var usedM = Math.min(stockPool.m, reqMatKg);
+        stockPool.m = Math.round((stockPool.m - usedM) * 10) / 10;
+        var needAfterM = reqMatKg - usedM;
+
+        blendL = sanitizeRatio_(ord.blendRatioL);
+        blendS = sanitizeRatio_(ord.blendRatioS);
+        var totBlend = blendL + blendS;
+        if (totBlend <= 0) totBlend = 2.0;
+
+        var needL = 0;
+        var needS = 0;
+        if (needAfterM > 0) {
+          needL = Math.ceil(needAfterM * (blendL / totBlend));
+          needS = Math.ceil(needAfterM * (blendS / totBlend));
+        }
+
+        var usedL = Math.min(stockPool.l, needL);
+        stockPool.l = Math.round((stockPool.l - usedL) * 10) / 10;
+        shortageL = (needL > usedL) ? (needL - usedL) : 0;
+
+        var usedS = Math.min(stockPool.s, needS);
+        stockPool.s = Math.round((stockPool.s - usedS) * 10) / 10;
+        shortageS = (needS > usedS) ? (needS - usedS) : 0;
+
+        netLKg = shortageL > 0 ? Math.ceil(shortageL * lossFactor) : 0;
+        netSKg = shortageS > 0 ? Math.ceil(shortageS * lossFactor) : 0;
+        netTotKg = netLKg + netSKg;
+      }
 
       // Liệu ETD tự động: Fixed ETD - 10 ngày (nếu <= Reg Date thì = Reg Date + 3 ngày)
       var cpEtdVal = ord.cpEtd || computeCpEtd(ord.fixedEtd, ord.regDate || filterDate);
@@ -4305,6 +4362,7 @@
         fixedEtd: ord.fixedEtd,
         cpEtd: cpEtdVal,
         orderType: ord.orderType || 'Normal',
+        reqOrderType: reqOrdType,
         reqCount: ord.reqCount,
         totalPrs: totalPrs,
         reqMaterialKg: reqMatKg,
@@ -4314,10 +4372,12 @@
         invM: invM,
         invL: invL,
         invS: invS,
+        shortageM: shortageM,
         shortageL: shortageL,
         shortageS: shortageS,
         lossRate: lossPct,
         netTotalKg: netTotKg,
+        netMKg: netMKg,
         netLKg: netLKg,
         netSKg: netSKg,
         description: ord.note || '',
@@ -4372,6 +4432,7 @@
     var sumShortL = 0;
     var sumShortS = 0;
     var sumNetTot = 0;
+    var sumNetM = 0;
     var sumNetL = 0;
     var sumNetS = 0;
 
@@ -4381,6 +4442,7 @@
       sumShortL += (Number(r.shortageL) || 0);
       sumShortS += (Number(r.shortageS) || 0);
       sumNetTot += (Number(r.netTotalKg) || 0);
+      sumNetM += (Number(r.netMKg) || 0);
       sumNetL += (Number(r.netLKg) || 0);
       sumNetS += (Number(r.netSKg) || 0);
     });
@@ -4460,7 +4522,7 @@
           <div>
             <div class="cpdo-kpi-label" data-i18n="kpi_total_net_req">Net Liệu Cần Bổ Sung (KG)</div>
             <div class="cpdo-kpi-val" id="cpdoKpiNetTotVal" style="color:#6d28d9;">${formatNumber(sumNetTot)} <span style="font-size:12px;">KG</span></div>
-            <div class="cpdo-kpi-sub" id="cpdoKpiNetSubVal">Size L: <b>${sumNetL} KG</b> | Size S: <b>${sumNetS} KG</b></div>
+            <div class="cpdo-kpi-sub" id="cpdoKpiNetSubVal">Size M: <b>${sumNetM} KG</b> | Size L: <b>${sumNetL} KG</b> | Size S: <b>${sumNetS} KG</b></div>
           </div>
         </div>
       </div>
@@ -4539,6 +4601,9 @@
                   <span class="cpdo-th-title-vi" data-i18n="col_req_count">Lần Y/C</span>
                   <span class="cpdo-th-title-en">Re. Count</span>
                 </th>
+                <th rowspan="2" style="width:85px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_order_type">Order Type</span>
+                </th>
                 <th rowspan="2" class="cpdo-col-total" style="width:95px;">
                   <span class="cpdo-th-title-vi" data-i18n="col_req_qty_prs">Số Lượng Y/C</span>
                   <span class="cpdo-th-title-en">Req. Q'ty (PRS)</span>
@@ -4559,7 +4624,7 @@
                   <span class="cpdo-th-title-vi" data-i18n="col_actual_inventory">Tồn Kho Liệu</span>
                   <span class="cpdo-th-title-en">Actual Inv (KG)</span>
                 </th>
-                <th colspan="2">
+                <th colspan="3">
                   <span class="cpdo-th-title-vi" data-i18n="col_material_shortage">Liệu Còn Thiếu</span>
                   <span class="cpdo-th-title-en">Shortage (KG)</span>
                 </th>
@@ -4567,7 +4632,7 @@
                   <span class="cpdo-th-title-vi" data-i18n="col_mat_loss">Tỷ Lệ</span>
                   <span class="cpdo-th-title-en">Loss (%)</span>
                 </th>
-                <th colspan="3">
+                <th colspan="4">
                   <span class="cpdo-th-title-vi" data-i18n="col_net_material_req">Liệu Cần Bổ Sung</span>
                   <span class="cpdo-th-title-en">Net Material Req. (KG)</span>
                 </th>
@@ -4586,9 +4651,11 @@
                 <th style="width:60px;">M</th>
                 <th style="width:60px;">L</th>
                 <th style="width:60px;">S</th>
+                <th style="width:70px;">M</th>
                 <th style="width:70px;">L</th>
                 <th style="width:70px;">S</th>
-                <th style="width:80px;">TOTAL</th>
+                <th style="width:80px;">Total</th>
+                <th style="width:85px;">M (Edit)</th>
                 <th style="width:85px;">L (Edit)</th>
                 <th style="width:85px;">S (Edit)</th>
               </tr>
@@ -4610,6 +4677,7 @@
     if (typeof applyTranslations === 'function') {
       applyTranslations(area);
     }
+    cleanCpdoTableHeaders('cpdoReqTable');
     attachTableKeyNavigation('cpdoReqTable');
   }
 
@@ -4688,6 +4756,7 @@
       sumNetL += (Number(r.netLKg) || 0);
       sumNetS += (Number(r.netSKg) || 0);
 
+      var reqOrdType = (String(r.reqOrderType || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
       var rowSlipNo = r.slipNo || generateSlipNo(r.regDate, r.odrBatch);
 
       html += `
@@ -4702,29 +4771,34 @@
           <td style="text-align:center;">${escapeHtml(formatDateYMD(r.cpEtd || r.fixedEtd || ''))}</td>
           <td style="text-align:center;"><span class="${divideBadgeClass}">${escapeHtml(r.orderType || 'Normal')}</span></td>
           <td style="text-align:center;"><span class="cpdo-badge-count">${escapeHtml(r.reqCount)}</span></td>
+          <td style="text-align:center;"><span class="cpdo-badge-count" style="background:${reqOrdType === 'M' ? '#dbeafe' : '#ede9fe'}; color:${reqOrdType === 'M' ? '#1d4ed8' : '#6d28d9'};">${escapeHtml(reqOrdType)}</span></td>
           
           <td class="cpdo-col-total" style="font-size:13px; text-align:right; padding-right:8px;">${formatNumber(r.totalPrs)}</td>
           <td style="font-weight:800; color:#0f172a; text-align:right; padding-right:8px;">${formatNumber(r.reqMaterialKg)}</td>
           <td style="color:#475569; font-weight:600; text-align:right; padding-right:8px;">${r.usageGPair > 0 ? r.usageGPair + ' (g)' : '-'}</td>
 
           <!-- Blend Ratio -->
-          <td style="text-align:center;">${sanitizeRatio_(r.blendL)}</td>
-          <td style="text-align:center;">${sanitizeRatio_(r.blendS)}</td>
+          <td style="text-align:center;">${reqOrdType === 'M' ? '-' : sanitizeRatio_(r.blendL)}</td>
+          <td style="text-align:center;">${reqOrdType === 'M' ? '-' : sanitizeRatio_(r.blendS)}</td>
 
-          <!-- Inventory M, L, S (Nếu 0 thì để rỗng) -->
+          <!-- Inventory M, L, S -->
           <td style="color:#059669; font-weight:600; text-align:right; padding-right:8px;">${r.invM > 0 ? r.invM : 0}</td>
           <td style="color:#059669; font-weight:600; text-align:right; padding-right:8px;">${r.invL > 0 ? r.invL : 0}</td>
           <td style="color:#059669; font-weight:600; text-align:right; padding-right:8px;">${r.invS > 0 ? r.invS : 0}</td>
 
-          <!-- Shortage L, S (Nếu = 0 hoặc rỗng thì STOCK, nền luôn màu hồng giống cột) -->
-          <td class="cpdo-cell-shortage" style="text-align:right; padding-right:8px;">${r.shortageL > 0 ? r.shortageL : 'STOCK'}</td>
-          <td class="cpdo-cell-shortage" style="text-align:right; padding-right:8px;">${r.shortageS > 0 ? r.shortageS : 'STOCK'}</td>
+          <!-- Shortage M, L, S -->
+          <td class="cpdo-cell-shortage" style="text-align:right; padding-right:8px;">${r.shortageM > 0 ? r.shortageM : (reqOrdType === 'M' ? 'STOCK' : '-')}</td>
+          <td class="cpdo-cell-shortage" style="text-align:right; padding-right:8px;">${r.shortageL > 0 ? r.shortageL : (reqOrdType === 'L/S' ? 'STOCK' : '-')}</td>
+          <td class="cpdo-cell-shortage" style="text-align:right; padding-right:8px;">${r.shortageS > 0 ? r.shortageS : (reqOrdType === 'L/S' ? 'STOCK' : '-')}</td>
 
           <!-- Loss Rate -->
           <td style="text-align:right; padding-right:8px;">${r.lossRate}%</td>
 
-          <!-- Net Material Req: TOTAL, L (Editable), S (Editable) -->
-          <td style="background:#e0e7ff; font-weight:900; color:#3730a3; font-size:13px; text-align:right; padding-right:8px;" id="cpdoReqNetTot_${idx}">${(r.netTotalKg > 0 && (r.netLKg > 0 || r.netSKg > 0)) ? formatNumber(r.netTotalKg) : 0}</td>
+          <!-- Net Material Req: TOTAL, M (Edit), L (Edit), S (Edit) -->
+          <td style="background:#e0e7ff; font-weight:900; color:#3730a3; font-size:13px; text-align:right; padding-right:8px;" id="cpdoReqNetTot_${idx}">${(r.netTotalKg > 0 && (r.netMKg > 0 || r.netLKg > 0 || r.netSKg > 0)) ? formatNumber(r.netTotalKg) : 0}</td>
+          <td style="background:#fef3c7;">
+            <input type="number" step="1" class="cpdo-cell-input" value="${r.netMKg !== undefined && r.netMKg !== null ? r.netMKg : 0}" style="font-weight:900; color:#b45309; text-align:right; padding-right:8px;" onchange="onReqNetChange(${idx}, 'netMKg', this.value)" title="Người dùng có thể điều chỉnh trực tiếp trước khi in & lưu (làm tròn lên)">
+          </td>
           <td style="background:#fef3c7;">
             <input type="number" step="1" class="cpdo-cell-input" value="${r.netLKg !== undefined && r.netLKg !== null ? r.netLKg : 0}" style="font-weight:900; color:#b45309; text-align:right; padding-right:8px;" onchange="onReqNetChange(${idx}, 'netLKg', this.value)" title="Người dùng có thể điều chỉnh trực tiếp trước khi in & lưu (làm tròn lên)">
           </td>
@@ -4757,16 +4831,17 @@
       var rBatchStr = String(r.odrBatch || 'LAN 1').trim();
       return (rDateNorm === targetDateNorm) && (rBatchStr === targetBatchStr);
     });
-    var sumNetTot = 0, sumNetL = 0, sumNetS = 0;
+    var sumNetTot = 0, sumNetM = 0, sumNetL = 0, sumNetS = 0;
     reqs.forEach(function(r) {
       sumNetTot += (Number(r.netTotalKg) || 0);
+      sumNetM += (Number(r.netMKg) || 0);
       sumNetL += (Number(r.netLKg) || 0);
       sumNetS += (Number(r.netSKg) || 0);
     });
     var kpiNetEl = document.getElementById('cpdoKpiNetTotVal');
     if (kpiNetEl) kpiNetEl.innerHTML = formatNumber(sumNetTot) + ' <span style="font-size:12px;">KG</span>';
     var kpiNetSub = document.getElementById('cpdoKpiNetSubVal');
-    if (kpiNetSub) kpiNetSub.innerHTML = 'Size L: <b>' + sumNetL + ' KG</b> | Size S: <b>' + sumNetS + ' KG</b>';
+    if (kpiNetSub) kpiNetSub.innerHTML = 'Size M: <b>' + sumNetM + ' KG</b> | Size L: <b>' + sumNetL + ' KG</b> | Size S: <b>' + sumNetS + ' KG</b>';
   }
 
   function onReqNetChange(idx, field, value) {
@@ -4784,11 +4859,11 @@
     if (!r) return;
     var num = parseFloat(value);
     r[field] = !isNaN(num) && num >= 0 ? Math.ceil(num) : 0;
-    r.netTotalKg = (Number(r.netLKg) || 0) + (Number(r.netSKg) || 0);
+    r.netTotalKg = (Number(r.netMKg) || 0) + (Number(r.netLKg) || 0) + (Number(r.netSKg) || 0);
 
     var el = document.getElementById('cpdoReqNetTot_' + idx);
     if (el) {
-      if (r.netTotalKg > 0 && (r.netLKg > 0 || r.netSKg > 0)) {
+      if (r.netTotalKg > 0 && (r.netMKg > 0 || r.netLKg > 0 || r.netSKg > 0)) {
         el.textContent = formatNumber(r.netTotalKg);
       } else {
         el.textContent = 0;
@@ -4797,6 +4872,27 @@
       el.style.paddingRight = '8px';
     }
     updateRequirementKpiCards();
+  }
+
+  function cleanCpdoTableHeaders(tableId) {
+    var table = document.getElementById(tableId);
+    if (!table) return;
+    function toTitleCase(str) {
+      return String(str || '').replace(/\b([A-Za-zÀ-ỹ]+)\b/g, function(w) {
+        var u = w.toUpperCase();
+        if (u === 'ETD' || u === 'PRS' || u === 'KG' || u === 'ODR' || u === 'CP' || u === 'IP' || u === 'CMP') return u;
+        if (u.length === 1 && (u === 'M' || u === 'L' || u === 'S')) return u;
+        return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      });
+    }
+    table.querySelectorAll('thead th').forEach(function(th) {
+      var viEl = th.querySelector('.cpdo-th-title-vi');
+      var enEl = th.querySelector('.cpdo-th-title-en');
+      if (viEl) {
+        viEl.textContent = toTitleCase(viEl.textContent.trim());
+        if (enEl) enEl.remove();
+      }
+    });
   }
 
   function onReqDescChange(idx, value) {
