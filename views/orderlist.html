@@ -9,10 +9,6 @@
 
 .order-list-page {
   width: 100%;
-}
-
-.order-list-page {
-  width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -21,17 +17,35 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.55);
+}
+body:not(.theme-dark) .order-list-page .ol-toolbar {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+.order-list-page .ol-toolbar-left {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.order-list-page .ol-search {
+  flex: 1 1 200px;
+  max-width: 380px;
+  min-width: 160px;
 }
 .order-list-page .ol-table-wrapper {
   width: 100%;
   max-width: 100%;
+  max-height: calc(100vh - 290px);
   overflow: auto;
 }
 .ol-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
@@ -1399,14 +1413,16 @@ function renderOrderTable() {
           </th>
   `;
 
+  var totalColIdx = getOrderColumnIndex('TOTAL');
+
   orderListState.headers.forEach(function(header, index) {
     if (isOrderHiddenColumn(header)) return;
     var displayHeader = (typeof translateColumnHeader === 'function') ? translateColumnHeader(header) : (header || '');
     var widthClass = '';
 
     // Custom size header
-    if (index >= 21 && index <= 49) {
-      var sizeIndex = index - 20;
+    if (totalColIdx >= 0 && index > totalColIdx && index <= totalColIdx + 29) {
+      var sizeIndex = index - totalColIdx;
       var sizeNumber = 1 + (sizeIndex - 1) * 0.5;
       var mm = 160 + (sizeIndex - 1) * 5;
       //displayHeader = 'Size ' + sizeNumber + '/' + mm + 'mm';
