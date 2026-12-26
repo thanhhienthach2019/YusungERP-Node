@@ -1719,6 +1719,78 @@
         vi: 'Đã tính nhu cầu liệu ({count} dòng). Số phiếu: {slipNo}',
         ko: '소요량 계산 완료 ({count}건). 전표 번호: {slipNo}',
         zh: '已完成原料需求计算（{count} 条）。单号：{slipNo}'
+      },
+      calc_req_bom_err: {
+        en: 'Calculation stopped: {count} missing BOM Size M definition(s).',
+        vi: 'Tính toán không thành công: thiếu {count} định mức BOM Size M.',
+        ko: '계산 중단: BOM Size M 정의가 {count}건 누락되었습니다.',
+        zh: '计算失败：缺少 {count} 项 BOM Size M 定义。'
+      },
+      missing_bom_title: {
+        en: 'Missing BOM Definition',
+        vi: 'Thiếu Định Mức BOM',
+        ko: 'BOM 정의 누락',
+        zh: '缺少 BOM 定义'
+      },
+      missing_bom_sub: {
+        en: 'Please complete the BOM Size M weights for the items above before recalculating.',
+        vi: 'Vui lòng bổ sung định mức BOM Size M cho các mẫu trên trước khi tính lại.',
+        ko: '위 항목의 BOM Size M 중량을 입력한 후 다시 계산해 주세요.',
+        zh: '请先补充上述型号的 BOM Size M 用量后再重新计算。'
+      },
+      confirm_clear_title: {
+        en: 'Confirm Clear Requirement Table',
+        vi: 'Xác Nhận Xóa Bảng Requirement',
+        ko: 'Requirement 테이블 삭제 확인',
+        zh: '确认清空 Requirement 表格'
+      },
+      confirm_clear_req: {
+        en: 'Are you sure you want to delete all {count} Requirement row(s) for {date} ({batch})?',
+        vi: 'Bạn có chắc chắn muốn xóa toàn bộ {count} dòng Requirement của ngày {date} ({batch}) không?',
+        ko: '{date} ({batch})의 Requirement {count}건을 모두 삭제하시겠습니까?',
+        zh: '确定要删除 {date}（{batch}）的全部 {count} 条 Requirement 数据吗？'
+      },
+      no_req_delete: {
+        en: 'There are no Requirement rows to delete.',
+        vi: 'Không có dữ liệu Requirement để xóa.',
+        ko: '삭제할 Requirement 데이터가 없습니다.',
+        zh: '没有可删除的 Requirement 数据。'
+      },
+      del_req_ok: {
+        en: 'Cleared all Requirement rows successfully.',
+        vi: 'Đã xóa toàn bộ dữ liệu bảng Requirement thành công.',
+        ko: 'Requirement 데이터가 모두 삭제되었습니다.',
+        zh: '已成功清空 Requirement 表格数据。'
+      },
+      no_data_title: {
+        en: 'No Requirement Data',
+        vi: 'Chưa Có Dữ Liệu Requirement',
+        ko: 'Requirement 데이터 없음',
+        zh: '暂无 Requirement 数据'
+      },
+      no_req_export: {
+        en: 'No Requirement data found for {date} ({batch}). Please click Calculate first.',
+        vi: 'Chưa có dữ liệu Requirement cho ngày {date} ({batch}). Vui lòng bấm Calculate trước.',
+        ko: '{date} ({batch})의 Requirement 데이터가 없습니다. 먼저 Calculate를 실행해 주세요.',
+        zh: '未找到 {date}（{batch}）的 Requirement 数据，请先点击 Calculate。'
+      },
+      btn_confirm: {
+        en: 'Confirm',
+        vi: 'Xác Nhận',
+        ko: '확인',
+        zh: '确认'
+      },
+      btn_cancel: {
+        en: 'Cancel',
+        vi: 'Hủy',
+        ko: '취소',
+        zh: '取消'
+      },
+      btn_ok: {
+        en: 'OK',
+        vi: 'Đóng',
+        ko: '확인',
+        zh: '确定'
       }
     };
     var entry = dict[key];
@@ -1729,6 +1801,69 @@
       });
     }
     return msg;
+  }
+
+  function showCpdoModal(opts) {
+    opts = opts || {};
+    var existing = document.getElementById('cpdoCustomModalBackdrop');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    var isDark = document.body.classList.contains('theme-dark');
+    var tone = opts.tone || 'info';
+    var iconCls = tone === 'danger' ? 'fa-triangle-exclamation' : (tone === 'warning' ? 'fa-circle-exclamation' : 'fa-circle-info');
+    var accentColor = tone === 'danger' ? '#ef4444' : (tone === 'warning' ? '#f59e0b' : '#3b82f6');
+    var accentBg = tone === 'danger' ? 'rgba(239,68,68,0.14)' : (tone === 'warning' ? 'rgba(245,158,11,0.14)' : 'rgba(59,130,246,0.14)');
+
+    var backdrop = document.createElement('div');
+    backdrop.id = 'cpdoCustomModalBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,0.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+
+    var cardBg = isDark ? '#0f172a' : '#ffffff';
+    var cardBorder = isDark ? 'rgba(148,163,184,0.22)' : '#e2e8f0';
+    var titleColor = isDark ? '#f8fafc' : '#0f172a';
+    var bodyColor = isDark ? '#cbd5e1' : '#334155';
+    var cancelBg = isDark ? '#1e293b' : '#f1f5f9';
+    var cancelColor = isDark ? '#e2e8f0' : '#334155';
+
+    var isConfirm = opts.type === 'confirm';
+    var btnConfirmLabel = opts.confirmText || (isConfirm ? cpdoMsg('btn_confirm') : cpdoMsg('btn_ok'));
+    var btnCancelLabel = opts.cancelText || cpdoMsg('btn_cancel');
+    var confirmBtnBg = tone === 'danger' ? '#ef4444' : (tone === 'warning' ? '#f59e0b' : '#2563eb');
+
+    backdrop.innerHTML =
+      '<div style="width:100%;max-width:460px;background:' + cardBg + ';border:1px solid ' + cardBorder + ';border-radius:16px;box-shadow:0 24px 48px rgba(0,0,0,0.35);overflow:hidden;font-family:inherit;">' +
+        '<div style="padding:18px 20px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid ' + cardBorder + ';">' +
+          '<div style="width:38px;height:38px;border-radius:10px;background:' + accentBg + ';color:' + accentColor + ';display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">' +
+            '<i class="fa-solid ' + iconCls + '"></i>' +
+          '</div>' +
+          '<div style="font-size:15px;font-weight:800;color:' + titleColor + ';line-height:1.3;">' + escapeHtml(opts.title || '') + '</div>' +
+        '</div>' +
+        '<div style="padding:16px 20px;font-size:13px;line-height:1.55;color:' + bodyColor + ';max-height:55vh;overflow-y:auto;white-space:pre-line;">' + escapeHtml(opts.message || '') + '</div>' +
+        '<div style="padding:12px 20px 16px;display:flex;justify-content:flex-end;gap:10px;">' +
+          (isConfirm ? '<button type="button" id="cpdoModalCancelBtn" style="height:36px;padding:0 16px;border-radius:9px;border:1px solid ' + cardBorder + ';background:' + cancelBg + ';color:' + cancelColor + ';font-size:12.5px;font-weight:700;cursor:pointer;">' + escapeHtml(btnCancelLabel) + '</button>' : '') +
+          '<button type="button" id="cpdoModalConfirmBtn" style="height:36px;padding:0 18px;border-radius:9px;border:0;background:' + confirmBtnBg + ';color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">' + escapeHtml(btnConfirmLabel) + '</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+
+    function closeModal() {
+      if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+    }
+
+    backdrop.addEventListener('click', function(e) {
+      if (e.target === backdrop) closeModal();
+    });
+    var cancelBtn = document.getElementById('cpdoModalCancelBtn');
+    if (cancelBtn) cancelBtn.onclick = closeModal;
+    var okBtn = document.getElementById('cpdoModalConfirmBtn');
+    if (okBtn) {
+      okBtn.onclick = function() {
+        closeModal();
+        if (typeof opts.onConfirm === 'function') opts.onConfirm();
+      };
+      okBtn.focus();
+    }
   }
 
   function hasUnsavedOrderRequestRows() {
@@ -1964,9 +2099,9 @@
     }
 
     if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
-    if (tabKey === 'order' || !tabKey) compoundOrderState.unsaved.order = false;
-    if (tabKey === 'stock' || !tabKey) compoundOrderState.unsaved.stock = false;
-    if (tabKey === 'requirement' || !tabKey) compoundOrderState.unsaved.requirement = false;
+    if (targetTab === 'order' || !targetTab) compoundOrderState.unsaved.order = false;
+    if (targetTab === 'stock' || !targetTab) compoundOrderState.unsaved.stock = false;
+    if (targetTab === 'requirement' || !targetTab) compoundOrderState.unsaved.requirement = false;
 
     showCpdOrderSavingIndicator(typeof t === 'function' ? t('msg_loading_data', 'Loading data...') : 'Loading data...');
 
@@ -4365,10 +4500,13 @@
       missingBomErrors.forEach(function(err) {
         if (uniqueErrors.indexOf(err) === -1) uniqueErrors.push(err);
       });
-      var alertTitle = typeof t === 'function' ? t('msg_missing_bom_alert', '❌ KHÔNG THỂ TÍNH TOÁN DO THIẾU ĐỊNH MỨC BOM:') : '❌ KHÔNG THỂ TÍNH TOÁN DO THIẾU ĐỊNH MỨC BOM:';
-      var alertSub = typeof t === 'function' ? t('msg_missing_bom_sub', '⚠️ Hệ thống KHÔNG ghi dữ liệu ra bảng. Vui lòng bổ sung BOM Size M cho các size trên trước khi tính lại!') : '⚠️ Hệ thống KHÔNG ghi dữ liệu ra bảng. Vui lòng bổ sung BOM Size M cho các size trên trước khi tính lại!';
-      alert(alertTitle + '\n\n' + uniqueErrors.join('\n') + '\n\n' + alertSub);
-      showToast('Tính liệu không thành công: ' + uniqueErrors.length + ' lỗi thiếu BOM!');
+      showCpdoModal({
+        type: 'alert',
+        tone: 'warning',
+        title: cpdoMsg('missing_bom_title'),
+        message: uniqueErrors.join('\n') + '\n\n' + cpdoMsg('missing_bom_sub')
+      });
+      showToast(cpdoMsg('calc_req_bom_err', { count: uniqueErrors.length }), 'error');
       return; // Dừng lại hoàn toàn, KHÔNG ghi dữ liệu ra grid table khi có lỗi!
     }
 
@@ -5185,43 +5323,35 @@
     });
 
     if (batchRows.length === 0) {
-      showToast(typeof t === 'function' ? t('msg_no_data_to_delete', 'Không có dữ liệu trong bảng để xóa.') : 'Không có dữ liệu trong bảng để xóa.', 'warning');
+      showToast(cpdoMsg('no_req_delete'), 'warning');
       return;
     }
 
-    var confirmMsg = (typeof t === 'function' ? t('msg_confirm_delete_all_req', 'Bạn có chắc chắn muốn xóa toàn bộ {count} dòng dữ liệu nhu cầu liệu của ngày {date} ({batch}) không?') : 'Bạn có chắc chắn muốn xóa toàn bộ {count} dòng dữ liệu nhu cầu liệu của ngày {date} ({batch}) không?')
-      .replace('{count}', batchRows.length)
-      .replace('{date}', curRegDate)
-      .replace('{batch}', curOdrBatch);
+    showCpdoModal({
+      type: 'confirm',
+      tone: 'danger',
+      title: cpdoMsg('confirm_clear_title'),
+      message: cpdoMsg('confirm_clear_req', { count: batchRows.length, date: curRegDate, batch: curOdrBatch }),
+      onConfirm: function() {
+        showCpdOrderSavingIndicator(cpdoMsg('deleting'));
 
-    if (!confirm(confirmMsg)) {
-      return;
-    }
+        var token = requireSession();
 
-    showCpdOrderSavingIndicator(typeof t === 'function' ? t('msg_deleting_data', 'Đang xóa dữ liệu...') : 'Đang xóa dữ liệu...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideCpdOrderSavingIndicator();
 
-    var token = requireSession();
+            compoundOrderState.requirements = allReqs.filter(function(r) {
+              var rDateNorm = formatCpdDateObj(parseCpdDateStr(r.regDate)) || r.regDate;
+              var rBatch = String(r.odrBatch || 'LAN 1').trim();
+              return !((rDateNorm === curRegDateNorm) && (rBatch === curBatchStr));
+            });
 
-    // 1. Gọi backend xóa trong cơ sở dữ liệu CPD_REQUIREMENT (gid 651964704)
-    google.script.run
-      .withSuccessHandler(function(res) {
-        hideCpdOrderSavingIndicator();
-
-        // 2. Xóa các dòng trong client state
-        compoundOrderState.requirements = allReqs.filter(function(r) {
-          var rDateNorm = formatCpdDateObj(parseCpdDateStr(r.regDate)) || r.regDate;
-          var rBatch = String(r.odrBatch || 'LAN 1').trim();
-          return !((rDateNorm === curRegDateNorm) && (rBatch === curBatchStr));
-        });
-
-        // 3. Render lại toàn bộ tab Requirement (reset bảng và 4 KPI cards về 0)
-        renderRequirementTab();
-        updateBadges();
-
-        var successMsg = (res && res.message) || (typeof t === 'function' ? t('msg_delete_req_success', 'Đã xóa toàn bộ dữ liệu bảng nhu cầu liệu thành công!') : 'Đã xóa toàn bộ dữ liệu bảng nhu cầu liệu thành công!');
-        showToast(successMsg, 'success');
-      })
-      .withFailureHandler(function(err) {
+            renderRequirementTab();
+            updateBadges();
+            showToast(cpdoMsg('del_req_ok'), 'success');
+          })
+          .withFailureHandler(function(err) {
         hideCpdOrderSavingIndicator();
         console.error("deleteMaterialRequirements error:", err);
         // Ngay cả khi backend lỗi, vẫn xóa trên bảng client
@@ -5232,12 +5362,14 @@
         });
         renderRequirementTab();
         updateBadges();
-        showToast('Đã xóa dữ liệu trên bảng hiển thị.', 'warning');
+        showToast(cpdoMsg('del_req_ok'), 'warning');
       })
       .deleteMaterialRequirements(token, {
         regDate: curRegDate,
         odrBatch: curOdrBatch
       });
+      }
+    });
   }
 
   /* ========================================================
@@ -5261,9 +5393,14 @@
     });
 
     if (matchedReqs.length === 0) {
-      var noPrintMsg = (typeof t === 'function' ? t('msg_no_data_to_print', 'Không có dữ liệu yêu cầu liệu cho Ngày {date} và Đợt {batch} để in!') : 'Không có dữ liệu yêu cầu liệu cho Ngày {date} và Đợt {batch} để in!').replace('{date}', curDate).replace('{batch}', curBatch);
-      showToast(noPrintMsg);
-      alert(noPrintMsg + '\n\n' + (typeof t === 'function' ? t('msg_empty_requirements', 'Chưa có dữ liệu tính nhu cầu liệu cho ngày {date} và đợt {batch}. Vui lòng bấm \'Tính Nhu Cầu Liệu\' để hệ thống tính toán tự động.').replace('{date}', curDate).replace('{batch}', curBatch) : 'Vui lòng kiểm tra lại ngày và đợt đã chọn hoặc bấm "Tính Nhu Cầu Liệu" trước khi in phiếu!'));
+      var noPrintMsg = cpdoMsg('no_req_export', { date: curDate, batch: curBatch });
+      showToast(noPrintMsg, 'warning');
+      showCpdoModal({
+        type: 'alert',
+        tone: 'warning',
+        title: cpdoMsg('no_data_title'),
+        message: noPrintMsg
+      });
       return;
     }
 
@@ -5961,9 +6098,14 @@
     }
 
     if (!reqs || reqs.length === 0) {
-      var noExcelMsg = (typeof t === 'function' ? t('msg_no_data_to_print', 'Không có dữ liệu yêu cầu liệu cho Ngày {date} và Đợt {batch} để in!') : 'Không có dữ liệu yêu cầu liệu cho Ngày ' + filterDate + ' và Đợt ' + filterBatch + ' để in!').replace('{date}', filterDate).replace('{batch}', filterBatch);
-      showToast(noExcelMsg);
-      alert(noExcelMsg + '\n\n' + (typeof t === 'function' ? t('msg_empty_requirements', 'Chưa có dữ liệu tính nhu cầu liệu cho ngày {date} và đợt {batch}. Vui lòng bấm \'Tính Nhu Cầu Liệu\' để hệ thống tính toán tự động.').replace('{date}', filterDate).replace('{batch}', filterBatch) : 'Vui lòng kiểm tra lại ngày và đợt đã chọn hoặc bấm "Tính Nhu Cầu Liệu" trước khi in phiếu!'));
+      var noExcelMsg = cpdoMsg('no_req_export', { date: filterDate, batch: filterBatch });
+      showToast(noExcelMsg, 'warning');
+      showCpdoModal({
+        type: 'alert',
+        tone: 'warning',
+        title: cpdoMsg('no_data_title'),
+        message: noExcelMsg
+      });
       return;
     }
 
