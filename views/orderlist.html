@@ -43,11 +43,11 @@ body:not(.theme-dark) .order-list-page .ol-toolbar {
 .order-list-page .ol-toolbar-right .btn {
   white-space: nowrap;
   height: 36px;
-  padding: 0 11px;
+  padding: 0 10px;
   font-size: 12px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   border-radius: 9px;
 }
 .order-list-page .ol-search {
@@ -405,9 +405,9 @@ thead .ol-sticky-planning {
 }
 .ol-table th.ol-col-order-type,
 .ol-table td.ol-col-order-type {
-  width: 95px !important;
-  min-width: 95px !important;
-  max-width: 95px !important;
+  width: 135px !important;
+  min-width: 135px !important;
+  max-width: 135px !important;
 }
 .ol-table th.ol-col-division,
 .ol-table td.ol-col-division {
@@ -417,9 +417,9 @@ thead .ol-sticky-planning {
 }
 .ol-table th.ol-col-stage,
 .ol-table td.ol-col-stage {
-  width: 85px !important;
-  min-width: 85px !important;
-  max-width: 85px !important;
+  width: 110px !important;
+  min-width: 110px !important;
+  max-width: 110px !important;
 }
 .ol-table th.ol-col-po,
 .ol-table td.ol-col-po {
@@ -441,9 +441,9 @@ thead .ol-sticky-planning {
 }
 .ol-table th.ol-col-pantone,
 .ol-table td.ol-col-pantone {
-  width: 130px !important;
-  min-width: 130px !important;
-  max-width: 130px !important;
+  width: 195px !important;
+  min-width: 195px !important;
+  max-width: 195px !important;
 }
 .ol-table th.ol-col-separator,
 .ol-table td.ol-col-separator {
@@ -1641,13 +1641,26 @@ function updateOrderSummaryFooter() {
   var labelTxt = (typeof t === 'function' ? t('lbl_grand_total', 'TỔNG CỘNG') : 'TỔNG CỘNG') + ' (' + allDataRows.length + ')';
   var footHtml = '<tr><td class="ol-select-cell" style="text-align:center;"><i class="fa-solid fa-sigma"></i></td>';
 
-  var placedTotalLabel = false;
+  // Count visible columns between NO. (colIndex 0) and TOTAL (totalCol) to merge up to Remark
+  var mergeSpan = 0;
+  orderListState.headers.forEach(function(header, colIndex) {
+    if (isOrderHiddenColumn(header)) return;
+    if (colIndex > 0 && (totalCol < 0 || colIndex < totalCol)) {
+      mergeSpan++;
+    }
+  });
+
+  var mergedRendered = false;
   orderListState.headers.forEach(function(header, colIndex) {
     if (isOrderHiddenColumn(header)) return;
     var stickyClass = getOrderStickyClass(colIndex) + getOrderColumnWidthClass(header, colIndex, totalCol);
-    if (colIndex > 0 && !placedTotalLabel) {
-      placedTotalLabel = true;
-      footHtml += '<td class="' + stickyClass + '">' + escapeHtml(labelTxt) + '</td>';
+    if (colIndex === 0) {
+      footHtml += '<td class="' + stickyClass + '"></td>';
+    } else if (totalCol < 0 || colIndex < totalCol) {
+      if (!mergedRendered) {
+        mergedRendered = true;
+        footHtml += '<td colspan="' + Math.max(1, mergeSpan) + '" style="text-align:right; padding-right:16px; letter-spacing:0.3px;">' + escapeHtml(labelTxt) + '</td>';
+      }
     } else if (colIndex === totalCol) {
       footHtml += '<td class="' + stickyClass + '" style="text-align:right; font-size:13px;">' + grandTotal.toLocaleString('en-US') + '</td>';
     } else if (isOrderSizeColumn(header, colIndex)) {

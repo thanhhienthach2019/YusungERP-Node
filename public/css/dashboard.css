@@ -407,6 +407,9 @@
        CONTENT
     ========================== */
     .content {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       padding: 26px 28px 34px;
       max-width: 1900px;
       margin: 0 auto;
@@ -8880,8 +8883,8 @@
     @media (max-width: 1000px) { .gf-grid-2 { grid-template-columns: 1fr; } }
     .gf-chart-box { position: relative; height: 225px; width: 100%; }
 
-    .main { display: flex; flex-direction: column; min-height: 100vh; }
-    .main > .content { flex: 1 0 auto; }
+    .main { display: flex; flex-direction: column; min-height: 100vh; min-width: 0; }
+    .main > .content { flex: 1 0 auto; width: 100%; min-width: 0; }
     .gf-footer {
       margin-top: auto;
       padding: 18px 24px 16px;
