@@ -1774,6 +1774,24 @@
         ko: '{date} ({batch})의 Requirement 데이터가 없습니다. 먼저 Calculate를 실행해 주세요.',
         zh: '未找到 {date}（{batch}）的 Requirement 数据，请先点击 Calculate。'
       },
+      no_rows_calc_count: {
+        en: 'There are no Order Request rows to calculate Request Count.',
+        vi: 'Không có dòng đơn nào để tính Request Count.',
+        ko: '요청 횟수를 계산할 Order Request 행이 없습니다.',
+        zh: '没有可计算 Request Count 的订单行。'
+      },
+      calc_count_ok: {
+        en: 'Request Count recalculated successfully.',
+        vi: 'Đã tự động tính toán lại Request Count thành công.',
+        ko: 'Request Count가 자동으로 재계산되었습니다.',
+        zh: '已成功自动重新计算 Request Count。'
+      },
+      no_stock_positive: {
+        en: 'All Stock rows have Total Stock = 0. Skipped saving empty stock; you may proceed to the Requirement tab.',
+        vi: 'Tất cả dòng Stock có Tổng Tồn Kho = 0 nên không cần lưu. Bạn có thể chuyển sang tab Requirement.',
+        ko: '모든 Stock 행의 총 재고가 0이므로 저장하지 않습니다. Requirement 탭으로 이동할 수 있습니다.',
+        zh: '所有 Stock 行的总库存均为 0，无需保存，您可以直接切换到 Requirement 选项卡。'
+      },
       btn_confirm: {
         en: 'Confirm',
         vi: 'Xác Nhận',
@@ -3281,13 +3299,13 @@
   function calculateOrderRequestCountsManually() {
     var rows = compoundOrderState.orders || [];
     if (!rows || rows.length === 0) {
-      showToast(typeof t === 'function' ? t('msg_no_rows_to_calc_count', 'Không có dòng đơn nào để tính Re. Count.') : 'Không có dòng đơn nào để tính Re. Count.', 'warning');
+      showToast(cpdoMsg('no_rows_calc_count'), 'warning');
       return;
     }
     evaluateOrderRequestCounts();
     renderOrderRows();
     updateAllOrderRowBadges();
-    showToast(typeof t === 'function' ? t('msg_req_count_calculated', 'Đã tự động tính toán lại Re. Count cho các dòng theo cơ sở dữ liệu!') : 'Đã tự động tính toán lại Re. Count cho các dòng theo cơ sở dữ liệu!', 'success');
+    showToast(cpdoMsg('calc_count_ok'), 'success');
   }
 
   /* Add new row */
@@ -4321,13 +4339,34 @@
       return;
     }
 
+    var nonZeroStock = [];
     for (var i = 0; i < batchStock.length; i++) {
-      if (!batchStock[i].modelCode) {
+      var stRow = batchStock[i];
+      if (!stRow.modelCode) {
         showToast((typeof t === 'function' ? t('msg_model_code_required', 'Row {row} is missing Model Code!') : 'Row {row} is missing Model Code!').replace('{row}', i + 1), 'error');
         return;
       }
-      batchStock[i].odrBatch = saveBatch;
-      if (!batchStock[i].regDate) batchStock[i].regDate = saveDate;
+      stRow.odrBatch = saveBatch;
+      if (!stRow.regDate) stRow.regDate = saveDate;
+      var rowTotStock =
+        (Number(stRow.ipStockM) || 0) + (Number(stRow.ipStockL) || 0) + (Number(stRow.ipStockS) || 0) +
+        (Number(stRow.cmpStockM) || 0) + (Number(stRow.cmpStockL) || 0) + (Number(stRow.cmpStockS) || 0) +
+        (Number(stRow.backlogStockM) || 0) + (Number(stRow.backlogStockL) || 0) + (Number(stRow.backlogStockS) || 0);
+      if (rowTotStock > 0) {
+        nonZeroStock.push(stRow);
+      }
+    }
+
+    if (nonZeroStock.length === 0) {
+      if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+      compoundOrderState.unsaved.stock = false;
+      compoundOrderState.stock = (compoundOrderState.stock || []).filter(function(st) {
+        return !!String(st.stockId || '').trim();
+      });
+      renderStockRows();
+      updateBadges();
+      showToast(cpdoMsg('no_stock_positive'), 'info');
+      return;
     }
 
     showCpdOrderSavingIndicator(cpdoMsg('saving'));
@@ -4337,7 +4376,7 @@
         regDate: saveDate,
         odrBatch: saveBatch
       },
-      rows: batchStock
+      rows: nonZeroStock
     };
 
     google.script.run
@@ -4346,7 +4385,7 @@
         if (res && res.status) {
           if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
           compoundOrderState.unsaved.stock = false;
-          showToast(cpdoMsg('save_stock_ok', { count: batchStock.length }), 'success');
+          showToast(cpdoMsg('save_stock_ok', { count: nonZeroStock.length }), 'success');
           loadCompoundOrderInitialData(null, saveDate, 'stock');
         } else {
           showToast(cpdoMsg('save_err', { msg: (res ? res.message : '') }), 'error');

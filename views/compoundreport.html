@@ -696,8 +696,8 @@
     color: #334155;
     font-weight: 800;
     font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    text-transform: none;
+    letter-spacing: 0.01em;
     padding: 10px 10px;
     border-bottom: 2px solid #cbd5e1;
     border-right: 1px solid #e2e8f0;
@@ -1619,6 +1619,7 @@
             </div>
             <div class="cpdr-kpi-val" style="color:#3730a3;"><span id="cpdrKpiNetTot">-</span> <small>KG</small></div>
             <div class="cpdr-kpi-sub" id="cpdrKpiNetSub">
+              <span class="cpdr-kpi-badge" style="background:rgba(16,185,129,0.12); color:#10b981;"><span>M</span>: <b id="cpdrKpiNetM">0</b> kg</span>
               <span class="cpdr-kpi-badge badge-l"><span data-i18n="cpdr_kpi_batch_l">${typeof t === 'function' ? t('cpdr_kpi_batch_l', 'Mẻ L') : 'Mẻ L'}</span>: <b id="cpdrKpiNetL">0</b> kg</span>
               <span class="cpdr-kpi-badge badge-s"><span data-i18n="cpdr_kpi_batch_s">${typeof t === 'function' ? t('cpdr_kpi_batch_s', 'Mẻ S') : 'Mẻ S'}</span>: <b id="cpdrKpiNetS">0</b> kg</span>
             </div>
@@ -2620,6 +2621,7 @@
       setText('cpdrKpiInv', '-');
       setText('cpdrKpiShortage', '-');
       setText('cpdrKpiNetTot', '-');
+      setText('cpdrKpiNetM', '0');
       setText('cpdrKpiNetL', '0');
       setText('cpdrKpiNetS', '0');
     }
@@ -2696,6 +2698,7 @@
           reqMaterialKg: 0,
           invTotalKg: 0,
           shortageTotalKg: 0,
+          netMKg: 0,
           netLKg: 0,
           netSKg: 0,
           netTotalKg: 0,
@@ -2707,7 +2710,8 @@
       g.totalPrs += Number(r.totalPrs || 0);
       g.reqMaterialKg += Number(r.reqMaterialKg || 0);
       g.invTotalKg += Number((r.invM || 0) + (r.invL || 0) + (r.invS || 0));
-      g.shortageTotalKg += Number((r.shortageL || 0) + (r.shortageS || 0));
+      g.shortageTotalKg += Number((r.shortageM || 0) + (r.shortageL || 0) + (r.shortageS || 0));
+      g.netMKg += Number(r.netMKg || 0);
       g.netLKg += Number(r.netLKg || 0);
       g.netSKg += Number(r.netSKg || 0);
       g.netTotalKg += Number(r.netTotalKg || 0);
@@ -2753,6 +2757,7 @@
     var totalReqMat = 0;
     var totalInv = 0;
     var totalShortage = 0;
+    var totalNetM = 0;
     var totalNetL = 0;
     var totalNetS = 0;
     var totalNet = 0;
@@ -2764,7 +2769,8 @@
       totalPrs += Number(r.totalPrs || 0);
       totalReqMat += Number(r.reqMaterialKg || 0);
       totalInv += Number((r.invM || 0) + (r.invL || 0) + (r.invS || 0));
-      totalShortage += Number((r.shortageL || 0) + (r.shortageS || 0));
+      totalShortage += Number((r.shortageM || 0) + (r.shortageL || 0) + (r.shortageS || 0));
+      totalNetM += Number(r.netMKg || 0);
       totalNetL += Number(r.netLKg || 0);
       totalNetS += Number(r.netSKg || 0);
       totalNet += Number(r.netTotalKg || 0);
@@ -2779,6 +2785,7 @@
       setText('cpdrKpiInv', formatStatCompact(Math.round(totalInv * 100) / 100));
       setText('cpdrKpiShortage', formatStatCompact(Math.round(totalShortage * 100) / 100));
       setText('cpdrKpiNetTot', formatStatCompact(Math.round(totalNet * 100) / 100));
+      setText('cpdrKpiNetM', formatCpdNum(Math.round(totalNetM * 100) / 100));
       setText('cpdrKpiNetL', formatCpdNum(Math.round(totalNetL * 100) / 100));
       setText('cpdrKpiNetS', formatCpdNum(Math.round(totalNetS * 100) / 100));
 
@@ -2851,7 +2858,7 @@
       return;
     }
 
-    var grandSlips = 0, grandPrs = 0, grandReqMat = 0, grandInv = 0, grandShortage = 0, grandNetL = 0, grandNetS = 0, grandNet = 0;
+    var grandSlips = 0, grandPrs = 0, grandReqMat = 0, grandInv = 0, grandShortage = 0, grandNetM = 0, grandNetL = 0, grandNetS = 0, grandNet = 0;
 
     var rowsHtml = '';
     list.forEach(function(g, idx) {
@@ -2860,14 +2867,10 @@
       grandReqMat += g.reqMaterialKg;
       grandInv += g.invTotalKg;
       grandShortage += g.shortageTotalKg;
+      grandNetM += g.netMKg;
       grandNetL += g.netLKg;
       grandNetS += g.netSKg;
       grandNet += g.netTotalKg;
-
-      var isStockOk = g.netTotalKg <= 0 && g.reqMaterialKg > 0;
-      var statusBadge = isStockOk
-        ? `<span class="cpdr-badge cpdr-badge-emerald" data-i18n="badge_stock_ok"><i class="fa-solid fa-circle-check" style="margin-right:4px;"></i> ${typeof t === 'function' ? t('badge_stock_ok', 'STOCK ĐỦ') : 'STOCK ĐỦ'}</span>`
-        : `<span class="cpdr-badge cpdr-badge-blue" data-i18n="badge_need_prod"><i class="fa-solid fa-industry" style="margin-right:4px;"></i> ${typeof t === 'function' ? t('badge_need_prod', 'CẦN SẢN XUẤT') : 'CẦN SẢN XUẤT'}</span>`;
 
       rowsHtml += `
         <tr>
@@ -2880,10 +2883,10 @@
           <td class="cpdr-align-right" style="font-weight:800; color:#0f172a;">${formatCpdNum(Math.round(g.reqMaterialKg * 100) / 100)}</td>
           <td class="cpdr-align-right" style="color:#059669; font-weight:700;">${g.invTotalKg > 0 ? formatCpdNum(Math.round(g.invTotalKg * 100) / 100) : '-'}</td>
           <td class="cpdr-align-right cpdr-cell-shortage">${g.shortageTotalKg > 0 ? formatCpdNum(Math.round(g.shortageTotalKg * 100) / 100) : 'STOCK'}</td>
+          <td class="cpdr-align-right cpdr-cell-net-l">${g.netMKg > 0 ? formatCpdNum(Math.round(g.netMKg * 100) / 100) : '0'}</td>
           <td class="cpdr-align-right cpdr-cell-net-l">${g.netLKg > 0 ? formatCpdNum(Math.round(g.netLKg * 100) / 100) : '0'}</td>
           <td class="cpdr-align-right cpdr-cell-net-s">${g.netSKg > 0 ? formatCpdNum(Math.round(g.netSKg * 100) / 100) : '0'}</td>
           <td class="cpdr-align-right cpdr-cell-net-tot" style="font-size:13px;">${g.netTotalKg > 0 ? formatCpdNum(Math.round(g.netTotalKg * 100) / 100) : 'STOCK'}</td>
-          <td class="cpdr-align-center">${statusBadge}</td>
         </tr>
       `;
     });
@@ -2896,19 +2899,19 @@
           <table class="cpdr-table">
             <thead>
               <tr>
-                <th style="width:45px;" class="cpdr-align-center" data-i18n="col_stt">STT</th>
-                <th class="cpdr-align-left" data-i18n="lbl_model_code">Model Code</th>
-                <th class="cpdr-align-left" data-i18n="lbl_pantone_code">Pantone Code</th>
-                <th class="cpdr-align-center" data-i18n="col_separator">Phân Cách</th>
-                <th class="cpdr-align-center" data-i18n="col_slip_count">Số Phiếu</th>
-                <th class="cpdr-align-right" data-i18n="col_total_prs">Tổng Đôi (Prs)</th>
-                <th class="cpdr-align-right" data-i18n="col_req_mat_kg">Liệu Y/C (Kg)</th>
-                <th class="cpdr-align-right" data-i18n="col_inv_deducted">Tồn Kho Trừ (Kg)</th>
-                <th class="cpdr-align-right" data-i18n="col_shortage_kg" style="background:#fff1f2; color:#be123c;">Thiếu Hụt (Kg)</th>
-                <th class="cpdr-align-right" data-i18n="col_net_batch_l" style="background:#fef3c7; color:#92400e;">Net Mẻ L (Kg)</th>
-                <th class="cpdr-align-right" data-i18n="col_net_batch_s" style="background:#fef3c7; color:#92400e;">Net Mẻ S (Kg)</th>
-                <th class="cpdr-align-right" data-i18n="col_net_total_kg" style="background:#e0e7ff; color:#3730a3;">Tổng Net Order (Kg)</th>
-                <th class="cpdr-align-center" data-i18n="col_status">Tình Trạng</th>
+                <th style="width:45px;" class="cpdr-align-center">No.</th>
+                <th class="cpdr-align-left">Model Code</th>
+                <th class="cpdr-align-left">Pantone Code</th>
+                <th class="cpdr-align-center">Separator</th>
+                <th class="cpdr-align-center">Slips</th>
+                <th class="cpdr-align-right">Total (Pairs)</th>
+                <th class="cpdr-align-right">Required Material (Kg)</th>
+                <th class="cpdr-align-right">Deducted Inventory (Kg)</th>
+                <th class="cpdr-align-right" style="background:#fff1f2; color:#be123c;">Shortage (Kg)</th>
+                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net Batch M (Kg)</th>
+                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net Batch L (Kg)</th>
+                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net Batch S (Kg)</th>
+                <th class="cpdr-align-right" style="background:#e0e7ff; color:#3730a3;">Total Net Order (Kg)</th>
               </tr>
             </thead>
             <tbody>
@@ -2916,16 +2919,16 @@
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="4" class="cpdr-align-left" style="font-size:13px; text-transform:uppercase;">${grandTotalTxt} (${list.length} GROUPS)</td>
+                <td colspan="4" class="cpdr-align-left" style="font-size:13px;">${grandTotalTxt} (${list.length} Groups)</td>
                 <td class="cpdr-align-center">${formatCpdNum(grandSlips)} slips</td>
                 <td class="cpdr-align-right">${formatCpdNum(grandPrs)}</td>
                 <td class="cpdr-align-right">${formatCpdNum(Math.round(grandReqMat * 100) / 100)}</td>
                 <td class="cpdr-align-right">${formatCpdNum(Math.round(grandInv * 100) / 100)}</td>
                 <td class="cpdr-align-right cpdr-cell-shortage">${formatCpdNum(Math.round(grandShortage * 100) / 100)}</td>
+                <td class="cpdr-align-right">${formatCpdNum(Math.round(grandNetM * 100) / 100)}</td>
                 <td class="cpdr-align-right">${formatCpdNum(Math.round(grandNetL * 100) / 100)}</td>
                 <td class="cpdr-align-right">${formatCpdNum(Math.round(grandNetS * 100) / 100)}</td>
-                <td class="cpdr-align-right" style="font-size:14px;">${formatCpdNum(Math.round(grandNet * 100) / 100)} KG</td>
-                <td class="cpdr-align-center">-</td>
+                <td class="cpdr-align-right" style="font-size:14px;">${formatCpdNum(Math.round(grandNet * 100) / 100)} Kg</td>
               </tr>
             </tfoot>
           </table>
@@ -2976,11 +2979,12 @@
     var startIdx = (compoundReportState.currentPage - 1) * pageSize;
     var pageItems = list.slice(startIdx, startIdx + pageSize);
 
-    var grandPrs = 0, grandReqMat = 0, grandNetTot = 0, grandNetL = 0, grandNetS = 0;
+    var grandPrs = 0, grandReqMat = 0, grandNetTot = 0, grandNetM = 0, grandNetL = 0, grandNetS = 0;
     list.forEach(function(r) {
       grandPrs += Number(r.totalPrs || 0);
       grandReqMat += Number(r.reqMaterialKg || 0);
       grandNetTot += Number(r.netTotalKg || 0);
+      grandNetM += Number(r.netMKg || 0);
       grandNetL += Number(r.netLKg || 0);
       grandNetS += Number(r.netSKg || 0);
     });
@@ -2989,10 +2993,11 @@
     pageItems.forEach(function(r, idx) {
       var globalIdx = startIdx + idx + 1;
       var divideBadgeClass = r.orderType === 'Sample' ? 'cpdr-badge cpdr-badge-amber' : 'cpdr-badge cpdr-badge-blue';
+      var reqOrdType = (String(r.reqOrderType || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
 
-      // Sanitize Blend Ratio (giới hạn 0.1 <= ratio <= 10)
-      var cleanBlendL = sanitizeRatio_(r.blendL);
-      var cleanBlendS = sanitizeRatio_(r.blendS);
+      // Sanitize Blend Ratio
+      var cleanBlendL = reqOrdType === 'M' ? '-' : sanitizeRatio_(r.blendL);
+      var cleanBlendS = reqOrdType === 'M' ? '-' : sanitizeRatio_(r.blendS);
 
       rowsHtml += `
         <tr>
@@ -3023,8 +3028,9 @@
           <!-- 9. Divide / Order Type: center -->
           <td class="cpdr-align-center"><span class="${divideBadgeClass}">${escapeCpdHtml(r.orderType || 'Normal')}</span></td>
 
-          <!-- 10. Req Count: center -->
+          <!-- 10. Request Count & Order Type: center -->
           <td class="cpdr-align-center"><span class="cpdr-badge cpdr-badge-slate">${escapeCpdHtml(r.reqCount || '1st')}</span></td>
+          <td class="cpdr-align-center"><span class="cpdr-badge" style="background:${reqOrdType === 'M' ? 'rgba(59,130,246,0.14)' : 'rgba(139,92,246,0.14)'}; color:${reqOrdType === 'M' ? '#2563eb' : '#7c3aed'};">${escapeCpdHtml(reqOrdType)}</span></td>
 
           <!-- 11. Req Mat (PRS): right -->
           <td class="cpdr-align-right" style="font-weight:700; color:#0f172a;">${formatCpdNum(r.totalPrs)}</td>
@@ -3046,39 +3052,40 @@
           <td class="cpdr-align-right" style="color:#059669; font-weight:600;">${r.invL > 0 ? r.invL : ''}</td>
           <td class="cpdr-align-right" style="color:#059669; font-weight:600;">${r.invS > 0 ? r.invS : ''}</td>
 
-          <!-- 19, 20. Shortage L, S: Nền luôn là màu hồng giống cột; nếu <= 0 hiển thị STOCK căn giữa -->
+          <!-- 19, 20, 21. Shortage M, L, S -->
+          <td class="cpdr-cell-shortage" style="${r.shortageM > 0 ? 'text-align:right; padding-right:10px;' : 'text-align:center;'}">
+            ${r.shortageM > 0 ? formatCpdNum(r.shortageM) : (reqOrdType === 'M' ? 'STOCK' : '-')}
+          </td>
           <td class="cpdr-cell-shortage" style="${r.shortageL > 0 ? 'text-align:right; padding-right:10px;' : 'text-align:center;'}">
-            ${r.shortageL > 0 ? formatCpdNum(r.shortageL) : 'STOCK'}
+            ${r.shortageL > 0 ? formatCpdNum(r.shortageL) : (reqOrdType === 'L/S' ? 'STOCK' : '-')}
           </td>
           <td class="cpdr-cell-shortage" style="${r.shortageS > 0 ? 'text-align:right; padding-right:10px;' : 'text-align:center;'}">
-            ${r.shortageS > 0 ? formatCpdNum(r.shortageS) : 'STOCK'}
+            ${r.shortageS > 0 ? formatCpdNum(r.shortageS) : (reqOrdType === 'L/S' ? 'STOCK' : '-')}
           </td>
 
-          <!-- 21. Loss Rate: center -->
+          <!-- 22. Loss Rate: center -->
           <td class="cpdr-align-center">${r.lossRate}%</td>
 
-          <!-- 22. Net Total (KG): right, highlighted indigo -->
+          <!-- 23. Net Total (KG): right, highlighted indigo -->
           <td class="cpdr-align-right cpdr-cell-net-tot" style="font-size:13px;">${r.netTotalKg > 0 ? formatCpdNum(r.netTotalKg) : 'STOCK'}</td>
 
-          <!-- 23, 24. Net Mẻ L, S (KG): right, highlighted amber -->
+          <!-- 24, 25, 26. Net M, L, S (KG) -->
+          <td class="cpdr-align-right cpdr-cell-net-l">${r.netMKg !== undefined && r.netMKg !== null ? r.netMKg : 0}</td>
           <td class="cpdr-align-right cpdr-cell-net-l">${r.netLKg !== undefined && r.netLKg !== null ? r.netLKg : 0}</td>
           <td class="cpdr-align-right cpdr-cell-net-s">${r.netSKg !== undefined && r.netSKg !== null ? r.netSKg : 0}</td>
 
-          <!-- 25. Description / Ghi chú: left -->
+          <!-- 27. Description / Ghi chú: left -->
           <td class="cpdr-align-left" style="color:#475569; max-width:200px; overflow:hidden; text-overflow:ellipsis;">${escapeCpdHtml(r.description || '')}</td>
 
-          <!-- 26. ODR Batch: center, bold -->
+          <!-- 28. Order Round: center, bold -->
           <td class="cpdr-align-center" style="font-weight:700; color:#1e293b;">${escapeCpdHtml(r.odrBatch || '')}</td>
-
-          <!-- 27. Status: center -->
-          <td class="cpdr-align-center"><span class="cpdr-badge cpdr-badge-emerald">${escapeCpdHtml(r.status || 'OK')}</span></td>
         </tr>
       `;
     });
 
-    var grandTotalTxt = typeof t === 'function' ? t('lbl_grand_total', 'TỔNG CỘNG') : 'TỔNG CỘNG';
-    var prevTxt = typeof t === 'function' ? t('btn_prev', 'Trước') : 'Trước';
-    var nextTxt = typeof t === 'function' ? t('btn_next', 'Sau') : 'Sau';
+    var grandTotalTxt = typeof t === 'function' ? t('lbl_grand_total', 'Grand Total') : 'Grand Total';
+    var prevTxt = typeof t === 'function' ? t('btn_prev', 'Prev') : 'Prev';
+    var nextTxt = typeof t === 'function' ? t('btn_next', 'Next') : 'Next';
 
     container.innerHTML = `
       <div class="cpdr-card">
@@ -3086,33 +3093,35 @@
           <table class="cpdr-table">
             <thead>
               <tr>
-                <th style="width:45px;" class="cpdr-align-center cpdr-sticky-col-1" data-i18n="col_stt">STT</th>
-                <th class="cpdr-align-center cpdr-sticky-col-2" style="cursor:pointer;" onclick="sortCompoundReportDetail('slipNo')">Slip No ${renderSortArrow('slipNo')}</th>
-                <th class="cpdr-align-center" style="cursor:pointer;" onclick="sortCompoundReportDetail('regDate')">Reg. Date ${renderSortArrow('regDate')}</th>
+                <th style="width:45px;" class="cpdr-align-center cpdr-sticky-col-1">No.</th>
+                <th class="cpdr-align-center cpdr-sticky-col-2" style="cursor:pointer;" onclick="sortCompoundReportDetail('slipNo')">Slip Number ${renderSortArrow('slipNo')}</th>
+                <th class="cpdr-align-center" style="cursor:pointer;" onclick="sortCompoundReportDetail('regDate')">Register Date ${renderSortArrow('regDate')}</th>
                 <th class="cpdr-align-left" style="cursor:pointer;" onclick="sortCompoundReportDetail('modelCode')">Model Code ${renderSortArrow('modelCode')}</th>
                 <th class="cpdr-align-left" style="cursor:pointer;" onclick="sortCompoundReportDetail('pantoneCode')">Pantone Code ${renderSortArrow('pantoneCode')}</th>
-                <th class="cpdr-align-center">Sep.</th>
+                <th class="cpdr-align-center">Separator</th>
                 <th class="cpdr-align-center" style="cursor:pointer;" onclick="sortCompoundReportDetail('fixedEtd')">Fixed ETD ${renderSortArrow('fixedEtd')}</th>
-                <th class="cpdr-align-center">CP ETD</th>
+                <th class="cpdr-align-center">Compound ETD</th>
                 <th class="cpdr-align-center">Divide</th>
-                <th class="cpdr-align-center">Req. Count</th>
-                <th class="cpdr-align-right" style="cursor:pointer;" onclick="sortCompoundReportDetail('totalPrs')">Req. Mat (PRS) ${renderSortArrow('totalPrs')}</th>
-                <th class="cpdr-align-right" style="cursor:pointer;" onclick="sortCompoundReportDetail('reqMaterialKg')">Req. Mat (KG) ${renderSortArrow('reqMaterialKg')}</th>
-                <th class="cpdr-align-right">Usage (g)</th>
+                <th class="cpdr-align-center">Request Count</th>
+                <th class="cpdr-align-center">Order Type</th>
+                <th class="cpdr-align-right" style="cursor:pointer;" onclick="sortCompoundReportDetail('totalPrs')">Required Material (Pairs) ${renderSortArrow('totalPrs')}</th>
+                <th class="cpdr-align-right" style="cursor:pointer;" onclick="sortCompoundReportDetail('reqMaterialKg')">Required Material (Kg) ${renderSortArrow('reqMaterialKg')}</th>
+                <th class="cpdr-align-right">Usage (g/Pair)</th>
                 <th class="cpdr-align-center">Blend (L)</th>
                 <th class="cpdr-align-center">Blend (S)</th>
-                <th class="cpdr-align-right">Inv M</th>
-                <th class="cpdr-align-right">Inv L</th>
-                <th class="cpdr-align-right">Inv S</th>
+                <th class="cpdr-align-right">Inventory M</th>
+                <th class="cpdr-align-right">Inventory L</th>
+                <th class="cpdr-align-right">Inventory S</th>
+                <th class="cpdr-align-right" style="background:#fff1f2; color:#be123c;">Shortage M</th>
                 <th class="cpdr-align-right" style="background:#fff1f2; color:#be123c;">Shortage L</th>
                 <th class="cpdr-align-right" style="background:#fff1f2; color:#be123c;">Shortage S</th>
-                <th class="cpdr-align-center">Loss %</th>
-                <th class="cpdr-align-right" style="background:#e0e7ff; color:#3730a3; cursor:pointer;" onclick="sortCompoundReportDetail('netTotalKg')">Net Mat (KG) ${renderSortArrow('netTotalKg')}</th>
-                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net L (KG)</th>
-                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net S (KG)</th>
+                <th class="cpdr-align-center">Loss (%)</th>
+                <th class="cpdr-align-right" style="background:#e0e7ff; color:#3730a3; cursor:pointer;" onclick="sortCompoundReportDetail('netTotalKg')">Net Material (Kg) ${renderSortArrow('netTotalKg')}</th>
+                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net M (Kg)</th>
+                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net L (Kg)</th>
+                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net S (Kg)</th>
                 <th class="cpdr-align-left">Description</th>
-                <th class="cpdr-align-center" style="cursor:pointer;" onclick="sortCompoundReportDetail('odrBatch')">ODR Batch ${renderSortArrow('odrBatch')}</th>
-                <th class="cpdr-align-center">Status</th>
+                <th class="cpdr-align-center" style="cursor:pointer;" onclick="sortCompoundReportDetail('odrBatch')">Order Round ${renderSortArrow('odrBatch')}</th>
               </tr>
             </thead>
             <tbody>
@@ -3120,14 +3129,15 @@
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="10" class="cpdr-align-left" style="font-size:13px; text-transform:uppercase;">${grandTotalTxt} (${list.length} SLIPS)</td>
+                <td colspan="11" class="cpdr-align-left" style="font-size:13px;">${grandTotalTxt} (${list.length} Slips)</td>
                 <td class="cpdr-align-right">${formatCpdNum(grandPrs)}</td>
                 <td class="cpdr-align-right">${formatCpdNum(Math.round(grandReqMat * 100) / 100)}</td>
-                <td colspan="9" class="cpdr-align-center">-</td>
+                <td colspan="10" class="cpdr-align-center">-</td>
                 <td class="cpdr-align-right" style="font-size:14px;">${formatCpdNum(Math.round(grandNetTot * 100) / 100)}</td>
+                <td class="cpdr-align-right">${formatCpdNum(Math.round(grandNetM * 100) / 100)}</td>
                 <td class="cpdr-align-right">${formatCpdNum(Math.round(grandNetL * 100) / 100)}</td>
                 <td class="cpdr-align-right">${formatCpdNum(Math.round(grandNetS * 100) / 100)}</td>
-                <td colspan="3" class="cpdr-align-center">-</td>
+                <td colspan="2" class="cpdr-align-center">-</td>
               </tr>
             </tfoot>
           </table>
@@ -3218,7 +3228,7 @@
           <div class="cpdr-chart-head">
             <div class="cpdr-chart-title">
               <i class="fa-solid fa-chart-pie" style="color:#8b5cf6;"></i>
-              <span>Batch L vs Batch S Ratio</span>
+              <span>Batch M vs Batch L vs Batch S Ratio</span>
             </div>
           </div>
           <div class="cpdr-chart-box">
@@ -3308,9 +3318,10 @@
       });
     }
 
-    // Chart 2: Net L vs Net S
-    var totalNetL = 0, totalNetS = 0;
+    // Chart 2: Net M vs Net L vs Net S
+    var totalNetM = 0, totalNetL = 0, totalNetS = 0;
     items.forEach(function(r) {
+      totalNetM += Number(r.netMKg || 0);
       totalNetL += Number(r.netLKg || 0);
       totalNetS += Number(r.netSKg || 0);
     });
@@ -3320,10 +3331,10 @@
       compoundReportState.chartRatio = new Chart(ctxRatio, {
         type: 'doughnut',
         data: {
-          labels: ['Batch L', 'Batch S'],
+          labels: ['Batch M', 'Batch L', 'Batch S'],
           datasets: [{
-            data: (totalNetL > 0 || totalNetS > 0) ? [Math.round(totalNetL), Math.round(totalNetS)] : [1, 1],
-            backgroundColor: ['#2563eb', '#f59e0b'],
+            data: (totalNetM > 0 || totalNetL > 0 || totalNetS > 0) ? [Math.round(totalNetM), Math.round(totalNetL), Math.round(totalNetS)] : [1, 1, 1],
+            backgroundColor: ['#10b981', '#2563eb', '#f59e0b'],
             borderColor: '#ffffff',
             borderWidth: 2,
             hoverOffset: 4
