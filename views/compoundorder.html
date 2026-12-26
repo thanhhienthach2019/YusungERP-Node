@@ -1187,6 +1187,11 @@
       stock: '',
       requirement: ''
     },
+    unsaved: {
+      order: false,
+      stock: false,
+      requirement: false
+    },
     searchedDates: {
       order: '',
       stock: '',
@@ -1622,7 +1627,153 @@
   }
 
   /* Switch Tab - Giữ nguyên DOM và dữ liệu đã tìm kiếm của từng tab */
+  function cpdoMsg(key, vars) {
+    var lang = String((window.ERP_I18N && window.ERP_I18N.currentLang) || localStorage.getItem('ERP_LANGUAGE') || 'en').toLowerCase().slice(0, 2);
+    var dict = {
+      guard_save_order_first: {
+        en: 'Please save your Order Request changes to the database before proceeding to the next tab.',
+        vi: 'Vui lòng lưu dữ liệu Order Request vào cơ sở dữ liệu trước khi chuyển sang tab tiếp theo.',
+        ko: '다음 탭으로 이동하기 전에 Order Request 데이터를 데이터베이스에 저장해 주세요.',
+        zh: '请先将 Order Request 数据保存到数据库，然后再切换到下一个选项卡。'
+      },
+      guard_save_stock_first: {
+        en: 'Please save your Stock changes to the database before proceeding to the Requirement tab.',
+        vi: 'Vui lòng lưu dữ liệu Stock vào cơ sở dữ liệu trước khi chuyển sang tab Requirement.',
+        ko: 'Requirement 탭으로 이동하기 전에 Stock 데이터를 데이터베이스에 저장해 주세요.',
+        zh: '请先将 Stock 数据保存到数据库，然后再切换到 Requirement 选项卡。'
+      },
+      saving: {
+        en: 'Saving changes to database...',
+        vi: 'Đang lưu dữ liệu vào cơ sở dữ liệu...',
+        ko: '데이터베이스에 저장하는 중...',
+        zh: '正在保存数据到数据库...'
+      },
+      deleting: {
+        en: 'Removing record...',
+        vi: 'Đang xóa dòng dữ liệu...',
+        ko: '항목을 삭제하는 중...',
+        zh: '正在删除记录...'
+      },
+      loading_mapping: {
+        en: 'Loading master mapping data...',
+        vi: 'Đang tải dữ liệu Master Mapping...',
+        ko: '마스터 매핑 데이터를 불러오는 중...',
+        zh: '正在加载主映射数据...'
+      },
+      save_order_ok: {
+        en: 'Saved {count} Order Request row(s) successfully.',
+        vi: 'Đã lưu {count} dòng Order Request vào cơ sở dữ liệu thành công.',
+        ko: '{count}건의 Order Request 데이터가 성공적으로 저장되었습니다.',
+        zh: '已成功保存 {count} 条 Order Request 数据。'
+      },
+      save_stock_ok: {
+        en: 'Saved {count} Stock row(s) successfully.',
+        vi: 'Đã lưu {count} dòng Stock vào cơ sở dữ liệu thành công.',
+        ko: '{count}건의 Stock 데이터가 성공적으로 저장되었습니다.',
+        zh: '已成功保存 {count} 条 Stock 数据。'
+      },
+      save_req_ok: {
+        en: 'Saved {count} Material Requirement row(s) successfully.',
+        vi: 'Đã lưu {count} dòng Requirement vào cơ sở dữ liệu thành công.',
+        ko: '{count}건의 Requirement 데이터가 성공적으로 저장되었습니다.',
+        zh: '已成功保存 {count} 条 Requirement 数据。'
+      },
+      save_err: {
+        en: 'Save failed: {msg}',
+        vi: 'Lưu dữ liệu thất bại: {msg}',
+        ko: '저장 실패: {msg}',
+        zh: '保存失败: {msg}'
+      },
+      server_err: {
+        en: 'Server error: {msg}',
+        vi: 'Lỗi máy chủ: {msg}',
+        ko: '서버 오류: {msg}',
+        zh: '服务器错误: {msg}'
+      },
+      no_order_save: {
+        en: 'No Order Request rows in {batch} to save.',
+        vi: 'Không có dữ liệu Order Request nào trong {batch} để lưu.',
+        ko: '{batch}에 저장할 Order Request 데이터가 없습니다.',
+        zh: '{batch} 中没有可保存的 Order Request 数据。'
+      },
+      no_stock_save: {
+        en: 'No Stock rows in {batch} to save.',
+        vi: 'Không có dữ liệu Stock nào trong {batch} để lưu.',
+        ko: '{batch}에 저장할 Stock 데이터가 없습니다.',
+        zh: '{batch} 中没有可保存的 Stock 数据。'
+      },
+      no_req_save: {
+        en: 'No Requirement data to save.',
+        vi: 'Không có dữ liệu Requirement để lưu.',
+        ko: '저장할 Requirement 데이터가 없습니다.',
+        zh: '没有可保存的 Requirement 数据。'
+      },
+      fix_invalid: {
+        en: 'Please correct the highlighted invalid cells before saving.',
+        vi: 'Vui lòng kiểm tra và sửa các ô báo lỗi màu đỏ trước khi lưu.',
+        ko: '저장하기 전에 빨간색으로 표시된 잘못된 셀을 수정해 주세요.',
+        zh: '请在保存前修正标红的无效单元格。'
+      },
+      calc_req_ok: {
+        en: 'Calculated {count} Requirement row(s). Slip No.: {slipNo}',
+        vi: 'Đã tính nhu cầu liệu ({count} dòng). Số phiếu: {slipNo}',
+        ko: '소요량 계산 완료 ({count}건). 전표 번호: {slipNo}',
+        zh: '已完成原料需求计算（{count} 条）。单号：{slipNo}'
+      }
+    };
+    var entry = dict[key];
+    var msg = (entry && (entry[lang] || entry.en)) || key;
+    if (vars) {
+      Object.keys(vars).forEach(function(k) {
+        msg = msg.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k] !== undefined ? vars[k] : ''));
+      });
+    }
+    return msg;
+  }
+
+  function hasUnsavedOrderRequestRows() {
+    if (compoundOrderState.unsaved && compoundOrderState.unsaved.order) return true;
+    var targetDate = formatCpdDateObj(parseCpdDateStr(compoundOrderState.commonDate || compoundOrderState.topDate)) || compoundOrderState.commonDate;
+    var targetBatch = String(compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1').trim();
+    return (compoundOrderState.orders || []).some(function(r) {
+      if (!r || !String(r.modelCode || '').trim()) return false;
+      var rDate = formatCpdDateObj(parseCpdDateStr(r.regDate)) || r.regDate;
+      var rBatch = String(r.odrBatch || 'LAN 1').trim();
+      var match = (!targetDate || !rDate || rDate === targetDate) && (!targetBatch || targetBatch === 'ALL' || rBatch === targetBatch);
+      return match && !String(r.orderReqId || '').trim();
+    });
+  }
+
+  function hasUnsavedStockRows() {
+    if (compoundOrderState.unsaved && compoundOrderState.unsaved.stock) return true;
+    var targetDate = formatCpdDateObj(parseCpdDateStr(compoundOrderState.commonDate || compoundOrderState.topDate)) || compoundOrderState.commonDate;
+    var targetBatch = String(compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1').trim();
+    return (compoundOrderState.stock || []).some(function(st) {
+      if (!st || !String(st.modelCode || '').trim()) return false;
+      var sDate = formatCpdDateObj(parseCpdDateStr(st.regDate)) || st.regDate;
+      var sBatch = String(st.odrBatch || 'LAN 1').trim();
+      var match = (!targetDate || !sDate || sDate === targetDate) && (!targetBatch || targetBatch === 'ALL' || sBatch === targetBatch);
+      return match && !String(st.stockId || '').trim();
+    });
+  }
+
   function switchCompoundOrderTab(tab) {
+    if (tab === 'stock' && compoundOrderState.activeTab !== 'stock') {
+      if (hasUnsavedOrderRequestRows()) {
+        showToast(cpdoMsg('guard_save_order_first'), 'warning');
+        return;
+      }
+    }
+    if (tab === 'requirement' && compoundOrderState.activeTab !== 'requirement') {
+      if (hasUnsavedOrderRequestRows()) {
+        showToast(cpdoMsg('guard_save_order_first'), 'warning');
+        return;
+      }
+      if (hasUnsavedStockRows()) {
+        showToast(cpdoMsg('guard_save_stock_first'), 'warning');
+        return;
+      }
+    }
     compoundOrderState.activeTab = tab;
     document.querySelectorAll('.cpdo-tab-btn').forEach(function(b) { b.classList.remove('active'); });
     var btn = document.querySelector('.cpdo-tab-btn[onclick="switchCompoundOrderTab(\'' + tab + '\')"]');
@@ -1812,7 +1963,12 @@
       compoundOrderState.commonDate = curDate;
     }
 
-    showCpdOrderSavingIndicator(typeof t === 'function' ? t('msg_loading_data', 'Đang tải dữ liệu...') : 'Đang tải dữ liệu...');
+    if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+    if (tabKey === 'order' || !tabKey) compoundOrderState.unsaved.order = false;
+    if (tabKey === 'stock' || !tabKey) compoundOrderState.unsaved.stock = false;
+    if (tabKey === 'requirement' || !tabKey) compoundOrderState.unsaved.requirement = false;
+
+    showCpdOrderSavingIndicator(typeof t === 'function' ? t('msg_loading_data', 'Loading data...') : 'Loading data...');
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -2733,6 +2889,8 @@
   function onOrderCellChange(idx, field, value) {
     var row = compoundOrderState.orders[idx];
     if (!row) return;
+    if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+    compoundOrderState.unsaved.order = true;
     row[field] = value;
     if (field === 'fixedEtd') {
       var d = parseCpdDateStr(value);
@@ -2845,6 +3003,8 @@
   function onOrderSizeChange(idx, size, value) {
     var row = compoundOrderState.orders[idx];
     if (!row) return;
+    if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+    compoundOrderState.unsaved.order = true;
     if (!row.sizes) row.sizes = {};
 
     var clean = String(value || '').replace(/,/g, '').trim();
@@ -3032,9 +3192,11 @@
     });
 
     compoundOrderState.orders.push(newRow);
+    if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+    compoundOrderState.unsaved.order = true;
 
     if (!m.modelCode || m.modelCode.length === 0) {
-      showCpdOrderSavingIndicator('Đang tải dữ liệu Master Mapping từ Supabase Cloud...');
+      showCpdOrderSavingIndicator(cpdoMsg('loading_mapping'));
       ensureCompoundMappingLoaded(function() {
         hideCpdOrderSavingIndicator();
         updateOrderDatalists();
@@ -3072,7 +3234,7 @@
 
     var token = requireSession();
     if (token) {
-      showCpdOrderSavingIndicator('Đang xóa dòng yêu cầu...');
+      showCpdOrderSavingIndicator(cpdoMsg('deleting'));
       google.script.run
         .withSuccessHandler(function() {
           hideCpdOrderSavingIndicator();
@@ -3144,7 +3306,7 @@
     });
 
     if (!batchRows || batchRows.length === 0) {
-      showToast(typeof t === 'function' ? t('msg_no_data_to_save', 'Không có dữ liệu dòng đơn nào của ' + curBatch + ' để lưu.') : ('Không có dữ liệu dòng đơn nào của ' + curBatch + ' để lưu.'));
+      showToast(cpdoMsg('no_order_save', { batch: curBatch }), 'warning');
       return;
     }
 
@@ -3152,7 +3314,7 @@
     validateAllOrderInputs();
     var invalidCells = document.querySelectorAll('#cpdoOrderTable .cpdo-invalid');
     if (invalidCells.length > 0) {
-      showToast(typeof t === 'function' ? t('msg_fix_invalid_cells', 'Không thể lưu. Vui lòng sửa các ô có viền đỏ không hợp lệ!') : 'Không thể lưu. Vui lòng sửa các ô có viền đỏ không hợp lệ!');
+      showToast(cpdoMsg('fix_invalid'), 'warning');
       return;
     }
 
@@ -3183,7 +3345,7 @@
       if (!batchRows[i].regDate) batchRows[i].regDate = saveDate;
     }
 
-    showCpdOrderSavingIndicator(typeof t === 'function' ? t('msg_saving_data', 'Đang lưu dữ liệu...') : 'Đang lưu dữ liệu...');
+    showCpdOrderSavingIndicator(cpdoMsg('saving'));
 
     var payload = {
       batchInfo: {
@@ -3197,16 +3359,18 @@
       .withSuccessHandler(function(res) {
         hideCpdOrderSavingIndicator();
         if (res && res.status) {
-          showToast(res.message || (typeof t === 'function' ? t('msg_save_order_success', 'Đã lưu đăng ký yêu cầu thành công!') : 'Đã lưu đăng ký yêu cầu thành công!'));
+          if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+          compoundOrderState.unsaved.order = false;
+          showToast(cpdoMsg('save_order_ok', { count: batchRows.length }), 'success');
           loadCompoundOrderInitialData(null, saveDate, 'order');
         } else {
-          showToast('Lỗi khi lưu: ' + (res ? res.message : ''));
+          showToast(cpdoMsg('save_err', { msg: (res ? res.message : '') }), 'error');
         }
       })
       .withFailureHandler(function(err) {
         hideCpdOrderSavingIndicator();
         console.error("saveMaterialOrders error:", err);
-        showToast('Lỗi máy chủ: ' + (err.message || err));
+        showToast(cpdoMsg('server_err', { msg: (err.message || err) }), 'error');
       })
       .saveMaterialOrders(token, payload);
   }
@@ -3673,6 +3837,8 @@
   function onStockCellChange(idx, field, value) {
     var row = compoundOrderState.stock[idx];
     if (!row) return;
+    if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+    compoundOrderState.unsaved.stock = true;
     if (field.startsWith('ipStock') || field.startsWith('cmpStock') || field.startsWith('backlogStock')) {
       var clean = String(value || '').replace(/,/g, '').trim();
       var num = parseFloat(clean);
@@ -3741,10 +3907,12 @@
     };
 
     compoundOrderState.stock.push(newRow);
+    if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+    compoundOrderState.unsaved.stock = true;
 
     var curMap = compoundOrderState.mapping || {};
     if (!curMap.modelCode || curMap.modelCode.length === 0) {
-      showCpdOrderSavingIndicator('Đang tải dữ liệu Master Mapping từ Supabase Cloud...');
+      showCpdOrderSavingIndicator(cpdoMsg('loading_mapping'));
       ensureCompoundMappingLoaded(function() {
         hideCpdOrderSavingIndicator();
         updateOrderDatalists();
@@ -3780,7 +3948,7 @@
 
     var token = requireSession();
     if (token) {
-      showCpdOrderSavingIndicator('Đang xóa dòng tồn kho...');
+      showCpdOrderSavingIndicator(cpdoMsg('deleting'));
       google.script.run
         .withSuccessHandler(function() {
           hideCpdOrderSavingIndicator();
@@ -4007,27 +4175,27 @@
     });
 
     if (!batchStock || batchStock.length === 0) {
-      showToast(typeof t === 'function' ? t('msg_no_data_to_save', 'Không có dữ liệu tồn kho nào của ' + saveBatch + ' để lưu.') : ('Không có dữ liệu tồn kho nào của ' + saveBatch + ' để lưu.'));
+      showToast(cpdoMsg('no_stock_save', { batch: saveBatch }), 'warning');
       return;
     }
 
     validateAllStockInputs();
     var invalidStockCells = document.querySelectorAll('#cpdoStockTable .cpdo-invalid');
     if (invalidStockCells.length > 0) {
-      showToast(typeof t === 'function' ? t('msg_fix_invalid_cells', 'Không thể lưu. Vui lòng sửa các ô có viền đỏ không hợp lệ!') : 'Không thể lưu. Vui lòng sửa các ô có viền đỏ không hợp lệ!');
+      showToast(cpdoMsg('fix_invalid'), 'warning');
       return;
     }
 
     for (var i = 0; i < batchStock.length; i++) {
       if (!batchStock[i].modelCode) {
-        showToast((typeof t === 'function' ? t('msg_model_code_required', 'Dòng tồn kho {row} chưa có Model Code!') : 'Dòng tồn kho {row} chưa có Model Code!').replace('{row}', i + 1));
+        showToast((typeof t === 'function' ? t('msg_model_code_required', 'Row {row} is missing Model Code!') : 'Row {row} is missing Model Code!').replace('{row}', i + 1), 'error');
         return;
       }
       batchStock[i].odrBatch = saveBatch;
       if (!batchStock[i].regDate) batchStock[i].regDate = saveDate;
     }
 
-    showCpdOrderSavingIndicator(typeof t === 'function' ? t('msg_saving_data', 'Đang lưu dữ liệu...') : 'Đang lưu dữ liệu...');
+    showCpdOrderSavingIndicator(cpdoMsg('saving'));
 
     var payload = {
       batchInfo: {
@@ -4041,16 +4209,18 @@
       .withSuccessHandler(function(res) {
         hideCpdOrderSavingIndicator();
         if (res && res.status) {
-          showToast(res.message || (typeof t === 'function' ? t('msg_save_stock_success', 'Đã lưu bảng tồn kho thành công!') : 'Đã lưu bảng tồn kho thành công!'));
+          if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+          compoundOrderState.unsaved.stock = false;
+          showToast(cpdoMsg('save_stock_ok', { count: batchStock.length }), 'success');
           loadCompoundOrderInitialData(null, saveDate, 'stock');
         } else {
-          showToast('Lỗi khi lưu: ' + (res ? res.message : ''));
+          showToast(cpdoMsg('save_err', { msg: (res ? res.message : '') }), 'error');
         }
       })
       .withFailureHandler(function(err) {
         hideCpdOrderSavingIndicator();
         console.error("saveMaterialStock error:", err);
-        showToast('Lỗi máy chủ: ' + (err.message || err));
+        showToast(cpdoMsg('server_err', { msg: (err.message || err) }), 'error');
       })
       .saveMaterialStock(token, payload);
   }
@@ -4473,7 +4643,7 @@
     compoundOrderState.requirements = retainedReqs;
 
     renderRequirementTab();
-    showToast((typeof t === 'function' ? t('msg_calc_req_success', 'Đã tính nhu cầu liệu ({count} dòng). Số phiếu: {slipNo}') : 'Đã tính nhu cầu liệu ({count} dòng). Số phiếu: {slipNo}').replace('{count}', calculatedRows.length).replace('{slipNo}', slipNo));
+    showToast(cpdoMsg('calc_req_ok', { count: calculatedRows.length, slipNo: slipNo }), 'success');
   }
 
   function renderRequirementTab() {
@@ -4953,11 +5123,11 @@
 
     var reqs = compoundOrderState.requirements;
     if (!reqs || reqs.length === 0) {
-      showToast(typeof t === 'function' ? t('msg_no_data_to_save', 'Không có dữ liệu nhu cầu liệu để lưu.') : 'Không có dữ liệu nhu cầu liệu để lưu.');
+      showToast(cpdoMsg('no_req_save'), 'warning');
       return;
     }
 
-    showCpdOrderSavingIndicator(typeof t === 'function' ? t('msg_saving_data', 'Đang lưu dữ liệu...') : 'Đang lưu dữ liệu...');
+    showCpdOrderSavingIndicator(cpdoMsg('saving'));
 
     var curRegDate = compoundOrderState.commonDate || (compoundOrderState.searchedDates && compoundOrderState.searchedDates.requirement) || (compoundOrderState.tabDates && compoundOrderState.tabDates.requirement) || compoundOrderState.reqFilterDate || compoundOrderState.topDate || getCpdOrderTodayStr();
     var curOdrBatch = compoundOrderState.commonBatch || compoundOrderState.reqFilterBatch || compoundOrderState.topBatch || 'LAN 1';
@@ -4984,16 +5154,16 @@
       .withSuccessHandler(function(res) {
         hideCpdOrderSavingIndicator();
         if (res && res.status) {
-          showToast(res.message || (typeof t === 'function' ? t('msg_save_req_success', 'Đã lưu phiếu nhu cầu liệu thành công!') : 'Đã lưu phiếu nhu cầu liệu thành công!'));
+          showToast(cpdoMsg('save_req_ok', { count: batchRows.length }), 'success');
           loadCompoundOrderInitialData(null, curRegDate, 'requirement');
         } else {
-          showToast('Lỗi khi lưu: ' + (res ? res.message : ''));
+          showToast(cpdoMsg('save_err', { msg: (res ? res.message : '') }), 'error');
         }
       })
       .withFailureHandler(function(err) {
         hideCpdOrderSavingIndicator();
         console.error("saveMaterialRequirements error:", err);
-        showToast('Lỗi máy chủ: ' + (err.message || err));
+        showToast(cpdoMsg('server_err', { msg: (err.message || err) }), 'error');
       })
       .saveMaterialRequirements(token, payload);
   }
