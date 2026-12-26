@@ -1557,7 +1557,7 @@
           </div>
           <div class="cpdo-header-actions" style="display:flex;align-items:center;gap:10px;">
             <button type="button" class="cpdo-btn" onclick="openCompoundModule(event, 'bom_m')">
-              <i class="fa-solid fa-flask-vial"></i> <span data-i18n="btn_view_bom_m">Xem BOM Size M</span>
+              <i class="fa-solid fa-flask-vial"></i> <span data-i18n="btn_view_bom_m">View BOM Size IP</span>
             </button>
             <button type="button" class="cpdo-btn" onclick="refreshCompoundOrderModule()">
               <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm mới</span>
@@ -1594,15 +1594,15 @@
         <!-- 3. Switcher Tabs -->
         <div class="cpdo-nav-tabs">
           <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'order' ? 'active' : ''}" onclick="switchCompoundOrderTab('order')">
-            <i class="fa-solid fa-clipboard-list"></i> <span data-i18n="tab_cpd_order">Đăng Ký Yêu Cầu Liệu (Order)</span>
+            <i class="fa-solid fa-clipboard-list"></i> <span data-i18n="tab_cpd_order">Order Request</span>
             <span class="cpdo-tab-badge" id="cpdoBadgeOrderCount">0</span>
           </button>
           <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'stock' ? 'active' : ''}" onclick="switchCompoundOrderTab('stock')">
-            <i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="tab_cpd_stock">Bảng Tồn Kho Liệu (Stock)</span>
+            <i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="tab_cpd_stock">Stock</span>
             <span class="cpdo-tab-badge" id="cpdoBadgeStockCount">0</span>
           </button>
           <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'requirement' ? 'active' : ''}" onclick="switchCompoundOrderTab('requirement')">
-            <i class="fa-solid fa-calculator"></i> <span data-i18n="tab_cpd_requirement">Bảng Tính Nhu Cầu Liệu & In Phiếu (Requirement)</span>
+            <i class="fa-solid fa-calculator"></i> <span data-i18n="tab_cpd_requirement">Requirement</span>
             <span class="cpdo-tab-badge" id="cpdoBadgeReqCount">0</span>
           </button>
         </div>
@@ -2372,14 +2372,7 @@
 
     // Toolbar
     var html = `
-      <div class="cpdo-toolbar">
-        <div class="cpdo-control-group">
-          <span style="font-size:13px; font-weight:800; color:#334155; display:inline-flex; align-items:center; gap:8px;">
-            <i class="fa-solid fa-clipboard-list" style="color:#2563eb; font-size:15px;"></i>
-            <span data-i18n="tab_cpd_order">Đăng Ký Yêu Cầu Liệu (Order)</span>
-          </span>
-        </div>
-
+      <div class="cpdo-toolbar" style="justify-content:flex-end;">
         <div class="cpdo-control-group">
           <button type="button" class="cpdo-btn cpdo-btn-primary" onclick="addCompoundOrderRow()">
             <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">+ Add</span>
@@ -3346,14 +3339,7 @@
     var topBatchVal = String(compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1').trim();
 
     var html = `
-      <div class="cpdo-toolbar">
-        <div class="cpdo-control-group">
-          <span style="font-size:13px; font-weight:800; color:#334155; display:inline-flex; align-items:center; gap:8px;">
-            <i class="fa-solid fa-boxes-stacked" style="color:#059669; font-size:15px;"></i>
-            <span data-i18n="tab_cpd_stock">Bảng Tồn Kho Liệu (Current Stock Status)</span>
-          </span>
-        </div>
-
+      <div class="cpdo-toolbar" style="justify-content:flex-end;">
         <div class="cpdo-control-group">
           <button type="button" class="cpdo-btn cpdo-btn-primary" onclick="addCompoundStockRow()">
             <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">+ Add</span>
@@ -4468,66 +4454,12 @@
     var sumInvTot = sumInvM + sumInvL + sumInvS;
 
     var html = `
-      <!-- 1. KPI Summary Cards -->
-      <div class="cpdo-kpi-grid">
-        <div class="cpdo-kpi-card">
-          <div class="cpdo-kpi-icon" style="background:linear-gradient(135deg, #3b82f6, #1d4ed8);">
-            <i class="fa-solid fa-shoe-prints"></i>
-          </div>
-          <div>
-            <div class="cpdo-kpi-label" data-i18n="kpi_total_pairs">Tổng Số Đôi (PRS)</div>
-            <div class="cpdo-kpi-val">${formatNumber(sumPrs)} <span style="font-size:12px;">Đôi</span></div>
-            <div class="cpdo-kpi-sub">${typeof t === 'function' ? t('kpi_sub_order_rows', '{count} dòng đơn yêu cầu').replace('{count}', reqs.length) : (reqs.length + ' dòng đơn yêu cầu')}</div>
-          </div>
-        </div>
-
-        <div class="cpdo-kpi-card">
-          <div class="cpdo-kpi-icon" style="background:linear-gradient(135deg, #0284c7, #0369a1);">
-            <i class="fa-solid fa-scale-balanced"></i>
-          </div>
-          <div>
-            <div class="cpdo-kpi-label" data-i18n="kpi_total_req_mat">Tổng Liệu Yêu Cầu (KG)</div>
-            <div class="cpdo-kpi-val">${formatNumber(sumReqMat)} <span style="font-size:12px;">KG</span></div>
-            <div class="cpdo-kpi-sub" data-i18n="kpi_sub_round_bom">Làm tròn lên theo BOM chuẩn</div>
-          </div>
-        </div>
-
-        <div class="cpdo-kpi-card">
-          <div class="cpdo-kpi-icon" style="background:linear-gradient(135deg, #10b981, #047857);">
-            <i class="fa-solid fa-boxes-stacked"></i>
-          </div>
-          <div>
-            <div class="cpdo-kpi-label" data-i18n="kpi_total_inv">Tổng Tồn Kho (KG)</div>
-            <div class="cpdo-kpi-val">${formatNumber(Math.round(sumInvTot * 10) / 10)} <span style="font-size:12px;">KG</span></div>
-            <div class="cpdo-kpi-sub">M: ${sumInvM} | L: ${sumInvL} | S: ${sumInvS}</div>
-          </div>
-        </div>
-
-        <div class="cpdo-kpi-card">
-          <div class="cpdo-kpi-icon" style="background:linear-gradient(135deg, #8b5cf6, #6d28d9);">
-            <i class="fa-solid fa-weight-hanging"></i>
-          </div>
-          <div>
-            <div class="cpdo-kpi-label" data-i18n="kpi_total_net_req">Net Liệu Cần Bổ Sung (KG)</div>
-            <div class="cpdo-kpi-val" id="cpdoKpiNetTotVal" style="color:#6d28d9;">${formatNumber(sumNetTot)} <span style="font-size:12px;">KG</span></div>
-            <div class="cpdo-kpi-sub" id="cpdoKpiNetSubVal">Size M: <b>${sumNetM} KG</b> | Size L: <b>${sumNetL} KG</b> | Size S: <b>${sumNetS} KG</b></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. Toolbar Điều Khiển Tab Requirement -->
-      <div class="cpdo-toolbar">
+      <!-- Toolbar Điều Khiển Tab Requirement -->
+      <div class="cpdo-toolbar" style="justify-content:flex-end;">
         <div class="cpdo-control-group">
-          <span style="font-size:13px; font-weight:800; color:#334155; display:inline-flex; align-items:center; gap:8px;">
-            <i class="fa-solid fa-calculator" style="color:#6366f1; font-size:15px;"></i>
-            <span data-i18n="tab_cpd_requirement">Bảng Tính Nhu Cầu Liệu & In Phiếu</span>
-          </span>
-          <button type="button" class="cpdo-btn cpdo-btn-indigo" onclick="calculateRequirementBySelectedBatch()" style="margin-left:10px;">
-            <i class="fa-solid fa-calculator"></i> <span data-i18n="btn_calc_req">Tính Nhu Cầu Liệu</span>
+          <button type="button" class="cpdo-btn cpdo-btn-indigo" onclick="calculateRequirementBySelectedBatch()">
+            <i class="fa-solid fa-calculator"></i> <span>Calculate</span>
           </button>
-        </div>
-
-        <div class="cpdo-control-group">
           <button type="button" class="cpdo-btn cpdo-btn-primary" onclick="exportRequirementReportToExcel()">
             <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel_request">Export Excel</span>
           </button>
@@ -4537,7 +4469,7 @@
           <button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundRequirementRows()">
             <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_requirement">Lưu Phiếu Yêu Cầu</span>
           </button>
-          <button type="button" class="cpdo-btn" style="background:#ef4444; color:#ffffff; border-color:#dc2626; box-shadow:0 2px 6px rgba(239,68,68,0.25);" onclick="clearAllCompoundRequirementRows()" title="Xóa tất cả dữ liệu nhu cầu liệu trong bảng">
+          <button type="button" class="cpdo-btn" onclick="clearAllCompoundRequirementRows()" title="Xóa tất cả dữ liệu nhu cầu liệu trong bảng">
             <i class="fa-solid fa-trash-can"></i> <span data-i18n="btn_delete_all_req">Xóa Bảng</span>
           </button>
         </div>
