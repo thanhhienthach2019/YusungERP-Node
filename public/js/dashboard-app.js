@@ -1519,8 +1519,8 @@
             labels: shortDates,
             datasets: [
               { label: 'Total Scrap', data: ts.qcScrap, borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.14)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0.3 },
-              { label: 'CHUYỀN NÓNG', data: ts.scrapHot, borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.08)', fill: false, borderWidth: 1.8, pointRadius: 2.2, tension: 0.3 },
-              { label: 'CHUYỀN LẠNH', data: ts.scrapCold, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.08)', fill: false, borderWidth: 1.8, pointRadius: 2.2, tension: 0.3 }
+              { label: 'IP Molding Scrap (Factory C)', data: ts.scrapHot, borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.08)', fill: false, borderWidth: 1.8, pointRadius: 2.2, tension: 0.3 },
+              { label: 'Trimming & Buffing Scrap (Factory D)', data: ts.scrapCold, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.08)', fill: false, borderWidth: 1.8, pointRadius: 2.2, tension: 0.3 }
             ]
           },
           options: {
@@ -2720,6 +2720,7 @@
     var g = document.getElementById('packingNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="packing-production"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_packing_production', 'Packing Entry (Inbound)') : 'Packing Entry (Inbound)');
     loadModuleAndExecute('packingproduction', function() {
       if (typeof openPackingProductionPage === 'function') openPackingProductionPage();
     });
@@ -2734,6 +2735,7 @@
     var g = document.getElementById('packingNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="fg-outbound"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_fg_outbound', 'Warehouse Outbound') : 'Warehouse Outbound');
     loadModuleAndExecute('fgoutbound', function() {
       if (typeof openFgOutboundPage === 'function') openFgOutboundPage();
     });
@@ -2747,6 +2749,7 @@
     document.body.classList.remove('sidebar-open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="fg-inventory-report"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_inventory', 'Inventory') : 'Inventory');
     loadModuleAndExecute('fginventoryreport', function() {
       if (typeof openFgInventoryReportPage === 'function') openFgInventoryReportPage();
     });
@@ -2762,6 +2765,7 @@
     var g = document.getElementById('qualityNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="quality-defects"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_quality_defects', 'Defect Codes') : 'Defect Codes');
     loadModuleAndExecute('qualitydefects', function() {
       if (typeof openQualityDefectsPage === 'function') openQualityDefectsPage();
     });
@@ -2776,6 +2780,7 @@
     var g = document.getElementById('qualityNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="quality-scrap"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_quality_scrap', 'Scrap Entry') : 'Scrap Entry');
     loadModuleAndExecute('qualityscrap', function() {
       if (typeof openQualityScrapPage === 'function') openQualityScrapPage();
     });
@@ -2790,6 +2795,7 @@
     var g = document.getElementById('qualityNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="quality-report"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_quality_report', 'Scrap Report') : 'Scrap Report');
     loadModuleAndExecute('qualityreport', function() {
       if (typeof openQualityReportPage === 'function') openQualityReportPage();
     });

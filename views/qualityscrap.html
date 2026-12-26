@@ -84,8 +84,10 @@
   }
   .qcs-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 12px; }
   .qcs-card { position: relative; }
-  .qcs-loading-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); z-index: 60; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #fff; font-weight: 700; font-size: 13px; }
-  .qcs-spinner { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.25); border-top-color: #38bdf8; border-radius: 50%; animation: qcsSpin 0.75s linear infinite; }
+  .qcs-loading-overlay { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(3px); z-index: 60; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #0f172a; font-weight: 700; font-size: 13px; }
+  .qcs-spinner { width: 28px; height: 28px; border: 3px solid rgba(15, 23, 42, 0.14); border-top-color: #2563eb; border-radius: 50%; animation: qcsSpin 0.75s linear infinite; }
+  body.theme-dark .qcs-loading-overlay { background: rgba(15, 23, 42, 0.65); color: #f8fafc; }
+  body.theme-dark .qcs-spinner { border-color: rgba(255, 255, 255, 0.22); border-top-color: #38bdf8; }
   @keyframes qcsSpin { to { transform: rotate(360deg); } }
 </style>
 
