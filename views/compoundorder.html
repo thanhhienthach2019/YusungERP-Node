@@ -1641,8 +1641,11 @@
         renderOrderTab();
       }
     } else if (tab === 'stock') {
-      if (paneStock && !paneStock.innerHTML.trim()) {
+      var addedStock = syncOrdersToStockTab();
+      if (addedStock || !paneStock || !paneStock.innerHTML.trim()) {
         renderStockTab();
+      } else {
+        renderStockRows();
       }
     } else if (tab === 'requirement') {
       if (paneReq && !paneReq.innerHTML.trim()) {
@@ -1651,6 +1654,83 @@
     }
 
     updateBadges();
+  }
+
+  function syncOrdersToStockTab() {
+    var orders = compoundOrderState.orders || [];
+    if (!orders.length) return false;
+
+    var searchDate = compoundOrderState.commonDate || (compoundOrderState.searchedDates && compoundOrderState.searchedDates.order) || compoundOrderState.topDate || getCpdOrderTodayStr();
+    var targetDateNorm = formatCpdDateObj(parseCpdDateStr(searchDate)) || searchDate;
+    var targetBatch = String(compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1').trim();
+
+    if (!compoundOrderState.stock) compoundOrderState.stock = [];
+
+    function normVal(v) {
+      var s = String(v || '').trim().toUpperCase();
+      return (s === '-' || s === '--') ? '' : s;
+    }
+
+    var existingKeys = new Set();
+    compoundOrderState.stock.forEach(function(st) {
+      var stDate = formatCpdDateObj(parseCpdDateStr(st.regDate)) || st.regDate || targetDateNorm;
+      var k = [
+        stDate,
+        normVal(st.modelCode),
+        normVal(st.pantoneCode),
+        normVal(st.separator),
+        normVal(st.odrBatch || 'LAN 1')
+      ].join('|');
+      existingKeys.add(k);
+    });
+
+    var added = false;
+    orders.forEach(function(ord) {
+      var m = String(ord.modelCode || '').trim();
+      if (!m) return;
+      var ordDate = formatCpdDateObj(parseCpdDateStr(ord.regDate)) || ord.regDate || targetDateNorm;
+      var ordBatch = String(ord.odrBatch || 'LAN 1').trim();
+      if (targetDateNorm && ordDate !== targetDateNorm) return;
+      if (targetBatch && targetBatch !== 'ALL' && ordBatch !== targetBatch) return;
+
+      var p = String(ord.pantoneCode || '').trim();
+      var sep = String(ord.separator || '').trim();
+      var key = [ordDate, normVal(m), normVal(p), normVal(sep), normVal(ordBatch)].join('|');
+      if (!existingKeys.has(key)) {
+        existingKeys.add(key);
+        compoundOrderState.stock.push({
+          stockId: '',
+          status: 'OK',
+          regDate: ordDate,
+          modelCode: m,
+          pantoneCode: p,
+          separator: sep,
+          odrBatch: ordBatch,
+          totalStockM: 0,
+          totalStockL: 0,
+          totalStockS: 0,
+          ipStockM: 0,
+          ipStockL: 0,
+          ipStockS: 0,
+          cmpStockM: 0,
+          cmpStockL: 0,
+          cmpStockS: 0,
+          backlogStockM: 0,
+          backlogStockL: 0,
+          backlogStockS: 0,
+          note: ''
+        });
+        added = true;
+      }
+    });
+
+    if (added) {
+      if (!compoundOrderState.hasSearched || typeof compoundOrderState.hasSearched !== 'object') {
+        compoundOrderState.hasSearched = { order: false, stock: false, requirement: false };
+      }
+      compoundOrderState.hasSearched.stock = true;
+    }
+    return added;
   }
 
   function refreshCompoundOrderModule() {
@@ -3597,7 +3677,25 @@
       var clean = String(value || '').replace(/,/g, '').trim();
       var num = parseFloat(clean);
       row[field] = (!isNaN(num) && num > 0) ? num : 0;
-      renderStockRows();
+
+      // Update Total Stock M/L/S cells in-place without re-rendering tbody (preserves Tab focus!)
+      var parseN = function(v) {
+        var n = parseFloat(String(v || 0).replace(/,/g, '').trim());
+        return isNaN(n) ? 0 : n;
+      };
+      var totM = Math.round((parseN(row.ipStockM) + parseN(row.cmpStockM) + parseN(row.backlogStockM)) * 10) / 10;
+      var totL = Math.round((parseN(row.ipStockL) + parseN(row.cmpStockL) + parseN(row.backlogStockL)) * 10) / 10;
+      var totS = Math.round((parseN(row.ipStockS) + parseN(row.cmpStockS) + parseN(row.backlogStockS)) * 10) / 10;
+      row.totalStockM = totM;
+      row.totalStockL = totL;
+      row.totalStockS = totS;
+
+      var tr = document.querySelector('#cpdoStockTable tr[data-stock-idx="' + idx + '"]');
+      if (tr && tr.children.length >= 9) {
+        tr.children[6].textContent = totM > 0 ? totM.toLocaleString('en-US') : '0';
+        tr.children[7].textContent = totL > 0 ? totL.toLocaleString('en-US') : '0';
+        tr.children[8].textContent = totS > 0 ? totS.toLocaleString('en-US') : '0';
+      }
       return;
     }
     row[field] = value;
@@ -5591,20 +5689,23 @@
         ? '<img src="' + logoSrc + '" alt="YUSUNG" style="height:44px;max-width:190px;object-fit:contain;display:block;" />'
         : '<div style="font-weight:900;font-size:14px;color:#1e3a8a;">YUSUNG ADVANCED TECH</div>';
 
-      var sumPrs = 0, sumReqKg = 0, sumInvM = 0, sumInvL = 0, sumInvS = 0, sumShL = 0, sumShS = 0, sumNetTot = 0, sumNetL = 0, sumNetS = 0;
+      var sumPrs = 0, sumReqKg = 0, sumInvM = 0, sumInvL = 0, sumInvS = 0, sumShM = 0, sumShL = 0, sumShS = 0, sumNetTot = 0, sumNetM = 0, sumNetL = 0, sumNetS = 0;
       var trs = reqs.map(function(r, idx) {
+        var reqOrdType = (String(r.reqOrderType || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
         var prs = Number(r.totalPrs) || 0;
         var reqKg = Number(r.reqMaterialKg) || 0;
         var invM = Number(r.invM) || 0;
         var invL = Number(r.invL) || 0;
         var invS = Number(r.invS) || 0;
+        var shM = Number(r.shortageM) || 0;
         var shL = Number(r.shortageL) || 0;
         var shS = Number(r.shortageS) || 0;
         var netTot = Number(r.netTotalKg) || 0;
+        var netM = Number(r.netMKg) || 0;
         var netL = Number(r.netLKg) || 0;
         var netS = Number(r.netSKg) || 0;
         sumPrs += prs; sumReqKg += reqKg; sumInvM += invM; sumInvL += invL; sumInvS += invS;
-        sumShL += shL; sumShS += shS; sumNetTot += netTot; sumNetL += netL; sumNetS += netS;
+        sumShM += shM; sumShL += shL; sumShS += shS; sumNetTot += netTot; sumNetM += netM; sumNetL += netL; sumNetS += netS;
         return '<tr>' +
           '<td style="text-align:center;">' + (idx + 1) + '</td>' +
           '<td style="font-family:monospace;font-weight:600;">' + escapeHtml(r.slipNo || docNo) + '</td>' +
@@ -5616,17 +5717,20 @@
           '<td style="text-align:center;">' + escapeHtml(r.cpEtd || '-') + '</td>' +
           '<td style="text-align:center;">' + escapeHtml(r.orderType || 'Normal') + '</td>' +
           '<td style="text-align:center;">' + escapeHtml(r.reqCount || '1st') + '</td>' +
+          '<td style="text-align:center;font-weight:700;">' + escapeHtml(reqOrdType) + '</td>' +
           '<td style="text-align:right;font-weight:600;">' + prs.toLocaleString() + '</td>' +
           '<td style="text-align:right;">' + Math.round(reqKg).toLocaleString() + '</td>' +
           '<td style="text-align:right;">' + (Number(r.usageGPair) || 0) + '</td>' +
-          '<td style="text-align:center;">' + (r.blendL || 1) + ' / ' + (r.blendS || 1) + '</td>' +
+          '<td style="text-align:center;">' + (reqOrdType === 'M' ? '-' : ((r.blendL || 1) + ' / ' + (r.blendS || 1))) + '</td>' +
           '<td style="text-align:right;">' + Math.round(invM).toLocaleString() + '</td>' +
           '<td style="text-align:right;">' + Math.round(invL).toLocaleString() + '</td>' +
           '<td style="text-align:right;">' + Math.round(invS).toLocaleString() + '</td>' +
-          '<td style="text-align:right;">' + Math.round(shL).toLocaleString() + '</td>' +
-          '<td style="text-align:right;">' + Math.round(shS).toLocaleString() + '</td>' +
+          '<td style="text-align:right;">' + (shM > 0 ? Math.round(shM).toLocaleString() : (reqOrdType === 'M' ? 'STOCK' : '-')) + '</td>' +
+          '<td style="text-align:right;">' + (shL > 0 ? Math.round(shL).toLocaleString() : (reqOrdType === 'L/S' ? 'STOCK' : '-')) + '</td>' +
+          '<td style="text-align:right;">' + (shS > 0 ? Math.round(shS).toLocaleString() : (reqOrdType === 'L/S' ? 'STOCK' : '-')) + '</td>' +
           '<td style="text-align:center;">' + (r.lossRate !== undefined ? r.lossRate : 15) + '%</td>' +
           '<td style="text-align:right;font-weight:bold;color:#1e3a8a;">' + Math.round(netTot).toLocaleString() + '</td>' +
+          '<td style="text-align:right;font-weight:bold;">' + Math.round(netM).toLocaleString() + '</td>' +
           '<td style="text-align:right;font-weight:bold;">' + Math.round(netL).toLocaleString() + '</td>' +
           '<td style="text-align:right;font-weight:bold;">' + Math.round(netS).toLocaleString() + '</td>' +
           '<td>' + escapeHtml(r.description || '') + '</td>' +
@@ -5645,10 +5749,10 @@
         '.sign-box{border-top:1px solid #64748b;margin-top:34px;padding-top:4px;font-weight:bold;}' +
         '</style></head><body>' +
         '<div class="hdr"><div><div style="font-size:11px;font-weight:800;color:#1e3a8a;">Document No. | ' + escapeHtml(docNo) + '</div><div style="font-size:15px;font-weight:900;margin-top:2px;">Material Request Report / 자재 요청서</div></div><div>' + logoHtml + '</div></div>' +
-        '<div class="meta"><div><b>Reg. Date:</b> ' + escapeHtml(filterDate) + '</div><div><b>Order Round:</b> ' + escapeHtml(filterBatch + ' (Round ' + orderRoundNum + ')') + '</div><div><b>Prepared By:</b> ' + escapeHtml(requesterName) + '</div></div>' +
-        '<table><thead><tr><th>No.</th><th>Slip No.</th><th>Reg. Date</th><th>Model</th><th>Pantone</th><th>Sep.</th><th>Fixed ETD</th><th>CP ETD</th><th>Divide</th><th>Count</th><th>Qty (PRS)</th><th>Req (KG)</th><th>Usage</th><th>L/S</th><th>Inv M</th><th>Inv L</th><th>Inv S</th><th>Short L</th><th>Short S</th><th>Loss</th><th>Net Total</th><th>Net L</th><th>Net S</th><th>Note</th></tr></thead>' +
+        '<div class="meta"><div><b>Register Date:</b> ' + escapeHtml(filterDate) + '</div><div><b>Order Round:</b> ' + escapeHtml(filterBatch + ' (Round ' + orderRoundNum + ')') + '</div><div><b>Prepared By:</b> ' + escapeHtml(requesterName) + '</div></div>' +
+        '<table><thead><tr><th>No.</th><th>Slip Number</th><th>Register Date</th><th>Model Code</th><th>Pantone Code</th><th>Separator</th><th>Fixed ETD</th><th>Compound ETD</th><th>Divide</th><th>Request Count</th><th>Order Type</th><th>Qty (Pairs)</th><th>Req (Kg)</th><th>Usage</th><th>L/S</th><th>Inv M</th><th>Inv L</th><th>Inv S</th><th>Short M</th><th>Short L</th><th>Short S</th><th>Loss</th><th>Net Total</th><th>Net M</th><th>Net L</th><th>Net S</th><th>Description</th></tr></thead>' +
         '<tbody>' + trs + '</tbody>' +
-        '<tfoot><tr style="background:#eff6ff;font-weight:bold;"><td colspan="10" style="text-align:right;">TOTAL:</td><td style="text-align:right;">' + sumPrs.toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumReqKg).toLocaleString() + '</td><td colspan="2"></td><td style="text-align:right;">' + Math.round(sumInvM).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumInvL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumInvS).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumShL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumShS).toLocaleString() + '</td><td></td><td style="text-align:right;color:#1e3a8a;">' + Math.round(sumNetTot).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumNetL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumNetS).toLocaleString() + '</td><td></td></tr></tfoot></table>' +
+        '<tfoot><tr style="background:#eff6ff;font-weight:bold;"><td colspan="11" style="text-align:right;">TOTAL:</td><td style="text-align:right;">' + sumPrs.toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumReqKg).toLocaleString() + '</td><td colspan="2"></td><td style="text-align:right;">' + Math.round(sumInvM).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumInvL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumInvS).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumShM).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumShL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumShS).toLocaleString() + '</td><td></td><td style="text-align:right;color:#1e3a8a;">' + Math.round(sumNetTot).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumNetM).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumNetL).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumNetS).toLocaleString() + '</td><td></td></tr></tfoot></table>' +
         '<div class="signs"><div><div><b>Prepared By</b></div><div style="margin-top:20px;font-weight:600;">' + escapeHtml(requesterName) + '</div><div class="sign-box" style="margin-top:6px;">(Signature)</div></div><div><div><b>Checked By</b></div><div class="sign-box">(Signature)</div></div><div><div><b>Approved By</b></div><div class="sign-box">(Signature)</div></div></div></body></html>';
 
       var frame = document.getElementById('cpdoPrintFrame');
@@ -5727,32 +5831,35 @@
 
           // Độ rộng cột chuẩn VBA theo yêu cầu người dùng: A = 22, B = 27.57, D & X = AutoFit
           var colWidths = [
-            22,            // A = 22
-            27.57,         // B = 27.57
-            36,            // C
-            autoFitWidthD, // D (Pantone Code - AutoFit)
-            24,            // E
-            27,            // F
-            27,            // G
-            28,            // H
-            20,            // I
-            29,            // J
-            29,            // K
-            32,            // L
-            18,            // M
-            18,            // N
-            20,            // O
-            20,            // P
-            20,            // Q
-            24,            // R
-            24,            // S
-            20,            // T
-            20,            // U
-            20,            // V
-            20,            // W
-            autoFitWidthX  // X (Description - AutoFit)
+            22,            // A: No.
+            27.57,         // B: Register Date
+            36,            // C: Model Code
+            autoFitWidthD, // D: Pantone Code
+            24,            // E: Separator
+            27,            // F: Fixed ETD
+            27,            // G: Compound ETD
+            28,            // H: Divide
+            22,            // I: Request Count
+            20,            // J: Order Type
+            29,            // K: Total Order Pairs
+            29,            // L: Required Material (Kg)
+            32,            // M: Usage (g/Pair)
+            18,            // N: Blend Ratio L
+            18,            // O: Blend Ratio S
+            20,            // P: Inv M
+            20,            // Q: Inv L
+            20,            // R: Inv S
+            22,            // S: Shortage M
+            22,            // T: Shortage L
+            22,            // U: Shortage S
+            20,            // V: Loss (%)
+            22,            // W: Net Total
+            20,            // X: Net M
+            20,            // Y: Net L
+            20,            // Z: Net S
+            autoFitWidthX  // AA: Description
           ];
-          for (var c = 1; c <= 24; c++) {
+          for (var c = 1; c <= 27; c++) {
             ws.getColumn(c).width = colWidths[c - 1];
           }
 
@@ -5777,14 +5884,14 @@
           cellDoc.font = { name: 'Times New Roman', size: 30, bold: true };
           cellDoc.alignment = { horizontal: 'left', vertical: 'middle' };
 
-          ws.mergeCells('D1:V1');
+          ws.mergeCells('D1:Y1');
           var cellTitle = ws.getCell('D1');
           cellTitle.value = 'Material Request Report / 자재 요청서';
           cellTitle.font = { name: 'Times New Roman', size: 40, bold: true };
           cellTitle.alignment = { horizontal: 'center', vertical: 'middle' };
 
-          ws.mergeCells('W1:X1');
-          var cellLogo = ws.getCell('W1');
+          ws.mergeCells('Z1:AA1');
+          var cellLogo = ws.getCell('Z1');
 
           // Thay YUSUNG VINA bằng Logo hình từ Google Drive file 1d7IJwULlKEVvqJK93Po1WAWK6ynfXI8x
           var logoBase64 = loadedLogoB64 || compoundOrderState.logoBase64 || (typeof CPD_COMPOUND_LOGO_BASE64 === 'string' ? CPD_COMPOUND_LOGO_BASE64 : '');
@@ -5802,7 +5909,7 @@
                 base64: rawB64,
                 extension: ext
               });
-              ws.addImage(imageId, 'W1:X1');
+              ws.addImage(imageId, 'Z1:AA1');
               cellLogo.value = '';
               logoInserted = true;
             } catch(imgErr) {
@@ -5815,7 +5922,7 @@
             cellLogo.alignment = { horizontal: 'center', vertical: 'middle' };
           }
 
-          for (var c1 = 1; c1 <= 24; c1++) {
+          for (var c1 = 1; c1 <= 27; c1++) {
             ws.getRow(1).getCell(c1).border = medBorder;
           }
 
@@ -5826,51 +5933,51 @@
         ws.getRow(10).height = 15;
         ws.getRow(12).height = 20;
 
-        // ===== Signature Area: J3:X11 =====
-        ws.mergeCells('J3:P3');
-        var cJ3 = ws.getCell('J3');
-        cJ3.value = 'Production Planning';
-        cJ3.font = { name: 'Times New Roman', size: 25, bold: true };
-        cJ3.alignment = { horizontal: 'center', vertical: 'middle' };
+        // ===== Signature Area: K3:AA11 =====
+        ws.mergeCells('K3:Q3');
+        var cK3 = ws.getCell('K3');
+        cK3.value = 'Production Planning';
+        cK3.font = { name: 'Times New Roman', size: 25, bold: true };
+        cK3.alignment = { horizontal: 'center', vertical: 'middle' };
 
-        ws.mergeCells('J4:K4');
-        ws.getCell('J4').value = 'Assignee';
-        ws.mergeCells('L4:M4');
-        ws.getCell('L4').value = 'Review';
-        ws.mergeCells('N4:P4');
-        ws.getCell('N4').value = 'Team lead';
+        ws.mergeCells('K4:L4');
+        ws.getCell('K4').value = 'Assignee';
+        ws.mergeCells('M4:N4');
+        ws.getCell('M4').value = 'Review';
+        ws.mergeCells('O4:Q4');
+        ws.getCell('O4').value = 'Team lead';
 
-        ws.mergeCells('J5:K11');
-        ws.mergeCells('L5:M11');
-        ws.mergeCells('N5:P11');
+        ws.mergeCells('K5:L11');
+        ws.mergeCells('M5:N11');
+        ws.mergeCells('O5:Q11');
 
-        ws.mergeCells('Q3:V3');
-        var cQ3 = ws.getCell('Q3');
-        cQ3.value = 'Compound Production';
-        cQ3.font = { name: 'Times New Roman', size: 25, bold: true };
-        cQ3.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.mergeCells('R3:X3');
+        var cR3 = ws.getCell('R3');
+        cR3.value = 'Compound Production';
+        cR3.font = { name: 'Times New Roman', size: 25, bold: true };
+        cR3.alignment = { horizontal: 'center', vertical: 'middle' };
 
-        ws.mergeCells('Q4:R4');
-        ws.getCell('Q4').value = 'Assignee';
-        ws.mergeCells('S4:T4');
-        ws.getCell('S4').value = 'Review';
-        ws.mergeCells('U4:V4');
-        ws.getCell('U4').value = 'Team lead';
+        ws.mergeCells('R4:S4');
+        ws.getCell('R4').value = 'Assignee';
+        ws.mergeCells('T4:U4');
+        ws.getCell('T4').value = 'Review';
+        ws.mergeCells('V4:X4');
+        ws.getCell('V4').value = 'Team lead';
 
-        ws.mergeCells('Q5:R11');
-        ws.mergeCells('S5:T11');
-        ws.mergeCells('U5:V11');
+        ws.mergeCells('R5:S11');
+        ws.mergeCells('T5:U11');
+        ws.mergeCells('V5:X11');
 
-        ws.mergeCells('W3:X4');
-        var cW3 = ws.getCell('W3');
-        cW3.value = 'Executive';
-        cW3.font = { name: 'Times New Roman', size: 25, bold: true };
-        cW3.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.mergeCells('Y3:AA4');
+        var cY3 = ws.getCell('Y3');
+        cY3.value = 'Executive';
+        cY3.font = { name: 'Times New Roman', size: 25, bold: true };
+        cY3.alignment = { horizontal: 'center', vertical: 'middle' };
 
-        ws.mergeCells('W5:X11');
+        ws.mergeCells('Y5:AA11');
 
         for (var rSig = 3; rSig <= 11; rSig++) {
-          for (var cSig = 10; cSig <= 24; cSig++) {
+          for (var cSig = 11; cSig <= 27; cSig++) {
             var cellS = ws.getRow(rSig).getCell(cSig);
             cellS.border = thinBorder;
             if (!cellS.font) cellS.font = { name: 'Times New Roman', size: 25 };
@@ -5913,34 +6020,37 @@
         ws.getRow(16).height = 40;
 
         var headersList = [
-          { merge: 'A15:A16', val: 'NO.' },
-          { merge: 'B15:B16', val: 'Reg. Date' },
+          { merge: 'A15:A16', val: 'No.' },
+          { merge: 'B15:B16', val: 'Register Date' },
           { merge: 'C15:C16', val: 'Model Code' },
           { merge: 'D15:D16', val: 'Pantone Code' },
           { merge: 'E15:E16', val: 'Separator' },
           { merge: 'F15:F16', val: 'Fixed ETD' },
           { merge: 'G15:G16', val: 'Compound ETD' },
           { merge: 'H15:H16', val: 'Divide' },
-          { merge: 'I15:I16', val: 'Req. Count' },
-          { merge: 'J14:J16', val: 'Total Order Prs' },
-          { merge: 'K14:K16', val: 'Req. Material\n(KG)' },
-          { merge: 'L14:L16', val: 'Usage\n(g/Pair)' },
-          { merge: 'M14:N15', val: 'Blend Ratio (%)' },
-          { cell: 'M16', val: 'L' },
-          { cell: 'N16', val: 'S' },
-          { merge: 'O14:Q15', val: 'Actual Inv (KG)' },
-          { cell: 'O16', val: 'M' },
-          { cell: 'P16', val: 'L' },
-          { cell: 'Q16', val: 'S' },
-          { merge: 'R14:S15', val: 'Shortage (KG)' },
-          { cell: 'R16', val: 'L' },
-          { cell: 'S16', val: 'S' },
-          { merge: 'T14:T16', val: 'Loss (%)' },
-          { merge: 'U14:W15', val: 'Net Material Req. (KG)' },
-          { cell: 'U16', val: 'TOTAL' },
-          { cell: 'V16', val: 'L' },
-          { cell: 'W16', val: 'S' },
-          { merge: 'X14:X16', val: 'Description' }
+          { merge: 'I15:I16', val: 'Request Count' },
+          { merge: 'J15:J16', val: 'Order Type' },
+          { merge: 'K14:K16', val: 'Total Order\n(Pairs)' },
+          { merge: 'L14:L16', val: 'Required Material\n(Kg)' },
+          { merge: 'M14:M16', val: 'Usage\n(g/Pair)' },
+          { merge: 'N14:O15', val: 'Blend Ratio (%)' },
+          { cell: 'N16', val: 'L' },
+          { cell: 'O16', val: 'S' },
+          { merge: 'P14:R15', val: 'Actual Inventory (Kg)' },
+          { cell: 'P16', val: 'M' },
+          { cell: 'Q16', val: 'L' },
+          { cell: 'R16', val: 'S' },
+          { merge: 'S14:U15', val: 'Shortage (Kg)' },
+          { cell: 'S16', val: 'M' },
+          { cell: 'T16', val: 'L' },
+          { cell: 'U16', val: 'S' },
+          { merge: 'V14:V16', val: 'Loss (%)' },
+          { merge: 'W14:Z15', val: 'Net Material Requirement (Kg)' },
+          { cell: 'W16', val: 'Total' },
+          { cell: 'X16', val: 'M' },
+          { cell: 'Y16', val: 'L' },
+          { cell: 'Z16', val: 'S' },
+          { merge: 'AA14:AA16', val: 'Description' }
         ];
 
         headersList.forEach(function(h) {
@@ -5951,21 +6061,19 @@
           c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
         });
 
-        // Border header chuẩn xác theo yêu cầu:
-        // Cột A -> I (cột 1 đến 9): Border từ dòng 15 đến dòng 16 (A15:I16)
+        // Cột A -> J (cột 1 đến 10): Border từ dòng 15 đến dòng 16 (A15:J16)
         for (var rA = 15; rA <= 16; rA++) {
-          for (var cA = 1; cA <= 9; cA++) {
+          for (var cA = 1; cA <= 10; cA++) {
             ws.getRow(rA).getCell(cA).border = thinBorder;
           }
         }
-        // Đảm bảo dòng 14 cột A -> I không có border
-        for (var cNoBorder = 1; cNoBorder <= 9; cNoBorder++) {
+        for (var cNoBorder = 1; cNoBorder <= 10; cNoBorder++) {
           ws.getRow(14).getCell(cNoBorder).border = {};
         }
 
-        // Cột J -> X (cột 10 đến 24): Border từ dòng 14 đến dòng 16 (J14:X16)
+        // Cột K -> AA (cột 11 đến 27): Border từ dòng 14 đến dòng 16 (K14:AA16)
         for (var rJ = 14; rJ <= 16; rJ++) {
-          for (var cJ = 10; cJ <= 24; cJ++) {
+          for (var cJ = 11; cJ <= 27; cJ++) {
             ws.getRow(rJ).getCell(cJ).border = thinBorder;
           }
         }
@@ -5980,76 +6088,95 @@
           var curR = startRow + idx;
           var row = ws.getRow(curR);
           row.height = 45;
+          var reqOrdType = (String(r.reqOrderType || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
 
-          row.getCell(1).value = idx + 1; // A: NO.
-          row.getCell(2).value = formatDateYMD(r.regDate || filterDate); // B: Reg. Date (yyyy/mm/dd)
+          row.getCell(1).value = idx + 1; // A: No.
+          row.getCell(2).value = formatDateYMD(r.regDate || filterDate); // B: Register Date
           row.getCell(3).value = r.modelCode || ''; // C: Model Code
           row.getCell(4).value = r.pantoneCode || ''; // D: Pantone Code
           row.getCell(5).value = r.separator || ''; // E: Separator
-          row.getCell(6).value = formatDateYMD(r.fixedEtd || ''); // F: Fixed ETD (yyyy/mm/dd)
-          row.getCell(7).value = formatDateYMD(r.cpEtd || r.fixedEtd || ''); // G: Compound ETD (yyyy/mm/dd)
+          row.getCell(6).value = formatDateYMD(r.fixedEtd || ''); // F: Fixed ETD
+          row.getCell(7).value = formatDateYMD(r.cpEtd || r.fixedEtd || ''); // G: Compound ETD
           row.getCell(8).value = r.orderType || 'Normal'; // H: Divide
-          row.getCell(9).value = r.reqCount; // I: Req. Count
+          row.getCell(9).value = r.reqCount; // I: Request Count
+          row.getCell(10).value = reqOrdType; // J: Order Type
 
-          row.getCell(10).value = Number(r.totalPrs) || 0; // J: Total Prs
-          row.getCell(11).value = Number(r.reqMaterialKg) || 0; // K: Req. Material KG
-          row.getCell(12).value = Number(r.usageGPair) || 0; // L: Usage g/Pair
+          row.getCell(11).value = Number(r.totalPrs) || 0; // K: Total Prs
+          row.getCell(12).value = Number(r.reqMaterialKg) || 0; // L: Req. Material KG
+          row.getCell(13).value = Number(r.usageGPair) || 0; // M: Usage g/Pair
 
-          row.getCell(13).value = sanitizeRatio_(r.blendL); // M: Blend L
-          row.getCell(14).value = sanitizeRatio_(r.blendS); // N: Blend S
+          row.getCell(14).value = reqOrdType === 'M' ? '-' : sanitizeRatio_(r.blendL); // N: Blend L
+          row.getCell(15).value = reqOrdType === 'M' ? '-' : sanitizeRatio_(r.blendS); // O: Blend S
 
           var invM = Number(r.invM) || 0;
           var invL = Number(r.invL) || 0;
           var invS = Number(r.invS) || 0;
-          row.getCell(15).value = invM > 0 ? invM : 0; // O: Inv M 
-          row.getCell(15).numFmt = '#,##0;-#,##0;-';
-          row.getCell(16).value = invL > 0 ? invL : 0; // P: Inv L 
+          row.getCell(16).value = invM > 0 ? invM : 0; // P: Inv M
           row.getCell(16).numFmt = '#,##0;-#,##0;-';
-          row.getCell(17).value = invS > 0 ? invS : 0; // Q: Inv S 
+          row.getCell(17).value = invL > 0 ? invL : 0; // Q: Inv L
           row.getCell(17).numFmt = '#,##0;-#,##0;-';
+          row.getCell(18).value = invS > 0 ? invS : 0; // R: Inv S
+          row.getCell(18).numFmt = '#,##0;-#,##0;-';
 
+          var shortM = Number(r.shortageM) || 0;
           var shortL = Number(r.shortageL) || 0;
           var shortS = Number(r.shortageS) || 0;
-          if (shortL > 0) {
-            row.getCell(18).value = shortL; // R: Shortage L
-            row.getCell(18).numFmt = '#,##0';
-            row.getCell(18).alignment = { horizontal: 'right', vertical: 'middle' };
-          } else {
-            row.getCell(18).value = 'STOCK';
-            row.getCell(18).alignment = { horizontal: 'center', vertical: 'middle' };
-          }
 
-          if (shortS > 0) {
-            row.getCell(19).value = shortS; // S: Shortage S
+          if (shortM > 0) {
+            row.getCell(19).value = shortM; // S: Shortage M
             row.getCell(19).numFmt = '#,##0';
             row.getCell(19).alignment = { horizontal: 'right', vertical: 'middle' };
           } else {
-            row.getCell(19).value = 'STOCK';
+            row.getCell(19).value = reqOrdType === 'M' ? 'STOCK' : '-';
             row.getCell(19).alignment = { horizontal: 'center', vertical: 'middle' };
           }
 
-          row.getCell(20).value = (Number(r.lossRate) || 15) / 100; // T: Loss Rate 15%
+          if (shortL > 0) {
+            row.getCell(20).value = shortL; // T: Shortage L
+            row.getCell(20).numFmt = '#,##0';
+            row.getCell(20).alignment = { horizontal: 'right', vertical: 'middle' };
+          } else {
+            row.getCell(20).value = reqOrdType === 'L/S' ? 'STOCK' : '-';
+            row.getCell(20).alignment = { horizontal: 'center', vertical: 'middle' };
+          }
 
+          if (shortS > 0) {
+            row.getCell(21).value = shortS; // U: Shortage S
+            row.getCell(21).numFmt = '#,##0';
+            row.getCell(21).alignment = { horizontal: 'right', vertical: 'middle' };
+          } else {
+            row.getCell(21).value = reqOrdType === 'L/S' ? 'STOCK' : '-';
+            row.getCell(21).alignment = { horizontal: 'center', vertical: 'middle' };
+          }
+
+          row.getCell(22).value = (Number(r.lossRate) || 15) / 100; // V: Loss Rate 15%
+
+          var netM = Number(r.netMKg) || 0;
           var netL = Number(r.netLKg) || 0;
           var netS = Number(r.netSKg) || 0;
           var netTot = Number(r.netTotalKg) || 0;
 
-          // U: Net Total KG
-          row.getCell(21).value = netTot;
-          row.getCell(21).numFmt = '#,##0;-#,##0;-';
-          row.getCell(21).alignment = { horizontal: 'right', vertical: 'middle' };
-
-          // V: Net L KG
-          row.getCell(22).value = netL;
-          row.getCell(22).numFmt = '#,##0;-#,##0;-';
-          row.getCell(22).alignment = { horizontal: 'right', vertical: 'middle' };
-
-          // W: Net S KG
-          row.getCell(23).value = netS;
+          // W: Net Total KG
+          row.getCell(23).value = netTot;
           row.getCell(23).numFmt = '#,##0;-#,##0;-';
           row.getCell(23).alignment = { horizontal: 'right', vertical: 'middle' };
 
-          row.getCell(24).value = r.description || ''; // X: Description
+          // X: Net M KG
+          row.getCell(24).value = netM;
+          row.getCell(24).numFmt = '#,##0;-#,##0;-';
+          row.getCell(24).alignment = { horizontal: 'right', vertical: 'middle' };
+
+          // Y: Net L KG
+          row.getCell(25).value = netL;
+          row.getCell(25).numFmt = '#,##0;-#,##0;-';
+          row.getCell(25).alignment = { horizontal: 'right', vertical: 'middle' };
+
+          // Z: Net S KG
+          row.getCell(26).value = netS;
+          row.getCell(26).numFmt = '#,##0;-#,##0;-';
+          row.getCell(26).alignment = { horizontal: 'right', vertical: 'middle' };
+
+          row.getCell(27).value = r.description || ''; // AA: Description
 
           row.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
           row.getCell(2).alignment = { horizontal: 'center', vertical: 'middle' };
@@ -6060,34 +6187,40 @@
           row.getCell(7).alignment = { horizontal: 'center', vertical: 'middle' };
           row.getCell(8).alignment = { horizontal: 'left', vertical: 'middle' };
           row.getCell(9).alignment = { horizontal: 'center', vertical: 'middle' };
+          row.getCell(10).alignment = { horizontal: 'center', vertical: 'middle' };
 
-          row.getCell(10).numFmt = '#,##0'; row.getCell(10).alignment = { horizontal: 'right', vertical: 'middle' };
           row.getCell(11).numFmt = '#,##0'; row.getCell(11).alignment = { horizontal: 'right', vertical: 'middle' };
-          row.getCell(12).numFmt = '#,##0" (g)"'; row.getCell(12).alignment = { horizontal: 'right', vertical: 'middle' };
+          row.getCell(12).numFmt = '#,##0'; row.getCell(12).alignment = { horizontal: 'right', vertical: 'middle' };
+          row.getCell(13).numFmt = '#,##0" (g)"'; row.getCell(13).alignment = { horizontal: 'right', vertical: 'middle' };
 
-          row.getCell(13).numFmt = '#,##0.0'; row.getCell(13).alignment = { horizontal: 'center', vertical: 'middle' };
-          row.getCell(14).numFmt = '#,##0.0'; row.getCell(14).alignment = { horizontal: 'center', vertical: 'middle' };
+          if (reqOrdType !== 'M') {
+            row.getCell(14).numFmt = '#,##0.0';
+            row.getCell(15).numFmt = '#,##0.0';
+          }
+          row.getCell(14).alignment = { horizontal: 'center', vertical: 'middle' };
+          row.getCell(15).alignment = { horizontal: 'center', vertical: 'middle' };
 
-          if (invM > 0) { row.getCell(15).numFmt = '#,##0'; row.getCell(15).alignment = { horizontal: 'right', vertical: 'middle' }; }
-          if (invL > 0) { row.getCell(16).numFmt = '#,##0'; row.getCell(16).alignment = { horizontal: 'right', vertical: 'middle' }; }
-          if (invS > 0) { row.getCell(17).numFmt = '#,##0'; row.getCell(17).alignment = { horizontal: 'right', vertical: 'middle' }; }
+          if (invM > 0) { row.getCell(16).numFmt = '#,##0'; row.getCell(16).alignment = { horizontal: 'right', vertical: 'middle' }; }
+          if (invL > 0) { row.getCell(17).numFmt = '#,##0'; row.getCell(17).alignment = { horizontal: 'right', vertical: 'middle' }; }
+          if (invS > 0) { row.getCell(18).numFmt = '#,##0'; row.getCell(18).alignment = { horizontal: 'right', vertical: 'middle' }; }
 
-          row.getCell(20).numFmt = '0%'; row.getCell(20).alignment = { horizontal: 'right', vertical: 'middle' };
-
-          row.getCell(24).alignment = { horizontal: 'left', vertical: 'middle' };
+          row.getCell(22).numFmt = '0%'; row.getCell(22).alignment = { horizontal: 'right', vertical: 'middle' };
+          row.getCell(27).alignment = { horizontal: 'left', vertical: 'middle' };
 
           // Tô màu nền chuẩn xác theo VBA:
           for (var cb = 2; cb <= 7; cb++) row.getCell(cb).fill = lightBlueFill;
           row.getCell(9).fill = lightGreenFill;
-          row.getCell(13).fill = peachCellFill;
           row.getCell(14).fill = peachCellFill;
-          row.getCell(18).fill = peachCellFill;
+          row.getCell(15).fill = peachCellFill;
           row.getCell(19).fill = peachCellFill;
-          row.getCell(21).fill = lightGreenFill;
-          row.getCell(22).fill = lightGreenFill;
+          row.getCell(20).fill = peachCellFill;
+          row.getCell(21).fill = peachCellFill;
           row.getCell(23).fill = lightGreenFill;
+          row.getCell(24).fill = lightGreenFill;
+          row.getCell(25).fill = lightGreenFill;
+          row.getCell(26).fill = lightGreenFill;
 
-          for (var colIdx = 1; colIdx <= 24; colIdx++) {
+          for (var colIdx = 1; colIdx <= 27; colIdx++) {
             var cell = row.getCell(colIdx);
             cell.font = { name: 'Times New Roman', size: 25 };
             cell.border = thinBorder;
@@ -6111,30 +6244,32 @@
 
         // ===== Summary Row: TOTAL AMOUNT at lastRow + 1 =====
         ws.getRow(totRow).height = 45;
-        ws.mergeCells('A' + totRow + ':I' + totRow);
+        ws.mergeCells('A' + totRow + ':J' + totRow);
         var cTotLbl = ws.getCell('A' + totRow);
         cTotLbl.value = 'TOTAL AMOUNT';
         cTotLbl.alignment = { horizontal: 'right', vertical: 'middle' };
 
-        ws.getCell('J' + totRow).value = { formula: 'SUM(J' + startRow + ':J' + lastRow + ')' };
         ws.getCell('K' + totRow).value = { formula: 'SUM(K' + startRow + ':K' + lastRow + ')' };
-        ws.getCell('O' + totRow).value = { formula: 'SUM(O' + startRow + ':O' + lastRow + ')' };
+        ws.getCell('L' + totRow).value = { formula: 'SUM(L' + startRow + ':L' + lastRow + ')' };
         ws.getCell('P' + totRow).value = { formula: 'SUM(P' + startRow + ':P' + lastRow + ')' };
         ws.getCell('Q' + totRow).value = { formula: 'SUM(Q' + startRow + ':Q' + lastRow + ')' };
         ws.getCell('R' + totRow).value = { formula: 'SUM(R' + startRow + ':R' + lastRow + ')' };
         ws.getCell('S' + totRow).value = { formula: 'SUM(S' + startRow + ':S' + lastRow + ')' };
+        ws.getCell('T' + totRow).value = { formula: 'SUM(T' + startRow + ':T' + lastRow + ')' };
         ws.getCell('U' + totRow).value = { formula: 'SUM(U' + startRow + ':U' + lastRow + ')' };
-        ws.getCell('V' + totRow).value = { formula: 'SUM(V' + startRow + ':V' + lastRow + ')' };
         ws.getCell('W' + totRow).value = { formula: 'SUM(W' + startRow + ':W' + lastRow + ')' };
+        ws.getCell('X' + totRow).value = { formula: 'SUM(X' + startRow + ':X' + lastRow + ')' };
+        ws.getCell('Y' + totRow).value = { formula: 'SUM(Y' + startRow + ':Y' + lastRow + ')' };
+        ws.getCell('Z' + totRow).value = { formula: 'SUM(Z' + startRow + ':Z' + lastRow + ')' };
 
         var yellowFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
         var totRowObj = ws.getRow(totRow);
-        for (var colT = 1; colT <= 24; colT++) {
+        for (var colT = 1; colT <= 27; colT++) {
           var cellT = totRowObj.getCell(colT);
           cellT.fill = yellowFill;
           cellT.font = { name: 'Times New Roman', size: 25, bold: true };
           cellT.border = thinBorder;
-          if (colT === 10 || [11, 15, 16, 17, 18, 19, 21, 22, 23].indexOf(colT) !== -1) {
+          if ([11, 12, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26].indexOf(colT) !== -1) {
             cellT.numFmt = '#,##0;-#,##0;-';
             cellT.alignment = { horizontal: 'right', vertical: 'middle' };
           }
@@ -6151,7 +6286,7 @@
             left: 0, right: 0, top: 0, bottom: 0,
             header: 0, footer: 0
           },
-          printArea: 'A1:X' + totRow,
+          printArea: 'A1:AA' + totRow,
           printTitlesRow: '14:16'
         };
 
