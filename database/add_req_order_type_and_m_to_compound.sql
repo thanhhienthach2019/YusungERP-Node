@@ -24,3 +24,21 @@ ALTER TABLE public.cpd_requirement
 UPDATE public.cpd_requirement
 SET req_order_type = 'L/S'
 WHERE req_order_type IS NULL OR TRIM(req_order_type) = '';
+
+-- 3. Update UI labels in public.languages (i18n)
+INSERT INTO public.languages (key, vi, ko, zh, en)
+VALUES
+  ('btn_view_bom_m', 'Xem BOM Size IP', 'BOM Size IP 보기', '查看 BOM Size IP', 'View BOM Size IP'),
+  ('tab_cpd_order', 'Order Request', 'Order Request', 'Order Request', 'Order Request'),
+  ('tab_cpd_stock', 'Stock', 'Stock', 'Stock', 'Stock'),
+  ('tab_cpd_requirement', 'Requirement', 'Requirement', 'Requirement', 'Requirement'),
+  ('col_reg_date', 'Ngày Đăng Ký', '등록일', '登记日期', 'Register Date'),
+  ('col_req_count', 'Lần Yêu Cầu', '요청 횟수', '需求次数', 'Request Count'),
+  ('col_cp_etd', 'Liệu ETD', '자재 ETD', '材料ETD', 'Compound ETD'),
+  ('col_odr_batch', 'Đợt Yêu Cầu', '요청 차수', '申请批次', 'Order Round'),
+  ('col_action_del', 'Thao Tác', '작업', '操作', 'Action')
+ON CONFLICT (key) DO UPDATE SET
+  vi = EXCLUDED.vi,
+  ko = EXCLUDED.ko,
+  zh = EXCLUDED.zh,
+  en = EXCLUDED.en;

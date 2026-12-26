@@ -1568,7 +1568,7 @@
         <!-- 2. Common Filter Bar (Tìm kiếm chung cho cả 3 tab) -->
         <div class="cpdo-toolbar cpdo-common-filter-bar" style="margin-bottom:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 18px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
           <div class="cpdo-control-group">
-            <label style="font-size:12px; font-weight:800; color:#334155;" data-i18n="col_reg_date">Reg. Date:</label>
+            <label style="font-size:12px; font-weight:800; color:#334155;" data-i18n="col_reg_date">Register Date:</label>
             <input type="date" id="cpdoCommonDateInput" class="cpdo-input-date" value="${toDateInputValue(commonDateVal)}" style="width:130px;" onchange="onCommonDateChange(fromDateInputValue(this.value))" onkeydown="if(event.key==='Enter') searchCompoundOrderCommon()">
             
             <label style="font-size:12px; font-weight:800; color:#334155; margin-left:8px;" data-i18n="lbl_order_round">Đợt Y/C:</label>
@@ -2428,14 +2428,14 @@
                 <th rowspan="2" class="cpdo-col-total" style="width:100px; min-width:100px;">
                   <span class="cpdo-th-title-vi" data-i18n="col_total_qty">Total (Pairs)</span>
                 </th>
-                <th colspan="${sizes.length}" style="text-align:left; padding-left:14px;">
+                <th colspan="${sizes.length}" style="text-align:center;">
                   <span class="cpdo-th-title-vi" data-i18n="col_size_breakdown">Quantity per Size</span>
                 </th>
                 <th rowspan="2" style="width:105px; min-width:105px;">
                   <span class="cpdo-th-title-vi" data-i18n="col_odr_batch">Order Round</span>
                 </th>
-                <th rowspan="2" style="width:65px; min-width:65px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_action_del">Delete</span>
+                <th rowspan="2" style="width:75px; min-width:75px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_action_del">Action</span>
                 </th>
               </tr>
               <tr>
@@ -3389,8 +3389,8 @@
                 <th rowspan="2" style="width:140px; min-width:140px;">
                   <span class="cpdo-th-title-vi" data-i18n="col_description">Note</span>
                 </th>
-                <th rowspan="2" style="width:65px; min-width:65px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_action_del">Delete</span>
+                <th rowspan="2" style="width:75px; min-width:75px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_action_del">Action</span>
                 </th>
               </tr>
               <tr>
@@ -4794,7 +4794,7 @@
       'col_total_qty': 'Total (Pairs)',
       'col_size_breakdown': 'Quantity per Size',
       'col_odr_batch': 'Order Round',
-      'col_action_del': 'Delete',
+      'col_action_del': 'Action',
       'col_total_stock': 'Total Stock (Kg)',
       'col_ip_stock': 'IP Stock (Kg)',
       'col_cmp_stock': 'CMP Stock (Kg)',
