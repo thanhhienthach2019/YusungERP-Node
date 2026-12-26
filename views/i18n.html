@@ -8068,6 +8068,17 @@ function setLanguage(langCode) {
     if (typeof updatePermCountBadge === 'function') {
       updatePermCountBadge();
     }
+  } else {
+    var activeNavLink = document.querySelector('.nav-submenu a.active, .nav a.active');
+    if (activeNavLink && activeNavLink.getAttribute('data-page') !== 'dashboard') {
+      var navSpan = activeNavLink.querySelector('[data-i18n]');
+      var navKey = navSpan ? navSpan.getAttribute('data-i18n') : activeNavLink.getAttribute('data-i18n');
+      if (navKey) {
+        setText('pageTitle', t(navKey, activeNavLink.textContent.trim()));
+      } else if (activeNavLink.textContent.trim()) {
+        setText('pageTitle', activeNavLink.textContent.trim());
+      }
+    }
   }
 }
 

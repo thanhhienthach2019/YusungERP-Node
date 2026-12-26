@@ -56,7 +56,9 @@
     });
     var dLink = document.querySelector('.nav a[data-page="dashboard"]');
     if (dLink) dLink.classList.add('active');
-    setText('pageTitle', typeof t === 'function' ? t('nav_dashboard', 'Dashboard') : 'Dashboard');
+    var ptEl = document.getElementById('pageTitle');
+    if (ptEl) ptEl.setAttribute('data-i18n', 'dash_executive_title');
+    setText('pageTitle', typeof t === 'function' ? t('dash_executive_title', 'Executive Dashboard') : 'Executive Dashboard');
 
     try {
       initializeFilters();
@@ -2311,7 +2313,15 @@
 
   function setText(id, value) {
     var element = document.getElementById(id);
-    if (element) element.textContent = value;
+    if (element) {
+      if (id === 'pageTitle' && document.activeElement !== element) {
+        var isDashActive = !!document.querySelector('.nav a[data-page="dashboard"].active');
+        if (!isDashActive) {
+          element.removeAttribute('data-i18n');
+        }
+      }
+      element.textContent = value;
+    }
   }
 
 
