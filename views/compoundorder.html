@@ -271,36 +271,50 @@
     min-width: 100%;
   }
 
+  .cpdo-table th,
+  .cpdo-table td {
+    box-sizing: border-box;
+  }
+
   /* Header 2 tầng gọn gàng, tinh tế */
   .cpdo-table thead th {
     position: sticky;
     top: 0;
+    height: 32px;
     background: #0f172a !important;
     color: #ffffff !important;
     font-weight: 700;
-    padding: 5px 4px;
+    padding: 5px 8px;
     border-right: 1px solid #334155;
     border-bottom: 1px solid #334155;
     z-index: 20;
     line-height: 1.2;
     text-align: center;
     vertical-align: middle;
-    font-size: 10px;
+    font-size: 11px;
+    text-transform: none !important;
+    letter-spacing: 0.01em !important;
+  }
+
+  .cpdo-table thead th * {
+    text-transform: none !important;
+    letter-spacing: 0.01em !important;
   }
 
   .cpdo-table thead tr:nth-child(2) th {
-    top: 33px !important;
+    top: 32px !important;
+    height: 28px;
     background: #1e293b !important;
     color: #cbd5e1 !important;
-    font-size: 9.5px;
-    padding: 4px 4px;
+    font-size: 10.5px;
+    padding: 4px 6px;
     z-index: 20;
     border-bottom: 2px solid #475569;
   }
 
   .cpdo-th-title-vi {
-    font-size: 10.5px;
-    font-weight: 800;
+    font-size: 11px;
+    font-weight: 700;
     color: #ffffff;
     display: block;
   }
@@ -2386,63 +2400,49 @@
             <thead>
               <tr>
                 <th class="cpdo-ord-sticky-stt" rowspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_stt">STT</span>
-                  <span class="cpdo-th-title-en">No.</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_stt">No.</span>
                 </th>
                 <th class="cpdo-ord-sticky-date" rowspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_reg_date">Ngày Tạo</span>
-                  <span class="cpdo-th-title-en">Reg. Date</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_reg_date">Register Date</span>
                 </th>
                 <th class="cpdo-ord-sticky-model" rowspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_model_code">Hình Thể</span>
-                  <span class="cpdo-th-title-en">Model Code</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_model_code">Model Code</span>
                 </th>
                 <th class="cpdo-ord-sticky-pantone" rowspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_pantone_code">Màu</span>
-                  <span class="cpdo-th-title-en">Pantone Code</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_pantone_code">Pantone Code</span>
                 </th>
                 <th class="cpdo-ord-sticky-sep" rowspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_separator">Phân tách</span>
-                  <span class="cpdo-th-title-en">Separator</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_separator">Separator</span>
                 </th>
                 <th class="cpdo-ord-sticky-etd" rowspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_fixed_etd">Ngày GH</span>
-                  <span class="cpdo-th-title-en">Fixed ETD</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_fixed_etd">Fixed ETD</span>
                 </th>
                 <th rowspan="2" style="width:135px; min-width:135px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_divide">Phân đoạn</span>
-                  <span class="cpdo-th-title-en">Divide</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_divide">Divide</span>
                 </th>
-                <th rowspan="2" style="width:80px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_req_count">Lần Y/C</span>
-                  <span class="cpdo-th-title-en">Re. Count</span>
+                <th rowspan="2" style="width:105px; min-width:105px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_req_count">Request Count</span>
                 </th>
-                <th rowspan="2" style="width:90px; min-width:90px;">
+                <th rowspan="2" style="width:95px; min-width:95px;">
                   <span class="cpdo-th-title-vi" data-i18n="col_order_type">Order Type</span>
                 </th>
                 <th colspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_blend_ratio">Tỷ Lệ Phối Trộn</span>
-                  <span class="cpdo-th-title-en">Blend Ratio (%)</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_blend_ratio">Blend Ratio (%)</span>
                 </th>
-                <th rowspan="2" style="width:75px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_mat_loss">Tỷ Lệ</span>
-                  <span class="cpdo-th-title-en">Loss (%)</span>
+                <th rowspan="2" style="width:75px; min-width:75px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_mat_loss">Loss (%)</span>
                 </th>
-                <th rowspan="2" class="cpdo-col-total" style="width:85px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_total_qty">Tổng Đôi</span>
-                  <span class="cpdo-th-title-en">Total (PRS)</span>
+                <th rowspan="2" class="cpdo-col-total" style="width:100px; min-width:100px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_total_qty">Total (Pairs)</span>
                 </th>
-                <th colspan="${sizes.length}">
-                  <span class="cpdo-th-title-vi" data-i18n="col_size_breakdown">Số Lượng Theo Size</span>
-                  <span class="cpdo-th-title-en">Quantity per Size</span>
+                <th colspan="${sizes.length}" style="text-align:left; padding-left:14px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_size_breakdown">Quantity per Size</span>
                 </th>
-                <th rowspan="2" style="width:85px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_odr_batch">Đợt Y/C</span>
-                  <span class="cpdo-th-title-en">ODR</span>
+                <th rowspan="2" style="width:105px; min-width:105px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_odr_batch">Order Round</span>
                 </th>
-                <th rowspan="2" style="width:50px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_action_del">Xóa</span>
-                  <span class="cpdo-th-title-en">Del</span>
+                <th rowspan="2" style="width:65px; min-width:65px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_action_del">Delete</span>
                 </th>
               </tr>
               <tr>
@@ -2583,40 +2583,40 @@
           <td class="cpdo-ord-sticky-pantone cpdo-combo-cell"><input type="text" list="cpdoOrderPantoneList" class="cpdo-combo" value="${escapeHtml(row.pantoneCode || '')}" data-field="pantoneCode" data-mapping-key="pantoneCode" data-idx="${idx}" style="text-align:left;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'pantoneCode', this.value)" onblur="validateCpdOrderInput(this, true)" autocomplete="off" spellcheck="false"></td>
           <td class="cpdo-ord-sticky-sep cpdo-combo-cell"><input type="text" list="cpdoOrderSepList" class="cpdo-combo" value="${escapeHtml(row.separator || '')}" data-field="separator" data-mapping-key="separator" data-idx="${idx}" style="text-align:center;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'separator', this.value)" onblur="validateCpdOrderInput(this, true)" autocomplete="off" spellcheck="false"></td>
           <td class="cpdo-ord-sticky-etd"><input type="text" class="cpdo-cell-input" value="${escapeHtml(row.fixedEtd || '')}" data-field="fixedEtd" data-idx="${idx}" style="width:100%; text-align:center;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'fixedEtd', this.value)" onblur="validateCpdOrderInput(this, true)"></td>
-          <td style="width:135px; min-width:135px;">
-            <select class="cpdo-cell-input ${divideBadgeClass}" data-field="orderType" style="width:100%; height:33px; font-weight:800; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'orderType', this.value)">
+          <td style="width:135px; min-width:135px; padding:0;">
+            <select class="cpdo-cell-input ${divideBadgeClass}" data-field="orderType" style="width:100%; height:33px; display:block; border-radius:0; font-weight:800; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'orderType', this.value)">
               ${allDivideOpts.map(function(opt) {
                 return '<option value="' + escapeHtml(opt) + '" ' + (opt === currentType ? 'selected' : '') + '>' + escapeHtml(opt) + '</option>';
               }).join('')}
             </select>
           </td>
-          <td style="text-align:center; min-width:75px;">
-            <select class="cpdo-cell-input cpdo-select-req-count" data-field="reqCount" style="width:68px; height:32px; font-weight:800; text-align:center; color:${currentReqCount ? '#4338ca' : '#94a3b8'}; background:${currentReqCount ? '#eef2ff' : '#f8fafc'}; border:1px solid ${currentReqCount ? '#c7d2fe' : '#cbd5e1'}; border-radius:6px; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'reqCount', this.value)">
+          <td style="text-align:center; width:105px; min-width:105px; padding:0;">
+            <select class="cpdo-cell-input cpdo-select-req-count" data-field="reqCount" style="width:100%; height:33px; display:block; font-weight:800; text-align:center; color:${currentReqCount ? '#4338ca' : '#94a3b8'}; background:${currentReqCount ? '#eef2ff' : 'transparent'}; border:0; border-radius:0; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'reqCount', this.value)">
               ${reqCountOptions.map(function(opt) {
                 var label = opt === '' ? '--' : opt;
                 return '<option value="' + escapeHtml(opt) + '" ' + (String(opt).toLowerCase() === String(currentReqCount).toLowerCase() ? 'selected' : '') + '>' + escapeHtml(label) + '</option>';
               }).join('')}
             </select>
           </td>
-          <td style="text-align:center; min-width:90px;">
-            <select class="cpdo-cell-input" data-field="reqOrderType" style="width:80px; height:32px; font-weight:800; text-align:center; border-radius:6px; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'reqOrderType', this.value)">
+          <td style="text-align:center; width:95px; min-width:95px; padding:0;">
+            <select class="cpdo-cell-input" data-field="reqOrderType" style="width:100%; height:33px; display:block; font-weight:800; text-align:center; border:0; border-radius:0; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'reqOrderType', this.value)">
               <option value="L/S" ${reqOrdType === 'L/S' ? 'selected' : ''}>L/S</option>
               <option value="M" ${reqOrdType === 'M' ? 'selected' : ''}>M</option>
             </select>
           </td>
-          <td><input type="number" step="0.1" data-field="blendRatioL" class="cpdo-cell-input" value="${reqOrdType === 'M' ? '' : bRatioL}" ${reqOrdType === 'M' ? 'disabled readonly' : ''} style="width:50px; font-weight:700; ${reqOrdType === 'M' ? 'background:rgba(148,163,184,0.16); cursor:not-allowed; opacity:0.6;' : ''}" onchange="onOrderCellChange(${idx}, 'blendRatioL', this.value)"></td>
-          <td><input type="number" step="0.1" data-field="blendRatioS" class="cpdo-cell-input" value="${reqOrdType === 'M' ? '' : bRatioS}" ${reqOrdType === 'M' ? 'disabled readonly' : ''} style="width:50px; font-weight:700; ${reqOrdType === 'M' ? 'background:rgba(148,163,184,0.16); cursor:not-allowed; opacity:0.6;' : ''}" onchange="onOrderCellChange(${idx}, 'blendRatioS', this.value)"></td>
-          <td><input type="number" step="1" class="cpdo-cell-input" value="${row.lossRate !== undefined ? row.lossRate : 15}" style="width:50px; font-weight:700;" onchange="onOrderCellChange(${idx}, 'lossRate', this.value)"></td>
-          <td class="cpdo-col-total" id="cpdoRowTotal_${idx}" style="font-size:13px;">${totalQty > 0 ? formatNumber(totalQty) : '-'}</td>
+          <td style="width:60px; min-width:60px; padding:0;"><input type="number" step="0.1" data-field="blendRatioL" class="cpdo-cell-input" value="${reqOrdType === 'M' ? '' : bRatioL}" ${reqOrdType === 'M' ? 'disabled readonly' : ''} style="width:100%; height:33px; font-weight:700; ${reqOrdType === 'M' ? 'background:rgba(148,163,184,0.16); cursor:not-allowed; opacity:0.6;' : ''}" onchange="onOrderCellChange(${idx}, 'blendRatioL', this.value)"></td>
+          <td style="width:60px; min-width:60px; padding:0;"><input type="number" step="0.1" data-field="blendRatioS" class="cpdo-cell-input" value="${reqOrdType === 'M' ? '' : bRatioS}" ${reqOrdType === 'M' ? 'disabled readonly' : ''} style="width:100%; height:33px; font-weight:700; ${reqOrdType === 'M' ? 'background:rgba(148,163,184,0.16); cursor:not-allowed; opacity:0.6;' : ''}" onchange="onOrderCellChange(${idx}, 'blendRatioS', this.value)"></td>
+          <td style="width:75px; min-width:75px; padding:0;"><input type="number" step="1" class="cpdo-cell-input" value="${row.lossRate !== undefined ? row.lossRate : 15}" style="width:100%; height:33px; font-weight:700;" onchange="onOrderCellChange(${idx}, 'lossRate', this.value)"></td>
+          <td class="cpdo-col-total" id="cpdoRowTotal_${idx}" style="font-size:13px; width:100px; min-width:100px; padding:0 8px;">${totalQty > 0 ? formatNumber(totalQty) : '-'}</td>
           ${sizes.map(function(s) {
             var rawVal = (row.sizes && row.sizes[s] !== undefined) ? row.sizes[s] : 0;
             var clean = String(rawVal).replace(/,/g, '').trim();
             var numVal = parseInt(clean, 10);
             var displayVal = (!isNaN(numVal) && numVal > 0) ? numVal.toLocaleString('en-US') : '-';
-            return `<td><input type="text" inputmode="numeric" class="cpdo-cell-input cpdo-size-input" value="${displayVal}" data-field="size_${s}" data-size="${s}" data-idx="${idx}" onfocus="onOrderSizeFocus(this)" onblur="onOrderSizeBlur(this, ${idx}, '${s}')" onchange="onOrderSizeChange(${idx}, '${s}', this.value)"></td>`;
+            return `<td style="padding:0; width:72px; min-width:72px;"><input type="text" inputmode="numeric" class="cpdo-cell-input cpdo-size-input" value="${displayVal}" data-field="size_${s}" data-size="${s}" data-idx="${idx}" style="width:100%; height:33px;" onfocus="onOrderSizeFocus(this)" onblur="onOrderSizeBlur(this, ${idx}, '${s}')" onchange="onOrderSizeChange(${idx}, '${s}', this.value)"></td>`;
           }).join('')}
-          <td>
-            <select class="cpdo-cell-input" style="height:28px; font-weight:700;" onchange="onOrderCellChange(${idx}, 'odrBatch', this.value)">
+          <td style="padding:0; width:105px; min-width:105px;">
+            <select class="cpdo-cell-input" style="width:100%; height:33px; font-weight:700;" onchange="onOrderCellChange(${idx}, 'odrBatch', this.value)">
               ${compoundOrderState.odrBatches.map(function(b) {
                 return '<option value="' + escapeHtml(b) + '" ' + (b === row.odrBatch ? 'selected' : '') + '>' + escapeHtml(b) + '</option>';
               }).join('')}
@@ -3371,52 +3371,40 @@
             <thead>
               <tr>
                 <th class="cpdo-sticky-stt" rowspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_stt">STT</span>
-                  <span class="cpdo-th-title-en">No.</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_stt">No.</span>
                 </th>
-                <th rowspan="2" style="width:105px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_reg_date">Ngày ĐK</span>
-                  <span class="cpdo-th-title-en">Reg. Date</span>
+                <th rowspan="2" style="width:110px; min-width:110px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_reg_date">Register Date</span>
                 </th>
-                <th rowspan="2" style="width:140px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_model_code">Hình Thể</span>
-                  <span class="cpdo-th-title-en">Model Code</span>
+                <th rowspan="2" style="width:140px; min-width:140px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_model_code">Model Code</span>
                 </th>
                 <th rowspan="2" style="width:180px; min-width:180px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_pantone_code">Màu</span>
-                  <span class="cpdo-th-title-en">Pantone Code</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_pantone_code">Pantone Code</span>
                 </th>
-                <th rowspan="2" style="width:85px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_separator">Phân tách</span>
-                  <span class="cpdo-th-title-en">Separator</span>
+                <th rowspan="2" style="width:90px; min-width:90px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_separator">Separator</span>
                 </th>
-                <th rowspan="2" style="width:90px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_odr_batch">Đợt Y/C</span>
-                  <span class="cpdo-th-title-en">ODR Batch</span>
+                <th rowspan="2" style="width:105px; min-width:105px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_odr_batch">Order Round</span>
                 </th>
                 <th colspan="3" class="cpdo-bg-stock-total">
-                  <span class="cpdo-th-title-vi" data-i18n="col_total_stock">Tổng Tồn Kho (KG)</span>
-                  <span class="cpdo-th-title-en">Total Stock (IP+CMP+Backlog)</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_total_stock">Total Stock (Kg)</span>
                 </th>
                 <th colspan="3" class="cpdo-bg-ip">
-                  <span class="cpdo-th-title-vi" data-i18n="col_ip_stock">IP Stock (KG)</span>
-                  <span class="cpdo-th-title-en" data-i18n="col_ip_stock_sub">Tồn kho xưởng IP</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_ip_stock">IP Stock (Kg)</span>
                 </th>
                 <th colspan="3" class="cpdo-bg-cmp">
-                  <span class="cpdo-th-title-vi" data-i18n="col_cmp_stock">CMP Stock (KG)</span>
-                  <span class="cpdo-th-title-en" data-i18n="col_cmp_stock_sub">Tồn kho Compound</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_cmp_stock">CMP Stock (Kg)</span>
                 </th>
                 <th colspan="3" class="cpdo-bg-backlog">
-                  <span class="cpdo-th-title-vi" data-i18n="col_backlog_stock">Tồn Chưa Về (Backlog KG)</span>
-                  <span class="cpdo-th-title-en" data-i18n="col_backlog_stock_sub">Material Backlog Stock</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_backlog_stock">Material Backlog Stock (Kg)</span>
                 </th>
-                <th rowspan="2" style="width:140px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_description">Ghi Chú</span>
-                  <span class="cpdo-th-title-en">Note</span>
+                <th rowspan="2" style="width:140px; min-width:140px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_description">Note</span>
                 </th>
-                <th rowspan="2" style="width:50px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_action_del">Xóa</span>
-                  <span class="cpdo-th-title-en">Del</span>
+                <th rowspan="2" style="width:65px; min-width:65px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_action_del">Delete</span>
                 </th>
               </tr>
               <tr>
@@ -4562,87 +4550,67 @@
             <thead>
               <tr>
                 <th class="cpdo-req-sticky-stt" rowspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_stt">STT</span>
-                  <span class="cpdo-th-title-en">No.</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_stt">No.</span>
                 </th>
                 <th class="cpdo-req-sticky-slip" rowspan="2" style="width:130px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_slip_no">Số Phiếu</span>
-                  <span class="cpdo-th-title-en">Slip No.</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_slip_no">Slip Number</span>
                 </th>
                 <th class="cpdo-req-sticky-date" rowspan="2" style="width:100px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_reg_date">Ngày Tạo</span>
-                  <span class="cpdo-th-title-en">Reg. Date</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_reg_date">Register Date</span>
                 </th>
                 <th class="cpdo-req-sticky-model" rowspan="2" style="width:130px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_model_code">Hình Thể</span>
-                  <span class="cpdo-th-title-en">Model Code</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_model_code">Model Code</span>
                 </th>
                 <th class="cpdo-req-sticky-pantone" rowspan="2" style="width:180px; min-width:180px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_pantone_code">Màu</span>
-                  <span class="cpdo-th-title-en">Pantone Code</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_pantone_code">Pantone Code</span>
                 </th>
                 <th class="cpdo-req-sticky-sep" rowspan="2" style="width:80px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_separator">Phân tách</span>
-                  <span class="cpdo-th-title-en">Separator</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_separator">Separator</span>
                 </th>
                 <th class="cpdo-req-sticky-etd" rowspan="2" style="width:100px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_fixed_etd">Ngày GH</span>
-                  <span class="cpdo-th-title-en">Fixed ETD</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_fixed_etd">Fixed ETD</span>
                 </th>
-                <th rowspan="2" style="width:105px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_cp_etd">Liệu ETD</span>
-                  <span class="cpdo-th-title-en">CP ETD</span>
+                <th rowspan="2" style="width:120px; min-width:120px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_cp_etd">Compound ETD</span>
                 </th>
-                <th rowspan="2" style="width:115px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_divide">Phân đoạn</span>
-                  <span class="cpdo-th-title-en">Divide</span>
+                <th rowspan="2" style="width:115px; min-width:115px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_divide">Divide</span>
                 </th>
-                <th rowspan="2" style="width:80px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_req_count">Lần Y/C</span>
-                  <span class="cpdo-th-title-en">Re. Count</span>
+                <th rowspan="2" style="width:105px; min-width:105px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_req_count">Request Count</span>
                 </th>
-                <th rowspan="2" style="width:85px;">
+                <th rowspan="2" style="width:95px; min-width:95px;">
                   <span class="cpdo-th-title-vi" data-i18n="col_order_type">Order Type</span>
                 </th>
-                <th rowspan="2" class="cpdo-col-total" style="width:95px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_req_qty_prs">Số Lượng Y/C</span>
-                  <span class="cpdo-th-title-en">Req. Q'ty (PRS)</span>
+                <th rowspan="2" class="cpdo-col-total" style="width:140px; min-width:140px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_req_qty_prs">Request Quantity (Pairs)</span>
                 </th>
-                <th rowspan="2" style="width:100px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_req_material_kg">K. Lượng Y/C</span>
-                  <span class="cpdo-th-title-en">Req. Mat (KG)</span>
+                <th rowspan="2" style="width:135px; min-width:135px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_req_material_kg">Required Material (Kg)</span>
                 </th>
-                <th rowspan="2" style="width:90px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_material_usage">Định Mức</span>
-                  <span class="cpdo-th-title-en">Usage (g/Pair)</span>
+                <th rowspan="2" style="width:105px; min-width:105px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_material_usage">Usage (g/Pair)</span>
                 </th>
                 <th colspan="2">
-                  <span class="cpdo-th-title-vi" data-i18n="col_blend_ratio">Tỷ Lệ Phối Trộn</span>
-                  <span class="cpdo-th-title-en">Blend Ratio (%)</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_blend_ratio">Blend Ratio (%)</span>
                 </th>
                 <th colspan="3">
-                  <span class="cpdo-th-title-vi" data-i18n="col_actual_inventory">Tồn Kho Liệu</span>
-                  <span class="cpdo-th-title-en">Actual Inv (KG)</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_actual_inventory">Actual Inventory (Kg)</span>
                 </th>
                 <th colspan="3">
-                  <span class="cpdo-th-title-vi" data-i18n="col_material_shortage">Liệu Còn Thiếu</span>
-                  <span class="cpdo-th-title-en">Shortage (KG)</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_material_shortage">Shortage (Kg)</span>
                 </th>
-                <th rowspan="2" style="width:75px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_mat_loss">Tỷ Lệ</span>
-                  <span class="cpdo-th-title-en">Loss (%)</span>
+                <th rowspan="2" style="width:75px; min-width:75px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_mat_loss">Loss (%)</span>
                 </th>
                 <th colspan="4">
-                  <span class="cpdo-th-title-vi" data-i18n="col_net_material_req">Liệu Cần Bổ Sung</span>
-                  <span class="cpdo-th-title-en">Net Material Req. (KG)</span>
+                  <span class="cpdo-th-title-vi" data-i18n="col_net_material_req">Net Material Requirement (Kg)</span>
                 </th>
-                <th rowspan="2" style="width:130px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_description">Ghi Chú</span>
-                  <span class="cpdo-th-title-en">Description</span>
+                <th rowspan="2" style="width:130px; min-width:130px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_description">Description</span>
                 </th>
-                <th rowspan="2" style="width:85px;">
-                  <span class="cpdo-th-title-vi" data-i18n="col_odr_batch">Đợt Y/C</span>
-                  <span class="cpdo-th-title-en">ODR</span>
+                <th rowspan="2" style="width:105px; min-width:105px;">
+                  <span class="cpdo-th-title-vi" data-i18n="col_odr_batch">Order Round</span>
                 </th>
               </tr>
               <tr>
@@ -4877,10 +4845,43 @@
   function cleanCpdoTableHeaders(tableId) {
     var table = document.getElementById(tableId);
     if (!table) return;
+    var curLang = (window.ERP_I18N && window.ERP_I18N.currentLang) || 'en';
+    var fullEnglishMap = {
+      'col_stt': 'No.',
+      'col_reg_date': 'Register Date',
+      'col_model_code': 'Model Code',
+      'col_pantone_code': 'Pantone Code',
+      'col_separator': 'Separator',
+      'col_fixed_etd': 'Fixed ETD',
+      'col_cp_etd': 'Compound ETD',
+      'col_divide': 'Divide',
+      'col_req_count': 'Request Count',
+      'col_order_type': 'Order Type',
+      'col_blend_ratio': 'Blend Ratio (%)',
+      'col_mat_loss': 'Loss (%)',
+      'col_total_qty': 'Total (Pairs)',
+      'col_size_breakdown': 'Quantity per Size',
+      'col_odr_batch': 'Order Round',
+      'col_action_del': 'Delete',
+      'col_total_stock': 'Total Stock (Kg)',
+      'col_ip_stock': 'IP Stock (Kg)',
+      'col_cmp_stock': 'CMP Stock (Kg)',
+      'col_backlog_stock': 'Material Backlog Stock (Kg)',
+      'col_description': tableId === 'cpdoStockTable' ? 'Note' : 'Description',
+      'col_slip_no': 'Slip Number',
+      'col_req_qty_prs': 'Request Quantity (Pairs)',
+      'col_req_material_kg': 'Required Material (Kg)',
+      'col_material_usage': 'Usage (g/Pair)',
+      'col_actual_inventory': 'Actual Inventory (Kg)',
+      'col_material_shortage': 'Shortage (Kg)',
+      'col_net_material_req': 'Net Material Requirement (Kg)'
+    };
     function toTitleCase(str) {
       return String(str || '').replace(/\b([A-Za-zÀ-ỹ]+)\b/g, function(w) {
         var u = w.toUpperCase();
-        if (u === 'ETD' || u === 'PRS' || u === 'KG' || u === 'ODR' || u === 'CP' || u === 'IP' || u === 'CMP') return u;
+        if (u === 'ETD' || u === 'IP' || u === 'CMP') return u;
+        if (u === 'KG') return 'Kg';
+        if (u === 'PRS') return 'Pairs';
         if (u.length === 1 && (u === 'M' || u === 'L' || u === 'S')) return u;
         return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
       });
@@ -4889,7 +4890,12 @@
       var viEl = th.querySelector('.cpdo-th-title-vi');
       var enEl = th.querySelector('.cpdo-th-title-en');
       if (viEl) {
-        viEl.textContent = toTitleCase(viEl.textContent.trim());
+        var key = viEl.getAttribute('data-i18n');
+        if (curLang === 'en' && key && fullEnglishMap[key]) {
+          viEl.textContent = fullEnglishMap[key];
+        } else {
+          viEl.textContent = toTitleCase(viEl.textContent.trim());
+        }
         if (enEl) enEl.remove();
       }
     });
