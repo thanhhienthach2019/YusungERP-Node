@@ -465,9 +465,9 @@ thead .ol-sticky-planning {
 }
 .ol-table th.ol-col-seq,
 .ol-table td.ol-col-seq {
-  width: 75px !important;
-  min-width: 75px !important;
-  max-width: 75px !important;
+  width: 95px !important;
+  min-width: 95px !important;
+  max-width: 95px !important;
 }
 .ol-table th.ol-col-payment,
 .ol-table td.ol-col-payment {
@@ -1699,8 +1699,11 @@ function renderOrderRow(item, rowIndex) {
 
     if (isReadonly) {
       var displayVal = value;
-      if (header.trim().toUpperCase() === 'TOTAL') {
+      var hUpper = header.trim().toUpperCase();
+      if (hUpper === 'TOTAL') {
         displayVal = formatOrderTotalDisplay(value);
+      } else if (hUpper === 'FIXED ETD') {
+        displayVal = normalizeOrderDateForInput(value) || value;
       }
       html += '<td class="' + stickyClass + '">' +
         '<div class="ol-cell ol-readonly-cell" data-sheet-row="' + sheetRow + '" data-col="' + colIndex + '" title="' + escapeHtml(header) + ' is read-only">' +
@@ -1764,8 +1767,11 @@ function renderNewOrderRow(row, index) {
 
     if (isReadonly) {
       var displayVal = value;
-      if (header.trim().toUpperCase() === 'TOTAL') {
+      var hUpper = header.trim().toUpperCase();
+      if (hUpper === 'TOTAL') {
         displayVal = formatOrderTotalDisplay(value);
+      } else if (hUpper === 'FIXED ETD') {
+        displayVal = normalizeOrderDateForInput(value) || value;
       }
       html += '<td class="' + stickyClass + '">' +
         '<div class="ol-cell ol-readonly-cell" data-new-row="' + index + '" data-col="' + colIndex + '" title="' + escapeHtml(header) + ' is read-only">' +
@@ -2297,7 +2303,8 @@ function updateOrderTotal(row, trElement) {
 function updateOrderFixedETD(row, trElement) {
   var fixedETDCol = getOrderColumnIndex('FIXED ETD');
   if (fixedETDCol < 0) return;
-  var fixedVal = calculateOrderFixedETD(row);
+  var rawFixed = calculateOrderFixedETD(row);
+  var fixedVal = normalizeOrderDateForInput(rawFixed) || rawFixed;
   row[fixedETDCol] = fixedVal;
   if (trElement) {
     var fixedCell = trElement.querySelector('.ol-cell[data-col="' + fixedETDCol + '"]');
