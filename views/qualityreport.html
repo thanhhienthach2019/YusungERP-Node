@@ -33,7 +33,7 @@
   .qcr-tab-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: none; background: transparent; color: inherit; transition: all 0.15s ease; }
 
   .qcr-charts-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
-  .qcr-chart-card { border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .qcr-chart-card { border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
   .qcr-span-7 { grid-column: span 7; }
   .qcr-span-5 { grid-column: span 5; }
   .qcr-span-6 { grid-column: span 6; }
@@ -41,11 +41,15 @@
   .qcr-chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .qcr-chart-title { font-size: 13.5px; font-weight: 800; }
   .qcr-chart-sub { font-size: 11px; color: #94a3b8; }
-  .qcr-canvas-wrap { position: relative; height: 290px; width: 100%; }
-  .qcr-doughnut-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; height: 290px; }
-  .qcr-doughnut-box { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; }
-  .qcr-doughnut-lbl { font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; }
-  .qcr-doughnut-canvas { position: relative; width: 100%; flex: 1; min-height: 0; }
+  .qcr-canvas-wrap { position: relative; height: 290px; width: 100%; min-width: 0; }
+  .qcr-doughnut-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; height: 276px; min-height: 0; width: 100%; }
+  .qcr-doughnut-box { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; min-width: 0; min-height: 0; overflow: hidden; padding: 4px; box-sizing: border-box; }
+  .qcr-doughnut-lbl { font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; flex-shrink: 0; }
+  .qcr-doughnut-canvas { position: relative; width: 100%; max-width: 100%; flex: 1; min-height: 0; overflow: hidden; }
+  @media (max-width: 640px) {
+    .qcr-doughnut-pair { grid-template-columns: 1fr; height: auto; }
+    .qcr-doughnut-box { height: 230px; }
+  }
 
   .qcr-card { border-radius: 14px; overflow: hidden; position: relative; }
   .qcr-table-wrap { overflow-x: auto; max-height: 520px; }
@@ -631,8 +635,9 @@ function renderQcrCharts() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 4, bottom: 4, left: 4, right: 4 } },
         cutout: '64%',
-        plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 11, padding: 10 } } }
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10, padding: 8, font: { size: 11 } } } }
       }
     });
   }
@@ -654,8 +659,9 @@ function renderQcrCharts() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 4, bottom: 4, left: 4, right: 4 } },
         cutout: '64%',
-        plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 11, padding: 10 } } }
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10, padding: 8, font: { size: 11 } } } }
       }
     });
   }
