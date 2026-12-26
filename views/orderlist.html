@@ -8,6 +8,8 @@
    ============================================================ */
 
 .order-list-page {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -15,6 +17,7 @@
 }
 .order-list-page .ol-toolbar {
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
   padding: 10px 14px;
@@ -27,18 +30,42 @@ body:not(.theme-dark) .order-list-page .ol-toolbar {
   border-color: #e2e8f0;
 }
 .order-list-page .ol-toolbar-left {
-  flex: 1 1 260px;
+  flex: 1 1 240px;
   min-width: 0;
+  max-width: 100%;
+}
+.order-list-page .ol-toolbar-right {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  justify-content: flex-end;
+}
+.order-list-page .ol-toolbar-right .btn {
+  white-space: nowrap;
+  height: 36px;
+  padding: 0 11px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9px;
 }
 .order-list-page .ol-search {
-  flex: 1 1 200px;
-  max-width: 380px;
-  min-width: 160px;
+  flex: 1 1 180px;
+  max-width: 340px;
+  min-width: 150px;
 }
-.order-list-page .ol-table-wrapper {
+.order-list-page .ol-table-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.order-list-page .ol-table-wrap {
   width: 100%;
   max-width: 100%;
   max-height: calc(100vh - 290px);
+  min-height: 420px;
   overflow: auto;
 }
 .ol-toolbar {
@@ -60,7 +87,7 @@ body:not(.theme-dark) .order-list-page .ol-toolbar {
 
 .ol-search {
   position: relative;
-  min-width: 320px;
+  min-width: 150px;
 }
 
 .ol-search i {
@@ -191,10 +218,11 @@ body:not(.theme-dark) .order-list-page .ol-toolbar {
 .ol-table th.ol-sticky-no {
   position: sticky !important;
   left: 42px !important;
-  width: 75px !important;
-  min-width: 75px !important;
-  max-width: 75px !important;
+  width: 68px !important;
+  min-width: 68px !important;
+  max-width: 68px !important;
   background: #fff !important;
+  box-shadow: 4px 0 7px rgba(15,23,42,.06);
 }
 .ol-table tbody td.ol-sticky-no {
   z-index: 15 !important;
@@ -332,6 +360,7 @@ thead .ol-sticky-planning {
 
 .ol-loading,
 .ol-empty {
+  width: 100%;
   min-height: 420px;
   display: flex;
   align-items: center;
@@ -347,110 +376,167 @@ thead .ol-sticky-planning {
 }
 
 /* Size columns */
-.ol-table th:nth-child(n+23):nth-child(-n+51),
-.ol-table td:nth-child(n+23):nth-child(-n+51) {
+.ol-table th.ol-col-size,
+.ol-table td.ol-col-size {
   min-width: 65px !important;
   width: 65px !important;
   max-width: 65px !important;
   text-align: right;
 }
-.ol-table th:nth-child(n+23):nth-child(-n+51) {
+.ol-table th.ol-col-size {
   white-space: normal;
   line-height: 1.2;
   padding: 5px 3px;
   text-align: center;
 }
 
-/* Column widths */
+/* Column widths (semantic classes — independent of hidden/reordered columns) */
 .ol-table th.ol-col-no,
-.ol-table td:nth-child(2) {
-  width: 75px !important;
-  min-width: 75px !important;
-  max-width: 75px !important;
+.ol-table td.ol-col-no {
+  width: 68px !important;
+  min-width: 68px !important;
+  max-width: 68px !important;
 }
 .ol-table th.ol-col-planning,
-.ol-table td:nth-child(3) {
-  width: 250px !important;
-  min-width: 250px !important;
-  max-width: 250px !important;
+.ol-table td.ol-col-planning {
+  width: 240px !important;
+  min-width: 240px !important;
+  max-width: 240px !important;
 }
 .ol-table th.ol-col-order-type,
-.ol-table td:nth-child(5) {
-  width: 90px !important;
-  min-width: 90px !important;
-  max-width: 90px !important;
+.ol-table td.ol-col-order-type {
+  width: 95px !important;
+  min-width: 95px !important;
+  max-width: 95px !important;
 }
 .ol-table th.ol-col-division,
-.ol-table td:nth-child(6) {
+.ol-table td.ol-col-division {
   width: 75px !important;
   min-width: 75px !important;
   max-width: 75px !important;
 }
 .ol-table th.ol-col-stage,
-.ol-table td:nth-child(7) {
-  width: 100px !important;
-  min-width: 100px !important;
-  max-width: 100px !important;
+.ol-table td.ol-col-stage {
+  width: 85px !important;
+  min-width: 85px !important;
+  max-width: 85px !important;
+}
+.ol-table th.ol-col-po,
+.ol-table td.ol-col-po {
+  width: 140px !important;
+  min-width: 140px !important;
+  max-width: 140px !important;
+}
+.ol-table th.ol-col-customer,
+.ol-table td.ol-col-customer {
+  width: 155px !important;
+  min-width: 155px !important;
+  max-width: 155px !important;
+}
+.ol-table th.ol-col-model,
+.ol-table td.ol-col-model {
+  width: 135px !important;
+  min-width: 135px !important;
+  max-width: 135px !important;
+}
+.ol-table th.ol-col-pantone,
+.ol-table td.ol-col-pantone {
+  width: 130px !important;
+  min-width: 130px !important;
+  max-width: 130px !important;
 }
 .ol-table th.ol-col-separator,
-.ol-table td:nth-child(11) {
+.ol-table td.ol-col-separator {
   width: 90px !important;
   min-width: 90px !important;
   max-width: 90px !important;
 }
 .ol-table th.ol-col-etd,
-.ol-table td:nth-child(12),
-.ol-table td:nth-child(13),
-.ol-table td:nth-child(14),
-.ol-table td:nth-child(15),
-.ol-table td:nth-child(16) {
+.ol-table td.ol-col-etd {
   width: 115px !important;
   min-width: 115px !important;
   max-width: 115px !important;
 }
+.ol-table th.ol-col-period,
+.ol-table td.ol-col-period {
+  width: 95px !important;
+  min-width: 95px !important;
+  max-width: 95px !important;
+}
 .ol-table th.ol-col-seq,
-.ol-table td:nth-child(17) {
-  width: 80px !important;
-  min-width: 80px !important;
-  max-width: 80px !important;
+.ol-table td.ol-col-seq {
+  width: 75px !important;
+  min-width: 75px !important;
+  max-width: 75px !important;
+}
+.ol-table th.ol-col-payment,
+.ol-table td.ol-col-payment {
+  width: 120px !important;
+  min-width: 120px !important;
+  max-width: 120px !important;
+}
+.ol-table th.ol-col-article,
+.ol-table td.ol-col-article {
+  width: 155px !important;
+  min-width: 155px !important;
+  max-width: 155px !important;
 }
 .ol-table th.ol-col-order-date,
-.ol-table td:nth-child(20) {
+.ol-table td.ol-col-order-date {
   width: 115px !important;
   min-width: 115px !important;
   max-width: 115px !important;
 }
 .ol-table th.ol-col-divide,
-.ol-table td:nth-child(21) {
-  width: 70px !important;
-  min-width: 70px !important;
-  max-width: 70px !important;
+.ol-table td.ol-col-divide {
+  width: 75px !important;
+  min-width: 75px !important;
+  max-width: 75px !important;
 }
-.ol-table th.ol-col-total,
-.ol-table td.ol-col-total,
-.ol-table td:nth-child(22) {
+.ol-table th.ol-col-season,
+.ol-table td.ol-col-season {
   width: 90px !important;
   min-width: 90px !important;
   max-width: 90px !important;
+}
+.ol-table th.ol-col-remark,
+.ol-table td.ol-col-remark {
+  width: 165px !important;
+  min-width: 165px !important;
+  max-width: 165px !important;
+}
+.ol-table th.ol-col-total,
+.ol-table td.ol-col-total {
+  width: 95px !important;
+  min-width: 95px !important;
+  max-width: 95px !important;
   text-align: right !important;
 }
-.ol-table td.ol-col-total .ol-readonly-cell,
-.ol-table td:nth-child(22) .ol-readonly-cell {
+.ol-table td.ol-col-total .ol-readonly-cell {
   text-align: right !important;
   font-weight: 700;
   padding-right: 8px !important;
 }
 
-@media (max-width: 720px) {
-  .ol-search {
-    min-width: 100%;
-  }
-  .ol-toolbar-left,
-  .ol-toolbar-right {
+@media (max-width: 1200px) {
+  .order-list-page .ol-toolbar-right {
+    justify-content: flex-start;
     width: 100%;
   }
-  .ol-toolbar-right .btn {
-    flex: 1;
+}
+
+@media (max-width: 720px) {
+  .order-list-page .ol-search {
+    min-width: 100%;
+    max-width: 100%;
+  }
+  .order-list-page .ol-toolbar-left,
+  .order-list-page .ol-toolbar-right {
+    width: 100%;
+  }
+  .order-list-page .ol-toolbar-right .btn {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
   }
   .ol-info-bar {
     align-items: flex-start;
@@ -1117,8 +1203,6 @@ function openOrderList(event) {
   setText('pageTitle', typeof t === 'function' ? t('nav_order_list', 'Order List') : 'Order List');
 
   renderOrderListPage();
-  loadOrderList();
-  loadOrderListMapping();
   initOrderListMappingRealtime();
 }
 window.openOrderListDirect = openOrderList;
@@ -1418,7 +1502,7 @@ function renderOrderTable() {
   orderListState.headers.forEach(function(header, index) {
     if (isOrderHiddenColumn(header)) return;
     var displayHeader = (typeof translateColumnHeader === 'function') ? translateColumnHeader(header) : (header || '');
-    var widthClass = '';
+    var widthClass = getOrderColumnWidthClass(header, index, totalColIdx);
 
     // Custom size header
     if (totalColIdx >= 0 && index > totalColIdx && index <= totalColIdx + 29) {
@@ -1428,20 +1512,6 @@ function renderOrderTable() {
       //displayHeader = 'Size ' + sizeNumber + '/' + mm + 'mm';
       displayHeader = sizeNumber + '<br>' + mm;
     }
-
-    // Custom width classes by header name
-    var hUpper = String(header || '').trim().toUpperCase();
-    if (hUpper === 'NO.' || hUpper === 'NO') widthClass = ' ol-col-no';
-    else if (hUpper === 'PLANNING CODE') widthClass = ' ol-col-planning';
-    else if (hUpper === 'ORDER TYPE') widthClass = ' ol-col-order-type';
-    else if (hUpper === 'DIVISION' || hUpper === 'IP') widthClass = ' ol-col-division';
-    else if (hUpper === 'STAGE') widthClass = ' ol-col-stage';
-    else if (hUpper === 'SEPARATOR') widthClass = ' ol-col-separator';
-    else if (hUpper === 'ETD (1)' || hUpper === 'ETD (2)' || hUpper === 'ETD (3)' || hUpper === 'FIXED ETD' || hUpper === 'PERIOD') widthClass = ' ol-col-etd';
-    else if (hUpper === 'SEQ') widthClass = ' ol-col-seq';
-    else if (hUpper === 'ORDER DATE') widthClass = ' ol-col-order-date';
-    else if (hUpper === 'DIVIDE' || hUpper === 'SEASON') widthClass = ' ol-col-divide';
-    else if (hUpper === 'TOTAL') widthClass = ' ol-col-total';
 
     if (totalColIdx >= 0 && index > totalColIdx && index <= totalColIdx + 29) {
       html += '<th class="' + getOrderStickyClass(index) + widthClass + '">' + displayHeader + '</th>';
@@ -1502,6 +1572,35 @@ function isOrderHiddenColumn(header) {
   return h === 'STAGE_PRO' || h === 'PLANNING CODE';
 }
 
+function getOrderColumnWidthClass(header, colIndex, totalColIdx) {
+  if (typeof totalColIdx !== 'number') totalColIdx = getOrderColumnIndex('TOTAL');
+  if (totalColIdx >= 0 && colIndex > totalColIdx && colIndex <= totalColIdx + 29) {
+    return ' ol-col-size';
+  }
+  var hUpper = String(header || '').trim().toUpperCase();
+  if (hUpper === 'NO.' || hUpper === 'NO') return ' ol-col-no';
+  if (hUpper === 'PLANNING CODE') return ' ol-col-planning';
+  if (hUpper === 'ORDER TYPE') return ' ol-col-order-type';
+  if (hUpper === 'DIVISION' || hUpper === 'IP') return ' ol-col-division';
+  if (hUpper === 'STAGE') return ' ol-col-stage';
+  if (hUpper === 'CUSTOMER PO NUMBER' || hUpper === 'CUSTOMER PO') return ' ol-col-po';
+  if (hUpper === 'CUSTOMER NAME') return ' ol-col-customer';
+  if (hUpper === 'MODEL CODE') return ' ol-col-model';
+  if (hUpper === 'PANTONE CODE') return ' ol-col-pantone';
+  if (hUpper === 'SEPARATOR') return ' ol-col-separator';
+  if (hUpper === 'ETD (1)' || hUpper === 'ETD (2)' || hUpper === 'ETD (3)' || hUpper === 'FIXED ETD') return ' ol-col-etd';
+  if (hUpper === 'PERIOD') return ' ol-col-period';
+  if (hUpper === 'SEQ') return ' ol-col-seq';
+  if (hUpper === 'PAYMENT CODE') return ' ol-col-payment';
+  if (hUpper === 'ARTICLE') return ' ol-col-article';
+  if (hUpper === 'ORDER DATE') return ' ol-col-order-date';
+  if (hUpper === 'DIVIDE') return ' ol-col-divide';
+  if (hUpper === 'SEASON') return ' ol-col-season';
+  if (hUpper === 'REMARK') return ' ol-col-remark';
+  if (hUpper === 'TOTAL') return ' ol-col-total';
+  return '';
+}
+
 function updateOrderSummaryFooter() {
   var tfoot = document.getElementById('orderTableFoot');
   if (!tfoot) return;
@@ -1545,7 +1644,7 @@ function updateOrderSummaryFooter() {
   var placedTotalLabel = false;
   orderListState.headers.forEach(function(header, colIndex) {
     if (isOrderHiddenColumn(header)) return;
-    var stickyClass = getOrderStickyClass(colIndex);
+    var stickyClass = getOrderStickyClass(colIndex) + getOrderColumnWidthClass(header, colIndex, totalCol);
     if (colIndex > 0 && !placedTotalLabel) {
       placedTotalLabel = true;
       footHtml += '<td class="' + stickyClass + '">' + escapeHtml(labelTxt) + '</td>';
@@ -1574,6 +1673,7 @@ function renderOrderRow(item, rowIndex) {
     '<input type="checkbox" class="order-row-check" data-row="' + sheetRow + '" onchange="toggleOrderRowSelection(' + sheetRow + ', this.checked)">' +
     '</td>';
 
+  var totalColIdx = getOrderColumnIndex('TOTAL');
   orderListState.headers.forEach(function(header, colIndex) {
     if (isOrderHiddenColumn(header)) return;
     var value = values[colIndex] ?? '';
@@ -1581,7 +1681,7 @@ function renderOrderRow(item, rowIndex) {
     var mappingKey = getOrderMappingKey(header);
     var isDate = isOrderDateHeader(header);
     var isReadonly = isOrderReadonlyColumn(header);
-    var stickyClass = getOrderStickyClass(colIndex);
+    var stickyClass = getOrderStickyClass(colIndex) + getOrderColumnWidthClass(header, colIndex, totalColIdx);
     var isSizeColumn = isOrderSizeColumn(header, colIndex);
 
     if (isReadonly) {
@@ -1638,6 +1738,7 @@ function renderNewOrderRow(row, index) {
     '<i class="fa-solid fa-xmark"></i>' +
     '</button></td>';
 
+  var totalColIdx = getOrderColumnIndex('TOTAL');
   orderListState.headers.forEach(function(header, colIndex) {
     if (isOrderHiddenColumn(header)) return;
     var value = row[colIndex] ?? '';
@@ -1645,7 +1746,7 @@ function renderNewOrderRow(row, index) {
     var mappingKey = getOrderMappingKey(header);
     var isDate = isOrderDateHeader(header);
     var isReadonly = isOrderReadonlyColumn(header);
-    var stickyClass = getOrderStickyClass(colIndex);
+    var stickyClass = getOrderStickyClass(colIndex) + getOrderColumnWidthClass(header, colIndex, totalColIdx);
     var isSizeColumn = isOrderSizeColumn(header, colIndex);
 
     if (isReadonly) {

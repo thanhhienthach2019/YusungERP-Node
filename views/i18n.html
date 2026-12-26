@@ -657,6 +657,10 @@ window.ERP_I18N = {
       lbl_no_records_loaded: "0 dòng",
       col_seq: "Seq",
       col_divide: "Divide",
+      col_payment_code: "Payment Code",
+      col_article: "Article",
+      col_season: "Season",
+      col_remark: "Remark",
       col_etd_1: "ETD 1",
       col_etd_2: "ETD 2",
       col_etd_3: "ETD 3",
@@ -2596,6 +2600,10 @@ window.ERP_I18N = {
       lbl_no_records_loaded: "0건",
       col_seq: "Seq",
       col_divide: "Divide",
+      col_payment_code: "Payment Code",
+      col_article: "Article",
+      col_season: "Season",
+      col_remark: "Remark",
       col_etd_1: "ETD 1",
       col_etd_2: "ETD 2",
       col_etd_3: "ETD 3",
@@ -4535,6 +4543,10 @@ window.ERP_I18N = {
       lbl_no_records_loaded: "0 条",
       col_seq: "Seq",
       col_divide: "Divide",
+      col_payment_code: "Payment Code",
+      col_article: "Article",
+      col_season: "Season",
+      col_remark: "Remark",
       col_etd_1: "ETD 1",
       col_etd_2: "ETD 2",
       col_etd_3: "ETD 3",
@@ -6474,6 +6486,10 @@ window.ERP_I18N = {
       lbl_no_records_loaded: "0 records",
       col_seq: "Seq",
       col_divide: "Divide",
+      col_payment_code: "Payment Code",
+      col_article: "Article",
+      col_season: "Season",
+      col_remark: "Remark",
       col_etd_1: "ETD 1",
       col_etd_2: "ETD 2",
       col_etd_3: "ETD 3",
@@ -8084,6 +8100,10 @@ function translateColumnHeader(header) {
     'etd_3': 'col_etd_3',
     'period': 'col_period',
     'order_date': 'col_order_date',
+    'payment_code': 'col_payment_code',
+    'article': 'col_article',
+    'season': 'col_season',
+    'remark': 'col_remark',
     'ship_date': 'col_ship_date',
     'total': 'col_total',
     'total_ordered': 'col_total_ordered',
@@ -8098,7 +8118,11 @@ function translateColumnHeader(header) {
   if (keyMap[normalized]) {
     return t(keyMap[normalized], raw);
   }
-  return raw;
+  return raw.replace(/\b([A-Za-z]+)\b/g, function(word) {
+    var upper = word.toUpperCase();
+    if (upper === 'PO' || upper === 'ETD' || upper === 'IP' || upper === 'CP' || upper === 'ID' || upper === 'NO') return upper;
+    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+  });
 }
 
 /**
