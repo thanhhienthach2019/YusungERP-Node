@@ -4791,11 +4791,21 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Sleek scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
+    /* Comfortable, easy-to-drag scrollbars for all grids & tables */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.08); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.42); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.72); border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-corner { background: transparent; }
+
+    [class*="table-wrap"]::-webkit-scrollbar,
+    [class*="table-scroll"]::-webkit-scrollbar,
+    [class*="grid-wrap"]::-webkit-scrollbar,
+    [class*="table-container"]::-webkit-scrollbar,
+    .table-responsive::-webkit-scrollbar {
+      width: 12px !important;
+      height: 12px !important;
+    }
 
     /* Sidebar Lucian polish */
     body.theme-dark .sidebar {
