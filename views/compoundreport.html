@@ -3721,10 +3721,9 @@
     }
 
     wb.xlsx.writeBuffer().then(function(buffer) {
-      downloadCompoundExcelSafely(buffer, filename, dlWin);
+      downloadCompoundExcelSafely(buffer, filename);
       showToast((typeof t === 'function' ? t('cpdr_msg_excel_success', 'Xuất Excel thành công: ') : 'Xuất Excel thành công: ') + filename);
     }).catch(function(err) {
-      if (dlWin && !dlWin.closed) { try { dlWin.close(); } catch(e){} }
       console.error('Lỗi xuất Excel:', err);
       showToast((typeof t === 'function' ? t('cpdr_msg_excel_error', 'Lỗi khi xuất Excel: ') : 'Lỗi khi xuất Excel: ') + (err.message || err));
     });
