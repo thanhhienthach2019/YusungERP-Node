@@ -2368,11 +2368,24 @@
     var filterObj = getBomBatchCfg(batchType).filterObj;
     var elModel = document.getElementById('cpdFilterModel_' + batchType);
     var elPantone = document.getElementById('cpdFilterPantone_' + batchType);
+    var elSep = document.getElementById('cpdFilterSep_' + batchType);
     var mVal = elModel ? elModel.value.trim() : '';
     var pVal = elPantone ? elPantone.value.trim() : '';
     filterObj.modelCode = (!mVal || mVal.toUpperCase() === 'ALL') ? 'ALL' : mVal;
-    filterObj.pantoneCode = (!pVal || pVal.toUpperCase() === 'ALL') ? 'ALL' : pVal;
+    if (changedField === 'model') {
+      filterObj.pantoneCode = 'ALL';
+      filterObj.separator = 'ALL';
+      if (elPantone) elPantone.value = '';
+      if (elSep) elSep.value = 'ALL';
+    } else {
+      filterObj.pantoneCode = (!pVal || pVal.toUpperCase() === 'ALL') ? 'ALL' : pVal;
+      if (changedField === 'pantone') {
+        filterObj.separator = 'ALL';
+        if (elSep) elSep.value = 'ALL';
+      }
+    }
     updateBatchSearchDatalists(batchType);
+    updateBatchFilterDropdowns(batchType, compoundState[getBomBatchCfg(batchType).dataKey] || {});
   }
 
   function searchBomBatch(batchType) {
@@ -2512,19 +2525,29 @@
   }
 
   function updateBatchSearchDatalists(batchType) {
-    var filterObj = getBomBatchCfg(batchType).filterObj;
-    var boms = compoundState[getBomBatchCfg(batchType).bomsKey] || [];
+    var cfg = getBomBatchCfg(batchType);
+    var filterObj = cfg.filterObj;
+    var boms = compoundState[cfg.bomsKey] || [];
     var curModel = filterObj.modelCode || 'ALL';
-    var curPantone = filterObj.pantoneCode || 'ALL';
 
+    // 1. Model Code: load từ Master Mapping (kèm ALL)
+    var mapping = compoundState.mapping || compoundState.systemOptions || {};
+    var mappingModels = Array.isArray(mapping.models) ? mapping.models : [];
     var modelsSet = {};
+    mappingModels.forEach(function(m) {
+      var mv = String(m || '').trim();
+      if (mv) modelsSet[mv] = true;
+    });
+    boms.forEach(function(b) {
+      var mv = String(b.modelCode || '').trim();
+      if (mv) modelsSet[mv] = true;
+    });
+
+    // 2. Pantone Code: load từ dữ liệu BOM theo chủ thể Model Code đã chọn
     var pantonesSet = {};
     boms.forEach(function(b) {
       var m = String(b.modelCode || '').trim();
       var p = String(b.pantoneCode || '').trim();
-      if (m && (curPantone === 'ALL' || p.toUpperCase() === curPantone.toUpperCase())) {
-        modelsSet[m] = true;
-      }
       if (p && (curModel === 'ALL' || m.toUpperCase() === curModel.toUpperCase())) {
         pantonesSet[p] = true;
       }
@@ -2554,10 +2577,27 @@
   }
 
   function updateBatchFilterDropdowns(batchType, data) {
-    var filterObj = getBomBatchCfg(batchType).filterObj;
+    var cfg = getBomBatchCfg(batchType);
+    var filterObj = cfg.filterObj;
+    var boms = compoundState[cfg.bomsKey] || [];
+    var curModel = filterObj.modelCode || 'ALL';
+    var curPantone = filterObj.pantoneCode || 'ALL';
 
-    var mapping = compoundState.mapping || {};
-    var sepsList = (data.separators && data.separators.length > 0) ? data.separators : (mapping.separators || []);
+    // Separator: load từ dữ liệu BOM theo chủ thể Model Code và Pantone đã chọn
+    var sepSet = {};
+    boms.forEach(function(b) {
+      var m = String(b.modelCode || '').trim();
+      var p = String(b.pantoneCode || '').trim();
+      var s = String(b.separator || '').trim();
+      if (curModel !== 'ALL' && m.toUpperCase() !== curModel.toUpperCase()) return;
+      if (curPantone !== 'ALL' && p.toUpperCase() !== curPantone.toUpperCase()) return;
+      if (s) sepSet[s] = true;
+    });
+    var sepsList = Object.keys(sepSet).sort();
+    if (sepsList.length === 0 && curModel === 'ALL' && curPantone === 'ALL') {
+      var mapping = compoundState.mapping || {};
+      sepsList = (data && data.separators && data.separators.length > 0) ? data.separators : (mapping.separators || []);
+    }
     var pantonesList = (data.pantones && data.pantones.length > 0) ? data.pantones : (mapping.pantones || []);
 
     var elSep = document.getElementById('cpdFilterSep_' + batchType);
