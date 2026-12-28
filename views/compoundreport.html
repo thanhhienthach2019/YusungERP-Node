@@ -1936,7 +1936,7 @@
      ĐỒNG BỘ MATERIAL MANAGEMENT SANG SUPABASE
   ======================================================== */
   function triggerSyncMaterialManagementToSupabase(btn) {
-    var ok = confirm('Bạn có muốn đồng bộ toàn bộ cơ sở dữ liệu Material Management sang Supabase không?\n\nQuá trình này sẽ nạp dữ liệu từ Google Sheets:\n- RAW_MATERIAL (gid 0)\n- RAW_PRICE (gid 381993394)\n- BOM_S (gid 246690799)\n- BOM_L (gid 662407548)\n- BOM_M (gid 884512318)\n- CPD_ORDER_REQUEST (gid 262387417)\n- CPD_STOCK (gid 900313362)\n- CPD_REQUIREMENT (gid 651964704)\n\nNhấn OK để bắt đầu đồng bộ.');
+    var ok = confirm(typeof t === 'function' ? t('mm_confirm_sync_supabase', 'Bạn có muốn đồng bộ toàn bộ cơ sở dữ liệu Material Management sang Supabase không?') : 'Bạn có muốn đồng bộ toàn bộ cơ sở dữ liệu Material Management sang Supabase không?');
     if (!ok) return;
 
     var token = requireSession();
@@ -1945,9 +1945,9 @@
     var origHtml = btn ? btn.innerHTML : '';
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang đồng bộ...</span>';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>' + (typeof t === 'function' ? t('mm_syncing_supabase', 'Đang đồng bộ...') : 'Đang đồng bộ...') + '</span>';
     }
-    showToast('Đang đọc Google Sheets và đồng bộ sang Supabase...', 'info');
+    showToast(typeof t === 'function' ? t('mm_syncing_supabase', 'Đang đọc Google Sheets và đồng bộ sang Supabase...') : 'Đang đọc Google Sheets và đồng bộ sang Supabase...', 'info');
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -1956,10 +1956,10 @@
           btn.innerHTML = origHtml;
         }
         if (res && res.status) {
-          showToast(res.message || 'Đồng bộ Supabase thành công!', 'success');
+          showToast(typeof t === 'function' ? t('mm_sync_success', 'Đồng bộ Supabase thành công!') : (res.message || 'Đồng bộ Supabase thành công!'), 'success');
           loadCompoundReportData(true);
         } else {
-          showToast((res && res.message) ? res.message : 'Đồng bộ thất bại', 'error');
+          showToast((res && res.message) ? res.message : (typeof t === 'function' ? t('mm_sync_failed', 'Đồng bộ thất bại') : 'Đồng bộ thất bại'), 'error');
         }
       })
       .withFailureHandler(function(err) {
@@ -1967,7 +1967,7 @@
           btn.disabled = false;
           btn.innerHTML = origHtml;
         }
-        showToast('Lỗi: ' + (err.message || err), 'error');
+        showToast((typeof t === 'function' ? t('msg_error_prefix', 'Lỗi: ') : 'Lỗi: ') + (err.message || err), 'error');
       })
       .syncMaterialManagementToSupabaseApi(token);
   }
@@ -3455,7 +3455,7 @@
   ======================================================== */
   function exportCompoundReportExcel() {
     if (typeof ExcelJS === 'undefined') {
-      showToast('Thư viện ExcelJS đang được tải, vui lòng thử lại sau giây lát.');
+      showToast(typeof t === 'function' ? t('cpdr_msg_exceljs_loading', 'Thư viện ExcelJS đang được tải, vui lòng thử lại sau giây lát.') : 'Thư viện ExcelJS đang được tải, vui lòng thử lại sau giây lát.');
       return;
     }
 
@@ -3472,7 +3472,7 @@
     }
 
     if (filtered.length === 0) {
-      showToast('Vui lòng chọn bộ lọc và nhấn Tìm Kiếm trước khi xuất Excel.');
+      showToast(typeof t === 'function' ? t('cpdr_msg_search_before_export', 'Vui lòng chọn bộ lọc và nhấn Tìm Kiếm trước khi xuất Excel.') : 'Vui lòng chọn bộ lọc và nhấn Tìm Kiếm trước khi xuất Excel.');
       return;
     }
 
@@ -3496,7 +3496,7 @@
       }
     }
 
-    showToast('Đang khởi tạo file Excel báo cáo...');
+    showToast(typeof t === 'function' ? t('cpdr_msg_creating_excel', 'Đang khởi tạo file Excel báo cáo...') : 'Đang khởi tạo file Excel báo cáo...');
 
     var wb = new ExcelJS.Workbook();
     wb.creator = 'YUSUNG ADVANCED TECH CO., LTD';
@@ -3748,11 +3748,11 @@
 
     wb.xlsx.writeBuffer().then(function(buffer) {
       downloadCompoundExcelSafely(buffer, filename, dlWin);
-      showToast('Xuất Excel thành công: ' + filename);
+      showToast((typeof t === 'function' ? t('cpdr_msg_excel_success', 'Xuất Excel thành công: ') : 'Xuất Excel thành công: ') + filename);
     }).catch(function(err) {
       if (dlWin && !dlWin.closed) { try { dlWin.close(); } catch(e){} }
       console.error('Lỗi xuất Excel:', err);
-      showToast('Lỗi khi xuất Excel: ' + (err.message || err));
+      showToast((typeof t === 'function' ? t('cpdr_msg_excel_error', 'Lỗi khi xuất Excel: ') : 'Lỗi khi xuất Excel: ') + (err.message || err));
     });
   }
 
@@ -3917,7 +3917,7 @@
     var grouped = compoundReportState.groupedItems || [];
 
     if (filtered.length === 0) {
-      showToast('Vui lòng chọn bộ lọc và nhấn Tìm Kiếm trước khi in báo cáo.');
+      showToast(typeof t === 'function' ? t('cpdr_msg_search_before_print', 'Vui lòng chọn bộ lọc và nhấn Tìm Kiếm trước khi in báo cáo.') : 'Vui lòng chọn bộ lọc và nhấn Tìm Kiếm trước khi in báo cáo.');
       return;
     }
 

@@ -1396,7 +1396,7 @@
       .withFailureHandler(function(err) {
         hideCpdOrderSavingIndicator();
         console.warn('ensureCompoundMappingLoaded error:', err);
-        showToast('Lỗi tải Master Mapping: ' + (err.message || err), 'error');
+        showToast((typeof t === 'function' ? t('mm_err_load_mapping', 'Lỗi tải Master Mapping: ') : 'Lỗi tải Master Mapping: ') + (err.message || err), 'error');
         if (typeof callback === 'function') callback();
       })
       .getCompoundMappingData(token);
@@ -2176,7 +2176,7 @@
       .withFailureHandler(function(err) {
         hideCpdOrderSavingIndicator();
         console.error("loadCompoundOrderInitialData error:", err);
-        showToast('Lỗi tải dữ liệu: ' + (err.message || err));
+        showToast((typeof t === 'function' ? t('mm_err_load_data', 'Lỗi tải dữ liệu: ') : 'Lỗi tải dữ liệu: ') + (err.message || err));
       })
       .getCompoundOrderInitialData(token, curDate, 'ALL', curTab);
   }
@@ -2185,7 +2185,7 @@
      ĐỒNG BỘ MATERIAL MANAGEMENT SANG SUPABASE
   ======================================================== */
   function triggerSyncMaterialManagementToSupabase(btn) {
-    var ok = confirm('Bạn có muốn đồng bộ toàn bộ cơ sở dữ liệu Material Management sang Supabase không?\n\nQuá trình này sẽ nạp dữ liệu từ Google Sheets:\n- RAW_MATERIAL (gid 0)\n- RAW_PRICE (gid 381993394)\n- BOM_S (gid 246690799)\n- BOM_L (gid 662407548)\n- BOM_M (gid 884512318)\n- CPD_ORDER_REQUEST (gid 262387417)\n- CPD_STOCK (gid 900313362)\n- CPD_REQUIREMENT (gid 651964704)\n\nNhấn OK để bắt đầu đồng bộ.');
+    var ok = confirm(typeof t === 'function' ? t('mm_confirm_sync_supabase', 'Bạn có muốn đồng bộ toàn bộ cơ sở dữ liệu Material Management sang Supabase không?') : 'Bạn có muốn đồng bộ toàn bộ cơ sở dữ liệu Material Management sang Supabase không?');
     if (!ok) return;
 
     var token = requireSession();
@@ -2194,9 +2194,9 @@
     var origHtml = btn ? btn.innerHTML : '';
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang đồng bộ...</span>';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>' + (typeof t === 'function' ? t('mm_syncing_supabase', 'Đang đồng bộ...') : 'Đang đồng bộ...') + '</span>';
     }
-    showToast('Đang đọc Google Sheets và đồng bộ sang Supabase...', 'info');
+    showToast(typeof t === 'function' ? t('mm_syncing_supabase', 'Đang đọc Google Sheets và đồng bộ sang Supabase...') : 'Đang đọc Google Sheets và đồng bộ sang Supabase...', 'info');
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -2205,10 +2205,10 @@
           btn.innerHTML = origHtml;
         }
         if (res && res.status) {
-          showToast(res.message || 'Đồng bộ Supabase thành công!', 'success');
+          showToast(typeof t === 'function' ? t('mm_sync_success', 'Đồng bộ Supabase thành công!') : (res.message || 'Đồng bộ Supabase thành công!'), 'success');
           refreshCompoundOrderModule();
         } else {
-          showToast((res && res.message) ? res.message : 'Đồng bộ thất bại', 'error');
+          showToast((res && res.message) ? res.message : (typeof t === 'function' ? t('mm_sync_failed', 'Đồng bộ thất bại') : 'Đồng bộ thất bại'), 'error');
         }
       })
       .withFailureHandler(function(err) {
@@ -2216,7 +2216,7 @@
           btn.disabled = false;
           btn.innerHTML = origHtml;
         }
-        showToast('Lỗi: ' + (err.message || err), 'error');
+        showToast((typeof t === 'function' ? t('msg_error_prefix', 'Lỗi: ') : 'Lỗi: ') + (err.message || err), 'error');
       })
       .syncMaterialManagementToSupabaseApi(token);
   }
@@ -3404,13 +3404,13 @@
   function applyFirstOrderRowToAll() {
     var rows = compoundOrderState.orders;
     if (!rows || rows.length === 0) {
-      showToast('Vui lòng thêm ít nhất một dòng trước khi áp dụng.');
+      showToast(typeof t === 'function' ? t('cpdo_msg_add_row_first', 'Vui lòng thêm ít nhất một dòng trước khi áp dụng.') : 'Vui lòng thêm ít nhất một dòng trước khi áp dụng.');
       return;
     }
 
     var first = rows[0];
     if (rows.length === 1) {
-      showToast('Đã có 1 dòng duy nhất.');
+      showToast(typeof t === 'function' ? t('cpdo_msg_single_row_only', 'Đã có 1 dòng duy nhất.') : 'Đã có 1 dòng duy nhất.');
       return;
     }
 
@@ -3434,14 +3434,14 @@
 
     evaluateOrderRequestCounts();
     renderOrderRows();
-    showToast('Đã áp dụng các thông số của dòng 1 cho tất cả các dòng!');
+    showToast(typeof t === 'function' ? t('cpdo_msg_applied_row1', 'Đã áp dụng các thông số của dòng 1 cho tất cả các dòng!') : 'Đã áp dụng các thông số của dòng 1 cho tất cả các dòng!');
   }
 
   /* Convert / Standardize list */
   function convertAndFormatOrderList() {
     evaluateOrderRequestCounts();
     renderOrderRows();
-    showToast('Đã chuẩn hóa danh sách đăng ký.');
+    showToast(typeof t === 'function' ? t('cpdo_msg_standardized', 'Đã chuẩn hóa danh sách đăng ký.') : 'Đã chuẩn hóa danh sách đăng ký.');
   }
 
   /* Save compound order rows */
@@ -4117,7 +4117,7 @@
   function applyFirstStockRowToAll() {
     var rows = compoundOrderState.stock;
     if (!rows || rows.length === 0) {
-      showToast('Vui lòng thêm ít nhất một dòng tồn kho.');
+      showToast(typeof t === 'function' ? t('cpdo_msg_add_stock_row_first', 'Vui lòng thêm ít nhất một dòng tồn kho.') : 'Vui lòng thêm ít nhất một dòng tồn kho.');
       return;
     }
     var first = rows[0];
@@ -4129,7 +4129,7 @@
       if (first.odrBatch) rows[i].odrBatch = first.odrBatch;
     }
     renderStockRows();
-    showToast('Đã áp dụng các thông tin của dòng 1 cho tất cả các dòng tồn kho.');
+    showToast(typeof t === 'function' ? t('cpdo_msg_applied_stock_row1', 'Đã áp dụng các thông tin của dòng 1 cho tất cả các dòng tồn kho.') : 'Đã áp dụng các thông tin của dòng 1 cho tất cả các dòng tồn kho.');
   }
 
   /* Handle Excel Paste on Stock Table */
@@ -4479,7 +4479,7 @@
             })
             .withFailureHandler(function(err) {
               hideCpdOrderSavingIndicator();
-              showToast('Lỗi tải dữ liệu đơn hàng: ' + (err.message || err));
+              showToast((typeof t === 'function' ? t('mm_err_load_orders', 'Lỗi tải dữ liệu đơn hàng: ') : 'Lỗi tải dữ liệu đơn hàng: ') + (err.message || err));
             })
             .getCompoundOrderInitialData(token, filterDate, 'ALL', 'order');
           return;
@@ -5771,12 +5771,12 @@
   function openSlipInSeparateWindow() {
     var contentEl = document.getElementById('cpdoSlipContent');
     if (!contentEl || !contentEl.innerHTML) {
-      showToast('Không có nội dung phiếu để in.');
+      showToast(typeof t === 'function' ? t('cpdo_msg_no_slip_to_print', 'Không có nội dung phiếu để in.') : 'Không có nội dung phiếu để in.');
       return;
     }
     var win = window.open('', '_blank', 'width=1280,height=850');
     if (!win) {
-      showToast('Trình duyệt đã chặn pop-up. Vui lòng cho phép mở pop-up.');
+      showToast(typeof t === 'function' ? t('mm_msg_popup_blocked', 'Trình duyệt đã chặn pop-up. Vui lòng cho phép mở pop-up.') : 'Trình duyệt đã chặn pop-up. Vui lòng cho phép mở pop-up.');
       return;
     }
     win.document.write('<!DOCTYPE html><html><head><title>Material Request Report - YUSUNG ADVANCED TECH</title>');
