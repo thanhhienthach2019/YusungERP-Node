@@ -742,9 +742,6 @@
             </div>
           </div>
           <div class="cp-plan-actions" style="display:flex;align-items:center;gap:10px;">
-            <button type="button" class="cp-plan-btn cp-plan-btn-success" onclick="openCreateCpPlanModal()">
-              <i class="fa-solid fa-plus"></i> <span data-i18n="btn_create_job_sheet">Lên Kế Hoạch Tờ Gạch Mới</span>
-            </button>
             <button type="button" class="cp-plan-btn cp-plan-btn-outline" onclick="loadCpPlanningData()">
               <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm mới</span>
             </button>
@@ -1363,9 +1360,11 @@
 
     if (bulkBar) bulkBar.style.display = 'flex';
     if (bulkTxt) {
-      var sizeBadge = lockedBatchType === 'L'
-        ? '<span style="color:#059669; font-weight:800; background:#dcfce7; padding:2px 8px; border-radius:8px;">SIZE L</span>'
-        : '<span style="color:#7c3aed; font-weight:800; background:#f3e8ff; padding:2px 8px; border-radius:8px;">SIZE S</span>';
+      var sizeBadge = lockedBatchType === 'M'
+        ? '<span style="color:#0f766e; font-weight:800; background:#ccfbf1; padding:2px 8px; border-radius:8px;">SIZE M</span>'
+        : (lockedBatchType === 'L'
+          ? '<span style="color:#059669; font-weight:800; background:#dcfce7; padding:2px 8px; border-radius:8px;">SIZE L</span>'
+          : '<span style="color:#7c3aed; font-weight:800; background:#f3e8ff; padding:2px 8px; border-radius:8px;">SIZE S</span>');
       var sepDisplay = (rawSep && rawSep !== '-') ? ` &bull; Separator: <strong>${rawSep}</strong>` : '';
       var lblSel = (typeof t === 'function') ? t('lbl_bulk_selected_prefix', 'Đã chọn') : 'Đã chọn';
       var lblOrd = (typeof t === 'function') ? t('lbl_bulk_orders_suffix', 'đơn hàng') : 'đơn hàng';
