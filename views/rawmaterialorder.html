@@ -2104,6 +2104,7 @@
     var showPrice = slip.showPrice !== false;
     var slipNo = slip.slipNo || 'PO-RM';
     var slipDate = slip.slipDate || '';
+    var slipLossRate = Number(slip.slipLossRate) || 0;
     var slipNote = slip.slipNote || '-';
     var creator = slip.createdBy || slip.updatedBy || getRmoCurrentUserName_();
     var logoDataUrl = getRmoLogoDataUrl_();
@@ -2142,12 +2143,12 @@
       'th,td{border:1px solid #475569;padding:5px 7px;}' +
       'th{background:#1e3a8a;color:#fff;font-size:10.5px;}' +
       '.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px;}' +
-      '.meta{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px 12px;margin-bottom:8px;}' +
+      '.meta{display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:6px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px 12px;margin-bottom:8px;}' +
       '.signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:26px;text-align:center;page-break-inside:avoid;}' +
       '.sign-box{border-top:1px solid #64748b;margin-top:42px;padding-top:5px;font-weight:bold;}' +
       '</style></head><body>' +
       '<div class="hdr"><div><div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div><div style="font-size:10.5px;color:#475569;margin-top:2px;">Raw Material Procurement & Production System</div><div style="font-size:15px;font-weight:900;margin-top:6px;">' + escapeHtml(t('rmo_print_title', 'RAW MATERIAL ORDER SLIP')) + '</div></div><div style="text-align:right;">' + logoHtml + '</div></div>' +
-      '<div class="meta"><div><b>' + escapeHtml(t('rmo_slip_no', 'Order Slip No.')) + ':</b> ' + escapeHtml(slipNo) + '</div><div><b>' + escapeHtml(t('rmo_slip_date', 'Request Date')) + ':</b> ' + escapeHtml(slipDate) + '</div><div><b>' + escapeHtml(t('rmo_created_by', 'Prepared By')) + ':</b> ' + escapeHtml(creator || '-') + '</div><div><b>' + escapeHtml(t('col_note', 'Note')) + ':</b> ' + escapeHtml(slipNote) + '</div></div>' +
+      '<div class="meta"><div><b>' + escapeHtml(t('rmo_slip_no', 'Order Slip No.')) + ':</b> ' + escapeHtml(slipNo) + '</div><div><b>' + escapeHtml(t('rmo_slip_date', 'Request Date')) + ':</b> ' + escapeHtml(slipDate) + '</div><div><b>' + escapeHtml(t('rmo_slip_loss', 'Loss (%)')) + ':</b> ' + slipLossRate + '%</div><div><b>' + escapeHtml(t('rmo_created_by', 'Prepared By')) + ':</b> ' + escapeHtml(creator || '-') + '</div><div><b>' + escapeHtml(t('col_note', 'Note')) + ':</b> ' + escapeHtml(slipNote) + '</div></div>' +
       '<table><thead><tr><th>NO.</th><th>Material Code</th><th>Material Name</th><th>Unit</th><th>Supplier</th><th>Required (KG)</th><th>Stock (KG)</th><th>Order Qty (KG)</th>' + (showPrice ? '<th>Unit Price</th><th>Currency</th><th>Estimated Amount</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody>' +
       '<tfoot><tr style="background:#eff6ff;"><td colspan="5" style="text-align:right;font-weight:bold;">TOTAL:</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalKg * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;">' + (Math.round(totalStock * 100) / 100).toLocaleString() + '</td><td style="text-align:right;font-weight:bold;color:#1e3a8a;">' + (Math.round(totalNet * 100) / 100).toLocaleString() + '</td>' + (showPrice ? '<td colspan="2"></td><td style="text-align:right;font-weight:bold;">' + totalAmt.toLocaleString() + '</td>' : '') + '</tr></tfoot></table>' +
       '<div class="signs"><div><div><b>' + escapeHtml(t('rmo_sign_prepared', 'Prepared By')) + '</b></div><div style="margin-top:28px;font-weight:600;">' + escapeHtml(creator) + '</div><div class="sign-box" style="margin-top:6px;">(Signature)</div></div><div><div><b>' + escapeHtml(t('rmo_sign_checked', 'Checked By')) + '</b></div><div class="sign-box">(Signature)</div></div><div><div><b>' + escapeHtml(t('rmo_sign_approved', 'Approved By')) + '</b></div><div class="sign-box">(Signature)</div></div></div></body></html>';
@@ -2195,6 +2196,7 @@
     var showPrice = slip.showPrice !== false;
     var slipNo = slip.slipNo || 'PO-RM';
     var slipDate = slip.slipDate || '';
+    var slipLossRate = Number(slip.slipLossRate) || 0;
     var slipNote = slip.slipNote || '-';
     var creator = slip.createdBy || slip.updatedBy || getRmoCurrentUserName_();
     var wb = new ExcelJS.Workbook();
@@ -2222,7 +2224,7 @@
       } catch (e) {}
     }
 
-    ws.addRow(['Slip No.:', slipNo, 'Date:', slipDate, 'Prepared By:', creator || '-', 'Note:', slipNote]);
+    ws.addRow(['Slip No.:', slipNo, 'Date:', slipDate, 'Loss (%):', slipLossRate + '%', 'Prepared By:', creator || '-', 'Note:', slipNote]);
     ws.addRow([]);
 
     var headers = ['NO.', 'Material Code', 'Material Name', 'Category', 'Unit', 'Supplier', 'Required (KG)', 'Stock (KG)', 'Order Qty (KG)'];

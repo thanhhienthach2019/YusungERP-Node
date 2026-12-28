@@ -2562,6 +2562,7 @@ function saveRawMaterialOrderSlip(sessionToken, payload) {
       return { status: false, message: "Vui lòng nhập Số Phiếu Order!" };
     }
     const slipDate = String(payload.slipDate || '').trim();
+    const slipLossRate = Math.min(100, Math.max(0, Number(payload.slipLossRate) || 0));
     const slipNote = String(payload.slipNote || '').trim();
     const showPrice = payload.showPrice !== false;
     const rows = Array.isArray(payload.rows) ? payload.rows : [];
@@ -2581,6 +2582,7 @@ function saveRawMaterialOrderSlip(sessionToken, payload) {
     const recordObj = {
       slipNo: slipNo,
       slipDate: slipDate,
+      slipLossRate: slipLossRate,
       slipNote: slipNote,
       showPrice: showPrice,
       rows: rows,
@@ -2615,6 +2617,7 @@ function saveRawMaterialOrderSlip(sessionToken, payload) {
       const sbPayload = {
         slip_no: slipNo,
         slip_date: slipDate,
+        slip_loss_rate: slipLossRate,
         slip_note: slipNote,
         show_price: showPrice,
         demand_rows: rows,
@@ -2628,17 +2631,30 @@ function saveRawMaterialOrderSlip(sessionToken, payload) {
         updated_by: userName,
         updated_at: new Date().toISOString()
       };
-      if (checkTbl.json.length > 0) {
-        supabaseFetch_("/rest/v1/raw_material_orders?id=eq." + checkTbl.json[0].id, {
-          method: "patch",
-          payload: sbPayload
-        });
-      } else {
-        sbPayload.created_by = userName;
-        supabaseFetch_("/rest/v1/raw_material_orders", {
-          method: "post",
-          payload: [sbPayload]
-        });
+      const writeSlipRow_ = function(pl) {
+        if (checkTbl.json.length > 0) {
+          return supabaseFetch_("/rest/v1/raw_material_orders?id=eq." + checkTbl.json[0].id, {
+            method: "patch",
+            payload: pl
+          });
+        } else {
+          pl.created_by = userName;
+          return supabaseFetch_("/rest/v1/raw_material_orders", {
+            method: "post",
+            payload: [pl]
+          });
+        }
+      };
+      try {
+        writeSlipRow_(sbPayload);
+      } catch (eWrite) {
+        const wMsg = String(eWrite && eWrite.message || '');
+        if (wMsg.indexOf('slip_loss_rate') !== -1) {
+          delete sbPayload.slip_loss_rate;
+          writeSlipRow_(sbPayload);
+        } else {
+          throw eWrite;
+        }
       }
       savedToDedicatedTable = true;
     }
@@ -2710,6 +2726,7 @@ function getRawMaterialOrderSlips(sessionToken, filters) {
             id: r.id,
             slipNo: r.slip_no,
             slipDate: r.slip_date || '',
+            slipLossRate: Number(r.slip_loss_rate) || 0,
             slipNote: r.slip_note || '',
             showPrice: r.show_price !== false,
             rows: Array.isArray(r.demand_rows) ? r.demand_rows : [],
@@ -2803,6 +2820,7 @@ function getRawMaterialOrderSlipByNo(sessionToken, slipNo) {
             id: r.id,
             slipNo: r.slip_no,
             slipDate: r.slip_date || '',
+            slipLossRate: Number(r.slip_loss_rate) || 0,
             slipNote: r.slip_note || '',
             showPrice: r.show_price !== false,
             rows: Array.isArray(r.demand_rows) ? r.demand_rows : [],
