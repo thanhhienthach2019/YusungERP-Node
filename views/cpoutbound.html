@@ -1900,70 +1900,72 @@ function printCpOutboundList() {
   var rows = cpOutboundState.filteredRecords || cpOutboundState.records;
   if (!rows || rows.length === 0) { alert('Không có dữ liệu để in!'); return; }
 
-  var iframe = document.getElementById('cpoPrintIframe');
-  if (!iframe) return;
+  var doPrint = function(logoHtml) {
+    var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+      ? window.buildErpPrintHeaderHtml('Raw Material Outbound Dispatch System', 'COMPOUND RAW MATERIAL OUTBOUND REPORT', logoHtml)
+      : '<div class="header"><div><strong>YUSUNG VINA TECH CO., LTD</strong></div><div>' + logoHtml + '</div></div>';
+    var sumW = 0, sumB = 0;
+    var rowsHtml = '';
+    rows.forEach(function(r, idx) {
+      sumW += Number(r.total_weight_kg || 0);
+      sumB += Number(r.total_batch_qty || 0);
+      rowsHtml += '<tr>' +
+        '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+        '<td>' + r.trans_code + '</td>' +
+        '<td style="text-align:center;">' + r.trans_date + '</td>' +
+        '<td style="text-align:center;">' + (r.shift || '-') + '</td>' +
+        '<td>' + r.model_code + '</td>' +
+        '<td>' + r.pantone_code + '</td>' +
+        '<td style="text-align:center;">' + (r.separator || '-') + '</td>' +
+        '<td>' + r.from_position + '</td>' +
+        '<td>' + r.to_position + '</td>' +
+        '<td style="text-align:right;">' + Number(r.weight_m_kg || 0).toLocaleString('en-US') + '</td>' +
+        '<td style="text-align:right;">' + Number(r.weight_l_kg || 0).toLocaleString('en-US') + '</td>' +
+        '<td style="text-align:right;">' + Number(r.weight_s_kg || 0).toLocaleString('en-US') + '</td>' +
+        '<td style="text-align:right; font-weight:bold;">' + Number(r.total_weight_kg || 0).toLocaleString('en-US') + '</td>' +
+        '<td style="text-align:center;">' + (r.total_batch_qty || 0) + '</td>' +
+        '<td>' + (r.receiver_name || '-') + '</td>' +
+      '</tr>';
+    });
 
-  var doc = iframe.contentWindow.document;
-  doc.open();
-  doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>BÁO CÁO XUẤT KHO NGUYÊN LIỆU</title>' +
-    '<style>' +
-    '@page { size: A4 landscape; margin: 10mm; }' +
-    'body { font-family: Arial, sans-serif; font-size: 11px; color: #000; margin: 0; }' +
-    '.header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; }' +
-    '.title { text-align: center; font-size: 16px; font-weight: bold; margin: 10px 0; }' +
-    'table { width: 100%; border-collapse: collapse; }' +
-    'th, td { border: 1px solid #000; padding: 5px 6px; font-size: 11px; }' +
-    'th { background: #f2f2f2; text-align: center; }' +
-    '.sig-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; margin-top: 30px; }' +
-    '</style></head><body>' +
-    '<div class="header"><div><strong>YUSUNG ADVANCED TECH CO., LTD</strong></div><div>Ngày in: ' + new Date().toLocaleString() + '</div></div>' +
-    '<div class="title">BÁO CÁO DANH SÁCH PHIẾU XUẤT KHO NGUYÊN LIỆU (COMPOUND)</div>' +
-    '<table>' +
-      '<thead><tr><th>#</th><th>Mã Phiếu</th><th>Ngày Xuất</th><th>Ca</th><th>Model</th><th>Pantone</th><th>Màu Ngăn</th><th>Từ Vị Trí</th><th>Đến Vị Trí</th><th>Size M (Kg)</th><th>Size L (Kg)</th><th>Size S (Kg)</th><th>Tổng Xuất (Kg)</th><th>Số Mẻ</th><th>Người Nhận</th></tr></thead>' +
-      '<tbody>');
+    var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>COMPOUND RAW MATERIAL OUTBOUND REPORT</title>' +
+      '<style>' +
+      '@page { size: A4 landscape; margin: 9mm; }' +
+      'body { font-family: Arial, sans-serif; font-size: 10.5px; color: #0f172a; margin: 0; padding: 4px 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+      'table { width: 100%; border-collapse: collapse; margin-top: 8px; }' +
+      'th, td { border: 1px solid #475569; padding: 4px 6px; font-size: 10.5px; }' +
+      'th { background: #1e3a8a; color: #fff; text-align: center; font-size: 9.5px; }' +
+      '.sig-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; margin-top: 28px; page-break-inside: avoid; }' +
+      '</style></head><body>' +
+      hdrHtml +
+      '<div style="font-size:10px;color:#475569;margin-bottom:4px;">Print Date: ' + new Date().toLocaleString() + '</div>' +
+      '<table>' +
+        '<thead><tr><th>#</th><th>Mã Phiếu</th><th>Ngày Xuất</th><th>Ca</th><th>Model</th><th>Pantone</th><th>Màu Ngăn</th><th>Từ Vị Trí</th><th>Đến Vị Trí</th><th>Size M (Kg)</th><th>Size L (Kg)</th><th>Size S (Kg)</th><th>Tổng Xuất (Kg)</th><th>Số Mẻ</th><th>Người Nhận</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+        '<tfoot><tr style="background:#eff6ff;font-weight:bold;">' +
+          '<td colspan="12" style="text-align:right;">TỔNG CỘNG:</td>' +
+          '<td style="text-align:right;">' + sumW.toLocaleString('en-US') + ' kg</td>' +
+          '<td style="text-align:center;">' + sumB + '</td>' +
+          '<td></td>' +
+        '</tr></tfoot></table>' +
+      '<div class="sig-grid">' +
+        '<div><strong>Người Lập Báo Cáo</strong><br><small>(Ký, họ tên)</small></div>' +
+        '<div><strong>Quản Đốc Xưởng CP</strong><br><small>(Ký, họ tên)</small></div>' +
+        '<div><strong>Quản Đốc Xưởng IP</strong><br><small>(Ký, họ tên)</small></div>' +
+      '</div></body></html>';
 
-  var sumW = 0, sumB = 0;
-  rows.forEach(function(r, idx) {
-    sumW += Number(r.total_weight_kg || 0);
-    sumB += Number(r.total_batch_qty || 0);
-    doc.write('<tr>' +
-      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-      '<td>' + r.trans_code + '</td>' +
-      '<td style="text-align:center;">' + r.trans_date + '</td>' +
-      '<td style="text-align:center;">' + (r.shift || '-') + '</td>' +
-      '<td>' + r.model_code + '</td>' +
-      '<td>' + r.pantone_code + '</td>' +
-      '<td style="text-align:center;">' + (r.separator || '-') + '</td>' +
-      '<td>' + r.from_position + '</td>' +
-      '<td>' + r.to_position + '</td>' +
-      '<td style="text-align:right;">' + Number(r.weight_m_kg || 0).toLocaleString('en-US') + '</td>' +
-      '<td style="text-align:right;">' + Number(r.weight_l_kg || 0).toLocaleString('en-US') + '</td>' +
-      '<td style="text-align:right;">' + Number(r.weight_s_kg || 0).toLocaleString('en-US') + '</td>' +
-      '<td style="text-align:right; font-weight:bold;">' + Number(r.total_weight_kg || 0).toLocaleString('en-US') + '</td>' +
-      '<td style="text-align:center;">' + (r.total_batch_qty || 0) + '</td>' +
-      '<td>' + (r.receiver_name || '-') + '</td>' +
-    '</tr>');
-  });
-
-  doc.write('</tbody>' +
-    '<tfoot><tr>' +
-      '<td colspan="12" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>' +
-      '<td style="text-align:right; font-weight:bold;">' + sumW.toLocaleString('en-US') + ' kg</td>' +
-      '<td style="text-align:center; font-weight:bold;">' + sumB + '</td>' +
-      '<td></td>' +
-    '</tr></tfoot></table>' +
-    '<div class="sig-grid">' +
-      '<div><strong>Người Lập Báo Cáo</strong><br><small>(Ký, họ tên)</small></div>' +
-      '<div><strong>Quản Đốc Xưởng CP</strong><br><small>(Ký, họ tên)</small></div>' +
-      '<div><strong>Quản Đốc Xưởng IP</strong><br><small>(Ký, họ tên)</small></div>' +
-    '</div>' +
-    '</body></html>');
-  doc.close();
-
-  setTimeout(function() {
-    iframe.contentWindow.focus();
-    iframe.contentWindow.print();
-  }, 250);
+    if (typeof window.printErpHtmlDocument === 'function') {
+      window.printErpHtmlDocument('cpoPrintIframe', htmlDoc);
+    } else {
+      var iframe = document.getElementById('cpoPrintIframe');
+      if (!iframe) return;
+      var doc = iframe.contentWindow.document;
+      doc.open(); doc.write(htmlDoc); doc.close();
+      setTimeout(function() { iframe.contentWindow.focus(); iframe.contentWindow.print(); }, 250);
+    }
+  };
+  if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
+  else doPrint('');
 }
 
 function exportCpOutboundExcel() {

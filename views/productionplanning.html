@@ -4022,7 +4022,7 @@
       '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">' +
       '<style>' +
       'body { margin: 4mm 5mm; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; background: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
-      '@page { size: A4 landscape; margin: 4mm 4mm; }' +
+      '@page { size: A4 landscape; margin: 9mm; }' +
       '@media print { body { margin: 0 !important; padding: 0 !important; } }' +
       'table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }' +
       'th, td { box-sizing: border-box !important; }' +
@@ -5021,57 +5021,41 @@
 
     var reportContentHtml = renderPlanningReportHtml(report);
 
-    var printDocHtml = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-      '<title>' + escapeHtml('Báo Cáo Kế Hoạch Sản Xuất - ' + modelTitle) + '</title>' +
-      '<style>' +
-      'body { margin: 3mm 4mm; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; background: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
-      '@page { size: A4 landscape; margin: 3mm 3mm; }' +
-      '@media print { body { margin: 0 !important; padding: 0 !important; } }' +
-      'table.pp-report-table { width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }' +
-      'th, td { box-sizing: border-box !important; }' +
-      '</style></head><body>' +
-      reportContentHtml +
-      '</body></html>';
+    var doPrint = function(logoHtml) {
+      var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+        ? window.buildErpPrintHeaderHtml('IP Sole Molding Planning System', 'PRODUCTION PLANNING REPORT - ' + modelTitle, logoHtml)
+        : '';
+      var printDocHtml = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+        '<title>' + escapeHtml('Báo Cáo Kế Hoạch Sản Xuất - ' + modelTitle) + '</title>' +
+        '<style>' +
+        'body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; background: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+        '@page { size: A4 landscape; margin: 9mm; }' +
+        '@media print { body { margin: 0 !important; padding: 0 !important; } }' +
+        'table.pp-report-table { width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }' +
+        'th, td { box-sizing: border-box !important; }' +
+        '</style></head><body>' +
+        hdrHtml +
+        reportContentHtml +
+        '</body></html>';
 
-    var iframe = document.getElementById('ppHiddenPrintIframe');
-    if (!iframe) {
-      iframe = document.createElement('iframe');
-      iframe.id = 'ppHiddenPrintIframe';
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      document.body.appendChild(iframe);
-    }
-
-    try {
-      var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
-      doc.open();
-      doc.write(printDocHtml);
-      doc.close();
-
-      setTimeout(function() {
-        try {
-          iframe.contentWindow.focus();
-          iframe.contentWindow.print();
-        } catch (err) {
-          console.warn('Iframe print failed, falling back to window.print():', err);
-          window.print();
+      if (typeof window.printErpHtmlDocument === 'function') {
+        window.printErpHtmlDocument('ppHiddenPrintIframe', printDocHtml);
+      } else {
+        var iframe = document.getElementById('ppHiddenPrintIframe');
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.id = 'ppHiddenPrintIframe';
+          iframe.style.position = 'fixed'; iframe.style.right = '0'; iframe.style.bottom = '0';
+          iframe.style.width = '0'; iframe.style.height = '0'; iframe.style.border = '0';
+          document.body.appendChild(iframe);
         }
-      }, 300);
-    } catch (e) {
-      console.warn('Direct iframe print write failed, opening popup window:', e);
-      var win = window.open('', '_blank', 'width=1180,height=800');
-      if (win) {
-        win.document.open();
-        win.document.write(printDocHtml);
-        win.document.close();
-        win.focus();
-        setTimeout(function() { win.print(); }, 400);
+        var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        doc.open(); doc.write(printDocHtml); doc.close();
+        setTimeout(function() { try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (err) { window.print(); } }, 300);
       }
-    }
+    };
+    if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
+    else doPrint('');
   }
 
   function closePlanningReportPrintModal() {

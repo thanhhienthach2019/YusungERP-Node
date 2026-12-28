@@ -4055,48 +4055,45 @@
         </table>`;
     }
 
-    pArea.innerHTML = `
-      <div style="font-family:Arial, sans-serif; font-size:11px; color:#000;">
-        <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
-          <tr>
-            <td style="width:25%; vertical-align:middle;">
-              ${compoundReportState.logoBase64 ? `<img src="${compoundReportState.logoBase64}" style="max-height:45px; max-width:180px;">` : '<b>YUSUNG ADVANCED TECH</b>'}
-            </td>
-            <td style="width:50%; text-align:center; vertical-align:middle;">
-              <h2 style="margin:0; font-size:16px; font-weight:800; text-transform:uppercase;">COMPOUND ORDER REPORT</h2>
-              <div style="font-size:10px; font-style:italic; margin-top:3px;">${filterDesc}</div>
-            </td>
-            <td style="width:25%; text-align:right; vertical-align:middle; font-size:10px;">
-              <div>Print Date: ${todayStr}</div>
-              <div>Total Slips: ${filtered.length}</div>
-            </td>
-          </tr>
-        </table>
+    var doPrint = function(logoHtml) {
+      var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+        ? window.buildErpPrintHeaderHtml('Material Management & Compound Order System', 'COMPOUND ORDER REPORT', logoHtml)
+        : '<div class="hdr" style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px;"><div><div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div><div style="font-size:10px;color:#475569;margin-top:2px;">Material Management & Compound Order System</div><div style="font-size:14.5px;font-weight:900;margin-top:5px;">COMPOUND ORDER REPORT</div></div><div style="text-align:right;">' + logoHtml + '</div></div>';
 
-        ${tableHtml}
+      var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>COMPOUND ORDER REPORT</title><style>' +
+        '@page{size:A4 landscape;margin:9mm;}' +
+        'body{font-family:Arial,sans-serif;color:#0f172a;font-size:10px;margin:0;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+        'table{width:100%;border-collapse:collapse;margin-top:6px;}' +
+        'th,td{border:1px solid #475569;padding:4px 5px;}' +
+        'th{background:#1e3a8a !important;color:#fff !important;font-size:9px;text-align:center;}' +
+        '.meta{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;margin-bottom:8px;font-size:10px;}' +
+        '.signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:24px;text-align:center;page-break-inside:avoid;}' +
+        '.sign-box{border-top:1px solid #64748b;margin-top:38px;padding-top:5px;font-weight:bold;}' +
+        '</style></head><body>' +
+        hdrHtml +
+        '<div class="meta"><div><b>Filters:</b> ' + escapeCpdHtml(filterDesc) + '</div><div><b>Total Slips:</b> ' + filtered.length + '</div><div><b>Print Date:</b> ' + escapeCpdHtml(todayStr) + '</div></div>' +
+        tableHtml +
+        '<div class="signs"><div><div><b>Prepared By</b></div><div class="sign-box">(Signature &amp; Full Name)</div></div><div><div><b>Department Manager</b></div><div class="sign-box">(Signature &amp; Full Name)</div></div><div><div><b>Approved By</b></div><div class="sign-box">(Signature &amp; Stamp)</div></div></div>' +
+        '</body></html>';
 
-        <table style="width:100%; margin-top:35px; border-collapse:collapse; text-align:center; font-size:11px;">
-          <tr>
-            <td style="width:33%;">
-              <b>Prepared By</b><br>
-              <span style="font-size:9.5px; font-style:italic;">(Signature &amp; Full Name)</span>
-            </td>
-            <td style="width:34%;">
-              <b>Department Manager</b><br>
-              <span style="font-size:9.5px; font-style:italic;">(Signature &amp; Full Name)</span>
-            </td>
-            <td style="width:33%;">
-              <b>Approved By</b><br>
-              <span style="font-size:9.5px; font-style:italic;">(Signature &amp; Stamp)</span>
-            </td>
-          </tr>
-        </table>
-      </div>
-    `;
+      if (typeof window.printErpHtmlDocument === 'function') {
+        window.printErpHtmlDocument('cpdReportPrintFrame', htmlDoc);
+      } else {
+        pArea.innerHTML = htmlDoc;
+        pArea.style.display = 'block';
+        window.print();
+        setTimeout(function() { pArea.style.display = 'none'; }, 1000);
+      }
+    };
 
-    pArea.style.display = 'block';
-    window.print();
-    setTimeout(function() { pArea.style.display = 'none'; }, 1000);
+    if (typeof window.getErpPrintLogoHtml === 'function') {
+      window.getErpPrintLogoHtml(doPrint);
+    } else {
+      var fallbackLogo = compoundReportState.logoBase64
+        ? '<img src="' + compoundReportState.logoBase64 + '" style="max-height:46px;max-width:210px;object-fit:contain;">'
+        : '<div style="font-weight:900;font-size:15px;color:#1e3a8a;">YUSUNG ADVANCED TECH</div>';
+      doPrint(fallbackLogo);
+    }
   }
 
   /* ========================================================

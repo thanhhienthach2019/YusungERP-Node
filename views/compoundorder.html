@@ -6083,18 +6083,22 @@
         '</tr>';
       }).join('');
 
+      var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+        ? window.buildErpPrintHeaderHtml('Material Management & Compound Order System', 'MATERIAL REQUEST REPORT (' + docNo + ')', logoHtml)
+        : '<div class="hdr"><div><div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div><div style="font-size:10px;color:#475569;margin-top:2px;">Material Management & Compound Order System</div><div style="font-size:14.5px;font-weight:900;margin-top:5px;">MATERIAL REQUEST REPORT (' + escapeHtml(docNo) + ')</div></div><div>' + logoHtml + '</div></div>';
+
       var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(docNo) + '</title><style>' +
-        '@page{size:A4 landscape;margin:8mm;}' +
+        '@page{size:A4 landscape;margin:9mm;}' +
         'body{font-family:Arial,sans-serif;color:#0f172a;font-size:9.5px;margin:0;padding:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
         'table{width:100%;border-collapse:collapse;margin-top:8px;}' +
         'th,td{border:1px solid #475569;padding:3px 4px;}' +
         'th{background:#1e3a8a;color:#fff;font-size:8.5px;text-align:center;}' +
-        '.hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:6px;}' +
+        '.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:6px;}' +
         '.meta{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:5px 10px;font-size:10px;}' +
         '.signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:20px;text-align:center;page-break-inside:avoid;}' +
         '.sign-box{border-top:1px solid #64748b;margin-top:34px;padding-top:4px;font-weight:bold;}' +
         '</style></head><body>' +
-        '<div class="hdr"><div><div style="font-size:11px;font-weight:800;color:#1e3a8a;">Document No. | ' + escapeHtml(docNo) + '</div><div style="font-size:15px;font-weight:900;margin-top:2px;">Material Request Report / 자재 요청서</div></div><div>' + logoHtml + '</div></div>' +
+        hdrHtml +
         '<div class="meta"><div><b>Register Date:</b> ' + escapeHtml(filterDate) + '</div><div><b>Order Round:</b> ' + escapeHtml(filterBatch + ' (Round ' + orderRoundNum + ')') + '</div><div><b>Prepared By:</b> ' + escapeHtml(requesterName) + '</div></div>' +
         '<table><thead><tr><th>No.</th><th>Slip Number</th><th>Register Date</th><th>Model Code</th><th>Pantone Code</th><th>Separator</th><th>Fixed ETD</th><th>Compound ETD</th><th>Divide</th><th>Request Count</th><th>Order Type</th><th>Qty (Pairs)</th><th>Req (Kg)</th><th>Usage</th><th>L/S</th><th>Inv M</th><th>Inv L</th><th>Inv S</th><th>Short M</th><th>Short L</th><th>Short S</th><th>Loss</th><th>Net Total</th><th>Net M</th><th>Net L</th><th>Net S</th><th>Description</th></tr></thead>' +
         '<tbody>' + trs + '</tbody>' +

@@ -3191,7 +3191,7 @@ function _executePrintOrderBalanceReport(rows) {
     '<!DOCTYPE html>',
     '<html><head><meta charset="utf-8"><title>' + viewTitle + ' - Yusung ERP</title>',
     '<style>',
-    '  @page { size: A4 landscape; margin: 3.5mm; }',
+    '  @page { size: A4 landscape; margin: 9mm; }',
     '  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Arial Narrow", Arial, sans-serif; margin: 0; padding: 0; font-size: 7pt; color: #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
     '  .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 4px; border-bottom: 2px solid #1e3a8a; margin-bottom: 4px; }',
     '  .co-title { font-size: 12px; font-weight: 800; color: #1e3a8a; }',
@@ -3211,17 +3211,7 @@ function _executePrintOrderBalanceReport(rows) {
     '  .sig-title { font-weight: 700; margin-bottom: 30px; }',
     '</style>',
     '</head><body>',
-    '  <div class="header">',
-    '    <div>',
-    '      <div class="co-title">YUSUNG ADVANCED TECH CO., LTD</div>',
-    '      <div class="co-sub">HỆ THỐNG QUẢN TRỊ SẢN XUẤT DOANH NGHIỆP • YUSUNG ERP SYSTEM</div>',
-    '    </div>',
-    '    <div class="meta">',
-    '      <div>Mã biểu mẫu: <strong>YS-OB-RPT-01</strong></div>',
-    '      <div>Thời gian in: <strong>' + printTime + '</strong></div>',
-    '    </div>',
-    '  </div>',
-    '  <div class="rpt-title">' + viewTitle + '</div>',
+    '  <div id="obPrintHdrSlot"></div>',
     '  <div class="filter-info">Model: ' + (orderBalanceState.filters.modelCode || 'Tất Cả') + ' | Trạng thái: ' + (orderBalanceState.filters.status || 'Tất Cả') + ' | Tổng bản ghi: ' + rows.length + ' | Đặt: ' + sumOrdered.toLocaleString() + ' PRS | Đã xuất: ' + sumShipped.toLocaleString() + ' PRS | Còn lại: ' + sumBalance.toLocaleString() + ' PRS (' + totalRate + '%)</div>',
     '  <table>',
     colgroupHtml,
@@ -3236,34 +3226,34 @@ function _executePrintOrderBalanceReport(rows) {
     '</body></html>'
   ].join('\n');
 
-  var iframe = document.getElementById('obPrintIframe');
-  if (!iframe) {
-    iframe = document.createElement('iframe');
-    iframe.id = 'obPrintIframe';
-    iframe.style.display = 'none';
-    document.body.appendChild(iframe);
-  }
-
-  var doc = iframe.contentWindow.document;
-  doc.open();
-  doc.write(printDoc);
-  doc.close();
-
-  setTimeout(function() {
-    try {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    } catch (e) {
-      console.warn('Iframe print failed, opening popup:', e);
-      var w = window.open('', '_blank');
-      if (w) {
-        w.document.open();
-        w.document.write(printDoc);
-        w.document.close();
-        setTimeout(function() { w.print(); }, 250);
-      }
+  var doPrint = function(logoHtml) {
+    var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+      ? window.buildErpPrintHeaderHtml('Sales & Orders Balance System', viewTitle, logoHtml)
+      : '';
+    var finalDoc = hdrHtml ? printDoc.replace('<div id="obPrintHdrSlot"></div>', hdrHtml) : printDoc;
+    if (typeof window.printErpHtmlDocument === 'function') {
+      window.printErpHtmlDocument('obPrintIframe', finalDoc);
+      return;
     }
-  }, 300);
+    var iframe = document.getElementById('obPrintIframe');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'obPrintIframe';
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+    }
+    var doc = iframe.contentWindow.document;
+    doc.open(); doc.write(finalDoc); doc.close();
+    setTimeout(function() {
+      try { iframe.contentWindow.focus(); iframe.contentWindow.print(); }
+      catch (e) {
+        var w = window.open('', '_blank');
+        if (w) { w.document.open(); w.document.write(finalDoc); w.document.close(); setTimeout(function() { w.print(); }, 250); }
+      }
+    }, 300);
+  };
+  if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
+  else doPrint('');
 }
 
 // React to language change

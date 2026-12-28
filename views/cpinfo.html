@@ -1451,16 +1451,9 @@
       </head>
       <body>
         <!-- Header -->
-        <div class="report-header">
-          <div>
-            <div class="company-name">YUSUNG ADVANCED TECH • PHÂN HỆ SẢN XUẤT COMPOUND</div>
-            <div class="report-title">BÁO CÁO TỔNG HỢP KẾ HOẠCH SẢN XUẤT COMPOUND (PLANNING INFO)</div>
-          </div>
-          <div style="text-align:right; font-size:10px; color:#64748b;">
-            <div><strong>Mã Biểu Mẫu:</strong> YS-CP-PLN-01</div>
-            <div><strong>Thời Gian In:</strong> ${printTime}</div>
-          </div>
-        </div>
+        <div id="cpInfoPrintHdrSlot">${(typeof window.buildErpPrintHeaderHtml === 'function')
+          ? window.buildErpPrintHeaderHtml('Raw Material Production Plan Tracking System', 'COMPOUND PRODUCTION PLAN TRACKING REPORT', window.__erpCompanyLogoBase64 ? ('<img src="' + (window.__erpCompanyLogoBase64.indexOf('data:image/') === 0 ? window.__erpCompanyLogoBase64 : ('data:image/png;base64,' + window.__erpCompanyLogoBase64)) + '" alt="YUSUNG ADVANCED TECH" style="height:46px;max-width:210px;object-fit:contain;display:block;" />') : '')
+          : '<div class="report-header"><div><div class="company-name">YUSUNG VINA TECH CO., LTD</div><div style="font-size:10px;color:#475569;">Raw Material Production Plan Tracking System</div><div class="report-title">COMPOUND PRODUCTION PLAN TRACKING REPORT</div></div><div style="font-weight:900;font-size:15px;color:#1e3a8a;">YUSUNG ADVANCED TECH</div></div>'}</div>
 
         <!-- Meta Filters -->
         <div class="meta-box">
@@ -1530,18 +1523,33 @@
       </html>
     `;
 
-    iframe.contentDocument.open();
-    iframe.contentDocument.write(printHtml);
-    iframe.contentDocument.close();
-
-    setTimeout(function() {
-      try {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-      } catch(err) {
-        window.print();
+    var doWriteAndPrint = function(logoHtml) {
+      var finalHtml = printHtml;
+      if (logoHtml && typeof window.buildErpPrintHeaderHtml === 'function') {
+        finalHtml = finalHtml.replace(
+          /<div id="cpInfoPrintHdrSlot">[\s\S]*?<\/div>\s*(?=\n\s*<!-- Meta Filters -->)/,
+          window.buildErpPrintHeaderHtml('Raw Material Production Plan Tracking System', 'COMPOUND PRODUCTION PLAN TRACKING REPORT', logoHtml)
+        );
       }
-    }, 250);
+      iframe.contentDocument.open();
+      iframe.contentDocument.write(finalHtml);
+      iframe.contentDocument.close();
+
+      setTimeout(function() {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch(err) {
+          window.print();
+        }
+      }, 250);
+    };
+
+    if (typeof window.getErpPrintLogoHtml === 'function') {
+      window.getErpPrintLogoHtml(doWriteAndPrint);
+    } else {
+      doWriteAndPrint('');
+    }
   }
 
   // Lắng nghe sự kiện chuyển đổi ngôn ngữ

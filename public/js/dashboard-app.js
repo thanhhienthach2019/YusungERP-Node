@@ -3196,3 +3196,86 @@
   window.closeContactSupportModal = closeContactSupportModal;
   window.copyContactText = copyContactText;
   window.copyAllContactInfo = copyAllContactInfo;
+
+  /**
+   * Lấy logo công ty (cache toàn cục) và dựng HTML logo chuẩn cho tất cả Print Report
+   */
+  window.getErpPrintLogoHtml = function(callback) {
+    var buildHtml = function(b64) {
+      var dataUrl = '';
+      if (b64 && b64.length > 20) {
+        dataUrl = b64.indexOf('data:image/') === 0
+          ? b64
+          : ('data:' + (b64.indexOf('iVBOR') === 0 ? 'image/png' : 'image/jpeg') + ';base64,' + b64);
+      }
+      var html = dataUrl
+        ? '<img src="' + dataUrl + '" alt="YUSUNG ADVANCED TECH" style="height:46px;max-width:210px;object-fit:contain;display:block;" />'
+        : '<div style="font-weight:900;font-size:15px;color:#1e3a8a;">YUSUNG ADVANCED TECH</div>';
+      if (typeof callback === 'function') callback(html, dataUrl);
+    };
+
+    if (window.__erpCompanyLogoBase64) {
+      buildHtml(window.__erpCompanyLogoBase64);
+      return;
+    }
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          var b64 = (res && res.logoBase64) ? res.logoBase64 : '';
+          window.__erpCompanyLogoBase64 = b64;
+          buildHtml(b64);
+        })
+        .withFailureHandler(function() { buildHtml(''); })
+        .getCompoundLogo();
+    } else {
+      buildHtml('');
+    }
+  };
+
+  /**
+   * Dựng Header chuẩn đồng bộ với COMPOUND PRODUCTION PLANNING REPORT:
+   * Trái: Tên công ty + tên phân hệ + tên báo cáo; Phải: Logo công ty
+   */
+  window.buildErpPrintHeaderHtml = function(systemSubtitle, reportTitle, logoHtml) {
+    var esc = function(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    };
+    return '<div class="hdr" style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px;">' +
+      '<div>' +
+        '<div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div>' +
+        '<div style="font-size:10px;color:#475569;margin-top:2px;">' + esc(systemSubtitle || 'Enterprise Resource Planning System') + '</div>' +
+        '<div style="font-size:14.5px;font-weight:900;margin-top:5px;">' + esc(reportTitle || '') + '</div>' +
+      '</div>' +
+      '<div style="text-align:right;">' + (logoHtml || '<div style="font-weight:900;font-size:15px;color:#1e3a8a;">YUSUNG ADVANCED TECH</div>') + '</div>' +
+    '</div>';
+  };
+
+  /**
+   * In tài liệu HTML qua hidden iframe để giữ đúng URL bottom-left & số trang bottom-right của trang hiện tại
+   */
+  window.printErpHtmlDocument = function(frameId, htmlDoc) {
+    var id = frameId || 'erpGlobalPrintFrame';
+    var frame = document.getElementById(id);
+    if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+    frame = document.createElement('iframe');
+    frame.id = id;
+    frame.style.position = 'fixed';
+    frame.style.right = '0';
+    frame.style.bottom = '0';
+    frame.style.width = '0';
+    frame.style.height = '0';
+    frame.style.border = '0';
+    frame.style.visibility = 'hidden';
+    document.body.appendChild(frame);
+    var doc = frame.contentWindow.document;
+    doc.open();
+    doc.write(htmlDoc);
+    doc.close();
+    setTimeout(function() {
+      try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {}
+    }, 220);
+  };

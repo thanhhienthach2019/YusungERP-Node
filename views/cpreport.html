@@ -2061,16 +2061,7 @@
         </style>
       </head>
       <body>
-        <div class="header">
-          <div>
-            <div style="font-size:10px; font-weight:bold; color:#475569;">YUSUNG ADVANCED TECH • PHÂN HỆ SẢN XUẤT COMPOUND</div>
-            <div class="title">BÁO CÁO TỔNG HỢP SẢN LƯỢNG & TIẾN ĐỘ SẢN XUẤT COMPOUND</div>
-          </div>
-          <div style="text-align:right; font-size:9.5px; color:#64748b;">
-            <div>Mã Biểu Mẫu: YS-CP-RPT-02</div>
-            <div>In Lúc: ${printTime}</div>
-          </div>
-        </div>
+        <div id="cprPrintHdrSlot"></div>
 
         <div class="meta-box">
           <div><strong>Reg. Date:</strong> ${regDateStr || 'Tất Cả'}</div>
@@ -2150,17 +2141,29 @@
       </html>
     `;
 
-    iframe.contentDocument.open();
-    iframe.contentDocument.write(printHtml);
-    iframe.contentDocument.close();
+    var doWriteAndPrint = function(logoHtml) {
+      var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+        ? window.buildErpPrintHeaderHtml('Raw Material Production Reporting System', 'COMPOUND PRODUCTION & PROGRESS REPORT', logoHtml)
+        : '<div class="header"><div><strong>YUSUNG VINA TECH CO., LTD</strong></div><div>' + logoHtml + '</div></div>';
+      var finalHtml = printHtml.replace('<div id="cprPrintHdrSlot"></div>', hdrHtml);
+      iframe.contentDocument.open();
+      iframe.contentDocument.write(finalHtml);
+      iframe.contentDocument.close();
 
-    setTimeout(function() {
-      try {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-      } catch (err) {
-        window.print();
-      }
-    }, 250);
+      setTimeout(function() {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (err) {
+          window.print();
+        }
+      }, 250);
+    };
+
+    if (typeof window.getErpPrintLogoHtml === 'function') {
+      window.getErpPrintLogoHtml(doWriteAndPrint);
+    } else {
+      doWriteAndPrint('');
+    }
   }
 </script>

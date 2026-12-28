@@ -781,13 +781,11 @@ function printPackingReport() {
           '<tbody>' + rowsHtml + '</tbody></table></div>';
     }).join('');
 
-    var html = '<html><head><title>Packing Production Report</title><style>@page{size:A4 landscape;margin:8mm;}body{font-family:Arial,sans-serif;color:#0f172a;}table,th,td{border:1px solid #cbd5e1;}</style></head><body>' +
-      '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1e3a8a; padding-bottom:6px; margin-bottom:10px;">' +
-        '<div><div style="font-size:15px; font-weight:900; color:#1e3a8a;">YUSUNG ADVANCED TECH CO., LTD.</div>' +
-        '<div style="font-size:13px; font-weight:800; margin-top:2px;">PACKING PRODUCTION REPORT (WAREHOUSE INBOUND)</div>' +
-        '<div style="font-size:10px; color:#475569; margin-top:2px;">Model: ' + escapeHtml(packingProductionState.activeModel || 'ALL') + ' &nbsp;|&nbsp; Date: ' + new Date().toISOString().slice(0, 10) + (userStr ? ' &nbsp;|&nbsp; Prepared By: ' + escapeHtml(userStr) : '') + '</div></div>' +
-        '<div>' + logoHtml + '</div>' +
-      '</div>' +
+    var html = '<html><head><title>PACKING PRODUCTION REPORT</title><style>@page{size:A4 landscape;margin:9mm;}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}table,th,td{border:1px solid #cbd5e1;}</style></head><body>' +
+      ((typeof window.buildErpPrintHeaderHtml === 'function')
+        ? window.buildErpPrintHeaderHtml('Packing & Warehouse System', 'PACKING PRODUCTION REPORT', logoHtml)
+        : '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px;"><div><div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div><div style="font-size:10px;color:#475569;margin-top:2px;">Packing & Warehouse System</div><div style="font-size:14.5px;font-weight:900;margin-top:5px;">PACKING PRODUCTION REPORT</div></div><div>' + logoHtml + '</div></div>') +
+      '<div style="font-size:10px;color:#475569;margin-bottom:8px;">Model: ' + escapeHtml(packingProductionState.activeModel || 'ALL') + ' &nbsp;|&nbsp; Date: ' + new Date().toISOString().slice(0, 10) + (userStr ? ' &nbsp;|&nbsp; Prepared By: ' + escapeHtml(userStr) : '') + '</div>' +
       bodyHtml +
       '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:18px; text-align:center; font-size:10px;">' +
         '<div><b>Prepared By</b><br><br><br>' + escapeHtml(userStr || '________________') + '</div>' +

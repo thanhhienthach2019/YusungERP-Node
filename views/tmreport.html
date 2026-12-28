@@ -3045,16 +3045,7 @@ function printTmReportA4() {
       </style>
     </head>
     <body>
-      <div class="header">
-        <div>
-          <div class="company-sub">YUSUNG ADVANCED TECH CO., LTD • PHÂN HỆ SẢN XUẤT CẮT BIÊN (TM MANUFACTURING)</div>
-          <div class="title">${escapeHtml(reportTitle)}</div>
-        </div>
-        <div style="text-align:right; font-size:9px; color:#64748b;">
-          <div>Mã biểu mẫu: <strong>YS-TM-RPT-01</strong></div>
-          <div>In lúc: ${printTime}</div>
-        </div>
-      </div>
+      <div id="tmrPrintHdrSlot"></div>
 
       <div class="meta-box">
         <div><strong>${tr('lbl_report_date', 'Ngày Báo Cáo')}:</strong> ${escapeHtml(dateRangeStr)}</div>
@@ -3099,26 +3090,27 @@ function printTmReportA4() {
     </html>
   `;
 
-  var doc = iframe.contentWindow.document;
-  doc.open();
-  doc.write(printDoc);
-  doc.close();
-
-  setTimeout(function() {
-    try {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    } catch (e) {
-      console.warn('Iframe print error:', e);
-      var w = window.open('', '_blank');
-      if (w) {
-        w.document.open();
-        w.document.write(printDoc);
-        w.document.close();
-        setTimeout(function() { w.print(); }, 250);
-      }
+  var doPrint = function(logoHtml) {
+    var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+      ? window.buildErpPrintHeaderHtml('Trimming & WIP Manufacturing System', reportTitle, logoHtml)
+      : '';
+    var finalDoc = hdrHtml ? printDoc.replace('<div id="tmrPrintHdrSlot"></div>', hdrHtml) : printDoc;
+    if (typeof window.printErpHtmlDocument === 'function') {
+      window.printErpHtmlDocument('tmrPrintIframe', finalDoc);
+      return;
     }
-  }, 350);
+    var doc = iframe.contentWindow.document;
+    doc.open(); doc.write(finalDoc); doc.close();
+    setTimeout(function() {
+      try { iframe.contentWindow.focus(); iframe.contentWindow.print(); }
+      catch (e) {
+        var w = window.open('', '_blank');
+        if (w) { w.document.open(); w.document.write(finalDoc); w.document.close(); setTimeout(function() { w.print(); }, 250); }
+      }
+    }, 350);
+  };
+  if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
+  else doPrint('');
 }
 
 /**

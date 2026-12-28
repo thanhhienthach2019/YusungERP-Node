@@ -1565,21 +1565,36 @@ function printShippingReport() {
         return '<td style="text-align:right;font-weight:bold;">' + (v > 0 ? srFmtNum(v) : '-') + '</td>';
       }).join('');
 
-      var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shipping Report</title><style>' +
-        'body{font-family:Arial,sans-serif;font-size:10px;padding:12px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:4px;}th{background:#f1f5f9;}' +
-        '</style></head><body><h2>SHIPPING REPORT — ' + srEsc(shippingReportState.filters.modelCode || 'ALL') + '</h2>' +
-        '<table><thead><tr><th>#</th><th>Model</th><th>Pantone</th><th>Customer PO</th><th>Customer</th><th>Total</th>' + thSizes + '</tr></thead>' +
-        '<tbody>' + trRows + '</tbody>' +
-        '<tfoot><tr><td colspan="5"><b>TOTAL</b></td><td style="text-align:right;"><b>' + srFmtNum(d.grandTotalQty || 0) + '</b></td>' + tfootSz + '</tr></tfoot></table></body></html>';
+      var doPrint = function(logoHtml) {
+        var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+          ? window.buildErpPrintHeaderHtml('Sales & Shipping Management System', 'SHIPPING REPORT - ' + (shippingReportState.filters.modelCode || 'ALL'), logoHtml)
+          : '<h2>SHIPPING REPORT — ' + srEsc(shippingReportState.filters.modelCode || 'ALL') + '</h2>';
+        var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shipping Report</title><style>' +
+          '@page{size:A4 landscape;margin:9mm;}' +
+          'body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;margin:0;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+          'table{width:100%;border-collapse:collapse;margin-top:8px;}th,td{border:1px solid #475569;padding:4px;}th{background:#1e3a8a;color:#fff;font-size:9px;}' +
+          '</style></head><body>' +
+          hdrHtml +
+          '<div style="font-size:9.5px;color:#475569;margin-bottom:4px;">Print Date: ' + new Date().toLocaleString() + '</div>' +
+          '<table><thead><tr><th>#</th><th>Model</th><th>Pantone</th><th>Customer PO</th><th>Customer</th><th>Total</th>' + thSizes + '</tr></thead>' +
+          '<tbody>' + trRows + '</tbody>' +
+          '<tfoot><tr style="background:#eff6ff;"><td colspan="5"><b>TOTAL</b></td><td style="text-align:right;"><b>' + srFmtNum(d.grandTotalQty || 0) + '</b></td>' + tfootSz + '</tr></tfoot></table></body></html>';
 
-      var iframe = document.getElementById('srPrintIframe');
-      if (!iframe) return;
-      iframe.contentDocument.open();
-      iframe.contentDocument.write(html);
-      iframe.contentDocument.close();
-      setTimeout(function() {
-        try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (e) { window.print(); }
-      }, 250);
+        if (typeof window.printErpHtmlDocument === 'function') {
+          window.printErpHtmlDocument('srPrintIframe', html);
+          return;
+        }
+        var iframe = document.getElementById('srPrintIframe');
+        if (!iframe) return;
+        iframe.contentDocument.open();
+        iframe.contentDocument.write(html);
+        iframe.contentDocument.close();
+        setTimeout(function() {
+          try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (e) { window.print(); }
+        }, 250);
+      };
+      if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
+      else doPrint('');
     })
     .getShippingReportData(token, {
       modelCode: shippingReportState.filters.modelCode || '',

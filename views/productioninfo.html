@@ -2312,7 +2312,7 @@
   <style>
     @page {
       size: A4 landscape;
-      margin: 4mm 4mm 4mm 4mm;
+      margin: 9mm;
     }
     * {
       box-sizing: border-box;
@@ -2439,10 +2439,21 @@
     }
 
     try {
-      var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
-      doc.open();
-      doc.write(printDocHtml);
-      doc.close();
+      var doWriteAndPrint = function(logoHtml) {
+        var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+          ? window.buildErpPrintHeaderHtml('IP Sole Molding Production Info System', titleText, logoHtml)
+          : '';
+        var finalHtml = hdrHtml ? printDocHtml.replace('<div class="report-container">', '<div class="report-container">' + hdrHtml) : printDocHtml;
+        var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        doc.open();
+        doc.write(finalHtml);
+        doc.close();
+      };
+      if (typeof window.getErpPrintLogoHtml === 'function') {
+        window.getErpPrintLogoHtml(doWriteAndPrint);
+      } else {
+        doWriteAndPrint('');
+      }
 
       setTimeout(function() {
         try {

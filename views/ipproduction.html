@@ -2924,50 +2924,41 @@
 
     var reportContentHtml = renderIpProductionReportHtml(report);
 
-    var printDocHtml = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-      '<title>' + escapeHtml('Báo Cáo IP Sản Xuất - ' + modelTitle) + '</title>' +
-      '<style>' +
-      'body { margin: 3mm 4mm; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; background: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
-      '@page { size: A4 landscape; margin: 3mm 3mm; }' +
-      '@media print { body { margin: 0 !important; padding: 0 !important; } .ip-report-block { break-inside: avoid; page-break-inside: avoid; } }' +
-      'table.ip-block-table { width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }' +
-      'th, td { box-sizing: border-box !important; }' +
-      '</style></head><body>' +
-      reportContentHtml +
-      '</body></html>';
+    var doPrint = function(logoHtml) {
+      var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+        ? window.buildErpPrintHeaderHtml('IP Sole Molding Production System', 'IP PRODUCTION PROGRESS REPORT - ' + modelTitle, logoHtml)
+        : '';
+      var printDocHtml = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+        '<title>' + escapeHtml('Báo Cáo IP Sản Xuất - ' + modelTitle) + '</title>' +
+        '<style>' +
+        'body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; background: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+        '@page { size: A4 landscape; margin: 9mm; }' +
+        '@media print { body { margin: 0 !important; padding: 0 !important; } .ip-report-block { break-inside: avoid; page-break-inside: avoid; } }' +
+        'table.ip-block-table { width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }' +
+        'th, td { box-sizing: border-box !important; }' +
+        '</style></head><body>' +
+        hdrHtml +
+        reportContentHtml +
+        '</body></html>';
 
-    var iframe = document.getElementById('ipHiddenPrintIframe');
-    if (!iframe) {
-      iframe = document.createElement('iframe');
-      iframe.id = 'ipHiddenPrintIframe';
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      document.body.appendChild(iframe);
-    }
-
-    try {
-      var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
-      doc.open();
-      doc.write(printDocHtml);
-      doc.close();
-
-      setTimeout(function() {
-        try {
-          if (iframe.contentWindow) {
-            iframe.contentWindow.focus();
-            iframe.contentWindow.print();
-          }
-        } catch (printErr) {
-          console.warn('Lỗi khi kích hoạt in:', printErr);
-          showToast('Trình duyệt đã mở bản in, nếu chưa thấy hộp thoại vui lòng kiểm tra popup.');
+      if (typeof window.printErpHtmlDocument === 'function') {
+        window.printErpHtmlDocument('ipHiddenPrintIframe', printDocHtml);
+      } else {
+        var iframe = document.getElementById('ipHiddenPrintIframe');
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.id = 'ipHiddenPrintIframe';
+          iframe.style.position = 'fixed'; iframe.style.right = '0'; iframe.style.bottom = '0';
+          iframe.style.width = '0'; iframe.style.height = '0'; iframe.style.border = '0';
+          document.body.appendChild(iframe);
         }
-      }, 350);
-    } catch (e) {
-      console.error('Lỗi khi ghi nội dung in vào iframe:', e);
+        var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        doc.open(); doc.write(printDocHtml); doc.close();
+        setTimeout(function() { if (iframe.contentWindow) { iframe.contentWindow.focus(); iframe.contentWindow.print(); } }, 350);
+      }
+    };
+    if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
+    else doPrint('');
       showToast('Không thể tạo trang in: ' + (e.message || e));
     }
   }

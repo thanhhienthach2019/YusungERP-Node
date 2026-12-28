@@ -4898,74 +4898,86 @@
   }
 
   function printHtmlContent(title, htmlContent) {
-    var iframe = document.getElementById('cpdPrintIframe');
-    if (!iframe) {
-      iframe = document.createElement('iframe');
-      iframe.id = 'cpdPrintIframe';
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      iframe.style.visibility = 'hidden';
-      document.body.appendChild(iframe);
-    }
-
-    var doc = iframe.contentWindow.document;
-    doc.open();
-    doc.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <title>${escapeHtml(title)}</title>
-        <style>
-          @page { size: A4 landscape; margin: 5mm 6mm; }
-          * { box-sizing: border-box; }
-          html, body {
-            width: 100%;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #0f172a;
-            background: #fff;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-          table { width: 100%; border-collapse: collapse; }
-          th, td { border: 1px solid #cbd5e1; padding: 4px 6px; }
-          th { background: #f1f5f9 !important; font-weight: 700; color: #0f172a; }
-          .text-center { text-align: center; }
-          .text-right { text-align: right; }
-          .text-left { text-align: left; }
-          .badge-act { display: inline-block; padding: 1px 5px; border-radius: 3px; font-weight: 800; font-size: 8.5px; background: #dcfce7 !important; color: #15803d !important; border: 1px solid #86efac; }
-          .page-break { page-break-after: always; }
-          .no-break { page-break-inside: avoid; }
-        </style>
-      </head>
-      <body>
-        ${htmlContent}
-      </body>
-      </html>
-    `);
-    doc.close();
-
-    setTimeout(function() {
-      try {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-      } catch (err) {
-        console.warn('Iframe print failed, fallback to window.print:', err);
-        var win = window.open('', '_blank');
-        if (win) {
-          win.document.write(doc.documentElement.outerHTML);
-          win.document.close();
-          win.focus();
-          win.print();
-        }
+    var runPrint = function(logoHtml) {
+      var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+        ? window.buildErpPrintHeaderHtml('Material Management & BOM System', title, logoHtml)
+        : '';
+      var iframe = document.getElementById('cpdPrintIframe');
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.id = 'cpdPrintIframe';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        iframe.style.visibility = 'hidden';
+        document.body.appendChild(iframe);
       }
-    }, 350);
+
+      var doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <title>${escapeHtml(title)}</title>
+          <style>
+            @page { size: A4 landscape; margin: 9mm; }
+            * { box-sizing: border-box; }
+            html, body {
+              width: 100%;
+              margin: 0;
+              padding: 0;
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+              color: #0f172a;
+              background: #fff;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { border: 1px solid #cbd5e1; padding: 4px 6px; }
+            th { background: #f1f5f9 !important; font-weight: 700; color: #0f172a; }
+            .text-center { text-align: center; }
+            .text-right { text-align: right; }
+            .text-left { text-align: left; }
+            .badge-act { display: inline-block; padding: 1px 5px; border-radius: 3px; font-weight: 800; font-size: 8.5px; background: #dcfce7 !important; color: #15803d !important; border: 1px solid #86efac; }
+            .page-break { page-break-after: always; }
+            .no-break { page-break-inside: avoid; }
+          </style>
+        </head>
+        <body>
+          ${hdrHtml}
+          ${htmlContent}
+        </body>
+        </html>
+      `);
+      doc.close();
+
+      setTimeout(function() {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (err) {
+          console.warn('Iframe print failed, fallback to window.print:', err);
+          var win = window.open('', '_blank');
+          if (win) {
+            win.document.write(doc.documentElement.outerHTML);
+            win.document.close();
+            win.focus();
+            win.print();
+          }
+        }
+      }, 350);
+    };
+
+    if (typeof window.getErpPrintLogoHtml === 'function') {
+      window.getErpPrintLogoHtml(runPrint);
+    } else {
+      runPrint('');
+    }
   }
 
   /* In Báo Cáo Công Thức Mẻ S hoặc L (Chỉ in các công thức Active của Model đang chọn) */

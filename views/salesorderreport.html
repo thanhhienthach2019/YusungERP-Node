@@ -4113,7 +4113,7 @@ function _executePrintSalesOrderReport(comp) {
   }
 
   var printHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + orEsc(viewTitle) + '</title><style>' +
-    '@page { size: A4 landscape; margin: 8mm; }' +
+    '@page { size: A4 landscape; margin: 9mm; }' +
     'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 8.5px; }' +
     '.p-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1e3a8a; padding-bottom: 6px; margin-bottom: 8px; }' +
     '.p-comp { font-size: 11px; font-weight: 800; color: #1e3a8a; }' +
@@ -4129,25 +4129,33 @@ function _executePrintSalesOrderReport(comp) {
     '.p-sign { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; text-align: center; font-size: 9px; font-weight: 700; }' +
     '.p-sign-box { height: 48px; }' +
     '</style></head><body>' +
-    '<div class="p-head"><div class="p-comp">YUSUNG ADVANCED TECH CO., LTD</div><div class="p-title">' + orEsc(viewTitle) + '</div><div style="font-size:8px; color:#475569;">Printed: ' + printTime + '</div></div>' +
+    '<div id="orPrintHdrSlot"></div>' +
     '<div class="p-meta"><span>Model: <b>' + orEsc(salesOrderReportState.filters.modelCode || 'ALL') + '</b> | Customer: <b>' + orEsc(salesOrderReportState.filters.customerName || 'ALL') + '</b> | Loss &amp; Sample: <b>' + (salesOrderReportState.includeLossSample ? 'Included' : 'Excluded') + '</b> | Order Type: <b>' + orEsc(salesOrderReportState.filters.orderType || salesOrderReportState.filters.orderTypePill || 'ALL') + '</b></span><span>Total Ordered: <b>' + orFmtNum(comp.grandTotalQty) + ' PRS</b></span></div>' +
     contentHtml +
     '<div class="p-sign"><div>Prepared By<div class="p-sign-box"></div></div><div>Checked By<div class="p-sign-box"></div></div><div>Approved By<div class="p-sign-box"></div></div></div>' +
     '</body></html>';
 
-  var iframe = document.getElementById('orPrintIframe');
-  if (!iframe) return;
-  iframe.contentDocument.open();
-  iframe.contentDocument.write(printHtml);
-  iframe.contentDocument.close();
-  setTimeout(function() {
-    try {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    } catch (e) {
-      window.print();
+  var doPrint = function(logoHtml) {
+    var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
+      ? window.buildErpPrintHeaderHtml('Sales & Orders Analytics System', viewTitle, logoHtml)
+      : '';
+    var finalHtml = hdrHtml ? printHtml.replace('<div id="orPrintHdrSlot"></div>', hdrHtml) : printHtml;
+    if (typeof window.printErpHtmlDocument === 'function') {
+      window.printErpHtmlDocument('orPrintIframe', finalHtml);
+      return;
     }
-  }, 250);
+    var iframe = document.getElementById('orPrintIframe');
+    if (!iframe) return;
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(finalHtml);
+    iframe.contentDocument.close();
+    setTimeout(function() {
+      try { iframe.contentWindow.focus(); iframe.contentWindow.print(); }
+      catch (e) { window.print(); }
+    }, 250);
+  };
+  if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
+  else doPrint('');
 }
 
 /* ============================================================
