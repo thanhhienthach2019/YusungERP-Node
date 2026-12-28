@@ -3501,7 +3501,7 @@
       ws.getRow(2).height = 18;
       ws.addRow([]);
 
-      var sumHeaders = ['STT', 'Model Code', 'Pantone Code', 'Phân Cách', 'Số Phiếu', 'Tổng Đôi (PRS)', 'Liệu Y/C (KG)', 'Tồn Kho Trừ (KG)', 'Thiếu Hụt (KG)', 'Net Mẻ L (KG)', 'Net Mẻ S (KG)', 'Tổng Net Order (KG)', 'Tình Trạng'];
+      var sumHeaders = ['No.', 'Model Code', 'Pantone Code', 'Separator', 'Slips', 'Total (Pairs)', 'Required Material (Kg)', 'Deducted Inventory (Kg)', 'Shortage (Kg)', 'Net Batch M (Kg)', 'Net Batch L (Kg)', 'Net Batch S (Kg)', 'Total Net Order (Kg)'];
       var hRowSum = ws.addRow(sumHeaders);
       hRowSum.height = 24;
       hRowSum.eachCell(function(cell) {
@@ -3511,23 +3511,23 @@
         cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
       });
 
-      var sumTotalPrs = 0, sumTotalReq = 0, sumTotalInv = 0, sumTotalSht = 0, sumTotalL = 0, sumTotalS = 0, sumTotalNet = 0, sumSlipCount = 0;
+      var sumTotalPrs = 0, sumTotalReq = 0, sumTotalInv = 0, sumTotalSht = 0, sumTotalM = 0, sumTotalL = 0, sumTotalS = 0, sumTotalNet = 0, sumSlipCount = 0;
       grouped.forEach(function(g, idx) {
         sumSlipCount += g.slipCount || 0;
         sumTotalPrs += g.totalPrs;
         sumTotalReq += g.reqMaterialKg;
         sumTotalInv += g.invTotalKg;
         sumTotalSht += g.shortageTotalKg;
+        sumTotalM += g.netMKg || 0;
         sumTotalL += g.netLKg;
         sumTotalS += g.netSKg;
         sumTotalNet += g.netTotalKg;
 
-        var statusTxt = g.netTotalKg <= 0 ? 'STOCK ĐỦ' : 'CẦN SẢN XUẤT';
         var r = ws.addRow([
           idx + 1, g.modelCode, g.pantoneCode, g.separator, g.slipCount, g.totalPrs,
           Math.round(g.reqMaterialKg * 100) / 100, Math.round(g.invTotalKg * 100) / 100,
-          Math.round(g.shortageTotalKg * 100) / 100, Math.round(g.netLKg * 100) / 100,
-          Math.round(g.netSKg * 100) / 100, Math.round(g.netTotalKg * 100) / 100, statusTxt
+          Math.round(g.shortageTotalKg * 100) / 100, Math.round((g.netMKg || 0) * 100) / 100,
+          Math.round(g.netLKg * 100) / 100, Math.round(g.netSKg * 100) / 100, Math.round(g.netTotalKg * 100) / 100
         ]);
         r.height = 20;
         r.getCell(1).alignment = { horizontal: 'center' };
@@ -3541,44 +3541,44 @@
         r.getCell(10).numFmt = '#,##0.00';
         r.getCell(11).numFmt = '#,##0.00';
         r.getCell(12).numFmt = '#,##0.00';
-        r.getCell(12).font = { bold: true, color: { argb: 'FF1E40AF' } };
-        r.getCell(13).alignment = { horizontal: 'center' };
+        r.getCell(13).numFmt = '#,##0.00';
+        r.getCell(13).font = { bold: true, color: { argb: 'FF1E40AF' } };
         r.eachCell(function(cell) {
           cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
         });
       });
 
-      var sumFootRow = ws.addRow(['', 'TỔNG CỘNG', '', '', sumSlipCount, sumTotalPrs, Math.round(sumTotalReq * 100) / 100, Math.round(sumTotalInv * 100) / 100, Math.round(sumTotalSht * 100) / 100, Math.round(sumTotalL * 100) / 100, Math.round(sumTotalS * 100) / 100, Math.round(sumTotalNet * 100) / 100, '']);
+      var sumFootRow = ws.addRow(['', 'Grand Total', '', '', sumSlipCount, sumTotalPrs, Math.round(sumTotalReq * 100) / 100, Math.round(sumTotalInv * 100) / 100, Math.round(sumTotalSht * 100) / 100, Math.round(sumTotalM * 100) / 100, Math.round(sumTotalL * 100) / 100, Math.round(sumTotalS * 100) / 100, Math.round(sumTotalNet * 100) / 100]);
       sumFootRow.height = 22;
       sumFootRow.eachCell(function(cell, cIdx) {
         cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
         cell.border = { top: { style: 'thin', color: { argb: 'FF93C5FD' } }, bottom: { style: 'double', color: { argb: 'FF1E3A8A' } } };
         if (cIdx === 5 || cIdx === 6) cell.numFmt = '#,##0';
-        if (cIdx >= 7 && cIdx <= 12) cell.numFmt = '#,##0.00';
+        if (cIdx >= 7 && cIdx <= 13) cell.numFmt = '#,##0.00';
       });
 
-      ws.columns = [{ width: 6 }, { width: 16 }, { width: 18 }, { width: 10 }, { width: 12 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 18 }, { width: 16 }];
+      ws.columns = [{ width: 6 }, { width: 16 }, { width: 18 }, { width: 10 }, { width: 12 }, { width: 16 }, { width: 18 }, { width: 18 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 18 }];
       return ws;
     }
 
     function buildDetailSheet(workbook) {
       var ws = workbook.addWorksheet('Chi_Tiet_Tung_Phieu', { views: [{ state: 'frozen', ySplit: 5 }] });
-      ws.mergeCells('A1:AA1');
+      ws.mergeCells('A1:AC1');
       ws.getCell('A1').value = 'YUSUNG ADVANCED TECH CO., LTD - CHI TIẾT PHIẾU YÊU CẦU & ORDER NGUYÊN LIỆU';
       ws.getCell('A1').font = { name: 'Arial', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
       ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
       ws.getCell('A1').alignment = { vertical: 'middle', horizontal: 'center' };
       ws.getRow(1).height = 28;
 
-      ws.mergeCells('A2:AA2');
+      ws.mergeCells('A2:AC2');
       ws.getCell('A2').value = filterDesc;
       ws.getCell('A2').font = { name: 'Arial', size: 10, italic: true, color: { argb: 'FF475569' } };
       ws.getCell('A2').alignment = { vertical: 'middle', horizontal: 'center' };
       ws.getRow(2).height = 18;
       ws.addRow([]);
 
-      var detHeaders = ['STT', 'Slip No', 'Reg. Date', 'Model Code', 'Pantone Code', 'Sep.', 'Fixed ETD', 'CP ETD', 'Divide', 'Req. Count', 'Req. Mat (PRS)', 'Req. Mat (KG)', 'Usage (g)', 'Blend (L)', 'Blend (S)', 'Inv M', 'Inv L', 'Inv S', 'Shortage L', 'Shortage S', 'Loss %', 'Net Total (KG)', 'Net L (KG)', 'Net S (KG)', 'Description', 'ODR Batch', 'Status'];
+      var detHeaders = ['No.', 'Slip Number', 'Register Date', 'Model Code', 'Pantone Code', 'Separator', 'Fixed ETD', 'Compound ETD', 'Divide', 'Request Count', 'Order Type', 'Required Material (Pairs)', 'Required Material (Kg)', 'Usage (g/Pair)', 'Blend (L)', 'Blend (S)', 'Inventory M', 'Inventory L', 'Inventory S', 'Shortage M', 'Shortage L', 'Shortage S', 'Loss (%)', 'Net Material (Kg)', 'Net M (Kg)', 'Net L (Kg)', 'Net S (Kg)', 'Description', 'Order Round'];
       var hRowDet = ws.addRow(detHeaders);
       hRowDet.height = 24;
       hRowDet.eachCell(function(cell) {
@@ -3588,23 +3588,31 @@
         cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
       });
 
-      var detPrs = 0, detReqMat = 0, detNetTot = 0, detNetL = 0, detNetS = 0;
+      var detPrs = 0, detReqMat = 0, detNetTot = 0, detNetM = 0, detNetL = 0, detNetS = 0;
 
       filtered.forEach(function(r, idx) {
+        var reqOrdType = (String(r.reqOrderType || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
         detPrs += r.totalPrs || 0;
         detReqMat += r.reqMaterialKg || 0;
         detNetTot += r.netTotalKg || 0;
+        detNetM += r.netMKg || 0;
         detNetL += r.netLKg || 0;
         detNetS += r.netSKg || 0;
 
+        var isShtM = r.shortageM > 0;
         var isShtL = r.shortageL > 0;
         var isShtS = r.shortageS > 0;
 
         var row = ws.addRow([
           idx + 1, r.slipNo, toIsoDate(r.regDate), r.modelCode, r.pantoneCode, r.separator, toIsoDate(r.fixedEtd), toIsoDate(r.cpEtd || r.fixedEtd),
-          r.orderType, r.reqCount, r.totalPrs, r.reqMaterialKg, r.usageGPair, sanitizeRatio_(r.blendL), sanitizeRatio_(r.blendS),
-          r.invM || 0, r.invL || 0, r.invS || 0, isShtL ? r.shortageL : 'STOCK', isShtS ? r.shortageS : 'STOCK',
-          r.lossRate + '%', r.netTotalKg || 0, r.netLKg || 0, r.netSKg || 0, r.description, r.odrBatch, r.status
+          r.orderType, r.reqCount, reqOrdType, r.totalPrs, r.reqMaterialKg, r.usageGPair,
+          reqOrdType === 'M' ? '-' : sanitizeRatio_(r.blendL),
+          reqOrdType === 'M' ? '-' : sanitizeRatio_(r.blendS),
+          r.invM || 0, r.invL || 0, r.invS || 0,
+          isShtM ? r.shortageM : (reqOrdType === 'M' ? 'STOCK' : '-'),
+          isShtL ? r.shortageL : (reqOrdType === 'L/S' ? 'STOCK' : '-'),
+          isShtS ? r.shortageS : (reqOrdType === 'L/S' ? 'STOCK' : '-'),
+          r.lossRate + '%', r.netTotalKg || 0, r.netMKg || 0, r.netLKg || 0, r.netSKg || 0, r.description, r.odrBatch
         ]);
         row.height = 19;
         row.getCell(1).alignment = { horizontal: 'center' };
@@ -3615,67 +3623,69 @@
         row.getCell(8).alignment = { horizontal: 'center' };
         row.getCell(9).alignment = { horizontal: 'center' };
         row.getCell(10).alignment = { horizontal: 'center' };
-        row.getCell(11).numFmt = '#,##0';
-        row.getCell(12).numFmt = '#,##0.00';
-        row.getCell(13).numFmt = '#,##0.0';
-        row.getCell(14).numFmt = '0.0';
-        row.getCell(15).numFmt = '0.0';
-        row.getCell(16).numFmt = '#,##0.00';
+        row.getCell(11).alignment = { horizontal: 'center' };
+        row.getCell(12).numFmt = '#,##0';
+        row.getCell(13).numFmt = '#,##0.00';
+        row.getCell(14).numFmt = '#,##0.0';
+        if (reqOrdType !== 'M') {
+          row.getCell(15).numFmt = '0.0';
+          row.getCell(16).numFmt = '0.0';
+        }
+        row.getCell(15).alignment = { horizontal: 'center' };
+        row.getCell(16).alignment = { horizontal: 'center' };
         row.getCell(17).numFmt = '#,##0.00';
         row.getCell(18).numFmt = '#,##0.00';
+        row.getCell(19).numFmt = '#,##0.00';
 
-        // Shortage L & S: Hồng nhạt đồng bộ
-        row.getCell(19).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF1F2' } };
-        row.getCell(19).font = { color: { argb: 'FFBE123C' }, bold: !isShtL };
-        if (isShtL) {
-          row.getCell(19).numFmt = '#,##0.00';
-          row.getCell(19).alignment = { horizontal: 'right' };
-        } else {
-          row.getCell(19).alignment = { horizontal: 'center' };
-        }
-
+        // Shortage M, L, S
         row.getCell(20).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF1F2' } };
-        row.getCell(20).font = { color: { argb: 'FFBE123C' }, bold: !isShtS };
-        if (isShtS) {
-          row.getCell(20).numFmt = '#,##0.00';
-          row.getCell(20).alignment = { horizontal: 'right' };
-        } else {
-          row.getCell(20).alignment = { horizontal: 'center' };
-        }
+        row.getCell(20).font = { color: { argb: 'FFBE123C' }, bold: !isShtM };
+        if (isShtM) { row.getCell(20).numFmt = '#,##0.00'; row.getCell(20).alignment = { horizontal: 'right' }; }
+        else { row.getCell(20).alignment = { horizontal: 'center' }; }
 
-        row.getCell(21).alignment = { horizontal: 'center' };
-        row.getCell(22).numFmt = '#,##0.00';
-        row.getCell(22).font = { bold: true, color: { argb: 'FF1E40AF' } };
-        row.getCell(23).numFmt = '#,##0.00';
+        row.getCell(21).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF1F2' } };
+        row.getCell(21).font = { color: { argb: 'FFBE123C' }, bold: !isShtL };
+        if (isShtL) { row.getCell(21).numFmt = '#,##0.00'; row.getCell(21).alignment = { horizontal: 'right' }; }
+        else { row.getCell(21).alignment = { horizontal: 'center' }; }
+
+        row.getCell(22).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF1F2' } };
+        row.getCell(22).font = { color: { argb: 'FFBE123C' }, bold: !isShtS };
+        if (isShtS) { row.getCell(22).numFmt = '#,##0.00'; row.getCell(22).alignment = { horizontal: 'right' }; }
+        else { row.getCell(22).alignment = { horizontal: 'center' }; }
+
+        row.getCell(23).alignment = { horizontal: 'center' };
         row.getCell(24).numFmt = '#,##0.00';
-        row.getCell(26).alignment = { horizontal: 'center' };
-        row.getCell(27).alignment = { horizontal: 'center' };
+        row.getCell(24).font = { bold: true, color: { argb: 'FF1E40AF' } };
+        row.getCell(25).numFmt = '#,##0.00';
+        row.getCell(26).numFmt = '#,##0.00';
+        row.getCell(27).numFmt = '#,##0.00';
+        row.getCell(29).alignment = { horizontal: 'center' };
         row.eachCell(function(cell) {
           cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
         });
       });
 
       var detFootRow = ws.addRow([
-        '', 'TỔNG CỘNG (' + filtered.length + ' SLIPS)', '', '', '', '', '', '', '', '',
-        detPrs, Math.round(detReqMat * 100) / 100, '', '', '', '', '', '', '', '', '',
-        Math.round(detNetTot * 100) / 100, Math.round(detNetL * 100) / 100, Math.round(detNetS * 100) / 100,
-        '', '', ''
+        '', 'Grand Total (' + filtered.length + ' Slips)', '', '', '', '', '', '', '', '', '',
+        detPrs, Math.round(detReqMat * 100) / 100, '', '', '', '', '', '', '', '', '', '',
+        Math.round(detNetTot * 100) / 100, Math.round(detNetM * 100) / 100, Math.round(detNetL * 100) / 100, Math.round(detNetS * 100) / 100,
+        '', ''
       ]);
       detFootRow.height = 22;
       detFootRow.eachCell(function(cell, cIdx) {
         cell.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FF1E3A8A' } };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
         cell.border = { top: { style: 'thin', color: { argb: 'FF93C5FD' } }, bottom: { style: 'double', color: { argb: 'FF1E3A8A' } } };
-        if (cIdx === 11) cell.numFmt = '#,##0';
-        if (cIdx === 12 || cIdx === 22 || cIdx === 23 || cIdx === 24) cell.numFmt = '#,##0.00';
+        if (cIdx === 12) cell.numFmt = '#,##0';
+        if (cIdx === 13 || (cIdx >= 24 && cIdx <= 27)) cell.numFmt = '#,##0.00';
       });
 
       ws.columns = [
-        { width: 5 }, { width: 14 }, { width: 12 }, { width: 16 }, { width: 16 }, { width: 6 },
-        { width: 12 }, { width: 12 }, { width: 10 }, { width: 10 }, { width: 14 }, { width: 14 },
-        { width: 10 }, { width: 9 }, { width: 9 }, { width: 10 }, { width: 10 }, { width: 10 },
-        { width: 11 }, { width: 11 }, { width: 8 }, { width: 14 }, { width: 12 }, { width: 12 },
-        { width: 22 }, { width: 12 }, { width: 10 }
+        { width: 5 }, { width: 15 }, { width: 13 }, { width: 16 }, { width: 18 }, { width: 10 },
+        { width: 12 }, { width: 13 }, { width: 11 }, { width: 13 }, { width: 11 }, { width: 16 },
+        { width: 16 }, { width: 12 }, { width: 9 }, { width: 9 }, { width: 11 }, { width: 11 },
+        { width: 11 }, { width: 11 }, { width: 11 }, { width: 11 }, { width: 9 }, { width: 15 },
+        { width: 12 }, { width: 12 }, { width: 12 }, { width: 22 }, { width: 13 }
       ];
       return ws;
     }
@@ -3872,39 +3882,139 @@
       return;
     }
 
+    var activeTab = compoundReportState.activeTab || 'summary';
     var todayStr = new Date().toLocaleString();
-    var filterDesc = 'Reg Date: ' + (compoundReportState.regFromDate || 'All') + ' ~ ' + (compoundReportState.regToDate || 'All') +
+    var filterDesc = 'Register Date: ' + (compoundReportState.regFromDate || 'All') + ' ~ ' + (compoundReportState.regToDate || 'All') +
       ' | Fixed ETD: ' + (compoundReportState.etdFromDate || 'All') + ' ~ ' + (compoundReportState.etdToDate || 'All') +
-      ' | Batch: ' + compoundReportState.batch;
+      ' | Order Round: ' + compoundReportState.batch;
 
-    var rowsSummaryHtml = '';
-    var sumPrs = 0, sumReq = 0, sumInv = 0, sumSht = 0, sumL = 0, sumS = 0, sumNet = 0;
-    grouped.forEach(function(g, idx) {
-      sumPrs += g.totalPrs;
-      sumReq += g.reqMaterialKg;
-      sumInv += g.invTotalKg;
-      sumSht += g.shortageTotalKg;
-      sumL += g.netLKg;
-      sumS += g.netSKg;
-      sumNet += g.netTotalKg;
+    var tableHtml = '';
+    if (activeTab === 'detail') {
+      var detRowsHtml = '';
+      var dPrs = 0, dReq = 0, dNetM = 0, dNetL = 0, dNetS = 0, dNetTot = 0;
+      filtered.forEach(function(r, idx) {
+        var reqOrdType = (String(r.reqOrderType || 'L/S').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
+        dPrs += Number(r.totalPrs || 0);
+        dReq += Number(r.reqMaterialKg || 0);
+        dNetM += Number(r.netMKg || 0);
+        dNetL += Number(r.netLKg || 0);
+        dNetS += Number(r.netSKg || 0);
+        dNetTot += Number(r.netTotalKg || 0);
+        detRowsHtml += `
+          <tr>
+            <td style="text-align:center;padding:3px;">${idx + 1}</td>
+            <td style="text-align:center;padding:3px;">${escapeCpdHtml(r.slipNo || '-')}</td>
+            <td style="text-align:center;padding:3px;">${escapeCpdHtml(toIsoDate(r.regDate) || '')}</td>
+            <td style="text-align:left;font-weight:bold;padding:3px;">${escapeCpdHtml(r.modelCode || '')}</td>
+            <td style="text-align:left;padding:3px;">${escapeCpdHtml(r.pantoneCode || '')}</td>
+            <td style="text-align:center;padding:3px;">${escapeCpdHtml(r.separator || '-')}</td>
+            <td style="text-align:center;padding:3px;">${escapeCpdHtml(r.orderType || 'Normal')}</td>
+            <td style="text-align:center;padding:3px;">${escapeCpdHtml(r.reqCount || '1st')}</td>
+            <td style="text-align:center;font-weight:bold;padding:3px;">${escapeCpdHtml(reqOrdType)}</td>
+            <td style="text-align:right;padding:3px;">${formatCpdNum(r.totalPrs || 0)}</td>
+            <td style="text-align:right;padding:3px;">${formatCpdNum(Math.round((r.reqMaterialKg || 0) * 100) / 100)}</td>
+            <td style="text-align:center;padding:3px;">${reqOrdType === 'M' ? '-' : (sanitizeRatio_(r.blendL) + '/' + sanitizeRatio_(r.blendS))}</td>
+            <td style="text-align:right;background:#fff1f2;color:#be123c;padding:3px;">${r.shortageM > 0 ? formatCpdNum(r.shortageM) : (reqOrdType === 'M' ? 'STOCK' : '-')}</td>
+            <td style="text-align:right;background:#fff1f2;color:#be123c;padding:3px;">${r.shortageL > 0 ? formatCpdNum(r.shortageL) : (reqOrdType === 'L/S' ? 'STOCK' : '-')}</td>
+            <td style="text-align:right;background:#fff1f2;color:#be123c;padding:3px;">${r.shortageS > 0 ? formatCpdNum(r.shortageS) : (reqOrdType === 'L/S' ? 'STOCK' : '-')}</td>
+            <td style="text-align:right;padding:3px;">${formatCpdNum(r.netMKg || 0)}</td>
+            <td style="text-align:right;padding:3px;">${formatCpdNum(r.netLKg || 0)}</td>
+            <td style="text-align:right;padding:3px;">${formatCpdNum(r.netSKg || 0)}</td>
+            <td style="text-align:right;font-weight:bold;padding:3px;">${formatCpdNum(r.netTotalKg || 0)}</td>
+            <td style="text-align:center;padding:3px;">${escapeCpdHtml(r.odrBatch || '')}</td>
+          </tr>`;
+      });
+      tableHtml = `
+        <table style="width:100%; border-collapse:collapse; font-size:9px;" border="1" cellpadding="3">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th>No.</th><th>Slip Number</th><th>Register Date</th><th>Model Code</th><th>Pantone Code</th><th>Separator</th><th>Divide</th><th>Request Count</th><th>Order Type</th><th>Total (Pairs)</th><th>Required Material (Kg)</th><th>Blend L/S</th><th style="background:#fff1f2;color:#be123c;">Shortage M</th><th style="background:#fff1f2;color:#be123c;">Shortage L</th><th style="background:#fff1f2;color:#be123c;">Shortage S</th><th>Net M (Kg)</th><th>Net L (Kg)</th><th>Net S (Kg)</th><th>Net Total (Kg)</th><th>Order Round</th>
+            </tr>
+          </thead>
+          <tbody>${detRowsHtml}</tbody>
+          <tfoot>
+            <tr style="font-weight:bold; background:#e2e8f0;">
+              <td colspan="9" style="text-align:left;">Grand Total (${filtered.length} Slips)</td>
+              <td style="text-align:right;">${formatCpdNum(dPrs)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(dReq * 100) / 100)}</td>
+              <td colspan="4"></td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(dNetM * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(dNetL * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(dNetS * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(dNetTot * 100) / 100)}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>`;
+    } else {
+      var rowsSummaryHtml = '';
+      var sumPrs = 0, sumReq = 0, sumInv = 0, sumSht = 0, sumM = 0, sumL = 0, sumS = 0, sumNet = 0;
+      grouped.forEach(function(g, idx) {
+        sumPrs += g.totalPrs;
+        sumReq += g.reqMaterialKg;
+        sumInv += g.invTotalKg;
+        sumSht += g.shortageTotalKg;
+        sumM += g.netMKg || 0;
+        sumL += g.netLKg;
+        sumS += g.netSKg;
+        sumNet += g.netTotalKg;
 
-      rowsSummaryHtml += `
-        <tr>
-          <td style="text-align:center; padding:4px;">${idx + 1}</td>
-          <td style="text-align:left; font-weight:bold; padding:4px;">${escapeCpdHtml(g.modelCode)}</td>
-          <td style="text-align:left; padding:4px;">${escapeCpdHtml(g.pantoneCode)}</td>
-          <td style="text-align:center; padding:4px;">${escapeCpdHtml(g.separator)}</td>
-          <td style="text-align:center; padding:4px;">${g.slipCount}</td>
-          <td style="text-align:right; font-weight:bold; padding:4px;">${formatCpdNum(g.totalPrs)}</td>
-          <td style="text-align:right; font-weight:bold; padding:4px;">${formatCpdNum(Math.round(g.reqMaterialKg * 100) / 100)}</td>
-          <td style="text-align:right; padding:4px;">${formatCpdNum(Math.round(g.invTotalKg * 100) / 100)}</td>
-          <td style="text-align:right; background:#fff1f2; color:#be123c; padding:4px;">${formatCpdNum(Math.round(g.shortageTotalKg * 100) / 100)}</td>
-          <td style="text-align:right; padding:4px;">${formatCpdNum(Math.round(g.netLKg * 100) / 100)}</td>
-          <td style="text-align:right; padding:4px;">${formatCpdNum(Math.round(g.netSKg * 100) / 100)}</td>
-          <td style="text-align:right; font-weight:bold; padding:4px;">${formatCpdNum(Math.round(g.netTotalKg * 100) / 100)}</td>
-        </tr>
-      `;
-    });
+        rowsSummaryHtml += `
+          <tr>
+            <td style="text-align:center; padding:4px;">${idx + 1}</td>
+            <td style="text-align:left; font-weight:bold; padding:4px;">${escapeCpdHtml(g.modelCode)}</td>
+            <td style="text-align:left; padding:4px;">${escapeCpdHtml(g.pantoneCode)}</td>
+            <td style="text-align:center; padding:4px;">${escapeCpdHtml(g.separator)}</td>
+            <td style="text-align:center; padding:4px;">${g.slipCount}</td>
+            <td style="text-align:right; font-weight:bold; padding:4px;">${formatCpdNum(g.totalPrs)}</td>
+            <td style="text-align:right; font-weight:bold; padding:4px;">${formatCpdNum(Math.round(g.reqMaterialKg * 100) / 100)}</td>
+            <td style="text-align:right; padding:4px;">${formatCpdNum(Math.round(g.invTotalKg * 100) / 100)}</td>
+            <td style="text-align:right; background:#fff1f2; color:#be123c; padding:4px;">${formatCpdNum(Math.round(g.shortageTotalKg * 100) / 100)}</td>
+            <td style="text-align:right; padding:4px;">${formatCpdNum(Math.round((g.netMKg || 0) * 100) / 100)}</td>
+            <td style="text-align:right; padding:4px;">${formatCpdNum(Math.round(g.netLKg * 100) / 100)}</td>
+            <td style="text-align:right; padding:4px;">${formatCpdNum(Math.round(g.netSKg * 100) / 100)}</td>
+            <td style="text-align:right; font-weight:bold; padding:4px;">${formatCpdNum(Math.round(g.netTotalKg * 100) / 100)}</td>
+          </tr>
+        `;
+      });
+      tableHtml = `
+        <table style="width:100%; border-collapse:collapse; font-size:10px;" border="1" cellpadding="4">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="width:30px;">No.</th>
+              <th>Model Code</th>
+              <th>Pantone Code</th>
+              <th>Separator</th>
+              <th>Slips</th>
+              <th>Total (Pairs)</th>
+              <th>Required Material (Kg)</th>
+              <th>Deducted Inventory (Kg)</th>
+              <th style="background:#fff1f2; color:#be123c;">Shortage (Kg)</th>
+              <th>Net Batch M (Kg)</th>
+              <th>Net Batch L (Kg)</th>
+              <th>Net Batch S (Kg)</th>
+              <th>Total Net Order (Kg)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsSummaryHtml}
+          </tbody>
+          <tfoot>
+            <tr style="font-weight:bold; background:#e2e8f0;">
+              <td colspan="4" style="text-align:left;">Grand Total (${grouped.length} Groups)</td>
+              <td style="text-align:center;">${filtered.length}</td>
+              <td style="text-align:right;">${formatCpdNum(sumPrs)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(sumReq * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(sumInv * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(sumSht * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(sumM * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(sumL * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(sumS * 100) / 100)}</td>
+              <td style="text-align:right;">${formatCpdNum(Math.round(sumNet * 100) / 100)}</td>
+            </tr>
+          </tfoot>
+        </table>`;
+    }
 
     pArea.innerHTML = `
       <div style="font-family:Arial, sans-serif; font-size:11px; color:#000;">
@@ -3914,64 +4024,31 @@
               ${compoundReportState.logoBase64 ? `<img src="${compoundReportState.logoBase64}" style="max-height:45px; max-width:180px;">` : '<b>YUSUNG ADVANCED TECH</b>'}
             </td>
             <td style="width:50%; text-align:center; vertical-align:middle;">
-              <h2 style="margin:0; font-size:16px; font-weight:800; text-transform:uppercase;">BÁO CÁO TỔNG HỢP ORDER NGUYÊN LIỆU</h2>
+              <h2 style="margin:0; font-size:16px; font-weight:800; text-transform:uppercase;">COMPOUND ORDER REPORT</h2>
               <div style="font-size:10px; font-style:italic; margin-top:3px;">${filterDesc}</div>
             </td>
             <td style="width:25%; text-align:right; vertical-align:middle; font-size:10px;">
-              <div>Ngày in: ${todayStr}</div>
-              <div>Số lượng phiếu: ${filtered.length}</div>
+              <div>Print Date: ${todayStr}</div>
+              <div>Total Slips: ${filtered.length}</div>
             </td>
           </tr>
         </table>
 
-        <table style="width:100%; border-collapse:collapse; font-size:10px;" border="1" cellpadding="4">
-          <thead>
-            <tr style="background:#f1f5f9;">
-              <th style="width:30px;">STT</th>
-              <th>Model Code</th>
-              <th>Pantone Code</th>
-              <th>Sep.</th>
-              <th>Số Phiếu</th>
-              <th>Tổng Đôi</th>
-              <th>Liệu Y/C (Kg)</th>
-              <th>Tồn Kho (Kg)</th>
-              <th style="background:#fff1f2; color:#be123c;">Thiếu Hụt (Kg)</th>
-              <th>Net Mẻ L (Kg)</th>
-              <th>Net Mẻ S (Kg)</th>
-              <th>Tổng Net Order (Kg)</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsSummaryHtml}
-          </tbody>
-          <tfoot>
-            <tr style="font-weight:bold; background:#e2e8f0;">
-              <td colspan="4" style="text-align:left;">TỔNG CỘNG (${grouped.length} NHÓM)</td>
-              <td style="text-align:center;">${filtered.length}</td>
-              <td style="text-align:right;">${formatCpdNum(sumPrs)}</td>
-              <td style="text-align:right;">${formatCpdNum(Math.round(sumReq * 100) / 100)}</td>
-              <td style="text-align:right;">${formatCpdNum(Math.round(sumInv * 100) / 100)}</td>
-              <td style="text-align:right;">${formatCpdNum(Math.round(sumSht * 100) / 100)}</td>
-              <td style="text-align:right;">${formatCpdNum(Math.round(sumL * 100) / 100)}</td>
-              <td style="text-align:right;">${formatCpdNum(Math.round(sumS * 100) / 100)}</td>
-              <td style="text-align:right;">${formatCpdNum(Math.round(sumNet * 100) / 100)}</td>
-            </tr>
-          </tfoot>
-        </table>
+        ${tableHtml}
 
         <table style="width:100%; margin-top:35px; border-collapse:collapse; text-align:center; font-size:11px;">
           <tr>
             <td style="width:33%;">
-              <b>Người Lập Biểu</b><br>
-              <span style="font-size:9.5px; font-style:italic;">(Ký, ghi rõ họ tên)</span>
+              <b>Prepared By</b><br>
+              <span style="font-size:9.5px; font-style:italic;">(Signature &amp; Full Name)</span>
             </td>
             <td style="width:34%;">
-              <b>Quản Lý Bộ Phận</b><br>
-              <span style="font-size:9.5px; font-style:italic;">(Ký, ghi rõ họ tên)</span>
+              <b>Department Manager</b><br>
+              <span style="font-size:9.5px; font-style:italic;">(Signature &amp; Full Name)</span>
             </td>
             <td style="width:33%;">
-              <b>Giám Đốc Duyệt</b><br>
-              <span style="font-size:9.5px; font-style:italic;">(Ký, đóng dấu)</span>
+              <b>Approved By</b><br>
+              <span style="font-size:9.5px; font-style:italic;">(Signature &amp; Stamp)</span>
             </td>
           </tr>
         </table>
