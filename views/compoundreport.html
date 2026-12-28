@@ -1543,12 +1543,6 @@
               <span data-i18n="btn_refresh">${typeof t === 'function' ? t('btn_refresh', 'Làm Mới') : 'Làm Mới'}</span>
             </button>
 
-            <!-- Print Button -->
-            <button class="cpdr-btn cpdr-btn-outline" onclick="printCompoundReport()" data-i18n-title="btn_print" title="${typeof t === 'function' ? t('btn_print', 'In Báo Cáo') : 'In Báo Cáo'}">
-              <i class="fa-solid fa-print"></i>
-              <span data-i18n="btn_print">${typeof t === 'function' ? t('btn_print', 'In Báo Cáo') : 'In Báo Cáo'}</span>
-            </button>
-
             <!-- Excel Export Button -->
             <button class="cpdr-btn cpdr-btn-success" onclick="exportCompoundReportExcel()" data-i18n-title="btn_export_excel" title="${typeof t === 'function' ? t('btn_export_excel', 'Xuất Excel (.xlsx)') : 'Xuất Excel (.xlsx)'}">
               <i class="fa-solid fa-file-excel"></i>
@@ -3476,26 +3470,6 @@
       return;
     }
 
-    // Kiểm tra môi trường iframe (Google Apps Script Web App)
-    var inIframe = false;
-    try { inIframe = (window.self !== window.top); } catch(e) { inIframe = true; }
-
-    // Mở trước cửa sổ helper đồng bộ ngay trong sự kiện click của user để tránh bị Chrome chặn popup
-    var dlWin = null;
-    if (inIframe) {
-      try {
-        dlWin = window.open('', '_blank', 'width=460,height=260');
-        if (dlWin) {
-          var doc = dlWin.document;
-          doc.open();
-          doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Xu\u1ea5t File Excel - Yusung ERP</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:26px 20px;background:#f8fafc;color:#0f172a;margin:0;}.spinner{width:36px;height:36px;border:3px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 14px;}@keyframes spin{to{transform:rotate(360deg);}}h3{margin:0 0 6px;font-size:15px;color:#1e3a8a;}p{margin:0 0 16px;font-size:12px;color:#64748b;}.btn{display:inline-block;padding:10px 22px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(37,99,235,0.3);}.btn:hover{background:#1d4ed8;}</style></head><body><div class="spinner" id="sp"></div><h3 id="t">\u0110ang kh\u1edfi t\u1ea1o file Excel...</h3><p id="sub">Vui l\u00f2ng ch\u1edd trong gi\u00e2y l\u00e1t</p><div id="bArea" style="display:none;"><a id="bDl" class="btn" href="#">T\u1ea3i Xu\u1ed1ng File Excel (.xlsx)</a></div></body></html>');
-          doc.close();
-        }
-      } catch(e) {
-        console.warn('Cannot open helper popup synchronously:', e);
-      }
-    }
-
     showToast(typeof t === 'function' ? t('cpdr_msg_creating_excel', 'Đang khởi tạo file Excel báo cáo...') : 'Đang khởi tạo file Excel báo cáo...');
 
     var wb = new ExcelJS.Workbook();
@@ -3761,16 +3735,7 @@
     var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     var objectUrl = window.URL.createObjectURL(blob);
 
-    // Chuẩn bị chuỗi Base64 (an toàn tối đa với file dung lượng lớn)
-    var binary = '';
-    var len = bytes.byteLength;
-    var chunkSize = 8192;
-    for (var i = 0; i < len; i += chunkSize) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + chunkSize, len)));
-    }
-    var b64Data = window.btoa(binary);
-
-    // 1. Kích hoạt tải trực tiếp bằng anchor trong trang
+    // Kích hoạt tải trực tiếp 1 file Excel duy nhất, không hiển thị modal thông báo
     try {
       var a = document.createElement('a');
       a.style.display = 'none';
@@ -3785,50 +3750,9 @@
       console.warn('Direct anchor download failed:', err);
     }
 
-    // Giữ Object URL sống 2 phút để người dùng có thể tải
     setTimeout(function() {
       try { window.URL.revokeObjectURL(objectUrl); } catch(e){}
-    }, 120000);
-
-    // 2. Kích hoạt tải trong cửa sổ helper dlWin (nếu có và chưa đóng)
-    if (dlWin && !dlWin.closed) {
-      try {
-        var wDoc = dlWin.document;
-        var winBlob = new (dlWin.Blob || Blob)([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        var winUrl = (dlWin.URL || window.URL).createObjectURL(winBlob);
-
-        var sp = wDoc.getElementById('sp');
-        if (sp) sp.style.display = 'none';
-        var t = wDoc.getElementById('t');
-        if (t) t.innerText = '\u0110\u00e3 t\u1ea1o file Excel th\u00e0nh c\u00f4ng!';
-        var sub = wDoc.getElementById('sub');
-        if (sub) sub.innerText = fileName;
-        var bArea = wDoc.getElementById('bArea');
-        if (bArea) bArea.style.display = 'block';
-        var bDl = wDoc.getElementById('bDl');
-        if (bDl) {
-          bDl.href = winUrl;
-          bDl.download = fileName;
-        }
-
-        // Tự động kích hoạt anchor tải trong cửa sổ riêng (không bị sandbox iframe chặn)
-        var wa = wDoc.createElement('a');
-        wa.href = winUrl;
-        wa.download = fileName;
-        wDoc.body.appendChild(wa);
-        wa.click();
-
-        setTimeout(function() {
-          try { wa.remove(); } catch(e){}
-          try { dlWin.close(); } catch(e){}
-        }, 2800);
-      } catch(winErr) {
-        console.warn('Helper window download error:', winErr);
-      }
-    }
-
-    // 3. Hiển thị modal trực quan ngay trong trang để đảm bảo 100% người dùng luôn có nút tải và link Drive
-    showCompoundDownloadModal(fileName, objectUrl, b64Data);
+    }, 30000);
   }
 
   function showCompoundDownloadModal(fileName, objectUrl, b64Data) {
