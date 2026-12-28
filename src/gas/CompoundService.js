@@ -271,7 +271,7 @@ function getCompoundDashboardData(sessionToken) {
     const bomCodesL = {};
     (resBomL.json || []).forEach(function(r) { if (r.bom_code) bomCodesL[r.bom_code] = true; });
 
-    const resBomM = supabaseFetch_("/rest/v1/bom_m?select=bom_m_code&limit=10000");
+    const resBomM = supabaseFetch_("/rest/v1/bom_size?select=bom_m_code&limit=10000");
     const bomCodesM = {};
     (resBomM.json || []).forEach(function(r) { if (r.bom_m_code) bomCodesM[r.bom_m_code] = true; });
 
@@ -864,8 +864,8 @@ function getBomMData(sessionToken, filterModel, optSs) {
 
   try {
     const rowsM = (typeof fetchAllSupabaseRows_ === 'function')
-      ? fetchAllSupabaseRows_("bom_m", "*", "id.asc")
-      : ((supabaseFetch_("/rest/v1/bom_m?select=*&order=id.asc&limit=1000").json) || []);
+      ? fetchAllSupabaseRows_("bom_size", "*", "id.asc")
+      : ((supabaseFetch_("/rest/v1/bom_size?select=*&order=id.asc&limit=1000").json) || []);
     const sbModelSet = {};
     const sbGroupMap = {};
 
@@ -990,7 +990,7 @@ function saveBomM(sessionToken, bomMData) {
     // 1. Unactive các phiên bản cũ của cùng Model
     if (isActiveBool && targetModel) {
       try {
-        let unactPath = "/rest/v1/bom_m?model_code=ilike." + encodeURIComponent(targetModel);
+        let unactPath = "/rest/v1/bom_size?model_code=ilike." + encodeURIComponent(targetModel);
         if (targetSep && targetSep !== "-") {
           unactPath += "&separator=eq." + encodeURIComponent(targetSep);
         }
@@ -1004,7 +1004,7 @@ function saveBomM(sessionToken, bomMData) {
     }
 
     // 2. Xóa các dòng cũ theo bom_m_code
-    supabaseFetch_("/rest/v1/bom_m?bom_m_code=eq." + encodeURIComponent(targetCode), {
+    supabaseFetch_("/rest/v1/bom_size?bom_m_code=eq." + encodeURIComponent(targetCode), {
       method: "delete"
     });
 
@@ -1039,7 +1039,7 @@ function saveBomM(sessionToken, bomMData) {
       rowsToPost.push(row);
     });
 
-    sendSupabaseBatchPost_("bom_m", rowsToPost, 50);
+    sendSupabaseBatchPost_("bom_size", rowsToPost, 50);
 
     return {
       status: true,
@@ -1062,7 +1062,7 @@ function deleteBomM(sessionToken, bomMCode) {
   if (!target) return { status: false, message: "Thiếu mã BOM M cần xóa." };
 
   try {
-    supabaseFetch_("/rest/v1/bom_m?bom_m_code=eq." + encodeURIComponent(target), {
+    supabaseFetch_("/rest/v1/bom_size?bom_m_code=eq." + encodeURIComponent(target), {
       method: "delete"
     });
     return { status: true, message: "Đã xóa BOM M (" + target + ") khỏi Supabase Cloud thành công." };

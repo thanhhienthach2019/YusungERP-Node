@@ -2407,9 +2407,9 @@ function syncBomMToSupabase() {
   const numCols = sheet.getLastColumn();
   const values = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
   try {
-    supabaseFetch_("/rest/v1/bom_m?id=gt.0", { method: "delete" });
+    supabaseFetch_("/rest/v1/bom_size?id=gt.0", { method: "delete" });
   } catch (e) {
-    Logger.log("Làm sạch bom_m: " + e.message);
+    Logger.log("Làm sạch bom_size: " + e.message);
   }
 
   const records = [];
@@ -2445,7 +2445,7 @@ function syncBomMToSupabase() {
     records.push(rec);
   });
 
-  const sent = sendSupabaseBatchPost_("bom_m", records, 100);
+  const sent = sendSupabaseBatchPost_("bom_size", records, 100);
   return { status: true, count: sent, message: "Đã đồng bộ " + sent + " bản ghi BOM_M." };
 }
 
