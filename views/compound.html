@@ -1261,14 +1261,15 @@
      GLOBAL COMPOUND STATE
   ======================================================== */
   var compoundState = {
-    activeTab: 'materials', // 'materials', 'prices', 'bom_s', 'bom_l', 'bom_m'
+    activeTab: 'materials', // 'materials', 'prices', 'bom_batch_m', 'bom_l', 'bom_s', 'bom_m'
     summary: {},
     bomMLoss: {}, // { [bomMCode]: lossRate }
-    tabLoaded: { materials: false, prices: false, bom_s: false, bom_l: false, bom_m: false },
+    tabLoaded: { materials: false, prices: false, bom_batch_m: false, bom_s: false, bom_l: false, bom_m: false },
     logoBase64: '',
     rawMaterials: [],
     allRawMaterials: [],
     rawPrices: [],
+    bomsBatchM: [],
     bomsS: [],
     bomsL: [],
     bomsM: [],
@@ -1279,7 +1280,8 @@
     selectedModel: 'ALL',
     searchKeyword: '',
     selectedCategory: 'ALL',
-    // Filters for BOM S & BOM L
+    // Filters for BOM M, L, S
+    filterBomBatchM: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
     filterBomS: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
     filterBomL: { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false },
     filterBomM: { modelCode: 'ALL', separator: 'ALL', status: 'ACTIVE', hasSearched: false },
@@ -1288,6 +1290,54 @@
     mapping: { models: [], separators: [], pantones: [], divides: [] },
     systemOptions: { models: [], separators: [], pantones: [] }
   };
+
+  function getBomBatchCfg(batchType) {
+    var map = {
+      M: {
+        tabKey: 'bom_batch_m',
+        bomsKey: 'bomsBatchM',
+        dataKey: 'batchDataM',
+        filterObj: compoundState.filterBomBatchM,
+        getFn: 'getBomBatchMData',
+        saveFn: 'saveBomBatchM',
+        deleteFn: 'deleteBomBatchM',
+        titleKey: 'title_kneader_50l',
+        titleFb: 'Thiết Lập Công Thức Mẻ M',
+        nameKey: 'msg_compound_formula_name_m',
+        nameFb: 'Công thức phối trộn size M hình thể {modelCode}, màu {pantoneCode}',
+        printName: 'MẺ M'
+      },
+      L: {
+        tabKey: 'bom_l',
+        bomsKey: 'bomsL',
+        dataKey: 'batchDataL',
+        filterObj: compoundState.filterBomL,
+        getFn: 'getBomLData',
+        saveFn: 'saveBomL',
+        deleteFn: 'deleteBomL',
+        titleKey: 'title_kneader_75l',
+        titleFb: 'Thiết Lập Công Thức Mẻ Lớn L',
+        nameKey: 'msg_compound_formula_name_l',
+        nameFb: 'Công thức phối trộn size L hình thể {modelCode}, màu {pantoneCode}',
+        printName: 'MẺ LỚN L (KNEADER 75L)'
+      },
+      S: {
+        tabKey: 'bom_s',
+        bomsKey: 'bomsS',
+        dataKey: 'batchDataS',
+        filterObj: compoundState.filterBomS,
+        getFn: 'getBomSData',
+        saveFn: 'saveBomS',
+        deleteFn: 'deleteBomS',
+        titleKey: 'title_kneader_35l',
+        titleFb: 'Thiết Lập Công Thức Mẻ Nhỏ S',
+        nameKey: 'msg_compound_formula_name_s',
+        nameFb: 'Công thức phối trộn size S hình thể {modelCode}, màu {pantoneCode}',
+        printName: 'MẺ NHỎ S (KNEADER 35L)'
+      }
+    };
+    return map[batchType] || map.L;
+  }
 
   /* Round up to 1 decimal place */
   function roundUp1Decimal(val) {
@@ -1481,11 +1531,14 @@
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'prices' ? 'active' : ''}" onclick="switchCompoundTab('prices')">
             <i class="fa-solid fa-tags"></i> <span data-i18n="tab_raw_price">Bảng Giá Theo Tháng</span>
           </button>
-          <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_s' ? 'active' : ''}" onclick="switchCompoundTab('bom_s')">
-            <i class="fa-solid fa-mortar-pestle"></i> <span data-i18n="tab_bom_s">Định Lượng Mẻ S</span>
+          <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_batch_m' ? 'active' : ''}" onclick="switchCompoundTab('bom_batch_m')">
+            <i class="fa-solid fa-cubes"></i> <span data-i18n="tab_bom_batch_m">Batch M</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_l' ? 'active' : ''}" onclick="switchCompoundTab('bom_l')">
             <i class="fa-solid fa-weight-hanging"></i> <span data-i18n="tab_bom_l">Định Lượng Mẻ L</span>
+          </button>
+          <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_s' ? 'active' : ''}" onclick="switchCompoundTab('bom_s')">
+            <i class="fa-solid fa-mortar-pestle"></i> <span data-i18n="tab_bom_s">Định Lượng Mẻ S</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_m' ? 'active' : ''}" onclick="switchCompoundTab('bom_m')">
             <i class="fa-solid fa-shoe-prints"></i> <span data-i18n="tab_bom_m">Định Lượng Size</span>
@@ -1513,7 +1566,7 @@
 
   function cleanCompoundTabTitles_(container) {
     if (window.ERP_I18N && window.ERP_I18N.dictionaries) {
-      var keys = ['tab_raw_material', 'tab_raw_price', 'tab_bom_s', 'tab_bom_l', 'tab_bom_m'];
+      var keys = ['tab_raw_material', 'tab_raw_price', 'tab_bom_batch_m', 'tab_bom_s', 'tab_bom_l', 'tab_bom_m'];
       Object.keys(window.ERP_I18N.dictionaries).forEach(function(lang) {
         var dict = window.ERP_I18N.dictionaries[lang];
         if (!dict) return;
@@ -1599,6 +1652,7 @@
 
     if (tab === 'materials') renderMaterialsTab(forceReload);
     else if (tab === 'prices') renderPricesTab(forceReload);
+    else if (tab === 'bom_batch_m') renderBomBatchTab('M', forceReload);
     else if (tab === 'bom_s') renderBomBatchTab('S', forceReload);
     else if (tab === 'bom_l') renderBomBatchTab('L', forceReload);
     else if (tab === 'bom_m') renderBomMTab(forceReload);
@@ -1606,7 +1660,7 @@
 
   /* Làm mới toàn bộ dữ liệu khi bấm nút Refresh trên Header */
   function refreshAllCompoundData() {
-    compoundState.tabLoaded = { materials: false, prices: false, bom_s: false, bom_l: false, bom_m: false };
+    compoundState.tabLoaded = { materials: false, prices: false, bom_batch_m: false, bom_s: false, bom_l: false, bom_m: false };
     loadCompoundDashboard();
     switchCompoundTab(compoundState.activeTab, true);
     showToast(typeof t === 'function' ? t('msg_data_refreshed', 'Đã làm mới dữ liệu từ Supabase Cloud!') : 'Đã làm mới dữ liệu từ Supabase Cloud!', 'success');
@@ -2231,7 +2285,7 @@
     var area = document.getElementById('cpdTabContentArea');
     if (!area) return;
 
-    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    var filterObj = getBomBatchCfg(batchType).filterObj;
     var statusAllText = typeof t === 'function' ? t('status_all', 'Tất Cả') : 'Tất Cả';
     var statusActiveText = typeof t === 'function' ? t('status_active', 'Active') : 'Active';
     var statusInactiveText = typeof t === 'function' ? t('status_inactive', 'Không Active') : 'Không Active';
@@ -2311,7 +2365,7 @@
   }
 
   function onBatchModelOrPantoneInput(batchType, changedField) {
-    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    var filterObj = getBomBatchCfg(batchType).filterObj;
     var elModel = document.getElementById('cpdFilterModel_' + batchType);
     var elPantone = document.getElementById('cpdFilterPantone_' + batchType);
     var mVal = elModel ? elModel.value.trim() : '';
@@ -2322,7 +2376,7 @@
   }
 
   function searchBomBatch(batchType) {
-    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    var filterObj = getBomBatchCfg(batchType).filterObj;
     var elModel = document.getElementById('cpdFilterModel_' + batchType);
     var elPantone = document.getElementById('cpdFilterPantone_' + batchType);
     var elSep = document.getElementById('cpdFilterSep_' + batchType);
@@ -2336,7 +2390,7 @@
   }
 
   function onBatchFilterChange(batchType) {
-    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    var filterObj = getBomBatchCfg(batchType).filterObj;
     var elSep = document.getElementById('cpdFilterSep_' + batchType);
     if (elSep) filterObj.separator = elSep.value;
     if (filterObj.hasSearched) {
@@ -2345,7 +2399,7 @@
   }
 
   function selectBomBatchStatus(batchType, status) {
-    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    var filterObj = getBomBatchCfg(batchType).filterObj;
     filterObj.status = status;
 
     var container = document.getElementById('cpdStatusFilter_' + batchType);
@@ -2368,7 +2422,7 @@
   }
 
   function filterAndRenderBomBatchList(batchType) {
-    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    var filterObj = getBomBatchCfg(batchType).filterObj;
     if (!filterObj.hasSearched) {
       var container = document.getElementById('cpdBomBatchCardsContainer');
       if (container) {
@@ -2382,7 +2436,7 @@
       }
       return;
     }
-    var allBoms = (batchType === 'S') ? (compoundState.bomsS || []) : (compoundState.bomsL || []);
+    var allBoms = compoundState[getBomBatchCfg(batchType).bomsKey] || [];
 
     var targetModel = filterObj.modelCode || 'ALL';
     var targetSep = filterObj.separator || 'ALL';
@@ -2412,9 +2466,10 @@
   }
 
   function loadBomBatchData(batchType, forceReload) {
-    var tabKey = (batchType === 'S') ? 'bom_s' : 'bom_l';
-    var cachedList = (batchType === 'S') ? compoundState.bomsS : compoundState.bomsL;
-    var cachedData = (batchType === 'S') ? compoundState.batchDataS : compoundState.batchDataL;
+    var cfg = getBomBatchCfg(batchType);
+    var tabKey = cfg.tabKey;
+    var cachedList = compoundState[cfg.bomsKey];
+    var cachedData = compoundState[cfg.dataKey];
 
     if (!forceReload && compoundState.tabLoaded && compoundState.tabLoaded[tabKey] && cachedList && cachedList.length > 0) {
       renderBomBatchModelTabs(batchType, cachedList, cachedData || {});
@@ -2426,7 +2481,7 @@
     var token = requireSession();
     if (!token) return;
 
-    var fn = (batchType === 'S') ? 'getBomSData' : 'getBomLData';
+    var fn = cfg.getFn;
 
     // Luôn load toàn bộ mẻ để chia tab theo Model phía client
     google.script.run
@@ -2436,13 +2491,8 @@
           return;
         }
         var boms = res.data.boms || [];
-        if (batchType === 'S') {
-          compoundState.bomsS = boms;
-          compoundState.batchDataS = res.data;
-        } else {
-          compoundState.bomsL = boms;
-          compoundState.batchDataL = res.data;
-        }
+        compoundState[cfg.bomsKey] = boms;
+        compoundState[cfg.dataKey] = res.data;
         if (!compoundState.tabLoaded) compoundState.tabLoaded = {};
         compoundState.tabLoaded[tabKey] = true;
 
@@ -2462,8 +2512,8 @@
   }
 
   function updateBatchSearchDatalists(batchType) {
-    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
-    var boms = (batchType === 'S') ? (compoundState.bomsS || []) : (compoundState.bomsL || []);
+    var filterObj = getBomBatchCfg(batchType).filterObj;
+    var boms = compoundState[getBomBatchCfg(batchType).bomsKey] || [];
     var curModel = filterObj.modelCode || 'ALL';
     var curPantone = filterObj.pantoneCode || 'ALL';
 
@@ -2504,7 +2554,7 @@
   }
 
   function updateBatchFilterDropdowns(batchType, data) {
-    var filterObj = (batchType === 'S') ? compoundState.filterBomS : compoundState.filterBomL;
+    var filterObj = getBomBatchCfg(batchType).filterObj;
 
     var mapping = compoundState.mapping || {};
     var sepsList = (data.separators && data.separators.length > 0) ? data.separators : (mapping.separators || []);
@@ -3519,7 +3569,7 @@
 
     // Tính toán phiên bản (Version) tự động:
     // Kiểm tra danh sách BOM hiện có của cùng Model và Pantone Code
-    var existingList = (batchType === 'S') ? (compoundState.bomsS || []) : (compoundState.bomsL || []);
+    var existingList = compoundState[getBomBatchCfg(batchType).bomsKey] || [];
     var maxVerNum = 0;
 
     existingList.forEach(function(b) {
@@ -3545,9 +3595,8 @@
     var bomCode = 'BOM-' + batchType + '-' + model + cleanSep + cleanPantone + '-' + newVerStr;
 
     // Tên công thức đa ngôn ngữ tự động
-    var autoNameTpl = (batchType === 'S')
-      ? t('msg_compound_formula_name_s', 'Công thức phối trộn size S hình thể {modelCode}, màu {pantoneCode}')
-      : t('msg_compound_formula_name_l', 'Công thức phối trộn size L hình thể {modelCode}, màu {pantoneCode}');
+    var cfgBatch = getBomBatchCfg(batchType);
+    var autoNameTpl = t(cfgBatch.nameKey, cfgBatch.nameFb);
     var bomName = autoNameTpl
       .replace('{modelCode}', model || '...')
       .replace('{model}', model || '...')
@@ -3567,7 +3616,7 @@
 
   /* Modal Chỉnh Sửa Công Thức Mẻ S hoặc L */
   function openEditBomBatchModal(batchType, bomCode) {
-    var boms = (batchType === 'S') ? (compoundState.bomsS || []) : (compoundState.bomsL || []);
+    var boms = compoundState[getBomBatchCfg(batchType).bomsKey] || [];
     var target = boms.find(function(b) { return b.bomCode === bomCode; });
     if (!target) {
       showToast(t('msg_err_not_found_batch', 'Không tìm thấy dữ liệu công thức mẻ cần sửa.'));
@@ -3576,14 +3625,14 @@
     openCreateBomBatchModal(batchType, target);
   }
 
-  /* Modal Tạo / Sửa Công Thức Mẻ S hoặc L */
+  /* Modal Tạo / Sửa Công Thức Mẻ M, L hoặc S */
   function openCreateBomBatchModal(batchType, editTarget) {
     var container = document.getElementById('cpdModalsContainer');
     if (!container) return;
 
     var isEdit = !!editTarget;
-    var isSmall = (batchType === 'S');
-    var title = isSmall ? t('title_kneader_35l', 'Thiết Lập Công Thức Mẻ Nhỏ S') : t('title_kneader_75l', 'Thiết Lập Công Thức Mẻ Lớn L');
+    var cfgBatch = getBomBatchCfg(batchType);
+    var title = t(cfgBatch.titleKey, cfgBatch.titleFb);
     title = String(title || '').replace(/\s*\((Kneader\s*35L|Kneader\s*75L|니더\s*35L|니더\s*75L|捏炼机\s*35L|捏炼机\s*75L)\)\s*/gi, '').trim();
     var defCode = 'BOM-' + batchType + '-CPD-' + new Date().getTime().toString().slice(-4);
 
@@ -3595,7 +3644,7 @@
 
     var cleanSep = separator ? separator.replace(/[#\s\-_]/g, '') : '1';
     var cleanPantone = pantoneCode ? pantoneCode.replace(/[\s\-_()]/g, '') : '';
-    var existingList = (batchType === 'S') ? (compoundState.bomsS || []) : (compoundState.bomsL || []);
+    var existingList = compoundState[getBomBatchCfg(batchType).bomsKey] || [];
     var maxVerNum = 0;
     existingList.forEach(function(b) {
       var bModel = String(b.modelCode || '').trim().toUpperCase();
@@ -4358,7 +4407,7 @@
       note: document.getElementById('inpBatchNote').value.trim()
     };
 
-    var fn = (batchType === 'S') ? 'saveBomS' : 'saveBomL';
+    var fn = getBomBatchCfg(batchType).saveFn;
 
     // ĐÓNG MODAL NGAY LẬP TỨC VÀ HIỂN THỊ "Đang lưu dữ liệu..."
     closeCpdModal('cpdBomBatchModal');
@@ -4400,7 +4449,7 @@
     var token = requireSession();
     if (!token) return;
 
-    var fn = (batchType === 'S') ? 'deleteBomS' : 'deleteBomL';
+    var fn = getBomBatchCfg(batchType).deleteFn;
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -4982,9 +5031,9 @@
 
   /* In Báo Cáo Công Thức Mẻ S hoặc L (Chỉ in các công thức Active của Model đang chọn) */
   function printBomBatchReport(batchType) {
-    var isSmall = (batchType === 'S');
-    var filterObj = isSmall ? compoundState.filterBomS : compoundState.filterBomL;
-    var allBoms = isSmall ? (compoundState.bomsS || []) : (compoundState.bomsL || []);
+    var cfgBatch = getBomBatchCfg(batchType);
+    var filterObj = cfgBatch.filterObj;
+    var allBoms = compoundState[cfgBatch.bomsKey] || [];
     var activeModel = filterObj.modelCode || 'ALL';
 
     var printableBoms = allBoms.filter(function(b) {
@@ -5000,7 +5049,7 @@
       return;
     }
 
-    var batchTypeName = isSmall ? 'MẺ NHỎ S (KNEADER 35L)' : 'MẺ LỚN L (KNEADER 75L)';
+    var batchTypeName = cfgBatch.printName;
     var reportTitle = 'BÁO CÁO CÔNG THỨC ĐỊNH LƯỢNG ' + batchTypeName;
     var todayStr = Utilities_formatToday_();
     var cpdLogoSrc = '';

@@ -275,6 +275,10 @@ function getCompoundDashboardData(sessionToken) {
     const bomCodesM = {};
     (resBomM.json || []).forEach(function(r) { if (r.bom_m_code) bomCodesM[r.bom_m_code] = true; });
 
+    const resBomBatchM = supabaseFetch_("/rest/v1/bom_m?select=bom_code&limit=10000");
+    const bomCodesBatchM = {};
+    (resBomBatchM.json || []).forEach(function(r) { if (r.bom_code) bomCodesBatchM[r.bom_code] = true; });
+
     return {
       status: true,
       source: "SUPABASE",
@@ -611,7 +615,7 @@ function getBomBatchData_(sheetName, sessionToken, filterOptions) {
 
   const activePrices = getActiveMaterialPrices_();
   const livePriceMap = activePrices.priceMap || {};
-  const targetTable = (sheetName === "BOM_S") ? "bom_s" : "bom_l";
+  const targetTable = (sheetName === "BOM_BATCH_M") ? "bom_m" : ((sheetName === "BOM_S") ? "bom_s" : "bom_l");
 
   try {
     const rows = (typeof fetchAllSupabaseRows_ === 'function')
@@ -708,6 +712,10 @@ function getBomBatchData_(sheetName, sessionToken, filterOptions) {
   }
 }
 
+function getBomBatchMData(sessionToken, filterOptions) {
+  return getBomBatchData_("BOM_BATCH_M", sessionToken, filterOptions);
+}
+
 function getBomSData(sessionToken, filterOptions) {
   return getBomBatchData_("BOM_S", sessionToken, filterOptions);
 }
@@ -726,7 +734,7 @@ function saveBomBatch_(sheetName, sessionToken, bomHeader, bomItems) {
     return { status: false, message: "Mã BOM và danh sách nguyên vật liệu không được để trống." };
   }
 
-  const targetTable = (sheetName === "BOM_S") ? "bom_s" : "bom_l";
+  const targetTable = (sheetName === "BOM_BATCH_M") ? "bom_m" : ((sheetName === "BOM_S") ? "bom_s" : "bom_l");
   const targetCode = String(bomHeader.bomCode).trim().toUpperCase();
   const targetModel = String(bomHeader.modelCode || "").trim().toUpperCase();
   const targetSep = String(bomHeader.separator || "").trim();
@@ -802,7 +810,7 @@ function saveBomBatch_(sheetName, sessionToken, bomHeader, bomItems) {
 
     return {
       status: true,
-      message: "Đã lưu công thức mẻ " + targetCode + " (" + (sheetName === "BOM_S" ? "Mẻ S" : "Mẻ L") + ") vào Supabase Cloud thành công.",
+      message: "Đã lưu công thức mẻ " + targetCode + " (" + (sheetName === "BOM_BATCH_M" ? "Mẻ M" : (sheetName === "BOM_S" ? "Mẻ S" : "Mẻ L")) + ") vào Supabase Cloud thành công.",
       bomCode: targetCode,
       totalWeight: totalWeight,
       totalCost: totalCost,
@@ -812,6 +820,10 @@ function saveBomBatch_(sheetName, sessionToken, bomHeader, bomItems) {
     Logger.log("saveBomBatch_ Supabase error: " + e.message);
     return { status: false, message: "Lỗi lưu công thức BOM vào Supabase: " + e.message };
   }
+}
+
+function saveBomBatchM(sessionToken, bomHeader, bomItems) {
+  return saveBomBatch_("BOM_BATCH_M", sessionToken, bomHeader, bomItems);
 }
 
 function saveBomS(sessionToken, bomHeader, bomItems) {
@@ -830,7 +842,7 @@ function deleteBomBatch_(sheetName, sessionToken, bomCode) {
 
   const target = String(bomCode || "").trim().toUpperCase();
   if (!target) return { status: false, message: "Thiếu mã BOM cần xóa." };
-  const targetTable = (sheetName === "BOM_S") ? "bom_s" : "bom_l";
+  const targetTable = (sheetName === "BOM_BATCH_M") ? "bom_m" : ((sheetName === "BOM_S") ? "bom_s" : "bom_l");
 
   try {
     supabaseFetch_("/rest/v1/" + targetTable + "?bom_code=eq." + encodeURIComponent(target), {
@@ -841,6 +853,10 @@ function deleteBomBatch_(sheetName, sessionToken, bomCode) {
     Logger.log("deleteBomBatch_ Supabase error: " + e.message);
     return { status: false, message: "Lỗi xóa công thức BOM trên Supabase: " + e.message };
   }
+}
+
+function deleteBomBatchM(sessionToken, bomCode) {
+  return deleteBomBatch_("BOM_BATCH_M", sessionToken, bomCode);
 }
 
 function deleteBomS(sessionToken, bomCode) {

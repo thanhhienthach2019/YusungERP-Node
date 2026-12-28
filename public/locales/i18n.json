@@ -1847,7 +1847,10 @@
     "cpdr_msg_creating_excel": "Đang khởi tạo file Excel báo cáo...",
     "cpdr_msg_excel_success": "Xuất Excel thành công: ",
     "cpdr_msg_excel_error": "Lỗi khi xuất Excel: ",
-    "cpdr_msg_search_before_print": "Vui lòng chọn bộ lọc và nhấn Tìm Kiếm trước khi in báo cáo."
+    "cpdr_msg_search_before_print": "Vui lòng chọn bộ lọc và nhấn Tìm Kiếm trước khi in báo cáo.",
+    "tab_bom_batch_m": "Định Lượng Mẻ M",
+    "title_kneader_50l": "Thiết Lập Công Thức Mẻ M",
+    "msg_compound_formula_name_m": "Công thức phối trộn size M hình thể {modelCode}, màu {pantoneCode}"
   },
   "ko": {
     "nav_workspace": "작업 공간",
@@ -3697,7 +3700,10 @@
     "cpdr_msg_creating_excel": "Excel 보고서 파일을 생성하는 중...",
     "cpdr_msg_excel_success": "Excel 내보내기 성공: ",
     "cpdr_msg_excel_error": "Excel 내보내기 오류: ",
-    "cpdr_msg_search_before_print": "보고서를 인쇄하기 전에 필터를 선택하고 조회를 클릭해 주세요."
+    "cpdr_msg_search_before_print": "보고서를 인쇄하기 전에 필터를 선택하고 조회를 클릭해 주세요.",
+    "tab_bom_batch_m": "M 배치 배합비",
+    "title_kneader_50l": "M 배치 배합비 설정",
+    "msg_compound_formula_name_m": "{modelCode} 모델, {pantoneCode} 컬러 M 사이즈 배합 공식"
   },
   "zh": {
     "nav_workspace": "工作区",
@@ -5547,7 +5553,10 @@
     "cpdr_msg_creating_excel": "正在生成 Excel 报表文件...",
     "cpdr_msg_excel_success": "Excel 导出成功: ",
     "cpdr_msg_excel_error": "Excel 导出失败: ",
-    "cpdr_msg_search_before_print": "打印报表前请先选择筛选条件并点击查询。"
+    "cpdr_msg_search_before_print": "打印报表前请先选择筛选条件并点击查询。",
+    "tab_bom_batch_m": "M 批次配方",
+    "title_kneader_50l": "设定 M 批次配方",
+    "msg_compound_formula_name_m": "款号 {modelCode} 颜色 {pantoneCode} M 号混炼配方"
   },
   "en": {
     "nav_workspace": "Workspace",
@@ -7397,6 +7406,9 @@
     "cpdr_msg_creating_excel": "Generating Excel report...",
     "cpdr_msg_excel_success": "Excel exported successfully: ",
     "cpdr_msg_excel_error": "Excel export failed: ",
-    "cpdr_msg_search_before_print": "Please select filters and click Search before printing the report."
+    "cpdr_msg_search_before_print": "Please select filters and click Search before printing the report.",
+    "tab_bom_batch_m": "Batch M",
+    "title_kneader_50l": "Set Up Batch M Formulation",
+    "msg_compound_formula_name_m": "Batch M compound formula for {modelCode}, color {pantoneCode}"
   }
 }
