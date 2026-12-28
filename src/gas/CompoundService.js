@@ -2259,10 +2259,20 @@ function getRawMaterialOrderBundle(sessionToken) {
       mapping.customerName = mapping.customers || mapping.customer || [];
     }
     const bomMRes = getBomMData(sessionToken, '');
+    const bomBatchMRes = (typeof getBomBatchMData === 'function') ? getBomBatchMData(sessionToken, '') : null;
     const bomSRes = getBomSData(sessionToken, '');
     const bomLRes = getBomLData(sessionToken, '');
     const priceRes = getRawPrices(sessionToken, '', 'ALL', 'ALL');
     const matRes = getRawMaterials(sessionToken, '', 'ALL');
+
+    let defaultBatchType = 'L/S';
+    try {
+      if (typeof getErpSettings === 'function') {
+        const stgRes = getErpSettings(sessionToken);
+        const bt = stgRes && stgRes.status && stgRes.data && stgRes.data.settings && stgRes.data.settings.production && stgRes.data.settings.production.defaultBatchType;
+        if (bt === 'M' || bt === 'L/S') defaultBatchType = bt;
+      }
+    } catch (_) {}
 
     // 1. Latest ACTIVE Size BOM (BOM_M) per (modelCode, separator)
     const latestBomMMap = {};
@@ -2289,6 +2299,7 @@ function getRawMaterialOrderBundle(sessionToken) {
       });
       return map;
     };
+    const latestBomBatchMMap = buildBatchMap((bomBatchMRes && bomBatchMRes.status && bomBatchMRes.data) ? bomBatchMRes.data.boms : []);
     const latestBomSMap = buildBatchMap((bomSRes && bomSRes.status && bomSRes.data) ? bomSRes.data.boms : []);
     const latestBomLMap = buildBatchMap((bomLRes && bomLRes.status && bomLRes.data) ? bomLRes.data.boms : []);
 
@@ -2357,8 +2368,10 @@ function getRawMaterialOrderBundle(sessionToken) {
         standardSizes: (bomMRes && bomMRes.data && bomMRes.data.standardSizes) || [],
         standardSizeMm: (bomMRes && bomMRes.data && bomMRes.data.standardSizeMm) || {},
         latestBomMMap: latestBomMMap,
+        latestBomBatchMMap: latestBomBatchMMap,
         latestBomSMap: latestBomSMap,
         latestBomLMap: latestBomLMap,
+        defaultBatchType: defaultBatchType,
         latestPriceMap: latestPriceMap,
         materialMetaMap: materialMetaMap,
         suggestedSlipNo: 'PO-RM-' + ymd + '-' + slipSeq,
@@ -2442,6 +2455,15 @@ function pullOrderListGroupedForRawMaterialOrder(sessionToken, filters) {
     const fOdFrom = dateNumFn(filters.orderDateFrom);
     const fOdTo = dateNumFn(filters.orderDateTo);
 
+    let defaultBatchType = 'L/S';
+    try {
+      if (typeof getErpSettings === 'function') {
+        const stgRes = getErpSettings(sessionToken);
+        const bt = stgRes && stgRes.status && stgRes.data && stgRes.data.settings && stgRes.data.settings.production && stgRes.data.settings.production.defaultBatchType;
+        if (bt === 'M' || bt === 'L/S') defaultBatchType = bt;
+      }
+    } catch (_) {}
+
     const groupedMap = {};
     let matchedOrderRows = 0;
 
@@ -2485,8 +2507,9 @@ function pullOrderListGroupedForRawMaterialOrder(sessionToken, filters) {
           modelCode: model,
           separator: sep,
           pantoneCode: pantone,
-          ratioL: 1,
-          ratioS: 1,
+          batchType: defaultBatchType,
+          ratioL: defaultBatchType === 'M' ? '' : 1,
+          ratioS: defaultBatchType === 'M' ? '' : 1,
           lossRate: 0,
           totalPairs: 0,
           orderCount: 0,

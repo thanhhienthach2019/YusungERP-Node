@@ -246,6 +246,13 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
           <label data-i18n="stg_lbl_division">Default Barcode Division</label>
           <input type="text" id="stgDefaultDivision" class="stg-input">
         </div>
+        <div class="stg-field">
+          <label data-i18n="stg_lbl_default_batch_type">Default Batch Type (Raw Material Order)</label>
+          <select id="stgDefaultBatchType" class="stg-input">
+            <option value="L/S">L/S</option>
+            <option value="M">M</option>
+          </select>
+        </div>
       </div>
     </div>
   </div>
@@ -454,6 +461,7 @@ function loadSettingsModuleData() {
         setVal('stgCompoundLossRate', p.compoundLossRate !== undefined ? p.compoundLossRate : 15);
         setVal('stgDefaultBarcodeFormat', p.defaultBarcodeFormat || '2D');
         setVal('stgDefaultDivision', p.defaultDivision || 'IP Size');
+        setVal('stgDefaultBatchType', p.defaultBatchType || 'L/S');
       })
       .getErpSettings(token);
   }
@@ -502,7 +510,8 @@ function saveKpiAndProductionSettings() {
   var prodVal = {
     compoundLossRate: Number((document.getElementById('stgCompoundLossRate') || {}).value || 15),
     defaultBarcodeFormat: (document.getElementById('stgDefaultBarcodeFormat') || {}).value || '2D',
-    defaultDivision: (document.getElementById('stgDefaultDivision') || {}).value || 'IP Size'
+    defaultDivision: (document.getElementById('stgDefaultDivision') || {}).value || 'IP Size',
+    defaultBatchType: (document.getElementById('stgDefaultBatchType') || {}).value || 'L/S'
   };
   google.script.run
     .withSuccessHandler(function(r1) {

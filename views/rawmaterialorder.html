@@ -137,7 +137,7 @@
   }
   .rmo-slip-meta-grid {
     display: grid;
-    grid-template-columns: minmax(180px, 1.1fr) minmax(160px, 0.9fr) minmax(220px, 1.6fr) auto;
+    grid-template-columns: minmax(170px, 1.1fr) minmax(150px, 0.9fr) minmax(110px, 0.65fr) minmax(200px, 1.4fr) auto;
     gap: 14px;
     align-items: end;
   }
@@ -329,9 +329,9 @@
     var rmoDict = {
       vi: {
         nav_raw_material_order: 'Đặt Nguyên Liệu Thô',
-        rmo_subtitle: 'Quy đổi Size BOM (BOM_M) → Batch L/S (1:1) & lập phiếu đặt nguyên liệu thô',
+        rmo_subtitle: 'Quy đổi Size BOM → Batch M / L / S & lập phiếu đặt nguyên liệu thô',
         rmo_tab_demand: '1. Nhập Nhu Cầu / Lấy Order List',
-        rmo_tab_calc: '2. Quy Đổi BOM & Mẻ L / S',
+        rmo_tab_calc: '2. Quy Đổi BOM & Batch M / L / S',
         rmo_tab_stock: '3. Nhập Tồn Kho Nguyên Liệu',
         rmo_tab_slip: '4. Phiếu Đặt Nguyên Liệu Thô',
         rmo_tab_saved: '5. Phiếu Đã Lưu',
@@ -343,10 +343,11 @@
         rmo_btn_enter_stock: 'Nhập Tồn Kho Nguyên Liệu',
         rmo_btn_view_slip: 'Xem Phiếu Đặt Nguyên Liệu',
         rmo_btn_add_material: 'Thêm Nguyên Liệu',
-        rmo_calc_title: 'Chi Tiết Quy Đổi Size BOM (BOM_M) → Batch L & Batch S',
+        rmo_calc_title: 'Chi Tiết Quy Đổi Size BOM → Batch M, Batch L & Batch S',
         rmo_stock_title: 'Nhập Tồn Kho Hiện Tại Của Nguyên Liệu Thô (Mặc định 0)',
         rmo_slip_no: 'Số Phiếu Order',
         rmo_slip_date: 'Ngày Yêu Cầu',
+        rmo_slip_loss: 'Loss (%)',
         rmo_show_estimated_price: 'Hiển thị bảng giá dự kiến',
         rmo_lbl_total_materials: 'Tổng nguyên liệu',
         rmo_lbl_total_required: 'Nhu cầu',
@@ -405,15 +406,17 @@
         rmo_col_size_bom: 'SIZE BOM',
         rmo_col_compound_kg: 'COMPOUND (KG)',
         rmo_col_ratio_ls: 'TỶ LỆ L / S',
+        rmo_col_batch_type: 'BATCH TYPE',
+        rmo_col_batch_m_req: 'YÊU CẦU BATCH M',
         rmo_col_batch_l_req: 'YÊU CẦU BATCH L',
         rmo_col_batch_s_req: 'YÊU CẦU BATCH S',
         rmo_col_total_prs: 'TỔNG (ĐÔI)'
       },
       en: {
         nav_raw_material_order: 'Raw Material Order',
-        rmo_subtitle: 'Convert Size BOM (BOM_M) → Batch L/S (1:1) & generate Raw Material Order Slip',
+        rmo_subtitle: 'Convert Size BOM → Batch M / L / S & generate Raw Material Order Slip',
         rmo_tab_demand: '1. Demand Input / Pull Order List',
-        rmo_tab_calc: '2. BOM & Batch L/S Conversion',
+        rmo_tab_calc: '2. BOM & Batch Conversion',
         rmo_tab_stock: '3. Raw Material Stock Entry',
         rmo_tab_slip: '4. Raw Material Order Slip',
         rmo_tab_saved: '5. Saved Order Slips',
@@ -425,10 +428,11 @@
         rmo_btn_enter_stock: 'Enter Raw Material Stock',
         rmo_btn_view_slip: 'View Raw Material Order Slip',
         rmo_btn_add_material: 'Add Raw Material',
-        rmo_calc_title: 'Size BOM (BOM_M) → Batch L & Batch S Conversion',
+        rmo_calc_title: 'Size BOM → Batch M, Batch L & Batch S Conversion',
         rmo_stock_title: 'Enter Current Raw Material Stock (Default 0)',
         rmo_slip_no: 'Order Slip No.',
         rmo_slip_date: 'Request Date',
+        rmo_slip_loss: 'Loss (%)',
         rmo_show_estimated_price: 'Show Estimated Price Table',
         rmo_lbl_total_materials: 'Materials',
         rmo_lbl_total_required: 'Required',
@@ -487,15 +491,17 @@
         rmo_col_size_bom: 'SIZE BOM',
         rmo_col_compound_kg: 'COMPOUND (KG)',
         rmo_col_ratio_ls: 'RATIO L / S',
+        rmo_col_batch_type: 'BATCH TYPE',
+        rmo_col_batch_m_req: 'BATCH M REQUIRED',
         rmo_col_batch_l_req: 'BATCH L REQUIRED',
         rmo_col_batch_s_req: 'BATCH S REQUIRED',
         rmo_col_total_prs: 'TOTAL (PRS)'
       },
       ko: {
         nav_raw_material_order: '원자재 발주',
-        rmo_subtitle: 'Size BOM (BOM_M) → Batch L/S (1:1) 환산 및 원자재 발주서 작성',
+        rmo_subtitle: 'Size BOM → Batch M / L / S 환산 및 원자재 발주서 작성',
         rmo_tab_demand: '1. 수요 입력 / 주문 불러오기',
-        rmo_tab_calc: '2. BOM 및 배치 L/S 환산',
+        rmo_tab_calc: '2. BOM 및 배치 환산',
         rmo_tab_stock: '3. 원자재 재고 입력',
         rmo_tab_slip: '4. 원자재 발주서',
         rmo_tab_saved: '5. 저장된 발주서',
@@ -507,10 +513,11 @@
         rmo_btn_enter_stock: '원자재 재고 입력',
         rmo_btn_view_slip: '원자재 발주서 보기',
         rmo_btn_add_material: '원자재 추가',
-        rmo_calc_title: 'Size BOM (BOM_M) → Batch L & Batch S 환산 상세',
+        rmo_calc_title: 'Size BOM → Batch M, Batch L & Batch S 환산 상세',
         rmo_stock_title: '현재 원자재 재고 입력 (기본값 0)',
         rmo_slip_no: '발주 번호',
         rmo_slip_date: '요청 일자',
+        rmo_slip_loss: 'Loss (%)',
         rmo_show_estimated_price: '예상 단가표 표시',
         rmo_lbl_total_materials: '원자재 수',
         rmo_lbl_total_required: '필요량',
@@ -569,15 +576,17 @@
         rmo_col_size_bom: 'SIZE BOM',
         rmo_col_compound_kg: '컴파운드 (KG)',
         rmo_col_ratio_ls: '비율 L / S',
+        rmo_col_batch_type: 'BATCH TYPE',
+        rmo_col_batch_m_req: '필요 BATCH M',
         rmo_col_batch_l_req: '필요 BATCH L',
         rmo_col_batch_s_req: '필요 BATCH S',
         rmo_col_total_prs: '합계 (PRS)'
       },
       zh: {
         nav_raw_material_order: '原材料订购',
-        rmo_subtitle: 'Size BOM (BOM_M) → Batch L/S (1:1) 换算并生成原材料订购单',
+        rmo_subtitle: 'Size BOM → Batch M / L / S 换算并生成原材料订购单',
         rmo_tab_demand: '1. 需求输入 / 提取订单',
-        rmo_tab_calc: '2. BOM 与 Batch L/S 换算',
+        rmo_tab_calc: '2. BOM 与 Batch 换算',
         rmo_tab_stock: '3. 原材料库存录入',
         rmo_tab_slip: '4. 原材料订购单',
         rmo_tab_saved: '5. 已保存订购单',
@@ -589,10 +598,11 @@
         rmo_btn_enter_stock: '录入原材料库存',
         rmo_btn_view_slip: '查看原材料订购单',
         rmo_btn_add_material: '添加原材料',
-        rmo_calc_title: 'Size BOM (BOM_M) → Batch L & Batch S 换算明细',
+        rmo_calc_title: 'Size BOM → Batch M、Batch L & Batch S 换算明细',
         rmo_stock_title: '录入当前原材料库存（默认为 0）',
         rmo_slip_no: '订购单号',
         rmo_slip_date: '需求日期',
+        rmo_slip_loss: '损耗 (%)',
         rmo_show_estimated_price: '显示预估单价表',
         rmo_lbl_total_materials: '原材料数',
         rmo_lbl_total_required: '需求量',
@@ -651,6 +661,8 @@
         rmo_col_size_bom: 'SIZE BOM',
         rmo_col_compound_kg: '混炼胶 (KG)',
         rmo_col_ratio_ls: '比例 L / S',
+        rmo_col_batch_type: 'BATCH TYPE',
+        rmo_col_batch_m_req: '所需 BATCH M',
         rmo_col_batch_l_req: '所需 BATCH L',
         rmo_col_batch_s_req: '所需 BATCH S',
         rmo_col_total_prs: '合计 (双)'
@@ -677,22 +689,26 @@
     showPrice: true,
     slipNo: '',
     slipDate: new Date().toISOString().slice(0, 10),
+    slipLossRate: 0,
     slipNote: '',
     logoBase64: '',
     currentUserName: '',
     bundleLoaded: false,
+    defaultBatchType: 'L/S',
     mapping: { modelCode: [], pantoneCode: [], separator: ['-'], orderType: [], customerName: [] },
     standardSizes: [],
     standardSizeMm: {},
     latestBomMMap: {},
+    latestBomBatchMMap: {},
     latestBomSMap: {},
     latestBomLMap: {},
     latestPriceMap: {},
     materialMetaMap: {},
-    rows: [], // { modelCode, pantoneCode, separator, ratioL, ratioS, lossRate, totalPairs, sizes: {} }
+    rows: [], // { modelCode, pantoneCode, separator, batchType, ratioL, ratioS, lossRate, totalPairs, sizes: {} }
     calcRows: [],
     orderItems: [],
     manualItems: [],
+    manualOrderQtyMap: {},
     stockMap: {}, // { [normMaterialCode]: number }
     savedSlips: [],
     savedSlipsFilter: {
@@ -760,8 +776,10 @@
         rawMaterialOrderState.standardSizes = d.standardSizes || [];
         rawMaterialOrderState.standardSizeMm = d.standardSizeMm || {};
         rawMaterialOrderState.latestBomMMap = d.latestBomMMap || {};
+        rawMaterialOrderState.latestBomBatchMMap = d.latestBomBatchMMap || {};
         rawMaterialOrderState.latestBomSMap = d.latestBomSMap || {};
         rawMaterialOrderState.latestBomLMap = d.latestBomLMap || {};
+        rawMaterialOrderState.defaultBatchType = (d.defaultBatchType === 'M' || d.defaultBatchType === 'L/S') ? d.defaultBatchType : 'L/S';
         rawMaterialOrderState.latestPriceMap = d.latestPriceMap || {};
         rawMaterialOrderState.materialMetaMap = d.materialMetaMap || {};
         if (d.logoBase64) rawMaterialOrderState.logoBase64 = d.logoBase64;
@@ -771,6 +789,13 @@
         }
         if (rawMaterialOrderState.rows.length === 0) {
           rawMaterialOrderState.rows.push(createEmptyRmoRow_());
+        } else {
+          rawMaterialOrderState.rows.forEach(function(r) {
+            if (!r.batchType) {
+              r.batchType = rawMaterialOrderState.defaultBatchType;
+              if (r.batchType === 'M') { r.ratioL = ''; r.ratioS = ''; }
+            }
+          });
         }
         renderRawMaterialOrderTabContent();
       })
@@ -783,12 +808,14 @@
   function createEmptyRmoRow_() {
     var sizes = {};
     getRmoSizes_().forEach(function(sz) { sizes[sz] = 0; });
+    var defBt = rawMaterialOrderState.defaultBatchType || 'L/S';
     return {
       modelCode: '',
       separator: '',
       pantoneCode: '',
-      ratioL: 1,
-      ratioS: 1,
+      batchType: defBt,
+      ratioL: defBt === 'M' ? '' : 1,
+      ratioS: defBt === 'M' ? '' : 1,
       lossRate: 0,
       totalPairs: 0,
       sizes: sizes
@@ -932,8 +959,12 @@
     var issues = [];
     rows.forEach(function(r) {
       var missing = [];
-      if (r.lPct > 0 && !r.bomL) missing.push('BOM L');
-      if (r.sPct > 0 && !r.bomS) missing.push('BOM S');
+      if (r.batchType === 'M') {
+        if (!r.bomBatchM) missing.push('BOM M');
+      } else {
+        if (r.lPct > 0 && !r.bomL) missing.push('BOM L');
+        if (r.sPct > 0 && !r.bomS) missing.push('BOM S');
+      }
       if (missing.length > 0) {
         issues.push(r.modelCode + ' | ' + r.pantoneCode + (r.separator ? (' | ' + r.separator) : '') + ': ' + missing.join(' & '));
       }
@@ -1013,8 +1044,10 @@
     }).join('');
 
     var rowsHtml = rawMaterialOrderState.rows.map(function(row, idx) {
-      var rL = Number(row.ratioL); if (isNaN(rL) || rL < 0) rL = 1;
-      var rS = Number(row.ratioS); if (isNaN(rS) || rS < 0) rS = 1;
+      var bt = (row.batchType === 'M') ? 'M' : 'L/S';
+      var isM = bt === 'M';
+      var rL = isM ? '' : ((row.ratioL === '' || row.ratioL === null || row.ratioL === undefined || isNaN(Number(row.ratioL)) || Number(row.ratioL) < 0) ? 1 : Number(row.ratioL));
+      var rS = isM ? '' : ((row.ratioS === '' || row.ratioS === null || row.ratioS === undefined || isNaN(Number(row.ratioS)) || Number(row.ratioS) < 0) ? 1 : Number(row.ratioS));
       var totalPairs = 0;
       sizes.forEach(function(sz) { totalPairs += (Number(row.sizes[sz]) || 0); });
       row.totalPairs = totalPairs;
@@ -1030,8 +1063,9 @@
         '<td data-row="' + idx + '" data-field="modelCode"><input type="text" class="rmo-cell-input" list="rmoModelList" value="' + escapeHtml(row.modelCode) + '" oninput="onRmoCellInput(' + idx + ', \'modelCode\', this)"></td>' +
         '<td data-row="' + idx + '" data-field="pantoneCode"><input type="text" class="rmo-cell-input" list="rmoPantoneList" value="' + escapeHtml(row.pantoneCode) + '" oninput="onRmoCellInput(' + idx + ', \'pantoneCode\', this)"></td>' +
         '<td data-row="' + idx + '" data-field="separator"><input type="text" class="rmo-cell-input" list="rmoSepList" value="' + escapeHtml(row.separator) + '" oninput="onRmoCellInput(' + idx + ', \'separator\', this)"></td>' +
-        '<td data-row="' + idx + '" data-field="ratioL"><input type="number" step="0.1" min="0" class="rmo-cell-input rmo-cell-num" value="' + rL + '" oninput="onRmoCellInput(' + idx + ', \'ratioL\', this)"></td>' +
-        '<td data-row="' + idx + '" data-field="ratioS"><input type="number" step="0.1" min="0" class="rmo-cell-input rmo-cell-num" value="' + rS + '" oninput="onRmoCellInput(' + idx + ', \'ratioS\', this)"></td>' +
+        '<td data-row="' + idx + '" data-field="batchType"><select class="rmo-cell-input" style="text-align:center; font-weight:700;" onchange="onRmoBatchTypeChange(' + idx + ', this.value)"><option value="L/S"' + (bt === 'L/S' ? ' selected' : '') + '>L/S</option><option value="M"' + (bt === 'M' ? ' selected' : '') + '>M</option></select></td>' +
+        '<td data-row="' + idx + '" data-field="ratioL"><input type="number" step="0.1" min="0" class="rmo-cell-input rmo-cell-num" value="' + rL + '" ' + (isM ? 'disabled placeholder="-" style="background:rgba(148,163,184,0.14); cursor:not-allowed;"' : '') + ' oninput="onRmoCellInput(' + idx + ', \'ratioL\', this)"></td>' +
+        '<td data-row="' + idx + '" data-field="ratioS"><input type="number" step="0.1" min="0" class="rmo-cell-input rmo-cell-num" value="' + rS + '" ' + (isM ? 'disabled placeholder="-" style="background:rgba(148,163,184,0.14); cursor:not-allowed;"' : '') + ' oninput="onRmoCellInput(' + idx + ', \'ratioS\', this)"></td>' +
         '<td data-row="' + idx + '" data-field="lossRate"><input type="number" step="0.1" min="0" class="rmo-cell-input rmo-cell-num" value="' + (Number(row.lossRate) || 0) + '" oninput="onRmoCellInput(' + idx + ', \'lossRate\', this)"></td>' +
         '<td style="text-align:right; font-weight:800; padding:0 8px;" id="rmoRowTotal_' + idx + '">' + totalPairs.toLocaleString() + '</td>' +
         sizeTds +
@@ -1097,6 +1131,7 @@
                 <th style="min-width:120px;">MODEL CODE *</th>
                 <th style="min-width:140px;">PANTONE CODE *</th>
                 <th style="min-width:95px;">SEPARATOR</th>
+                <th style="min-width:86px;">BATCH TYPE</th>
                 <th style="min-width:70px;">RATIO L</th>
                 <th style="min-width:70px;">RATIO S</th>
                 <th style="min-width:70px;">LOSS %</th>
@@ -1107,7 +1142,7 @@
             <tbody>${rowsHtml}</tbody>
             <tfoot class="rmo-tfoot">
               <tr>
-                <td colspan="8" style="text-align:right;">GRAND TOTAL:</td>
+                <td colspan="9" style="text-align:right;">GRAND TOTAL:</td>
                 <td style="text-align:right;" id="rmoGrandTotalCell">${grandTotal.toLocaleString()}</td>
                 ${sizes.map(function(sz) { return '<td style="text-align:right;" id="rmoSizeTotal_' + sz + '">' + (sizeSums[sz] > 0 ? sizeSums[sz].toLocaleString() : '-') + '</td>'; }).join('')}
               </tr>
@@ -1152,8 +1187,10 @@
     rawMaterialOrderState.stockMap = {};
     rawMaterialOrderState.orderItems = [];
     rawMaterialOrderState.manualItems = [];
+    rawMaterialOrderState.manualOrderQtyMap = {};
     rawMaterialOrderState.slipNo = generateRmoSlipNo_();
     rawMaterialOrderState.slipDate = new Date().toISOString().slice(0, 10);
+    rawMaterialOrderState.slipLossRate = 0;
     rawMaterialOrderState.slipNote = '';
     var dBadge = document.getElementById('rmoDemandCountBadge');
     if (dBadge) dBadge.textContent = 1;
@@ -1255,6 +1292,27 @@
     return ok;
   }
 
+  function onRmoBatchTypeChange(idx, val) {
+    var row = rawMaterialOrderState.rows[idx];
+    if (!row) return;
+    var bt = (String(val || '').trim().toUpperCase() === 'M') ? 'M' : 'L/S';
+    row.batchType = bt;
+    var tr = document.querySelector('tr[data-rmo-row="' + idx + '"]');
+    var inpL = tr ? tr.querySelector('td[data-field="ratioL"] input') : null;
+    var inpS = tr ? tr.querySelector('td[data-field="ratioS"] input') : null;
+    if (bt === 'M') {
+      row.ratioL = '';
+      row.ratioS = '';
+      if (inpL) { inpL.value = ''; inpL.disabled = true; inpL.placeholder = '-'; inpL.style.background = 'rgba(148,163,184,0.14)'; inpL.style.cursor = 'not-allowed'; }
+      if (inpS) { inpS.value = ''; inpS.disabled = true; inpS.placeholder = '-'; inpS.style.background = 'rgba(148,163,184,0.14)'; inpS.style.cursor = 'not-allowed'; }
+    } else {
+      if (row.ratioL === '' || row.ratioL === null || row.ratioL === undefined) row.ratioL = 1;
+      if (row.ratioS === '' || row.ratioS === null || row.ratioS === undefined) row.ratioS = 1;
+      if (inpL) { inpL.disabled = false; inpL.placeholder = ''; inpL.style.background = ''; inpL.style.cursor = ''; inpL.value = row.ratioL; }
+      if (inpS) { inpS.disabled = false; inpS.placeholder = ''; inpS.style.background = ''; inpS.style.cursor = ''; inpS.value = row.ratioS; }
+    }
+  }
+
   function onRmoCellInput(idx, field, inp) {
     var row = rawMaterialOrderState.rows[idx];
     if (!row) return;
@@ -1330,8 +1388,16 @@
         var v = String(val === undefined || val === null ? '' : val).trim();
         if (f === 'modelCode' || f === 'separator' || f === 'pantoneCode') {
           rowObj[f] = v;
+        } else if (f === 'batchType') {
+          var bt = v.toUpperCase() === 'M' ? 'M' : 'L/S';
+          rowObj.batchType = bt;
+          if (bt === 'M') { rowObj.ratioL = ''; rowObj.ratioS = ''; }
         } else if (f === 'ratioL' || f === 'ratioS' || f === 'lossRate') {
-          rowObj[f] = Math.max(0, Number(v) || 0);
+          if ((f === 'ratioL' || f === 'ratioS') && rowObj.batchType === 'M') {
+            rowObj[f] = '';
+          } else {
+            rowObj[f] = Math.max(0, Number(v) || 0);
+          }
         } else if (f.indexOf('size:') === 0) {
           var sz = f.slice(5);
           var clean = v.replace(/,/g, '');
@@ -1356,6 +1422,7 @@
   function computeRawMaterialOrder() {
     var sizes = getRmoSizes_();
     var bomMMap = rawMaterialOrderState.latestBomMMap || {};
+    var bomBatchMMap = rawMaterialOrderState.latestBomBatchMMap || {};
     var bomSMap = rawMaterialOrderState.latestBomSMap || {};
     var bomLMap = rawMaterialOrderState.latestBomLMap || {};
     var priceMap = rawMaterialOrderState.latestPriceMap || {};
@@ -1378,6 +1445,7 @@
       var bomM = bomMMap[mKey] || bomMMap[normRmoStr_(model) + '__||__'] || null;
 
       var bKey = normRmoStr_(model) + '__||__' + normRmoStr_(pantone) + '__||__' + normRmoSepStr_(sep);
+      var bomBatchM = bomBatchMMap[bKey] || bomBatchMMap[normRmoStr_(model) + '__||__' + normRmoStr_(pantone) + '__||__'] || null;
       var bomL = bomLMap[bKey] || bomLMap[normRmoStr_(model) + '__||__' + normRmoStr_(pantone) + '__||__'] || null;
       var bomS = bomSMap[bKey] || bomSMap[normRmoStr_(model) + '__||__' + normRmoStr_(pantone) + '__||__'] || null;
 
@@ -1393,22 +1461,14 @@
         if (lossRate > 0) reqKg = reqKg * (1 + lossRate / 100);
       }
 
-      var rL = Number(row.ratioL); if (isNaN(rL) || rL < 0) rL = 1;
-      var rS = Number(row.ratioS); if (isNaN(rS) || rS < 0) rS = 1;
-      var ratioSum = (rL + rS) > 0 ? (rL + rS) : 2;
-      var lShare = rL / ratioSum;
-      var sShare = rS / ratioSum;
+      var bt = (row.batchType === 'M') ? 'M' : 'L/S';
+      var lShare = 0, sShare = 0, mShare = 0;
+      var reqMKg = 0, reqLKg = 0, reqSKg = 0;
+      var batchesM = 0, batchesL = 0, batchesS = 0;
 
-      var reqLKg = reqKg * lShare;
-      var reqSKg = reqKg * sShare;
-
-      var bomLWt = bomL ? (Number(bomL.totalWeight || bomL.batchTotalWeight) || 0) : 0;
-      var bomSWt = bomS ? (Number(bomS.totalWeight || bomS.batchTotalWeight) || 0) : 0;
-      var batchesL = bomLWt > 0 ? (reqLKg / bomLWt) : 0;
-      var batchesS = bomSWt > 0 ? (reqSKg / bomSWt) : 0;
-
-      if (bomL && Array.isArray(bomL.items) && batchesL > 0) {
-        bomL.items.forEach(function(it) {
+      var addBomItemsToAgg_ = function(bomObj, batchesCount) {
+        if (!bomObj || !Array.isArray(bomObj.items) || batchesCount <= 0) return;
+        bomObj.items.forEach(function(it) {
           var code = String(it.materialCode || '').trim();
           var cKey = normRmoStr_(code);
           if (!cKey) return;
@@ -1427,58 +1487,69 @@
               effectiveMonth: pr.effectiveMonth || ''
             };
           }
-          matAgg[cKey].requiredKg += batchesL * (Number(it.weight) || 0);
+          matAgg[cKey].requiredKg += batchesCount * (Number(it.weight) || 0);
         });
-      }
+      };
 
-      if (bomS && Array.isArray(bomS.items) && batchesS > 0) {
-        bomS.items.forEach(function(it) {
-          var code = String(it.materialCode || '').trim();
-          var cKey = normRmoStr_(code);
-          if (!cKey) return;
-          if (!matAgg[cKey]) {
-            var meta = metaMap[cKey] || {};
-            var pr = priceMap[cKey] || {};
-            matAgg[cKey] = {
-              materialCode: code,
-              materialName: it.materialName || meta.materialName || code,
-              category: meta.category || '',
-              unit: meta.unit || 'KG',
-              supplier: meta.supplier || pr.supplier || '',
-              requiredKg: 0,
-              unitPrice: Number(pr.unitPrice) || 0,
-              currency: pr.currency || 'VND',
-              effectiveMonth: pr.effectiveMonth || ''
-            };
-          }
-          matAgg[cKey].requiredKg += batchesS * (Number(it.weight) || 0);
-        });
+      if (bt === 'M') {
+        mShare = 1;
+        reqMKg = reqKg;
+        var bomMWt = bomBatchM ? (Number(bomBatchM.totalWeight || bomBatchM.batchTotalWeight) || 0) : 0;
+        batchesM = bomMWt > 0 ? (reqMKg / bomMWt) : 0;
+        addBomItemsToAgg_(bomBatchM, batchesM);
+      } else {
+        var rL = Number(row.ratioL); if (isNaN(rL) || rL < 0) rL = 1;
+        var rS = Number(row.ratioS); if (isNaN(rS) || rS < 0) rS = 1;
+        var ratioSum = (rL + rS) > 0 ? (rL + rS) : 2;
+        lShare = rL / ratioSum;
+        sShare = rS / ratioSum;
+
+        reqLKg = reqKg * lShare;
+        reqSKg = reqKg * sShare;
+
+        var bomLWt = bomL ? (Number(bomL.totalWeight || bomL.batchTotalWeight) || 0) : 0;
+        var bomSWt = bomS ? (Number(bomS.totalWeight || bomS.batchTotalWeight) || 0) : 0;
+        batchesL = bomLWt > 0 ? (reqLKg / bomLWt) : 0;
+        batchesS = bomSWt > 0 ? (reqSKg / bomSWt) : 0;
+
+        addBomItemsToAgg_(bomL, batchesL);
+        addBomItemsToAgg_(bomS, batchesS);
       }
 
       calcRows.push({
         modelCode: model,
         separator: sep,
         pantoneCode: pantone,
+        batchType: bt,
         totalPairs: totalPairs,
         bomM: bomM,
+        bomBatchM: bomBatchM,
         bomL: bomL,
         bomS: bomS,
         reqKg: Math.round(reqKg * 100) / 100,
+        mPct: Math.round(mShare * 1000) / 10,
         lPct: Math.round(lShare * 1000) / 10,
         sPct: Math.round(sShare * 1000) / 10,
+        reqMKg: Math.round(reqMKg * 100) / 100,
         reqLKg: Math.round(reqLKg * 100) / 100,
         reqSKg: Math.round(reqSKg * 100) / 100,
+        batchesM: Math.round(batchesM * 100) / 100,
         batchesL: Math.round(batchesL * 100) / 100,
         batchesS: Math.round(batchesS * 100) / 100
       });
     });
+
+    var slipLoss = Math.min(100, Math.max(0, Number(rawMaterialOrderState.slipLossRate) || 0));
+    var manualQtyMap = rawMaterialOrderState.manualOrderQtyMap || {};
 
     var orderItems = Object.keys(matAgg).map(function(k) {
       var m = matAgg[k];
       m.requiredKg = Math.round(m.requiredKg * 100) / 100;
       var stockKg = Math.max(0, Number(rawMaterialOrderState.stockMap[k]) || 0);
       m.stockKg = Math.round(stockKg * 100) / 100;
-      m.netOrderKg = Math.max(0, Math.round((m.requiredKg - m.stockKg) * 100) / 100);
+      var baseNet = Math.max(0, Math.round((m.requiredKg - m.stockKg) * 100) / 100);
+      var calcNet = Math.round(baseNet * (1 + slipLoss / 100) * 100) / 100;
+      m.netOrderKg = (manualQtyMap[k] !== undefined) ? Math.max(0, Number(manualQtyMap[k]) || 0) : calcNet;
       m.estimatedAmount = Math.round(m.netOrderKg * m.unitPrice);
       return m;
     }).sort(function(a, b) {
@@ -1489,7 +1560,9 @@
     var manuals = (rawMaterialOrderState.manualItems || []).map(function(m) {
       var reqKg = Math.max(0, Number(m.requiredKg) || 0);
       var stockKg = Math.max(0, Number(m.stockKg) || 0);
-      var netKg = Math.max(0, Math.round((reqKg - stockKg) * 100) / 100);
+      var baseNet = Math.max(0, Math.round((reqKg - stockKg) * 100) / 100);
+      var calcNet = Math.round(baseNet * (1 + slipLoss / 100) * 100) / 100;
+      var netKg = (m.manualNetOrderKg !== undefined) ? Math.max(0, Number(m.manualNetOrderKg) || 0) : calcNet;
       var unitPrice = Math.max(0, Number(m.unitPrice) || 0);
       return {
         materialCode: String(m.materialCode || '').trim(),
@@ -1500,6 +1573,7 @@
         requiredKg: Math.round(reqKg * 100) / 100,
         stockKg: Math.round(stockKg * 100) / 100,
         netOrderKg: netKg,
+        manualNetOrderKg: m.manualNetOrderKg,
         unitPrice: unitPrice,
         currency: String(m.currency || 'VND').trim() || 'VND',
         estimatedAmount: Math.round(netKg * unitPrice),
@@ -1519,36 +1593,44 @@
       return;
     }
     var trs = rows.map(function(r, idx) {
-      var bomMInfo = r.bomM ? ('<span class="rmo-badge rmo-badge-ok">' + escapeHtml(r.bomM.version) + '</span>') : '<span class="rmo-badge rmo-badge-warn">Missing BOM_M</span>';
+      var bt = (r.batchType === 'M') ? 'M' : 'L/S';
+      var bomMInfo = r.bomM ? ('<span class="rmo-badge rmo-badge-ok">' + escapeHtml(r.bomM.version) + '</span>') : '<span class="rmo-badge rmo-badge-warn">Missing Size BOM</span>';
+      var bomBatchMInfo = r.bomBatchM ? ('<span class="rmo-badge rmo-badge-ok">' + escapeHtml(r.bomBatchM.version) + ' (' + (r.bomBatchM.totalWeight || 0) + 'kg)</span>') : '<span class="rmo-badge rmo-badge-warn">Missing BOM_M</span>';
       var bomLInfo = r.bomL ? ('<span class="rmo-badge rmo-badge-ok">' + escapeHtml(r.bomL.version) + ' (' + (r.bomL.totalWeight || 0) + 'kg)</span>') : '<span class="rmo-badge rmo-badge-warn">Missing BOM_L</span>';
       var bomSInfo = r.bomS ? ('<span class="rmo-badge rmo-badge-ok">' + escapeHtml(r.bomS.version) + ' (' + (r.bomS.totalWeight || 0) + 'kg)</span>') : '<span class="rmo-badge rmo-badge-warn">Missing BOM_S</span>';
+      var ratioCell = bt === 'M' ? '<span style="color:#64748b;">-</span>' : (r.lPct + '% / ' + r.sPct + '%');
+      var batchMCell = bt === 'M' ? (r.reqMKg.toLocaleString() + ' kg (' + r.batchesM + ' batch) ' + bomBatchMInfo) : '<span style="color:#64748b;">-</span>';
+      var batchLCell = bt === 'M' ? '<span style="color:#64748b;">-</span>' : (r.reqLKg.toLocaleString() + ' kg (' + r.batchesL + ' batch) ' + bomLInfo);
+      var batchSCell = bt === 'M' ? '<span style="color:#64748b;">-</span>' : (r.reqSKg.toLocaleString() + ' kg (' + r.batchesS + ' batch) ' + bomSInfo);
       return '<tr>' +
         '<td style="text-align:center; padding:6px;">' + (idx + 1) + '</td>' +
         '<td style="padding:6px 10px; font-weight:700;">' + escapeHtml(r.modelCode) + '</td>' +
         '<td style="padding:6px 10px;">' + escapeHtml(r.pantoneCode) + '</td>' +
         '<td style="text-align:center; padding:6px;">' + escapeHtml(r.separator) + '</td>' +
+        '<td style="text-align:center; padding:6px; font-weight:700;">' + escapeHtml(bt) + '</td>' +
         '<td style="text-align:right; padding:6px 10px; font-weight:700;">' + r.totalPairs.toLocaleString() + '</td>' +
         '<td style="text-align:center; padding:6px;">' + bomMInfo + '</td>' +
         '<td style="text-align:right; padding:6px 10px; font-weight:800; color:#2563eb;">' + r.reqKg.toLocaleString() + ' kg</td>' +
-        '<td style="text-align:center; padding:6px;">' + r.lPct + '% / ' + r.sPct + '%</td>' +
-        '<td style="text-align:right; padding:6px 10px;">' + r.reqLKg.toLocaleString() + ' kg (' + r.batchesL + ' batch) ' + bomLInfo + '</td>' +
-        '<td style="text-align:right; padding:6px 10px;">' + r.reqSKg.toLocaleString() + ' kg (' + r.batchesS + ' batch) ' + bomSInfo + '</td>' +
+        '<td style="text-align:center; padding:6px;">' + ratioCell + '</td>' +
+        '<td style="text-align:right; padding:6px 10px;">' + batchMCell + '</td>' +
+        '<td style="text-align:right; padding:6px 10px;">' + batchLCell + '</td>' +
+        '<td style="text-align:right; padding:6px 10px;">' + batchSCell + '</td>' +
       '</tr>';
     }).join('');
 
     body.innerHTML = `
       <div class="rmo-card">
         <div class="rmo-toolbar">
-          <div style="font-weight:700; font-size:13.5px;" data-i18n="rmo_calc_title">${escapeHtml(t('rmo_calc_title', 'Size BOM (BOM_M) → Batch L & Batch S Conversion'))}</div>
+          <div style="font-weight:700; font-size:13.5px;" data-i18n="rmo_calc_title">${escapeHtml(t('rmo_calc_title', 'Size BOM → Batch M, Batch L & Batch S Conversion'))}</div>
           <button type="button" class="rmo-btn rmo-btn-success" onclick="switchRmoTab('stock')"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="rmo_btn_enter_stock">${escapeHtml(t('rmo_btn_enter_stock', 'Enter Raw Material Stock'))}</span></button>
         </div>
         <div class="rmo-table-wrap">
-          <table class="rmo-table" style="min-width:1100px;">
+          <table class="rmo-table" style="min-width:1250px;">
             <thead>
               <tr>
-                <th>NO.</th><th>MODEL CODE</th><th>PANTONE CODE</th><th>SEPARATOR</th>
+                <th>NO.</th><th>MODEL CODE</th><th>PANTONE CODE</th><th>SEPARATOR</th><th>${escapeHtml(t('rmo_col_batch_type', 'BATCH TYPE'))}</th>
                 <th>${escapeHtml(t('rmo_col_total_prs', 'TOTAL (PRS)'))}</th><th>${escapeHtml(t('rmo_col_size_bom', 'SIZE BOM'))}</th><th>${escapeHtml(t('rmo_col_compound_kg', 'COMPOUND (KG)'))}</th>
-                <th>${escapeHtml(t('rmo_col_ratio_ls', 'RATIO L / S'))}</th><th>${escapeHtml(t('rmo_col_batch_l_req', 'BATCH L REQUIRED'))}</th><th>${escapeHtml(t('rmo_col_batch_s_req', 'BATCH S REQUIRED'))}</th>
+                <th>${escapeHtml(t('rmo_col_ratio_ls', 'RATIO L / S'))}</th><th>${escapeHtml(t('rmo_col_batch_m_req', 'BATCH M REQUIRED'))}</th><th>${escapeHtml(t('rmo_col_batch_l_req', 'BATCH L REQUIRED'))}</th><th>${escapeHtml(t('rmo_col_batch_s_req', 'BATCH S REQUIRED'))}</th>
               </tr>
             </thead>
             <tbody>${trs}</tbody>
@@ -1716,18 +1798,77 @@
       m[field] = String(val || '');
     }
 
-    m.netOrderKg = Math.max(0, Math.round(((Number(m.requiredKg) || 0) - (Number(m.stockKg) || 0)) * 100) / 100);
+    m.manualNetOrderKg = undefined;
+    var slipLoss = Math.min(100, Math.max(0, Number(rawMaterialOrderState.slipLossRate) || 0));
+    var baseNet = Math.max(0, Math.round(((Number(m.requiredKg) || 0) - (Number(m.stockKg) || 0)) * 100) / 100);
+    m.netOrderKg = Math.round(baseNet * (1 + slipLoss / 100) * 100) / 100;
     m.estimatedAmount = Math.round(m.netOrderKg * (Number(m.unitPrice) || 0));
 
     var trRow = el ? el.closest('tr') : null;
     if (trRow) {
       var netEl = trRow.querySelector('[data-manual-net="1"]');
-      if (netEl) netEl.textContent = m.netOrderKg.toLocaleString();
+      if (netEl) {
+        if (netEl.tagName === 'INPUT') netEl.value = m.netOrderKg;
+        else netEl.textContent = m.netOrderKg.toLocaleString();
+      }
       var amtEl = trRow.querySelector('[data-manual-amt="1"]');
       if (amtEl) amtEl.textContent = m.estimatedAmount ? m.estimatedAmount.toLocaleString() : '-';
     }
 
     computeRawMaterialOrder();
+    refreshRmoSlipSummaryAndTotals_();
+  }
+
+  function onRmoSlipLossInput(el) {
+    var raw = Number(el ? el.value : 0);
+    if (isNaN(raw)) raw = 0;
+    var clamped = Math.min(100, Math.max(0, raw));
+    if (el && raw !== clamped && String(el.value).trim() !== '') {
+      el.value = clamped;
+    }
+    rawMaterialOrderState.slipLossRate = clamped;
+    rawMaterialOrderState.manualOrderQtyMap = {};
+    (rawMaterialOrderState.manualItems || []).forEach(function(m) {
+      if (m) m.manualNetOrderKg = undefined;
+    });
+    computeRawMaterialOrder();
+    var items = rawMaterialOrderState.orderItems || [];
+    items.forEach(function(it, idx) {
+      var inp = document.getElementById('rmoOrderQtyInput_' + idx);
+      if (inp) inp.value = it.netOrderKg;
+      var amtEl = document.getElementById('rmoSlipAmt_' + idx);
+      if (amtEl) amtEl.textContent = it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-';
+    });
+    refreshRmoSlipSummaryAndTotals_();
+  }
+
+  function onRmoOrderQtyInput(idx, el) {
+    var items = rawMaterialOrderState.orderItems || [];
+    var it = items[idx];
+    if (!it) return;
+    var val = Math.max(0, Number(el ? el.value : 0) || 0);
+    it.netOrderKg = Math.round(val * 100) / 100;
+    it.estimatedAmount = Math.round(it.netOrderKg * (Number(it.unitPrice) || 0));
+    if (it.isManual) {
+      var manualIdx = 0;
+      for (var i = 0; i < idx; i++) {
+        if (items[i] && items[i].isManual) manualIdx++;
+      }
+      var m = (rawMaterialOrderState.manualItems || [])[manualIdx];
+      if (m) {
+        m.manualNetOrderKg = it.netOrderKg;
+        m.netOrderKg = it.netOrderKg;
+        m.estimatedAmount = it.estimatedAmount;
+      }
+    } else {
+      var cKey = normRmoStr_(it.materialCode);
+      if (cKey) {
+        if (!rawMaterialOrderState.manualOrderQtyMap) rawMaterialOrderState.manualOrderQtyMap = {};
+        rawMaterialOrderState.manualOrderQtyMap[cKey] = it.netOrderKg;
+      }
+    }
+    var amtEl = document.getElementById('rmoSlipAmt_' + idx);
+    if (amtEl) amtEl.textContent = it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-';
     refreshRmoSlipSummaryAndTotals_();
   }
 
@@ -1780,7 +1921,7 @@
         var mPriceCols = showPrice ? (
           '<td style="padding:0 4px;"><input type="number" min="0" step="any" class="rmo-cell-input rmo-cell-num" data-manual-field="unitPrice" value="' + (Number(it.unitPrice) || 0) + '" oninput="onManualRmoInput(' + mIdx + ', \'unitPrice\', this)"></td>' +
           '<td style="padding:0 4px;"><input type="text" class="rmo-cell-input" style="text-align:center; width:64px;" data-manual-field="currency" value="' + escapeHtml(it.currency || 'VND') + '" oninput="onManualRmoInput(' + mIdx + ', \'currency\', this)"></td>' +
-          '<td style="text-align:right; padding:6px 10px; font-weight:700; color:#059669;" data-manual-amt="1">' + (it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-') + '</td>'
+          '<td style="text-align:right; padding:6px 10px; font-weight:700; color:#059669;" id="rmoSlipAmt_' + idx + '" data-manual-amt="1">' + (it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-') + '</td>'
         ) : '';
         return '<tr style="background:rgba(37,99,235,0.04);">' +
           '<td style="text-align:center; padding:4px; white-space:nowrap;">' +
@@ -1794,14 +1935,14 @@
           '<td style="padding:0 4px;"><input type="text" class="rmo-cell-input" data-manual-field="supplier" placeholder="-" value="' + escapeHtml(it.supplier || '') + '" oninput="onManualRmoInput(' + mIdx + ', \'supplier\', this)"></td>' +
           '<td style="padding:0 4px;"><input type="number" min="0" step="0.01" class="rmo-cell-input rmo-cell-num" data-manual-field="requiredKg" value="' + (Number(it.requiredKg) || 0) + '" oninput="onManualRmoInput(' + mIdx + ', \'requiredKg\', this)"></td>' +
           '<td style="padding:0 4px;"><input type="number" min="0" step="0.01" class="rmo-cell-input rmo-cell-num" style="color:#d97706;" data-manual-field="stockKg" value="' + stockKg + '" oninput="onManualRmoInput(' + mIdx + ', \'stockKg\', this)"></td>' +
-          '<td style="text-align:right; padding:6px 10px; font-weight:800; color:#2563eb;" data-manual-net="1">' + netKg.toLocaleString() + '</td>' +
+          '<td style="padding:0 4px;"><input type="number" min="0" step="0.01" id="rmoOrderQtyInput_' + idx + '" data-manual-net="1" class="rmo-cell-input rmo-cell-num" style="font-weight:800; color:#2563eb;" value="' + netKg + '" oninput="onRmoOrderQtyInput(' + idx + ', this)"></td>' +
           mPriceCols +
         '</tr>';
       }
       var priceCols = showPrice ? (
         '<td style="text-align:right; padding:6px 10px;">' + (it.unitPrice ? it.unitPrice.toLocaleString() : '-') + '</td>' +
         '<td style="text-align:center; padding:6px;">' + escapeHtml(it.currency || 'VND') + '</td>' +
-        '<td style="text-align:right; padding:6px 10px; font-weight:700; color:#059669;">' + (it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-') + '</td>'
+        '<td style="text-align:right; padding:6px 10px; font-weight:700; color:#059669;" id="rmoSlipAmt_' + idx + '">' + (it.estimatedAmount ? it.estimatedAmount.toLocaleString() : '-') + '</td>'
       ) : '';
       return '<tr>' +
         '<td style="text-align:center; padding:6px;">' + (idx + 1) + '</td>' +
@@ -1812,7 +1953,7 @@
         '<td style="padding:6px 10px;">' + escapeHtml(it.supplier || '-') + '</td>' +
         '<td style="text-align:right; padding:6px 10px;">' + it.requiredKg.toLocaleString() + '</td>' +
         '<td style="text-align:right; padding:6px 10px; color:#d97706;">' + stockKg.toLocaleString() + '</td>' +
-        '<td style="text-align:right; padding:6px 10px; font-weight:800; color:#2563eb;">' + netKg.toLocaleString() + '</td>' +
+        '<td style="padding:0 4px;"><input type="number" min="0" step="0.01" id="rmoOrderQtyInput_' + idx + '" class="rmo-cell-input rmo-cell-num" style="font-weight:800; color:#2563eb;" value="' + netKg + '" oninput="onRmoOrderQtyInput(' + idx + ', this)"></td>' +
         priceCols +
       '</tr>';
     }).join('') : '<tr><td colspan="' + (showPrice ? 12 : 9) + '" style="text-align:center; padding:40px; color:#64748b;">' + escapeHtml(t('rmo_err_no_slip_items', 'No materials calculated yet. Please enter demand in Tab 1.')) + '</td></tr>';
@@ -1829,6 +1970,10 @@
             <div class="rmo-filter-group">
               <label data-i18n="rmo_slip_date">${escapeHtml(t('rmo_slip_date', 'Request Date'))}</label>
               <input type="date" id="rmoSlipDateInput" class="rmo-filter-input" value="${escapeHtml(rawMaterialOrderState.slipDate)}" onchange="rawMaterialOrderState.slipDate = this.value">
+            </div>
+            <div class="rmo-filter-group">
+              <label data-i18n="rmo_slip_loss">${escapeHtml(t('rmo_slip_loss', 'Loss (%)'))}</label>
+              <input type="number" id="rmoSlipLossInput" class="rmo-filter-input" min="0" max="100" step="0.1" value="${Number(rawMaterialOrderState.slipLossRate) || 0}" oninput="onRmoSlipLossInput(this)">
             </div>
             <div class="rmo-filter-group">
               <label data-i18n="col_note">${escapeHtml(t('col_note', 'Note'))}</label>
@@ -2153,6 +2298,7 @@
     var payload = {
       slipNo: rawMaterialOrderState.slipNo,
       slipDate: rawMaterialOrderState.slipDate,
+      slipLossRate: Number(rawMaterialOrderState.slipLossRate) || 0,
       slipNote: rawMaterialOrderState.slipNote,
       showPrice: rawMaterialOrderState.showPrice,
       rows: rawMaterialOrderState.rows,
@@ -2403,10 +2549,17 @@
     if (!s) return;
     rawMaterialOrderState.slipNo = s.slipNo || '';
     rawMaterialOrderState.slipDate = s.slipDate || new Date().toISOString().slice(0, 10);
+    rawMaterialOrderState.slipLossRate = Number(s.slipLossRate) || 0;
     rawMaterialOrderState.slipNote = s.slipNote || '';
     rawMaterialOrderState.showPrice = s.showPrice !== false;
     rawMaterialOrderState.stockMap = (s.stockMap && typeof s.stockMap === 'object') ? JSON.parse(JSON.stringify(s.stockMap)) : {};
     rawMaterialOrderState.rows = Array.isArray(s.rows) && s.rows.length ? JSON.parse(JSON.stringify(s.rows)) : [createEmptyRmoRow_()];
+    rawMaterialOrderState.manualOrderQtyMap = {};
+    (Array.isArray(s.orderItems) ? s.orderItems : []).forEach(function(it) {
+      if (it && !it.isManual && it.materialCode && it.netOrderKg !== undefined) {
+        rawMaterialOrderState.manualOrderQtyMap[normRmoStr_(it.materialCode)] = Number(it.netOrderKg) || 0;
+      }
+    });
     rawMaterialOrderState.manualItems = (Array.isArray(s.orderItems) ? s.orderItems.filter(function(it) { return it && it.isManual; }) : []).map(function(it) {
       return JSON.parse(JSON.stringify(it));
     });

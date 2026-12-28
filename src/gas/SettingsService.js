@@ -26,7 +26,8 @@ const DEFAULT_ERP_SETTINGS_ = {
     compoundLossRate: 15,
     defaultBarcodeFormat: "2D",
     defaultDivision: "IP Size",
-    defaultTagCount: 1
+    defaultTagCount: 1,
+    defaultBatchType: "L/S"
   }
 };
 
