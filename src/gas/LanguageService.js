@@ -1587,12 +1587,23 @@ function getDefaultTranslationDictionary_() {
  * Hỗ trợ cache 30 phút để tăng tốc độ tải
  */
 function getAllLanguageDictionaries() {
-  const cache = CacheService.getScriptCache();
-  const cachedJson = cache.get("ERP_I18N_DICTIONARIES");
-  if (cachedJson) {
-    try {
-      return JSON.parse(cachedJson);
-    } catch (e) {}
+  if (global.__erpI18nJsonCache) {
+    return global.__erpI18nJsonCache;
+  }
+
+  try {
+    const fs = require("fs");
+    const path = require("path");
+    const jsonPath = path.join(__dirname, "..", "..", "public", "locales", "i18n.json");
+    if (fs.existsSync(jsonPath)) {
+      const parsed = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+      if (parsed && parsed.vi && parsed.en && parsed.ko && parsed.zh) {
+        global.__erpI18nJsonCache = parsed;
+        return parsed;
+      }
+    }
+  } catch (jsonErr) {
+    Logger.log("getAllLanguageDictionaries JSON load notice: " + jsonErr.message);
   }
 
   const result = {
@@ -1602,7 +1613,7 @@ function getAllLanguageDictionaries() {
     en: {}
   };
 
-  // 1. Nạp từ điển mặc định chuẩn trước
+  // Fallback từ điển mặc định nếu chưa có file JSON
   const defaults = getDefaultTranslationDictionary_();
   defaults.forEach(function(item) {
     result.vi[item.key] = item.vi;
@@ -1611,35 +1622,12 @@ function getAllLanguageDictionaries() {
     result.en[item.key] = item.en;
   });
 
-  // 2. Đọc từ Supabase Cloud bảng 'languages' để đè / bổ sung bản dịch mới nhất
-  if (typeof isSupabaseEnabled === "function" && isSupabaseEnabled()) {
-    try {
-      var sbRows = fetchAllSupabaseRows_("languages", "*", "key.asc");
-      if (Array.isArray(sbRows) && sbRows.length > 0) {
-        for (var i = 0; i < sbRows.length; i++) {
-          var row = sbRows[i];
-          var key = String(row.key || "").trim();
-          if (!key) continue;
-          if (row.vi !== undefined && row.vi !== null && String(row.vi).trim() !== "") result.vi[key] = String(row.vi).trim();
-          if (row.ko !== undefined && row.ko !== null && String(row.ko).trim() !== "") result.ko[key] = String(row.ko).trim();
-          if (row.zh !== undefined && row.zh !== null && String(row.zh).trim() !== "") result.zh[key] = String(row.zh).trim();
-          if (row.en !== undefined && row.en !== null && String(row.en).trim() !== "") result.en[key] = String(row.en).trim();
-        }
-      }
-    } catch (sbErr) {
-      Logger.log("getAllLanguageDictionaries Supabase notice: " + sbErr.message);
-    }
-  }
-
-  try {
-    cache.put("ERP_I18N_DICTIONARIES", JSON.stringify(result), 1800); // 30 mins
-  } catch (e) {}
-
+  global.__erpI18nJsonCache = result;
   return result;
 }
 
 /**
- * API trả về danh mục từ điển cho Frontend (kết nối Supabase Cloud)
+ * API trả về danh mục từ điển cho Frontend (đọc từ file JSON tĩnh)
  */
 function getLanguagePackage(sessionToken) {
   if (sessionToken) {
@@ -1656,7 +1644,8 @@ function getLanguagePackage(sessionToken) {
   const dicts = getAllLanguageDictionaries();
   return {
     status: true,
-    isSupabase: true,
+    isSupabase: false,
+    source: "json",
     data: {
       dictionaries: dicts,
       availableLanguages: [
