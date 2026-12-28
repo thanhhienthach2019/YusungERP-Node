@@ -57,14 +57,12 @@ function getErpSettings(sessionToken) {
         tableReady = false;
       }
 
-      const lRes = supabaseFetch_("/rest/v1/languages?select=id&limit=1", { prefer: "count=exact" });
-      if (lRes && lRes.headers) {
-        const cr = lRes.headers["Content-Range"] || lRes.headers["content-range"] || "";
-        const parts = String(cr).split("/");
-        if (parts.length === 2 && !isNaN(Number(parts[1]))) {
-          langCount = Number(parts[1]);
+      try {
+        const dicts = typeof getAllLanguageDictionaries === "function" ? getAllLanguageDictionaries() : null;
+        if (dicts && dicts.en) {
+          langCount = Object.keys(dicts.en).length;
         }
-      }
+      } catch (e) {}
     }
   } catch (e) {
     tableReady = false;
@@ -129,27 +127,34 @@ function getSettingsI18nList(sessionToken, search, page, pageSize) {
   page = Math.max(1, Number(page || 1));
   pageSize = Math.min(100, Math.max(10, Number(pageSize || 25)));
   const offset = (page - 1) * pageSize;
-  const q = String(search || "").trim();
+  const q = String(search || "").trim().toLowerCase();
 
   try {
-    const parts = [
-      "select=id,key,vi,en,ko,zh",
-      "order=key.asc",
-      "limit=" + pageSize,
-      "offset=" + offset
-    ];
+    const dicts = typeof getAllLanguageDictionaries === "function" ? getAllLanguageDictionaries() : { vi: {}, en: {}, ko: {}, zh: {} };
+    const keySet = new Set();
+    ["en", "vi", "ko", "zh"].forEach(function(lang) {
+      if (dicts[lang]) Object.keys(dicts[lang]).forEach(function(k) { keySet.add(k); });
+    });
+
+    let allRows = Array.from(keySet).sort().map(function(k, idx) {
+      return {
+        id: idx + 1,
+        key: k,
+        vi: (dicts.vi && dicts.vi[k]) || "",
+        en: (dicts.en && dicts.en[k]) || "",
+        ko: (dicts.ko && dicts.ko[k]) || "",
+        zh: (dicts.zh && dicts.zh[k]) || ""
+      };
+    });
+
     if (q) {
-      const enc = encodeURIComponent("%" + q + "%");
-      parts.push("or=(key.ilike." + enc + ",vi.ilike." + enc + ",en.ilike." + enc + ",ko.ilike." + enc + ",zh.ilike." + enc + ")");
+      allRows = allRows.filter(function(r) {
+        return (r.key + " " + r.vi + " " + r.en + " " + r.ko + " " + r.zh).toLowerCase().indexOf(q) !== -1;
+      });
     }
-    const res = supabaseFetch_("/rest/v1/languages?" + parts.join("&"), { prefer: "count=exact" });
-    const rows = (res && Array.isArray(res.json)) ? res.json : [];
-    let totalRows = rows.length;
-    if (res && res.headers) {
-      const cr = res.headers["Content-Range"] || res.headers["content-range"] || "";
-      const p = String(cr).split("/");
-      if (p.length === 2 && !isNaN(Number(p[1]))) totalRows = Number(p[1]);
-    }
+
+    const totalRows = allRows.length;
+    const rows = allRows.slice(offset, offset + pageSize);
     return {
       status: true,
       data: {
@@ -175,23 +180,19 @@ function saveSettingsI18nRow(sessionToken, row) {
   if (!key) return { status: false, message: "Key is required." };
 
   try {
-    const payload = [{
-      key: key,
-      vi: String(row.vi || ""),
-      en: String(row.en || ""),
-      ko: String(row.ko || ""),
-      zh: String(row.zh || ""),
-      updated_at: new Date().toISOString()
-    }];
-    const res = supabaseFetch_("/rest/v1/languages?on_conflict=key", {
-      method: "POST",
-      headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
-      payload: payload
+    const fs = require("fs");
+    const path = require("path");
+    const jsonPath = path.join(__dirname, "..", "..", "public", "locales", "i18n.json");
+    const dicts = fs.existsSync(jsonPath)
+      ? JSON.parse(fs.readFileSync(jsonPath, "utf8"))
+      : { vi: {}, ko: {}, zh: {}, en: {} };
+    ["vi", "en", "ko", "zh"].forEach(function(lang) {
+      if (!dicts[lang]) dicts[lang] = {};
+      dicts[lang][key] = String(row[lang] || "");
     });
-    if (!res || res.code < 200 || res.code >= 300) {
-      return { status: false, message: "Failed to save translation key." };
-    }
-    return { status: true, message: "Translation saved." };
+    fs.writeFileSync(jsonPath, JSON.stringify(dicts, null, 2), "utf8");
+    global.__erpI18nJsonCache = dicts;
+    return { status: true, message: "Translation saved to JSON." };
   } catch (e) {
     return { status: false, message: e.message };
   }
