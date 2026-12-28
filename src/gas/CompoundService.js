@@ -279,6 +279,8 @@ function getCompoundDashboardData(sessionToken) {
     const bomCodesBatchM = {};
     (resBomBatchM.json || []).forEach(function(r) { if (r.bom_code) bomCodesBatchM[r.bom_code] = true; });
 
+    const mappingOpts = getCompoundMappingOptions_(sessionToken);
+
     return {
       status: true,
       source: "SUPABASE",
@@ -291,8 +293,8 @@ function getCompoundDashboardData(sessionToken) {
         totalBomM: Object.keys(bomCodesM).length,
         standardSizes: COMPOUND_SIZES,
         standardSizeMm: COMPOUND_SIZE_MM,
-        mapping: getCompoundMappingOptions_(sessionToken),
-        systemOptions: getCompoundMappingOptions_(sessionToken),
+        mapping: mappingOpts,
+        systemOptions: mappingOpts,
         logoBase64: getCompoundLogoBase64_(),
         databaseSource: "SUPABASE"
       }

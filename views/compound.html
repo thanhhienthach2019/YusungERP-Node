@@ -1641,6 +1641,16 @@
       });
       bmMSelect.innerHTML = opts;
     }
+
+    if (compoundState.activeTab === 'bom_batch_m' && typeof updateBatchSearchDatalists === 'function') {
+      updateBatchSearchDatalists('M');
+    } else if (compoundState.activeTab === 'bom_l' && typeof updateBatchSearchDatalists === 'function') {
+      updateBatchSearchDatalists('L');
+    } else if (compoundState.activeTab === 'bom_s' && typeof updateBatchSearchDatalists === 'function') {
+      updateBatchSearchDatalists('S');
+    } else if (compoundState.activeTab === 'bom_m' && typeof updateBomMSearchDatalists === 'function') {
+      updateBomMSearchDatalists();
+    }
   }
 
   /* Switch Tabs */
@@ -2361,6 +2371,12 @@
       </div>
     `;
 
+    updateBatchSearchDatalists(batchType);
+    if (!compoundState.mapping || !Array.isArray(compoundState.mapping.models) || compoundState.mapping.models.length === 0) {
+      loadCompoundMapping(function() {
+        updateBatchSearchDatalists(batchType);
+      });
+    }
     loadBomBatchData(batchType, forceReload);
   }
 
