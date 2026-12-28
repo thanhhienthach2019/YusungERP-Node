@@ -1085,6 +1085,10 @@ function renderCpInventoryPage() {
           </div>
           <div class="cpi-compare-grid">
             <div class="cpi-compare-box">
+              <span style="color:#2dd4bf; font-weight:700;"><span data-i18n="col_qty_m">Size M</span>:</span>
+              <span id="cpiAdjCurM" style="font-weight:700;">0.0 kg</span>
+            </div>
+            <div class="cpi-compare-box">
               <span style="color:#38bdf8; font-weight:700;"><span data-i18n="col_qty_l">Size L</span>:</span>
               <span id="cpiAdjCurL" style="font-weight:700;">0.0 kg</span>
             </div>
@@ -1109,6 +1113,10 @@ function renderCpInventoryPage() {
             <i class="fa-solid fa-clipboard-check"></i> <span data-i18n="cpi_lbl_actual_physical_stock">Số Lượng Kiểm Kê Thực Tế</span>
           </div>
           <div class="cpi-compare-inputs">
+            <div class="cpi-input-group-col">
+              <label style="font-size:11.5px; font-weight:700; color:#2dd4bf;" data-i18n="cpi_lbl_weight_m">Khối Lượng Size M (kg):</label>
+              <input type="number" id="cpiAdjActualM" class="cpi-input" step="0.1" min="0" value="0" oninput="calcCpiAdjDifference()">
+            </div>
             <div class="cpi-input-group-col">
               <label style="font-size:11.5px; font-weight:700; color:#38bdf8;" data-i18n="cpi_lbl_weight_l">Khối Lượng Size L (kg):</label>
               <input type="number" id="cpiAdjActualL" class="cpi-input" step="0.1" min="0" value="0" oninput="calcCpiAdjDifference()">
@@ -1327,6 +1335,7 @@ function renderTabItems() {
     '<th>' + (typeof t === 'function' ? t('lbl_storage_position', 'VỊ TRÍ KHO') : 'VỊ TRÍ KHO') + '</th>' +
     '<th style="text-align:right;">' + (typeof t === 'function' ? t('cpi_col_inbound', 'TỔNG NHẬP (KG)') : 'TỔNG NHẬP (KG)') + '</th>' +
     '<th style="text-align:right;">' + (typeof t === 'function' ? t('cpi_col_outbound', 'TỔNG XUẤT (KG)') : 'TỔNG XUẤT (KG)') + '</th>' +
+    '<th style="text-align:right; color:#2dd4bf;">' + (typeof t === 'function' ? t('col_qty_m', 'SIZE M (KG)') : 'SIZE M (KG)') + '</th>' +
     '<th style="text-align:right; color:#38bdf8;">' + (typeof t === 'function' ? t('col_qty_l', 'SIZE L (KG)') : 'SIZE L (KG)') + '</th>' +
     '<th style="text-align:right; color:#c084fc;">' + (typeof t === 'function' ? t('col_qty_s', 'SIZE S (KG)') : 'SIZE S (KG)') + '</th>' +
     '<th style="text-align:right; color:#34d399;">' + (typeof t === 'function' ? t('cpi_col_balance', 'TỒN HIỆN TẠI (KG)') : 'TỒN HIỆN TẠI (KG)') + '</th>' +
@@ -1355,17 +1364,18 @@ function renderTabItems() {
   if (badge) badge.textContent = rows.length + ' ' + (typeof t === 'function' ? t('or_unit_groups', 'mục') : 'mục');
 
   if (rows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:32px; color:#94a3b8;"><i class="fa-solid fa-inbox" style="font-size:24px; margin-bottom:8px; display:block;"></i>' + (typeof t === 'function' ? t('mapset_empty_title', 'Không có tồn kho phù hợp với bộ lọc.') : 'Không có tồn kho phù hợp với bộ lọc.') + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:32px; color:#94a3b8;"><i class="fa-solid fa-inbox" style="font-size:24px; margin-bottom:8px; display:block;"></i>' + (typeof t === 'function' ? t('mapset_empty_title', 'Không có tồn kho phù hợp với bộ lọc.') : 'Không có tồn kho phù hợp với bộ lọc.') + '</td></tr>';
     if (tfoot) tfoot.innerHTML = '';
     return;
   }
 
   var html = '';
-  var sumIn = 0, sumOut = 0, sumL = 0, sumS = 0, sumBal = 0, sumBat = 0;
+  var sumIn = 0, sumOut = 0, sumM = 0, sumL = 0, sumS = 0, sumBal = 0, sumBat = 0;
 
   rows.forEach(function(r, idx) {
     sumIn += r.inboundKg;
     sumOut += r.outboundKg;
+    sumM += (r.weightM || 0);
     sumL += r.weightL;
     sumS += r.weightS;
     sumBal += r.balanceKg;
@@ -1377,7 +1387,7 @@ function renderTabItems() {
 
     var isCpWh = (r.position === 'Kho Thành Phẩm CP (D-WH)');
     var actionBtn = isCpWh
-      ? '<button type="button" class="cpi-btn-adjust" onclick="openCpStockAdjustModal(\'' + (r.modelCode || '').replace(/'/g, "\\'") + '\', \'' + (r.pantoneCode || '').replace(/'/g, "\\'") + '\', \'' + (r.separator || '').replace(/'/g, "\\'") + '\', ' + (r.weightL || 0) + ', ' + (r.weightS || 0) + ', \'' + (r.position || '').replace(/'/g, "\\'") + '\')" title="' + (typeof t === 'function' ? t('btn_adjust', 'Điều Chỉnh') : 'Điều Chỉnh') + '">' +
+      ? '<button type="button" class="cpi-btn-adjust" onclick="openCpStockAdjustModal(\'' + (r.modelCode || '').replace(/'/g, "\\'") + '\', \'' + (r.pantoneCode || '').replace(/'/g, "\\'") + '\', \'' + (r.separator || '').replace(/'/g, "\\'") + '\', ' + (r.weightL || 0) + ', ' + (r.weightS || 0) + ', \'' + (r.position || '').replace(/'/g, "\\'") + '\', ' + (r.weightM || 0) + ')" title="' + (typeof t === 'function' ? t('btn_adjust', 'Điều Chỉnh') : 'Điều Chỉnh') + '">' +
           '<i class="fa-solid fa-sliders"></i> <span>' + (typeof t === 'function' ? t('btn_adjust', 'Điều Chỉnh') : 'Điều Chỉnh') + '</span>' +
         '</button>'
       : '<span style="color:#64748b; font-size:12px;">-</span>';
@@ -1390,6 +1400,7 @@ function renderTabItems() {
       '<td><span class="cpi-badge-pos"><i class="fa-solid fa-location-dot"></i> ' + r.position + '</span></td>' +
       '<td style="text-align:right;">' + r.inboundKg.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right;">' + r.outboundKg.toLocaleString('en-US') + '</td>' +
+      '<td style="text-align:right; color:#2dd4bf; font-weight:700;">' + Number(r.weightM || 0).toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; color:#38bdf8; font-weight:700;">' + r.weightL.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; color:#c084fc; font-weight:700;">' + r.weightS.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; color:#34d399; font-weight:800; font-size:13px;">' + r.balanceKg.toLocaleString('en-US') + ' kg</td>' +
@@ -1406,6 +1417,7 @@ function renderTabItems() {
       '<td colspan="5" style="text-align:right; font-weight:bold;">' + (typeof t === 'function' ? t('lbl_grand_total', 'TỔNG CỘNG') : 'TỔNG CỘNG') + ' (' + rows.length + ' SKUs):</td>' +
       '<td style="text-align:right; font-weight:bold;">' + sumIn.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; font-weight:bold;">' + sumOut.toLocaleString('en-US') + '</td>' +
+      '<td style="text-align:right; font-weight:bold; color:#2dd4bf;">' + sumM.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; font-weight:bold; color:#38bdf8;">' + sumL.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; font-weight:bold; color:#c084fc;">' + sumS.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; font-weight:bold; color:#34d399; font-size:13px;">' + sumBal.toLocaleString('en-US') + ' kg</td>' +
@@ -1555,7 +1567,7 @@ function renderTabTransactions() {
   pagedRows.forEach(function(r, idx) {
     var globalIdx = startIndex + idx + 1;
     var isAdj = (r.ref_type === 'STOCK_ADJUSTMENT');
-    var hasSizes = ((r.weight_l_kg || 0) > 0 || (r.weight_s_kg || 0) > 0);
+    var hasSizes = ((r.weight_m_kg || 0) > 0 || (r.weight_l_kg || 0) > 0 || (r.weight_s_kg || 0) > 0);
 
     var typeBadge = (r.trans_type === 'INBOUND')
       ? '<span style="background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3); padding:2px 8px; border-radius:6px; font-weight:700;"><i class="fa-solid fa-arrow-down"></i> ' + (typeof t === 'function' ? t('cpi_badge_in', 'NHẬP') : 'NHẬP') + '</span>'
@@ -1567,6 +1579,7 @@ function renderTabTransactions() {
 
     var weightDetails = hasSizes
       ? '<div style="font-size:11px; color:#94a3b8; font-weight:normal; margin-top:2px;">' +
+          '<span style="color:#2dd4bf;">M: ' + Number(r.weight_m_kg || 0).toLocaleString('en-US') + '</span> | ' +
           '<span style="color:#38bdf8;">L: ' + Number(r.weight_l_kg || 0).toLocaleString('en-US') + '</span> | ' +
           '<span style="color:#c084fc;">S: ' + Number(r.weight_s_kg || 0).toLocaleString('en-US') + '</span>' +
         '</div>'
@@ -1657,7 +1670,7 @@ function changeCpiMovementPageSize(size) {
 /* ============================================================
    STOCK ADJUSTMENT CONTROLLERS & DROPDOWNS
    ============================================================ */
-function openCpStockAdjustModal(modelCode, pantoneCode, separator, weightL, weightS, position) {
+function openCpStockAdjustModal(modelCode, pantoneCode, separator, weightL, weightS, position, weightM) {
   var modal = document.getElementById('cpiStockAdjustModal');
   if (!modal) return;
 
@@ -1687,6 +1700,7 @@ function openCpStockAdjustModal(modelCode, pantoneCode, separator, weightL, weig
       modelCode: modelCode,
       pantoneCode: pantoneCode,
       separator: separator || '',
+      weightM: weightM || 0,
       weightL: weightL || 0,
       weightS: weightS || 0
     };
@@ -1707,10 +1721,12 @@ function openCpStockAdjustModal(modelCode, pantoneCode, separator, weightL, weig
       sInp.style.cssText = 'background:rgba(15,23,42,0.6); cursor:not-allowed; opacity:0.85; pointer-events:none;';
     }
 
-    updateCpiAdjStockDisplay(weightL || 0, weightS || 0);
+    updateCpiAdjStockDisplay(weightL || 0, weightS || 0, weightM || 0);
 
+    var actMInp = document.getElementById('cpiAdjActualM');
     var actLInp = document.getElementById('cpiAdjActualL');
     var actSInp = document.getElementById('cpiAdjActualS');
+    if (actMInp) actMInp.value = weightM || 0;
     if (actLInp) actLInp.value = weightL || 0;
     if (actSInp) actSInp.value = weightS || 0;
   } else {
@@ -1733,10 +1749,12 @@ function openCpStockAdjustModal(modelCode, pantoneCode, separator, weightL, weig
       sInp.style.cssText = '';
     }
 
-    updateCpiAdjStockDisplay(0, 0);
+    updateCpiAdjStockDisplay(0, 0, 0);
 
+    var actMInp = document.getElementById('cpiAdjActualM');
     var actLInp = document.getElementById('cpiAdjActualL');
     var actSInp = document.getElementById('cpiAdjActualS');
+    if (actMInp) actMInp.value = 0;
     if (actLInp) actLInp.value = 0;
     if (actSInp) actSInp.value = 0;
   }
@@ -1758,14 +1776,16 @@ function closeCpStockAdjustModal() {
   hideCpiAdjDropdowns();
 }
 
-function updateCpiAdjStockDisplay(curL, curS) {
+function updateCpiAdjStockDisplay(curL, curS, curM) {
+  var curMEl = document.getElementById('cpiAdjCurM');
   var curLEl = document.getElementById('cpiAdjCurL');
   var curSEl = document.getElementById('cpiAdjCurS');
   var curTotEl = document.getElementById('cpiAdjCurTotal');
 
+  if (curMEl) curMEl.textContent = Number(curM || 0).toFixed(1) + ' kg';
   if (curLEl) curLEl.textContent = Number(curL || 0).toFixed(1) + ' kg';
   if (curSEl) curSEl.textContent = Number(curS || 0).toFixed(1) + ' kg';
-  if (curTotEl) curTotEl.textContent = (Number(curL || 0) + Number(curS || 0)).toFixed(1) + ' kg';
+  if (curTotEl) curTotEl.textContent = (Number(curM || 0) + Number(curL || 0) + Number(curS || 0)).toFixed(1) + ' kg';
 }
 
 function onCpiAdjItemParamChange() {
@@ -1774,7 +1794,7 @@ function onCpiAdjItemParamChange() {
   var s = String(document.getElementById('cpiAdjSep') ? document.getElementById('cpiAdjSep').value : '').trim();
   var pos = String(document.getElementById('cpiAdjPosition') ? document.getElementById('cpiAdjPosition').value : 'Kho Thành Phẩm CP (D-WH)').trim();
 
-  var curL = 0, curS = 0;
+  var curM = 0, curL = 0, curS = 0;
   if (cpInventoryState.data && cpInventoryState.data.detailedStock) {
     var found = cpInventoryState.data.detailedStock.find(function(it) {
       return it.position === pos &&
@@ -1783,31 +1803,37 @@ function onCpiAdjItemParamChange() {
              String(it.separator || '').toLowerCase() === s.toLowerCase();
     });
     if (found) {
+      curM = found.weightM || 0;
       curL = found.weightL || 0;
       curS = found.weightS || 0;
     }
   }
 
-  updateCpiAdjStockDisplay(curL, curS);
+  updateCpiAdjStockDisplay(curL, curS, curM);
   calcCpiAdjDifference();
 }
 
 function calcCpiAdjDifference() {
+  var curMEl = document.getElementById('cpiAdjCurM');
   var curLEl = document.getElementById('cpiAdjCurL');
   var curSEl = document.getElementById('cpiAdjCurS');
+  var curM = parseFloat(curMEl ? curMEl.textContent : '0') || 0;
   var curL = parseFloat(curLEl ? curLEl.textContent : '0') || 0;
   var curS = parseFloat(curSEl ? curSEl.textContent : '0') || 0;
-  var curTotal = curL + curS;
+  var curTotal = curM + curL + curS;
 
+  var actM = parseFloat(document.getElementById('cpiAdjActualM') ? document.getElementById('cpiAdjActualM').value : '0') || 0;
   var actL = parseFloat(document.getElementById('cpiAdjActualL') ? document.getElementById('cpiAdjActualL').value : '0') || 0;
   var actS = parseFloat(document.getElementById('cpiAdjActualS') ? document.getElementById('cpiAdjActualS').value : '0') || 0;
+  actM = Math.max(0, actM);
   actL = Math.max(0, actL);
   actS = Math.max(0, actS);
-  var actTotal = Math.round((actL + actS) * 10) / 10;
+  var actTotal = Math.round((actM + actL + actS) * 10) / 10;
 
   var actTotEl = document.getElementById('cpiAdjActualTotal');
   if (actTotEl) actTotEl.textContent = actTotal.toFixed(1) + ' kg';
 
+  var diffM = Math.round((actM - curM) * 10) / 10;
   var diffL = Math.round((actL - curL) * 10) / 10;
   var diffS = Math.round((actS - curS) * 10) / 10;
   var diffTotal = Math.round((actTotal - curTotal) * 10) / 10;
@@ -1818,13 +1844,13 @@ function calcCpiAdjDifference() {
 
   banner.classList.remove('alert-ok', 'alert-out', 'alert-in');
 
-  if (diffL === 0 && diffS === 0) {
+  if (diffM === 0 && diffL === 0 && diffS === 0) {
     banner.classList.add('alert-ok');
     var msgMatch = (typeof t === 'function')
       ? t('cpi_adj_msg_match', 'Số lượng kiểm kê thực tế trùng khớp với tồn trên hệ thống. Không cần tạo phiếu điều chỉnh.')
       : 'Số lượng kiểm kê thực tế trùng khớp với tồn trên hệ thống. Không cần tạo phiếu điều chỉnh.';
     textEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#60a5fa; margin-right:6px;"></i> ' + msgMatch;
-  } else if (diffL <= 0 && diffS <= 0) {
+  } else if (diffM <= 0 && diffL <= 0 && diffS <= 0) {
     banner.classList.add('alert-out');
     var msgOut = (typeof t === 'function')
       ? t('cpi_adj_msg_out', 'Thực tế ít hơn hệ thống -> Hệ thống sẽ tự động tạo 01 phiếu <strong>XUẤT KHO (OUTBOUND)</strong> để cân bằng giảm trừ kho:')
@@ -1832,8 +1858,8 @@ function calcCpiAdjDifference() {
     var totDecr = (typeof t === 'function') ? t('cpi_adj_tot_decrease', 'Tổng giảm') : 'Tổng giảm';
     textEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#fbbf24; margin-right:6px;"></i> ' +
       msgOut + '<br>' +
-      '• Size L: <b style="color:#ef4444;">' + diffL.toFixed(1) + ' kg</b> | Size S: <b style="color:#ef4444;">' + diffS.toFixed(1) + ' kg</b> (' + totDecr + ': <b>' + diffTotal.toFixed(1) + ' kg</b>).';
-  } else if (diffL >= 0 && diffS >= 0) {
+      '• Size M: <b style="color:#ef4444;">' + diffM.toFixed(1) + ' kg</b> | Size L: <b style="color:#ef4444;">' + diffL.toFixed(1) + ' kg</b> | Size S: <b style="color:#ef4444;">' + diffS.toFixed(1) + ' kg</b> (' + totDecr + ': <b>' + diffTotal.toFixed(1) + ' kg</b>).';
+  } else if (diffM >= 0 && diffL >= 0 && diffS >= 0) {
     banner.classList.add('alert-in');
     var msgIn = (typeof t === 'function')
       ? t('cpi_adj_msg_in', 'Thực tế nhiều hơn hệ thống -> Hệ thống sẽ tự động tạo 01 phiếu <strong>NHẬP KHO (INBOUND)</strong> để cân bằng cộng tăng kho:')
@@ -1841,18 +1867,19 @@ function calcCpiAdjDifference() {
     var totIncr = (typeof t === 'function') ? t('cpi_adj_tot_increase', 'Tổng tăng') : 'Tổng tăng';
     textEl.innerHTML = '<i class="fa-solid fa-arrow-trend-up" style="color:#34d399; margin-right:6px;"></i> ' +
       msgIn + '<br>' +
-      '• Size L: <b style="color:#34d399;">+' + diffL.toFixed(1) + ' kg</b> | Size S: <b style="color:#34d399;">+' + diffS.toFixed(1) + ' kg</b> (' + totIncr + ': <b>+' + diffTotal.toFixed(1) + ' kg</b>).';
+      '• Size M: <b style="color:#34d399;">+' + diffM.toFixed(1) + ' kg</b> | Size L: <b style="color:#34d399;">+' + diffL.toFixed(1) + ' kg</b> | Size S: <b style="color:#34d399;">+' + diffS.toFixed(1) + ' kg</b> (' + totIncr + ': <b>+' + diffTotal.toFixed(1) + ' kg</b>).';
   } else {
     banner.classList.add('alert-out');
     var msgSplit = (typeof t === 'function')
-      ? t('cpi_adj_msg_split', 'Có sự lệch size (1 size tăng, 1 size giảm) -> Hệ thống sẽ tạo đồng thời 02 phiếu cân bằng (INBOUND & OUTBOUND):')
-      : 'Có sự lệch size (1 size tăng, 1 size giảm) -> Hệ thống sẽ tạo đồng thời 02 phiếu cân bằng:';
+      ? t('cpi_adj_msg_split', 'Có sự lệch size (có size tăng, có size giảm) -> Hệ thống sẽ tạo đồng thời 02 phiếu cân bằng (INBOUND & OUTBOUND):')
+      : 'Có sự lệch size (có size tăng, có size giảm) -> Hệ thống sẽ tạo đồng thời 02 phiếu cân bằng:';
     var lblIn = (typeof t === 'function') ? t('cpi_badge_in', 'NHẬP') : 'NHẬP';
     var lblOut = (typeof t === 'function') ? t('cpi_badge_out', 'XUẤT') : 'XUẤT';
     textEl.innerHTML = '<i class="fa-solid fa-arrows-split-up-and-left" style="color:#fbbf24; margin-right:6px;"></i> ' +
       msgSplit + '<br>' +
-      '• ' + (diffL > 0 ? ('Phiếu <b>' + lblIn + ' (INBOUND)</b> Size L: +' + diffL.toFixed(1) + ' kg') : ('Phiếu <b>' + lblOut + ' (OUTBOUND)</b> Size L: ' + diffL.toFixed(1) + ' kg')) + '<br>' +
-      '• ' + (diffS > 0 ? ('Phiếu <b>' + lblIn + ' (INBOUND)</b> Size S: +' + diffS.toFixed(1) + ' kg') : ('Phiếu <b>' + lblOut + ' (OUTBOUND)</b> Size S: ' + diffS.toFixed(1) + ' kg'));
+      (diffM !== 0 ? ('• ' + (diffM > 0 ? ('Phiếu <b>' + lblIn + ' (INBOUND)</b> Size M: +' + diffM.toFixed(1) + ' kg') : ('Phiếu <b>' + lblOut + ' (OUTBOUND)</b> Size M: ' + diffM.toFixed(1) + ' kg')) + '<br>') : '') +
+      (diffL !== 0 ? ('• ' + (diffL > 0 ? ('Phiếu <b>' + lblIn + ' (INBOUND)</b> Size L: +' + diffL.toFixed(1) + ' kg') : ('Phiếu <b>' + lblOut + ' (OUTBOUND)</b> Size L: ' + diffL.toFixed(1) + ' kg')) + '<br>') : '') +
+      (diffS !== 0 ? ('• ' + (diffS > 0 ? ('Phiếu <b>' + lblIn + ' (INBOUND)</b> Size S: +' + diffS.toFixed(1) + ' kg') : ('Phiếu <b>' + lblOut + ' (OUTBOUND)</b> Size S: ' + diffS.toFixed(1) + ' kg'))) : '');
   }
 }
 
@@ -1937,18 +1964,22 @@ function submitCpStockAdjustment() {
     }
   }
 
+  var curMEl = document.getElementById('cpiAdjCurM');
   var curLEl = document.getElementById('cpiAdjCurL');
   var curSEl = document.getElementById('cpiAdjCurS');
+  var curM = parseFloat(curMEl ? curMEl.textContent : '0') || 0;
   var curL = parseFloat(curLEl ? curLEl.textContent : '0') || 0;
   var curS = parseFloat(curSEl ? curSEl.textContent : '0') || 0;
 
+  var actM = parseFloat(document.getElementById('cpiAdjActualM') ? document.getElementById('cpiAdjActualM').value : '0') || 0;
   var actL = parseFloat(document.getElementById('cpiAdjActualL') ? document.getElementById('cpiAdjActualL').value : '0') || 0;
   var actS = parseFloat(document.getElementById('cpiAdjActualS') ? document.getElementById('cpiAdjActualS').value : '0') || 0;
+  actM = Math.max(0, Math.round(actM * 10) / 10);
   actL = Math.max(0, Math.round(actL * 10) / 10);
   actS = Math.max(0, Math.round(actS * 10) / 10);
 
-  if (actL === curL && actS === curS) {
-    alert('Số lượng kiểm kê thực tế (L: ' + actL + ' kg, S: ' + actS + ' kg) hoàn toàn khớp với tồn hệ thống. Không cần điều chỉnh!');
+  if (actM === curM && actL === curL && actS === curS) {
+    alert('Số lượng kiểm kê thực tế (M: ' + actM + ' kg, L: ' + actL + ' kg, S: ' + actS + ' kg) hoàn toàn khớp với tồn hệ thống. Không cần điều chỉnh!');
     return;
   }
 
@@ -1963,6 +1994,7 @@ function submitCpStockAdjustment() {
     pantoneCode: pantone,
     separator: separator,
     position: position,
+    actualWeightM: actM,
     actualWeightL: actL,
     actualWeightS: actS,
     adjustDate: adjustDate,
@@ -2350,7 +2382,7 @@ function printCpInventoryReport() {
     '<div class="header"><div><strong>YUSUNG ADVANCED TECH CO., LTD</strong></div><div>Ngày in: ' + new Date().toLocaleString() + '</div></div>' +
     '<div class="title">BÁO CÁO TỒN KHO NGUYÊN LIỆU CHI TIẾT (RAW MATERIAL INVENTORY)</div>' +
     '<table>' +
-      '<thead><tr><th>#</th><th>Model Code</th><th>Pantone Code</th><th>Màu Ngăn</th><th>Vị Trí Kho</th><th>Tổng Nhập (Kg)</th><th>Tổng Xuất (Kg)</th><th>Size L (Kg)</th><th>Size S (Kg)</th><th>Tồn Hiện Tại (Kg)</th><th>Số Mẻ</th></tr></thead>' +
+      '<thead><tr><th>#</th><th>Model Code</th><th>Pantone Code</th><th>Màu Ngăn</th><th>Vị Trí Kho</th><th>Tổng Nhập (Kg)</th><th>Tổng Xuất (Kg)</th><th>Size M (Kg)</th><th>Size L (Kg)</th><th>Size S (Kg)</th><th>Tồn Hiện Tại (Kg)</th><th>Số Mẻ</th></tr></thead>' +
       '<tbody>');
 
   var items = cpInventoryState.data.detailedStock || [];
@@ -2368,6 +2400,7 @@ function printCpInventoryReport() {
       '<td>' + r.position + '</td>' +
       '<td style="text-align:right;">' + r.inboundKg.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right;">' + r.outboundKg.toLocaleString('en-US') + '</td>' +
+      '<td style="text-align:right;">' + Number(r.weightM || 0).toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right;">' + r.weightL.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right;">' + r.weightS.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; font-weight:bold;">' + r.balanceKg.toLocaleString('en-US') + ' kg</td>' +
@@ -2380,7 +2413,7 @@ function printCpInventoryReport() {
       '<td colspan="5" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>' +
       '<td style="text-align:right; font-weight:bold;">' + sumIn.toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; font-weight:bold;">' + sumOut.toLocaleString('en-US') + '</td>' +
-      '<td colspan="2"></td>' +
+      '<td colspan="3"></td>' +
       '<td style="text-align:right; font-weight:bold;">' + sumBal.toLocaleString('en-US') + ' kg</td>' +
       '<td style="text-align:center; font-weight:bold;">' + sumBat + '</td>' +
     '</tr></tfoot></table>' +

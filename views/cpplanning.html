@@ -583,8 +583,12 @@
           <input type="text" id="cpPlanModalSeparator" class="cp-plan-input" readonly style="width:100%; background:#f1f5f9; font-weight:700;">
         </div>
         <div>
-          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size_ls">Kích Cỡ Mẻ (Size L/S):</label>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size_ls">Kích Cỡ Mẻ (Size M/L/S):</label>
           <div style="display:flex; gap:16px; margin-top:8px;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="radio" name="cpPlanModalBatchType" value="M" onchange="onCpPlanBatchTypeRadioChange()">
+              <strong style="color:#0d9488;">SIZE M</strong>
+            </label>
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input type="radio" name="cpPlanModalBatchType" value="L" checked onchange="onCpPlanBatchTypeRadioChange()">
               <strong style="color:#0284c7;">SIZE L</strong>
@@ -811,12 +815,13 @@
                   <th data-i18n="col_total_ordered_kg">ĐẶT HÀNG (KG)</th>
                   <th data-i18n="col_total_produced_kg_short">ĐÃ SX (KG)</th>
                   <th data-i18n="col_remain_balance_kg">CÒN LẠI (KG)</th>
+                  <th style="text-align:center; background:#f0fdfa; color:#0f766e;" data-i18n="col_sheet_size_m">TỜ GẠCH SIZE M</th>
                   <th style="text-align:center; background:#ecfdf5; color:#065f46;" data-i18n="col_sheet_size_l">TỜ GẠCH SIZE L</th>
                   <th style="text-align:center; background:#fdf4ff; color:#701a75;" data-i18n="col_sheet_size_s">TỜ GẠCH SIZE S</th>
                 </tr>
               </thead>
               <tbody id="cpPlanRemainTableBody">
-                <tr><td colspan="10" style="padding:20px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="msg_loading_orders">Đang tải dữ liệu đơn hàng...</span></td></tr>
+                <tr><td colspan="11" style="padding:20px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="msg_loading_orders">Đang tải dữ liệu đơn hàng...</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -1122,17 +1127,18 @@
 
     filtered.forEach(function(o) {
       var tr = document.createElement('tr');
+      var remM = Number(o.remainWeightM) || 0;
       var remL = Number(o.remainWeightL) || 0;
       var remS = Number(o.remainWeightS) || 0;
       var totKg = (o.orderTotalKg !== undefined && o.orderTotalKg !== null)
         ? Number(o.orderTotalKg)
-        : (Number(o.totalNetKg) || (Number(o.orderWeightL || 0) + Number(o.orderWeightS || 0)) || (Number(o.netWeightL || 0) + Number(o.netWeightS || 0)) || 0);
+        : (Number(o.totalNetKg) || (Number(o.orderWeightM || 0) + Number(o.orderWeightL || 0) + Number(o.orderWeightS || 0)) || (Number(o.netWeightM || 0) + Number(o.netWeightL || 0) + Number(o.netWeightS || 0)) || 0);
       var prodKg = (o.prodTotalKg !== undefined && o.prodTotalKg !== null)
         ? Number(o.prodTotalKg)
-        : (Number(o.totalProdKg) || (Number(o.prodWeightL || 0) + Number(o.prodWeightS || 0)) || 0);
+        : (Number(o.totalProdKg) || (Number(o.prodWeightM || 0) + Number(o.prodWeightL || 0) + Number(o.prodWeightS || 0)) || 0);
       var remKg = (o.remainTotalKg !== undefined && o.remainTotalKg !== null)
         ? Number(o.remainTotalKg)
-        : (Number(o.totalRemainKg) || (remL + remS) || 0);
+        : (Number(o.totalRemainKg) || (remM + remL + remS) || 0);
 
       var etdText = o.fixedEtd || o.cpEtd || o.etdStr || '-';
       var sepText = o.separator || '-';
@@ -1140,6 +1146,24 @@
 
       var statusSufficientTxt = (typeof t === 'function') ? t('lbl_status_sufficient', 'Đã đủ') : 'Đã đủ';
       var itemEtdVal = o.fixedEtd || o.cpEtd || '';
+      var btnM = remM > 0
+        ? `<div style="display:flex; align-items:center; justify-content:center; gap:6px;">
+             <input type="checkbox" class="cp-plan-chk cp-plan-chk-m" 
+                    data-slip="${o.slipNo}" 
+                    data-kg="${remM}" 
+                    data-model="${o.modelCode}" 
+                    data-pantone="${o.pantoneCode || ''}" 
+                    data-separator="${o.separator || ''}" 
+                    data-fixedetd="${itemEtdVal}" 
+                    data-batchtype="M" 
+                    onchange="onCpPlanCheckChange(this, 'M')" 
+                    style="cursor:pointer; width:16px; height:16px; accent-color:#0d9488;">
+             <button type="button" class="cp-plan-btn cp-plan-btn-primary" style="padding:4px 8px; font-size:11px; background:#0d9488;" onclick="openCreateCpPlanModal('${o.slipNo}', 'M', null, '${itemEtdVal}')">
+               <i class="fa-solid fa-plus"></i> ${remM.toLocaleString()} kg
+             </button>
+           </div>`
+        : `<span style="color:#94a3b8; font-size:11px;">${statusSufficientTxt}</span>`;
+
       var btnL = remL > 0
         ? `<div style="display:flex; align-items:center; justify-content:center; gap:6px;">
              <input type="checkbox" class="cp-plan-chk cp-plan-chk-l" 
@@ -1185,6 +1209,7 @@
         <td>${Number(totKg).toLocaleString()} kg</td>
         <td style="color:#059669; font-weight:700;">${Number(prodKg).toLocaleString()} kg</td>
         <td style="color:#dc2626; font-weight:800;">${Number(remKg).toLocaleString()} kg</td>
+        <td style="text-align:center;">${btnM}</td>
         <td style="text-align:center;">${btnL}</td>
         <td style="text-align:center;">${btnS}</td>
       `;
@@ -1255,8 +1280,8 @@
         var warnMsg = '';
         if (thisBatchType !== lockedBatchType) {
           warnMsg = (typeof t === 'function')
-            ? t('msg_warn_single_batch_type', 'Trong 1 lần tạo tờ gạch sản xuất, chỉ được chọn duy nhất SIZE {size} (không được chọn lẫn lộn SIZE L và SIZE S)!').replace('{size}', lockedBatchType)
-            : ('Trong 1 lần tạo tờ gạch sản xuất, chỉ được chọn duy nhất SIZE ' + lockedBatchType + ' (không được chọn lẫn lộn SIZE L và SIZE S)!');
+            ? t('msg_warn_single_batch_type', 'Trong 1 lần tạo tờ gạch sản xuất, chỉ được chọn duy nhất SIZE {size} (không được chọn lẫn lộn SIZE M, SIZE L và SIZE S)!').replace('{size}', lockedBatchType)
+            : ('Trong 1 lần tạo tờ gạch sản xuất, chỉ được chọn duy nhất SIZE ' + lockedBatchType + ' (không được chọn lẫn lộn SIZE M, SIZE L và SIZE S)!');
         } else if (thisModel !== lockedModel || thisPantone !== lockedPantone) {
           var defColor = (typeof t === 'function') ? t('lbl_default_color', 'Màu gốc') : 'Màu gốc';
           warnMsg = (typeof t === 'function')
@@ -1426,13 +1451,14 @@
 
       if (orderSel) {
         var chooseTxt = (typeof t === 'function') ? t('msg_select_order_choose', '-- Chọn đơn hàng --') : '-- Chọn đơn hàng --';
-        var remLTxt = (typeof t === 'function') ? t('lbl_remain_short_l', 'Còn L:') : 'Còn L:';
+        var remMTxt = (typeof t === 'function') ? t('lbl_remain_short_m', 'Còn M:') : 'M:';
+        var remLTxt = (typeof t === 'function') ? t('lbl_remain_short_l', 'L:') : 'L:';
         var remSTxt = (typeof t === 'function') ? t('lbl_remain_short_s', 'S:') : 'S:';
         orderSel.innerHTML = `<option value="">${chooseTxt}</option>`;
         allOrders.forEach(function(o) {
           var opt = document.createElement('option');
           opt.value = o.slipNo;
-          opt.textContent = `${o.slipNo} • ${o.modelCode} • ${o.pantoneCode || ''} (${remLTxt} ${o.remainWeightL}kg, ${remSTxt} ${o.remainWeightS}kg)`;
+          opt.textContent = `${o.slipNo} • ${o.modelCode} • ${o.pantoneCode || ''} (${remMTxt} ${o.remainWeightM || 0}kg, ${remLTxt} ${o.remainWeightL || 0}kg, ${remSTxt} ${o.remainWeightS || 0}kg)`;
           orderSel.appendChild(opt);
         });
 
@@ -1442,15 +1468,13 @@
       }
 
       // Khóa hoặc mở radio size
+      var radioM = document.querySelector('input[name="cpPlanModalBatchType"][value="M"]');
       if (forcedBatchType) {
-        if (forcedBatchType === 'L') {
-          if (radioL) { radioL.checked = true; radioL.disabled = false; }
-          if (radioS) { radioS.checked = false; radioS.disabled = true; }
-        } else {
-          if (radioS) { radioS.checked = true; radioS.disabled = false; }
-          if (radioL) { radioL.checked = false; radioL.disabled = true; }
-        }
+        if (radioM) { radioM.checked = (forcedBatchType === 'M'); radioM.disabled = (forcedBatchType !== 'M'); }
+        if (radioL) { radioL.checked = (forcedBatchType === 'L'); radioL.disabled = (forcedBatchType !== 'L'); }
+        if (radioS) { radioS.checked = (forcedBatchType === 'S'); radioS.disabled = (forcedBatchType !== 'S'); }
       } else {
+        if (radioM) radioM.disabled = false;
         if (radioL) radioL.disabled = false;
         if (radioS) radioS.disabled = false;
       }
@@ -1466,8 +1490,10 @@
   function closeCpPlanModal() {
     var modal = document.getElementById('cpCreatePlanModal');
     if (modal) modal.style.display = 'none';
+    var radioM = document.querySelector('input[name="cpPlanModalBatchType"][value="M"]');
     var radioL = document.querySelector('input[name="cpPlanModalBatchType"][value="L"]');
     var radioS = document.querySelector('input[name="cpPlanModalBatchType"][value="S"]');
+    if (radioM) radioM.disabled = false;
     if (radioL) radioL.disabled = false;
     if (radioS) radioS.disabled = false;
   }
@@ -1486,7 +1512,7 @@
       var totalKgInp = document.getElementById('cpPlanModalTotalKg');
       var bType = document.querySelector('input[name="cpPlanModalBatchType"]:checked') ? document.querySelector('input[name="cpPlanModalBatchType"]:checked').value : 'L';
       if (matched && totalKgInp) {
-        var kg = (bType === 'L') ? (matched.remainWeightL || 0) : (matched.remainWeightS || 0);
+        var kg = (bType === 'M') ? (matched.remainWeightM || 0) : ((bType === 'L') ? (matched.remainWeightL || 0) : (matched.remainWeightS || 0));
         totalKgInp.value = kg;
       }
     }
@@ -1513,7 +1539,7 @@
       if (fixedEtdInp) fixedEtdInp.value = matched.fixedEtd || matched.cpEtd || '';
 
       var bType = forcedBatchType || (document.querySelector('input[name="cpPlanModalBatchType"]:checked') ? document.querySelector('input[name="cpPlanModalBatchType"]:checked').value : 'L');
-      var kg = (bType === 'L') ? (matched.remainWeightL || 0) : (matched.remainWeightS || 0);
+      var kg = (bType === 'M') ? (matched.remainWeightM || 0) : ((bType === 'L') ? (matched.remainWeightL || 0) : (matched.remainWeightS || 0));
       if (totalKgInp) totalKgInp.value = kg;
     } else {
       if (modelInp) modelInp.value = '';
@@ -1530,7 +1556,7 @@
   function onCpPlanAutoSplitParamsChange() {
     var totalKg = Number(document.getElementById('cpPlanModalTotalKg') ? document.getElementById('cpPlanModalTotalKg').value : 0) || 0;
     var bType = document.querySelector('input[name="cpPlanModalBatchType"]:checked') ? document.querySelector('input[name="cpPlanModalBatchType"]:checked').value : 'L';
-    var divisor = (bType === 'S') ? 35 : 70;
+    var divisor = (bType === 'M') ? 50 : ((bType === 'S') ? 35 : 70);
     var batches = Math.ceil(totalKg / divisor);
     var calcEl = document.getElementById('cpPlanModalTotalBatchesCalc');
     var uBatches = (typeof t === 'function') ? t('unit_batches', 'mẻ') : 'mẻ';
@@ -1556,7 +1582,7 @@
     var planDate = document.getElementById('cpPlanModalDate') ? document.getElementById('cpPlanModalDate').value : '';
     var shift = document.getElementById('cpPlanModalShift') ? document.getElementById('cpPlanModalShift').value : 'Ca A';
     var batchType = document.querySelector('input[name="cpPlanModalBatchType"]:checked') ? document.querySelector('input[name="cpPlanModalBatchType"]:checked').value : 'L';
-    var divisor = (batchType === 'S') ? 35 : 70;
+    var divisor = (batchType === 'M') ? 50 : ((batchType === 'S') ? 35 : 70);
     var totalKg = Number(document.getElementById('cpPlanModalTotalKg') ? document.getElementById('cpPlanModalTotalKg').value : 0) || 0;
     var note = document.getElementById('cpPlanModalNote') ? document.getElementById('cpPlanModalNote').value.trim() : '';
 
@@ -1694,12 +1720,14 @@
 
     filtered.forEach(function(p) {
       var tr = document.createElement('tr');
-      var bTypeBadge = (p.batchType === 'L')
-        ? '<span style="background:#e0f2fe; color:#0284c7; padding:2px 8px; border-radius:10px; font-weight:700;">SIZE L</span>'
-        : '<span style="background:#f3e8ff; color:#7c3aed; padding:2px 8px; border-radius:10px; font-weight:700;">SIZE S</span>';
+      var bTypeBadge = (p.batchType === 'M')
+        ? '<span style="background:#ccfbf1; color:#0f766e; padding:2px 8px; border-radius:10px; font-weight:700;">SIZE M</span>'
+        : ((p.batchType === 'L')
+          ? '<span style="background:#e0f2fe; color:#0284c7; padding:2px 8px; border-radius:10px; font-weight:700;">SIZE L</span>'
+          : '<span style="background:#f3e8ff; color:#7c3aed; padding:2px 8px; border-radius:10px; font-weight:700;">SIZE S</span>');
 
-      var bDiv = (p.batchType === 'S') ? 35 : 70;
-      var pBatches = p.totalBatches || p.planBatches || (p.batchType === 'S' ? p.planBatchS : p.planBatchL) || Math.ceil((p.planWeightKg || 0) / bDiv);
+      var bDiv = (p.batchType === 'M') ? 50 : ((p.batchType === 'S') ? 35 : 70);
+      var pBatches = p.totalBatches || p.planBatches || (p.batchType === 'M' ? p.planBatchM : (p.batchType === 'S' ? p.planBatchS : p.planBatchL)) || Math.ceil((p.planWeightKg || 0) / bDiv);
 
       tr.innerHTML = `
         <td><strong style="font-family:monospace; color:#0284c7;">${p.planId}</strong></td>
@@ -1798,8 +1826,8 @@
         var sumBatches = 0;
         var sumKg = 0;
         var trs = filteredPlans.map(function(p, idx) {
-          var bDiv = (p.batchType === 'S') ? 35 : 70;
-          var pBatches = Number(p.totalBatches || p.planBatches || (p.batchType === 'S' ? p.planBatchS : p.planBatchL) || Math.ceil((p.planWeightKg || 0) / bDiv)) || 0;
+          var bDiv = (p.batchType === 'M') ? 50 : ((p.batchType === 'S') ? 35 : 70);
+          var pBatches = Number(p.totalBatches || p.planBatches || (p.batchType === 'M' ? p.planBatchM : (p.batchType === 'S' ? p.planBatchS : p.planBatchL)) || Math.ceil((p.planWeightKg || 0) / bDiv)) || 0;
           var wt = Number(p.planWeightKg || 0) || 0;
           sumBatches += pBatches;
           sumKg += wt;
@@ -1828,14 +1856,15 @@
       }
 
       if (filteredPending.length) {
-        var sumOrd = 0, sumProd = 0, sumRem = 0, sumRemL = 0, sumRemS = 0;
+        var sumOrd = 0, sumProd = 0, sumRem = 0, sumRemM = 0, sumRemL = 0, sumRemS = 0;
         var pTrs = filteredPending.map(function(o, idx) {
+          var remM = (o.remainM !== undefined && o.remainM !== null) ? Number(o.remainM) : (Number(o.remainWeightM) || 0);
           var remL = (o.remainL !== undefined && o.remainL !== null) ? Number(o.remainL) : (Number(o.remainWeightL) || 0);
           var remS = (o.remainS !== undefined && o.remainS !== null) ? Number(o.remainS) : (Number(o.remainWeightS) || 0);
-          var totKg = Number(o.totalReqKg || o.reqTotalKg || (Number(o.reqWeightL || 0) + Number(o.reqWeightS || 0))) || 0;
-          var prodKg = Number(o.producedTotalKg !== undefined && o.producedTotalKg !== null ? o.producedTotalKg : (o.totalProdKg || (Number(o.prodWeightL || 0) + Number(o.prodWeightS || 0)))) || 0;
-          var remKg = Number(o.remainTotalKg !== undefined && o.remainTotalKg !== null ? o.remainTotalKg : (o.totalRemainKg || (remL + remS))) || 0;
-          sumOrd += totKg; sumProd += prodKg; sumRem += remKg; sumRemL += remL; sumRemS += remS;
+          var totKg = Number(o.totalReqKg || o.reqTotalKg || (Number(o.reqWeightM || 0) + Number(o.reqWeightL || 0) + Number(o.reqWeightS || 0))) || 0;
+          var prodKg = Number(o.producedTotalKg !== undefined && o.producedTotalKg !== null ? o.producedTotalKg : (o.totalProdKg || (Number(o.prodWeightM || 0) + Number(o.prodWeightL || 0) + Number(o.prodWeightS || 0)))) || 0;
+          var remKg = Number(o.remainTotalKg !== undefined && o.remainTotalKg !== null ? o.remainTotalKg : (o.totalRemainKg || (remM + remL + remS))) || 0;
+          sumOrd += totKg; sumProd += prodKg; sumRem += remKg; sumRemM += remM; sumRemL += remL; sumRemS += remS;
           return '<tr>' +
             '<td style="text-align:center;">' + (idx + 1) + '</td>' +
             '<td style="font-weight:700;">' + esc(o.slipNo) + '</td>' +
@@ -1846,15 +1875,16 @@
             '<td style="text-align:right;">' + totKg.toLocaleString() + '</td>' +
             '<td style="text-align:right;color:#059669;">' + prodKg.toLocaleString() + '</td>' +
             '<td style="text-align:right;font-weight:700;color:#dc2626;">' + remKg.toLocaleString() + '</td>' +
+            '<td style="text-align:right;color:#0f766e;font-weight:600;">' + remM.toLocaleString() + '</td>' +
             '<td style="text-align:right;color:#059669;font-weight:600;">' + remL.toLocaleString() + '</td>' +
             '<td style="text-align:right;color:#7c3aed;font-weight:600;">' + remS.toLocaleString() + '</td>' +
           '</tr>';
         }).join('');
 
         sectionsHtml += '<div class="sec-title" style="margin-top:14px;">' + (filteredPlans.length ? '2. ' : '') + 'Pending Orders for Planning (' + filteredPending.length + ')</div>' +
-          '<table><thead><tr><th>NO.</th><th>Slip No.</th><th>Model Code</th><th>Pantone Code</th><th>Sep.</th><th>Fixed ETD</th><th>Total Ordered (KG)</th><th>Produced (KG)</th><th>Remain Balance (KG)</th><th>Remain Size L (KG)</th><th>Remain Size S (KG)</th></tr></thead>' +
+          '<table><thead><tr><th>NO.</th><th>Slip No.</th><th>Model Code</th><th>Pantone Code</th><th>Sep.</th><th>Fixed ETD</th><th>Total Ordered (KG)</th><th>Produced (KG)</th><th>Remain Balance (KG)</th><th>Remain Size M (KG)</th><th>Remain Size L (KG)</th><th>Remain Size S (KG)</th></tr></thead>' +
           '<tbody>' + pTrs + '</tbody>' +
-          '<tfoot><tr style="background:#eff6ff;font-weight:bold;"><td colspan="6" style="text-align:right;">TOTAL:</td><td style="text-align:right;">' + sumOrd.toLocaleString() + ' kg</td><td style="text-align:right;color:#059669;">' + sumProd.toLocaleString() + ' kg</td><td style="text-align:right;color:#dc2626;">' + sumRem.toLocaleString() + ' kg</td><td style="text-align:right;color:#059669;">' + sumRemL.toLocaleString() + ' kg</td><td style="text-align:right;color:#7c3aed;">' + sumRemS.toLocaleString() + ' kg</td></tr></tfoot></table>';
+          '<tfoot><tr style="background:#eff6ff;font-weight:bold;"><td colspan="6" style="text-align:right;">TOTAL:</td><td style="text-align:right;">' + sumOrd.toLocaleString() + ' kg</td><td style="text-align:right;color:#059669;">' + sumProd.toLocaleString() + ' kg</td><td style="text-align:right;color:#dc2626;">' + sumRem.toLocaleString() + ' kg</td><td style="text-align:right;color:#0f766e;">' + sumRemM.toLocaleString() + ' kg</td><td style="text-align:right;color:#059669;">' + sumRemL.toLocaleString() + ' kg</td><td style="text-align:right;color:#7c3aed;">' + sumRemS.toLocaleString() + ' kg</td></tr></tfoot></table>';
       }
 
       var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(repTitle) + '</title><style>' +
@@ -1911,8 +1941,8 @@
     var content = document.getElementById('cpPlanDetailContent');
     if (!modal || !content) return;
 
-    var bDiv = (p.batchType === 'S') ? 35 : 70;
-    var numBatches = p.totalBatches || p.planBatches || (p.batchType === 'S' ? p.planBatchS : p.planBatchL) || Math.ceil((p.planWeightKg || 0) / bDiv);
+    var bDiv = (p.batchType === 'M') ? 50 : ((p.batchType === 'S') ? 35 : 70);
+    var numBatches = p.totalBatches || p.planBatches || (p.batchType === 'M' ? p.planBatchM : (p.batchType === 'S' ? p.planBatchS : p.planBatchL)) || Math.ceil((p.planWeightKg || 0) / bDiv);
     var uBatches = (typeof t === 'function') ? t('unit_batches', 'mẻ') : 'mẻ';
 
     var lblPlanId = (typeof t === 'function') ? t('lbl_plan_id_title', 'Mã Tờ Gạch:') : 'Mã Tờ Gạch:';
@@ -1968,8 +1998,8 @@
     var iframe = document.getElementById('cpPlanHiddenIframe');
     if (!iframe) return;
 
-    var bDiv = (p.batchType === 'S') ? 35 : 70;
-    var numBatches = p.totalBatches || p.planBatches || (p.batchType === 'S' ? p.planBatchS : p.planBatchL) || Math.ceil((p.planWeightKg || 0) / bDiv);
+    var bDiv = (p.batchType === 'M') ? 50 : ((p.batchType === 'S') ? 35 : 70);
+    var numBatches = p.totalBatches || p.planBatches || (p.batchType === 'M' ? p.planBatchM : (p.batchType === 'S' ? p.planBatchS : p.planBatchL)) || Math.ceil((p.planWeightKg || 0) / bDiv);
     var uBatches = (typeof t === 'function') ? t('unit_batches', 'mẻ') : 'mẻ';
     var docTitle = (typeof t === 'function') ? t('print_sheet_doc_title', 'Tờ Gạch Sản Xuất - ') : 'Tờ Gạch Sản Xuất - ';
     var mainTitle = (typeof t === 'function') ? t('print_sheet_main_title', 'TỜ GẠCH KẾ HOẠCH SẢN XUẤT COMPOUND') : 'TỜ GẠCH KẾ HOẠCH SẢN XUẤT COMPOUND';
@@ -1998,7 +2028,7 @@
         <tr>
           <td style="text-align:center; padding:6px; border:1px solid #000;">${i}</td>
           <td style="padding:6px; border:1px solid #000; font-weight:bold;">${batchPrefix} ${i} (SIZE ${p.batchType || 'L'})</td>
-          <td style="text-align:center; padding:6px; border:1px solid #000;">70 kg</td>
+          <td style="text-align:center; padding:6px; border:1px solid #000;">${bDiv} kg</td>
           <td style="text-align:center; padding:6px; border:1px solid #000;">[ &nbsp; ]</td>
           <td style="padding:6px; border:1px solid #000;"></td>
         </tr>

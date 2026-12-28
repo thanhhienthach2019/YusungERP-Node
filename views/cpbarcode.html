@@ -893,6 +893,10 @@
                 <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size">Kích Cỡ Mẻ:</label>
                 <div style="display:flex; gap:16px; margin-top:8px;">
                   <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="radio" name="cpBcFreeBatchType" value="M" onchange="onCpBcBatchTypeChange()">
+                    <strong style="color:#0d9488;">SIZE M</strong>
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
                     <input type="radio" name="cpBcFreeBatchType" value="L" checked onchange="onCpBcBatchTypeChange()">
                     <strong style="color:#0284c7;">SIZE L</strong>
                   </label>
@@ -1053,6 +1057,7 @@
                 <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size">Kích Cỡ Mẻ (Size):</label>
                 <select id="cpBcReprintSize" class="cp-bc-select" style="width:100%;">
                   <option value="ALL" data-i18n="opt_all_sizes">-- Tất Cả Cỡ (All Sizes) --</option>
+                  <option value="M">SIZE M</option>
                   <option value="L">SIZE L</option>
                   <option value="S">SIZE S</option>
                 </select>
@@ -1236,7 +1241,7 @@
     var batchType = batchEl ? batchEl.value : 'L';
     var bInp = document.getElementById('cpBcFreeKgPerBag');
     if (bInp) {
-      bInp.value = (batchType === 'S') ? 35 : 70;
+      bInp.value = (batchType === 'M') ? 50 : ((batchType === 'S') ? 35 : 70);
     }
     onCpBcKgPerBagChange();
   }
@@ -1685,7 +1690,7 @@
       }
 
       var bType = b.batchType || 'L';
-      var badgeClass = (bType === 'L') ? 'cp-bc-badge-size-l' : 'cp-bc-badge-size-s';
+      var badgeClass = (bType === 'M') ? 'cp-bc-badge-size-m' : ((bType === 'L') ? 'cp-bc-badge-size-l' : 'cp-bc-badge-size-s');
 
       tr.innerHTML = `
         <td style="text-align:center;">${idx + 1}</td>
@@ -1856,7 +1861,7 @@
       var tr = document.createElement('tr');
       var bId = b.barcodeId || b.barcode || '';
       var bType = b.batchType || 'L';
-      var badgeClass = (bType === 'L') ? 'cp-bc-badge-size-l' : 'cp-bc-badge-size-s';
+      var badgeClass = (bType === 'M') ? 'cp-bc-badge-size-m' : ((bType === 'L') ? 'cp-bc-badge-size-l' : 'cp-bc-badge-size-s');
 
       var isScanned = (b.scanStatus === 'SCANNED' || b.scanStatus === 'COMPLETED');
       var statusBadge = isScanned

@@ -59,12 +59,13 @@ function saveCpOutboundTransaction(sessionToken, payload) {
   if (shift === "Shift B") shift = "Ca B";
   if (shift !== "Ca A" && shift !== "Ca B") shift = "Ca A";
 
+  const weightM = Number(payload.weightM) || 0;
   const weightL = Number(payload.weightL) || 0;
   const weightS = Number(payload.weightS) || 0;
   let totalWeight = Number(payload.totalWeightKg || payload.totalWeight || 0);
 
-  if (totalWeight <= 0 && (weightL > 0 || weightS > 0)) {
-    totalWeight = Math.round((weightL + weightS) * 10) / 10;
+  if (totalWeight <= 0 && (weightM > 0 || weightL > 0 || weightS > 0)) {
+    totalWeight = Math.round((weightM + weightL + weightS) * 10) / 10;
   }
 
   if (!modelCode) {
@@ -101,9 +102,10 @@ function saveCpOutboundTransaction(sessionToken, payload) {
     Logger.log("Mapping validation check note: " + vErr.message);
   }
 
+  const batchM = weightM >= 50 ? Math.round(weightM / 50) : (weightM > 0 ? 1 : 0);
   const batchL = weightL >= 70 ? Math.round(weightL / 70) : (weightL > 0 ? 1 : 0);
   const batchS = weightS >= 35 ? Math.round(weightS / 35) : (weightS > 0 ? 1 : 0);
-  const totalBatch = batchL + batchS;
+  const totalBatch = batchM + batchL + batchS;
 
   const creator = (session.user && session.user.fullName) || (session.user && session.user.username) || "User";
   const nowStr = Utilities.formatDate(new Date(), "GMT+7", "yyyyMMdd-HHmmss");
@@ -120,9 +122,11 @@ function saveCpOutboundTransaction(sessionToken, payload) {
     model_code: modelCode,
     pantone_code: pantoneCode,
     separator: separator,
+    batch_m_qty: batchM,
     batch_l_qty: batchL,
     batch_s_qty: batchS,
     total_batch_qty: totalBatch,
+    weight_m_kg: weightM,
     weight_l_kg: weightL,
     weight_s_kg: weightS,
     total_weight_kg: totalWeight,
@@ -398,12 +402,14 @@ function getCpInventoryData(sessionToken, options) {
       const m = String(tx.model_code || "").trim().toUpperCase();
       const p = String(tx.pantone_code || "").trim();
       const s = String(tx.separator || "").trim();
+      const wM = Number(tx.weight_m_kg) || 0;
       const wL = Number(tx.weight_l_kg) || 0;
       const wS = Number(tx.weight_s_kg) || 0;
-      const totW = Number(tx.total_weight_kg) || (wL + wS) || 0;
+      const totW = Number(tx.total_weight_kg) || (wM + wL + wS) || 0;
+      const bM = Number(tx.batch_m_qty) || 0;
       const bL = Number(tx.batch_l_qty) || 0;
       const bS = Number(tx.batch_s_qty) || 0;
-      const totB = Number(tx.total_batch_qty) || (bL + bS) || 0;
+      const totB = Number(tx.total_batch_qty) || (bM + bL + bS) || 0;
 
       const itemKey = m + "|" + p + "|" + s;
 
@@ -418,8 +424,10 @@ function getCpInventoryData(sessionToken, options) {
           inboundBatches: 0,
           outboundBatches: 0,
           balanceBatches: 0,
+          batchM: 0,
           batchL: 0,
           batchS: 0,
+          weightM: 0,
           weightL: 0,
           weightS: 0,
           positionsMap: {}
@@ -440,8 +448,10 @@ function getCpInventoryData(sessionToken, options) {
             inboundKg: 0,
             outboundKg: 0,
             balanceKg: 0,
+            weightM: 0,
             weightL: 0,
             weightS: 0,
+            batchM: 0,
             batchL: 0,
             batchS: 0,
             balanceBatches: 0
@@ -450,8 +460,10 @@ function getCpInventoryData(sessionToken, options) {
 
         stockMap[key].inboundKg += totW;
         stockMap[key].balanceKg += totW;
+        stockMap[key].weightM += wM;
         stockMap[key].weightL += wL;
         stockMap[key].weightS += wS;
+        stockMap[key].batchM += bM;
         stockMap[key].batchL += bL;
         stockMap[key].batchS += bS;
         stockMap[key].balanceBatches += totB;
@@ -460,8 +472,10 @@ function getCpInventoryData(sessionToken, options) {
         itemStockMap[itemKey].balanceKg += totW;
         itemStockMap[itemKey].inboundBatches += totB;
         itemStockMap[itemKey].balanceBatches += totB;
+        itemStockMap[itemKey].weightM += wM;
         itemStockMap[itemKey].weightL += wL;
         itemStockMap[itemKey].weightS += wS;
+        itemStockMap[itemKey].batchM += bM;
         itemStockMap[itemKey].batchL += bL;
         itemStockMap[itemKey].batchS += bS;
 
@@ -494,8 +508,10 @@ function getCpInventoryData(sessionToken, options) {
             inboundKg: 0,
             outboundKg: 0,
             balanceKg: 0,
+            weightM: 0,
             weightL: 0,
             weightS: 0,
+            batchM: 0,
             batchL: 0,
             batchS: 0,
             balanceBatches: 0
@@ -504,8 +520,10 @@ function getCpInventoryData(sessionToken, options) {
 
         stockMap[key].outboundKg += totW;
         stockMap[key].balanceKg -= totW;
+        stockMap[key].weightM -= wM;
         stockMap[key].weightL -= wL;
         stockMap[key].weightS -= wS;
+        stockMap[key].batchM -= bM;
         stockMap[key].batchL -= bL;
         stockMap[key].batchS -= bS;
         stockMap[key].balanceBatches -= totB;
@@ -514,8 +532,10 @@ function getCpInventoryData(sessionToken, options) {
         itemStockMap[itemKey].balanceKg -= totW;
         itemStockMap[itemKey].outboundBatches += totB;
         itemStockMap[itemKey].balanceBatches -= totB;
+        itemStockMap[itemKey].weightM -= wM;
         itemStockMap[itemKey].weightL -= wL;
         itemStockMap[itemKey].weightS -= wS;
+        itemStockMap[itemKey].batchM -= bM;
         itemStockMap[itemKey].batchL -= bL;
         itemStockMap[itemKey].batchS -= bS;
 
@@ -543,8 +563,10 @@ function getCpInventoryData(sessionToken, options) {
               inboundKg: 0,
               outboundKg: 0,
               balanceKg: 0,
+              weightM: 0,
               weightL: 0,
               weightS: 0,
+              batchM: 0,
               batchL: 0,
               batchS: 0,
               balanceBatches: 0
@@ -552,8 +574,10 @@ function getCpInventoryData(sessionToken, options) {
           }
           stockMap[toKey].inboundKg += totW;
           stockMap[toKey].balanceKg += totW;
+          stockMap[toKey].weightM += wM;
           stockMap[toKey].weightL += wL;
           stockMap[toKey].weightS += wS;
+          stockMap[toKey].batchM += bM;
           stockMap[toKey].batchL += bL;
           stockMap[toKey].batchS += bS;
           stockMap[toKey].balanceBatches += totB;
@@ -581,6 +605,7 @@ function getCpInventoryData(sessionToken, options) {
       item.inboundKg = Math.round(item.inboundKg * 10) / 10;
       item.outboundKg = Math.round(item.outboundKg * 10) / 10;
       item.balanceKg = Math.round(item.balanceKg * 10) / 10;
+      item.weightM = Math.round(item.weightM * 10) / 10;
       item.weightL = Math.round(item.weightL * 10) / 10;
       item.weightS = Math.round(item.weightS * 10) / 10;
       return item;
@@ -593,6 +618,7 @@ function getCpInventoryData(sessionToken, options) {
       it.inboundKg = Math.round(it.inboundKg * 10) / 10;
       it.outboundKg = Math.round(it.outboundKg * 10) / 10;
       it.balanceKg = Math.round(it.balanceKg * 10) / 10;
+      it.weightM = Math.round(it.weightM * 10) / 10;
       it.weightL = Math.round(it.weightL * 10) / 10;
       it.weightS = Math.round(it.weightS * 10) / 10;
       return it;
@@ -722,9 +748,10 @@ function saveCpStockAdjustment(sessionToken, payload) {
   const pantoneCode = String(payload.pantoneCode || "").trim();
   const separator = String(payload.separator || "").trim();
   const position = String(payload.position || "Kho Thành Phẩm CP (D-WH)").trim() || "Kho Thành Phẩm CP (D-WH)";
+  const actualWeightM = Math.max(0, Number(payload.actualWeightM) || 0);
   const actualWeightL = Math.max(0, Number(payload.actualWeightL) || 0);
   const actualWeightS = Math.max(0, Number(payload.actualWeightS) || 0);
-  const actualTotalWeight = Math.round((actualWeightL + actualWeightS) * 10) / 10;
+  const actualTotalWeight = Math.round((actualWeightM + actualWeightL + actualWeightS) * 10) / 10;
   const adjustDate = payload.adjustDate || Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd");
   const shift = String(payload.shift || "Ca A").trim();
   const reason = String(payload.reason || "Kiểm kê định kỳ").trim();
@@ -745,6 +772,7 @@ function saveCpStockAdjustment(sessionToken, payload) {
       transList = fetchAllSupabaseRows_("raw_material_transactions", "*", "id.asc");
     }
 
+    let curWeightM = 0;
     let curWeightL = 0;
     let curWeightS = 0;
     let curTotalWeight = 0;
@@ -757,25 +785,29 @@ function saveCpStockAdjustment(sessionToken, payload) {
       const s = String(tx.separator || "").trim();
       if (m !== modelCode || p !== pantoneCode || s !== separator) return;
 
+      const wM = Number(tx.weight_m_kg) || 0;
       const wL = Number(tx.weight_l_kg) || 0;
       const wS = Number(tx.weight_s_kg) || 0;
-      const totW = Number(tx.total_weight_kg) || (wL + wS) || 0;
+      const totW = Number(tx.total_weight_kg) || (wM + wL + wS) || 0;
       const fromPos = String(tx.from_position || "").trim();
       const toPos = String(tx.to_position || "").trim();
 
       if (tType === "INBOUND") {
         if (toPos === position) {
+          curWeightM += wM;
           curWeightL += wL;
           curWeightS += wS;
           curTotalWeight += totW;
         }
       } else if (tType === "OUTBOUND") {
         if (fromPos === position) {
+          curWeightM -= wM;
           curWeightL -= wL;
           curWeightS -= wS;
           curTotalWeight -= totW;
         }
         if (toPos === position && toPos !== fromPos) {
+          curWeightM += wM;
           curWeightL += wL;
           curWeightS += wS;
           curTotalWeight += totW;
@@ -783,81 +815,37 @@ function saveCpStockAdjustment(sessionToken, payload) {
       }
     });
 
+    curWeightM = Math.max(0, Math.round(curWeightM * 10) / 10);
     curWeightL = Math.max(0, Math.round(curWeightL * 10) / 10);
     curWeightS = Math.max(0, Math.round(curWeightS * 10) / 10);
     curTotalWeight = Math.max(0, Math.round(curTotalWeight * 10) / 10);
 
+    const diffM = Math.round((actualWeightM - curWeightM) * 10) / 10;
     const diffL = Math.round((actualWeightL - curWeightL) * 10) / 10;
     const diffS = Math.round((actualWeightS - curWeightS) * 10) / 10;
     const diffTotal = Math.round((actualTotalWeight - curTotalWeight) * 10) / 10;
 
-    if (diffL === 0 && diffS === 0) {
-      return { status: false, message: "Số lượng kiểm kê thực tế (L: " + actualWeightL + " kg, S: " + actualWeightS + " kg) hoàn toàn trùng khớp với tồn kho hiện tại trên hệ thống. Không cần điều chỉnh." };
+    if (diffM === 0 && diffL === 0 && diffS === 0) {
+      return { status: false, message: "Số lượng kiểm kê thực tế (M: " + actualWeightM + " kg, L: " + actualWeightL + " kg, S: " + actualWeightS + " kg) hoàn toàn trùng khớp với tồn kho hiện tại trên hệ thống. Không cần điều chỉnh." };
     }
 
     const createdTransactions = [];
     const nowIso = new Date().toISOString();
     const timeCode = Utilities.formatDate(new Date(), "GMT+7", "yyyyMMdd-HHmmss");
     const randSuffix = Math.floor(Math.random() * 900 + 100);
+    const adjSummaryNote = (note ? (note + " | ") : "") + "Điều chỉnh sau kiểm kê (" + reason + ": Hệ thống M=" + curWeightM + ", L=" + curWeightL + ", S=" + curWeightS + " kg -> Thực tế M=" + actualWeightM + ", L=" + actualWeightL + ", S=" + actualWeightS + " kg)";
 
-    // Trường hợp 1: Cả 2 size đều giảm (hoặc 1 giảm, 1 không đổi) -> Tạo 1 phiếu OUTBOUND cân bằng
-    if (diffL <= 0 && diffS <= 0) {
-      const outL = Math.abs(diffL);
-      const outS = Math.abs(diffS);
-      const outTot = Math.round((outL + outS) * 10) / 10;
-      const bL = Math.ceil(outL / 70);
-      const bS = Math.ceil(outS / 35);
-
-      const adjNote = (note ? (note + " | ") : "") + "Điều chỉnh giảm sau kiểm kê (" + reason + ": Hệ thống L=" + curWeightL + ", S=" + curWeightS + " kg -> Thực tế L=" + actualWeightL + ", S=" + actualWeightS + " kg)";
-      const txCode = "TX-ADJ-OUT-" + timeCode + "-" + randSuffix;
-
-      const record = {
-        trans_code: txCode,
-        trans_type: "OUTBOUND",
-        trans_date: adjustDate,
-        shift: shift,
-        from_position: position,
-        to_position: "-",
-        model_code: modelCode,
-        pantone_code: pantoneCode,
-        separator: separator,
-        weight_l_kg: outL,
-        weight_s_kg: outS,
-        total_weight_kg: outTot,
-        batch_l_qty: bL,
-        batch_s_qty: bS,
-        total_batch_qty: bL + bS,
-        ref_type: "STOCK_ADJUSTMENT",
-        ref_id: "ADJ-" + timeCode,
-        deliverer_name: operator,
-        receiver_name: "Kiểm Kê Kho",
-        status: "COMPLETED",
-        note: adjNote,
-        created_by: operator,
-        created_at: nowIso,
-        updated_at: nowIso
-      };
-
-      supabaseFetch_("/rest/v1/raw_material_transactions", {
-        method: "post",
-        payload: [record],
-        prefer: "return=representation"
-      });
-      createdTransactions.push(record);
-    }
-    // Trường hợp 2: Cả 2 size đều tăng (hoặc 1 tăng, 1 không đổi) -> Tạo 1 phiếu INBOUND cân bằng
-    else if (diffL >= 0 && diffS >= 0) {
-      const inL = diffL;
-      const inS = diffS;
-      const inTot = Math.round((inL + inS) * 10) / 10;
+    // Cân bằng các size có tăng (INBOUND)
+    if (diffM > 0 || diffL > 0 || diffS > 0) {
+      const inM = Math.max(0, diffM);
+      const inL = Math.max(0, diffL);
+      const inS = Math.max(0, diffS);
+      const inTot = Math.round((inM + inL + inS) * 10) / 10;
+      const bM = Math.ceil(inM / 50);
       const bL = Math.ceil(inL / 70);
       const bS = Math.ceil(inS / 35);
-
-      const adjNote = (note ? (note + " | ") : "") + "Điều chỉnh tăng sau kiểm kê (" + reason + ": Hệ thống L=" + curWeightL + ", S=" + curWeightS + " kg -> Thực tế L=" + actualWeightL + ", S=" + actualWeightS + " kg)";
-      const txCode = "TX-ADJ-IN-" + timeCode + "-" + randSuffix;
-
-      const record = {
-        trans_code: txCode,
+      const inRecord = {
+        trans_code: "TX-ADJ-IN-" + timeCode + "-" + randSuffix,
         trans_type: "INBOUND",
         trans_date: adjustDate,
         shift: shift,
@@ -866,106 +854,67 @@ function saveCpStockAdjustment(sessionToken, payload) {
         model_code: modelCode,
         pantone_code: pantoneCode,
         separator: separator,
+        weight_m_kg: inM,
         weight_l_kg: inL,
         weight_s_kg: inS,
         total_weight_kg: inTot,
+        batch_m_qty: bM,
         batch_l_qty: bL,
         batch_s_qty: bS,
-        total_batch_qty: bL + bS,
+        total_batch_qty: bM + bL + bS,
         ref_type: "STOCK_ADJUSTMENT",
         ref_id: "ADJ-" + timeCode,
         deliverer_name: "Kiểm Kê Kho",
         receiver_name: operator,
         status: "COMPLETED",
-        note: adjNote,
+        note: adjSummaryNote,
         created_by: operator,
         created_at: nowIso,
         updated_at: nowIso
       };
-
-      supabaseFetch_("/rest/v1/raw_material_transactions", {
-        method: "post",
-        payload: [record],
-        prefer: "return=representation"
-      });
-      createdTransactions.push(record);
+      supabaseFetch_("/rest/v1/raw_material_transactions", { method: "post", payload: [inRecord], prefer: "return=representation" });
+      createdTransactions.push(inRecord);
     }
-    // Trường hợp 3: 1 size tăng, 1 size giảm -> Tạo 1 INBOUND cho size tăng và 1 OUTBOUND cho size giảm
-    else {
-      // 1. Size tăng (INBOUND)
-      if (diffL > 0 || diffS > 0) {
-        const inL = Math.max(0, diffL);
-        const inS = Math.max(0, diffS);
-        const inTot = Math.round((inL + inS) * 10) / 10;
-        const bL = Math.ceil(inL / 70);
-        const bS = Math.ceil(inS / 35);
-        const txInCode = "TX-ADJ-IN-" + timeCode + "-1";
-        const inRecord = {
-          trans_code: txInCode,
-          trans_type: "INBOUND",
-          trans_date: adjustDate,
-          shift: shift,
-          from_position: "-",
-          to_position: position,
-          model_code: modelCode,
-          pantone_code: pantoneCode,
-          separator: separator,
-          weight_l_kg: inL,
-          weight_s_kg: inS,
-          total_weight_kg: inTot,
-          batch_l_qty: bL,
-          batch_s_qty: bS,
-          total_batch_qty: bL + bS,
-          ref_type: "STOCK_ADJUSTMENT",
-          ref_id: "ADJ-" + timeCode,
-          deliverer_name: "Kiểm Kê Kho",
-          receiver_name: operator,
-          status: "COMPLETED",
-          note: (note ? (note + " | ") : "") + "Điều chỉnh tăng size kiểm kê (" + reason + ": Thực tế L=" + actualWeightL + ", S=" + actualWeightS + " kg)",
-          created_by: operator,
-          created_at: nowIso,
-          updated_at: nowIso
-        };
-        supabaseFetch_("/rest/v1/raw_material_transactions", { method: "post", payload: [inRecord] });
-        createdTransactions.push(inRecord);
-      }
-      // 2. Size giảm (OUTBOUND)
-      if (diffL < 0 || diffS < 0) {
-        const outL = Math.abs(Math.min(0, diffL));
-        const outS = Math.abs(Math.min(0, diffS));
-        const outTot = Math.round((outL + outS) * 10) / 10;
-        const bL = Math.ceil(outL / 70);
-        const bS = Math.ceil(outS / 35);
-        const txOutCode = "TX-ADJ-OUT-" + timeCode + "-2";
-        const outRecord = {
-          trans_code: txOutCode,
-          trans_type: "OUTBOUND",
-          trans_date: adjustDate,
-          shift: shift,
-          from_position: position,
-          to_position: "-",
-          model_code: modelCode,
-          pantone_code: pantoneCode,
-          separator: separator,
-          weight_l_kg: outL,
-          weight_s_kg: outS,
-          total_weight_kg: outTot,
-          batch_l_qty: bL,
-          batch_s_qty: bS,
-          total_batch_qty: bL + bS,
-          ref_type: "STOCK_ADJUSTMENT",
-          ref_id: "ADJ-" + timeCode,
-          deliverer_name: operator,
-          receiver_name: "Kiểm Kê Kho",
-          status: "COMPLETED",
-          note: (note ? (note + " | ") : "") + "Điều chỉnh giảm size kiểm kê (" + reason + ": Thực tế L=" + actualWeightL + ", S=" + actualWeightS + " kg)",
-          created_by: operator,
-          created_at: nowIso,
-          updated_at: nowIso
-        };
-        supabaseFetch_("/rest/v1/raw_material_transactions", { method: "post", payload: [outRecord] });
-        createdTransactions.push(outRecord);
-      }
+
+    // Cân bằng các size có giảm (OUTBOUND)
+    if (diffM < 0 || diffL < 0 || diffS < 0) {
+      const outM = Math.abs(Math.min(0, diffM));
+      const outL = Math.abs(Math.min(0, diffL));
+      const outS = Math.abs(Math.min(0, diffS));
+      const outTot = Math.round((outM + outL + outS) * 10) / 10;
+      const bM = Math.ceil(outM / 50);
+      const bL = Math.ceil(outL / 70);
+      const bS = Math.ceil(outS / 35);
+      const outRecord = {
+        trans_code: "TX-ADJ-OUT-" + timeCode + "-" + randSuffix,
+        trans_type: "OUTBOUND",
+        trans_date: adjustDate,
+        shift: shift,
+        from_position: position,
+        to_position: "-",
+        model_code: modelCode,
+        pantone_code: pantoneCode,
+        separator: separator,
+        weight_m_kg: outM,
+        weight_l_kg: outL,
+        weight_s_kg: outS,
+        total_weight_kg: outTot,
+        batch_m_qty: bM,
+        batch_l_qty: bL,
+        batch_s_qty: bS,
+        total_batch_qty: bM + bL + bS,
+        ref_type: "STOCK_ADJUSTMENT",
+        ref_id: "ADJ-" + timeCode,
+        deliverer_name: operator,
+        receiver_name: "Kiểm Kê Kho",
+        status: "COMPLETED",
+        note: adjSummaryNote,
+        created_by: operator,
+        created_at: nowIso,
+        updated_at: nowIso
+      };
+      supabaseFetch_("/rest/v1/raw_material_transactions", { method: "post", payload: [outRecord], prefer: "return=representation" });
+      createdTransactions.push(outRecord);
     }
 
     return {
@@ -1011,9 +960,11 @@ function syncHistoricalCpProductionToTransactions(sessionToken) {
       const recId = String(p.record_id || "").trim();
       if (!recId || existingRefIds.has(recId)) return;
 
+      const wM = Number(p.weight_m_kg) || 0;
       const wL = Number(p.weight_l_kg) || 0;
       const wS = Number(p.weight_s_kg) || 0;
-      const totW = Number(p.total_weight_kg) || (wL + wS) || 0;
+      const totW = Number(p.total_weight_kg) || (wM + wL + wS) || 0;
+      const bM = Number(p.batch_m_qty) || (wM >= 50 ? Math.round(wM / 50) : (wM > 0 ? 1 : 0));
       const bL = Number(p.batch_l_qty) || (wL >= 70 ? Math.round(wL / 70) : (wL > 0 ? 1 : 0));
       const bS = Number(p.batch_s_qty) || (wS >= 35 ? Math.round(wS / 35) : (wS > 0 ? 1 : 0));
 
@@ -1029,9 +980,11 @@ function syncHistoricalCpProductionToTransactions(sessionToken) {
         model_code: String(p.model_code || "").trim().toUpperCase(),
         pantone_code: String(p.pantone_code || "").trim(),
         separator: String(p.separator || "").trim(),
+        batch_m_qty: bM,
         batch_l_qty: bL,
         batch_s_qty: bS,
-        total_batch_qty: bL + bS,
+        total_batch_qty: bM + bL + bS,
+        weight_m_kg: wM,
         weight_l_kg: wL,
         weight_s_kg: wS,
         total_weight_kg: totW,

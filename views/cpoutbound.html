@@ -811,6 +811,7 @@ function renderCpOutboundPage() {
             <th style="text-align:center;" data-i18n="col_separator">MÀU NGĂN</th>
             <th data-i18n="lbl_from_position">TỪ VỊ TRÍ</th>
             <th data-i18n="lbl_to_position">ĐẾN VỊ TRÍ</th>
+            <th style="text-align:right;" data-i18n="col_qty_m">SIZE M (KG)</th>
             <th style="text-align:right;" data-i18n="col_qty_l">SIZE L (KG)</th>
             <th style="text-align:right;" data-i18n="col_qty_s">SIZE S (KG)</th>
             <th style="text-align:right; color:#059669;" data-i18n="col_total_weight">TỔNG XUẤT (KG)</th>
@@ -821,7 +822,7 @@ function renderCpOutboundPage() {
           </tr>
         </thead>
         <tbody id="cpoTableBody">
-          <tr><td colspan="16" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="font-size:22px; margin-bottom:8px; display:block;"></i>Đang tải dữ liệu xuất kho...</td></tr>
+          <tr><td colspan="17" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="font-size:22px; margin-bottom:8px; display:block;"></i>Đang tải dữ liệu xuất kho...</td></tr>
         </tbody>
       </table>
     </div>
@@ -900,8 +901,12 @@ function renderCpOutboundPage() {
       </div>
     </div>
 
-    <!-- Row 4: Weights (Size L, Size S, Total) -->
-    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:18px;">
+    <!-- Row 4: Weights (Size M, Size L, Size S, Total) -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:12px; margin-bottom:18px;">
+      <div class="cpo-form-group">
+        <label class="cpo-form-label" style="color:#2dd4bf;"><i class="fa-solid fa-cube"></i> <span data-i18n="col_qty_m">Xuất Size M (Kg)</span></label>
+        <input type="number" step="0.1" id="cpoModalWeightM" class="cpo-input" value="0" min="0" oninput="onCpoModalWeightChange()" style="font-weight:700; color:#2dd4bf;">
+      </div>
       <div class="cpo-form-group">
         <label class="cpo-form-label" style="color:#38bdf8;"><i class="fa-solid fa-box"></i> <span data-i18n="col_qty_l">Xuất Size L (Kg)</span></label>
         <input type="number" step="0.1" id="cpoModalWeightL" class="cpo-input" value="0" min="0" oninput="onCpoModalWeightChange()" style="font-weight:700; color:#38bdf8;">
@@ -1216,6 +1221,7 @@ function filterAndRenderCpOutbound(skipTabRefresh) {
       '<td style="text-align:center;">' + (r.separator || '-') + '</td>' +
       '<td><span class="cpo-badge-pos cpo-badge-from"><i class="fa-solid fa-arrow-up-from-bracket"></i> ' + (r.from_position || '-') + '</span></td>' +
       '<td><span class="cpo-badge-pos cpo-badge-to"><i class="fa-solid fa-arrow-right-to-bracket"></i> ' + (r.to_position || '-') + '</span></td>' +
+      '<td style="text-align:right; color:#2dd4bf; font-weight:700;">' + Number(r.weight_m_kg || 0).toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; color:#38bdf8; font-weight:700;">' + Number(r.weight_l_kg || 0).toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; color:#c084fc; font-weight:700;">' + Number(r.weight_s_kg || 0).toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; color:#34d399; font-weight:800;">' + Number(r.total_weight_kg || 0).toLocaleString('en-US') + ' kg</td>' +
@@ -1281,6 +1287,7 @@ function openCpNewOutboundModal() {
   if (document.getElementById('cpoModalModel')) document.getElementById('cpoModalModel').value = '';
   if (document.getElementById('cpoModalPantone')) document.getElementById('cpoModalPantone').value = '';
   if (document.getElementById('cpoModalSep')) document.getElementById('cpoModalSep').value = '';
+  if (document.getElementById('cpoModalWeightM')) document.getElementById('cpoModalWeightM').value = '0';
   if (document.getElementById('cpoModalWeightL')) document.getElementById('cpoModalWeightL').value = '0';
   if (document.getElementById('cpoModalWeightS')) document.getElementById('cpoModalWeightS').value = '0';
   if (document.getElementById('cpoModalTotalWeight')) document.getElementById('cpoModalTotalWeight').value = '0';
@@ -1668,9 +1675,10 @@ function updateCpModalStockDisplay() {
 }
 
 function onCpoModalWeightChange() {
+  var wM = Number(document.getElementById('cpoModalWeightM') ? document.getElementById('cpoModalWeightM').value : 0) || 0;
   var wL = Number(document.getElementById('cpoModalWeightL') ? document.getElementById('cpoModalWeightL').value : 0) || 0;
   var wS = Number(document.getElementById('cpoModalWeightS') ? document.getElementById('cpoModalWeightS').value : 0) || 0;
-  var sum = Math.round((wL + wS) * 10) / 10;
+  var sum = Math.round((wM + wL + wS) * 10) / 10;
   var totInp = document.getElementById('cpoModalTotalWeight');
   if (totInp) totInp.value = sum;
 }
@@ -1685,9 +1693,10 @@ function submitCpOutbound() {
   var modelCode = document.getElementById('cpoModalModel') ? document.getElementById('cpoModalModel').value.trim() : '';
   var pantoneCode = document.getElementById('cpoModalPantone') ? document.getElementById('cpoModalPantone').value.trim() : '';
   var separator = document.getElementById('cpoModalSep') ? document.getElementById('cpoModalSep').value.trim() : '';
+  var weightM = Number(document.getElementById('cpoModalWeightM') ? document.getElementById('cpoModalWeightM').value : 0) || 0;
   var weightL = Number(document.getElementById('cpoModalWeightL') ? document.getElementById('cpoModalWeightL').value : 0) || 0;
   var weightS = Number(document.getElementById('cpoModalWeightS') ? document.getElementById('cpoModalWeightS').value : 0) || 0;
-  var totalWeight = Number(document.getElementById('cpoModalTotalWeight') ? document.getElementById('cpoModalTotalWeight').value : 0) || (weightL + weightS);
+  var totalWeight = Number(document.getElementById('cpoModalTotalWeight') ? document.getElementById('cpoModalTotalWeight').value : 0) || (weightM + weightL + weightS);
   var deliverer = document.getElementById('cpoModalDeliverer') ? document.getElementById('cpoModalDeliverer').value.trim() : '';
   var receiver = document.getElementById('cpoModalReceiver') ? document.getElementById('cpoModalReceiver').value.trim() : '';
   var note = document.getElementById('cpoModalNote') ? document.getElementById('cpoModalNote').value.trim() : '';
@@ -1793,6 +1802,7 @@ function submitCpOutbound() {
       modelCode: modelCode,
       pantoneCode: pantoneCode,
       separator: separator,
+      weightM: weightM,
       weightL: weightL,
       weightS: weightS,
       totalWeight: totalWeight,
@@ -1858,12 +1868,13 @@ function printSingleDispatchNote(transCode) {
       '<div class="info-item"><span class="info-label">Người Nhận:</span><span>' + (rec.receiver_name || '-') + '</span></div>' +
     '</div>' +
     '<table>' +
-      '<thead><tr><th>STT</th><th>Model Code</th><th>Pantone Code</th><th>Màu Ngăn</th><th>Size L (Kg)</th><th>Size S (Kg)</th><th>Tổng Xuất (Kg)</th><th>Số Mẻ</th></tr></thead>' +
+      '<thead><tr><th>STT</th><th>Model Code</th><th>Pantone Code</th><th>Màu Ngăn</th><th>Size M (Kg)</th><th>Size L (Kg)</th><th>Size S (Kg)</th><th>Tổng Xuất (Kg)</th><th>Số Mẻ</th></tr></thead>' +
       '<tbody><tr>' +
         '<td style="text-align:center;">1</td>' +
         '<td style="text-align:center; font-weight:bold;">' + rec.model_code + '</td>' +
         '<td style="text-align:center; font-weight:bold;">' + rec.pantone_code + '</td>' +
         '<td style="text-align:center;">' + (rec.separator || '-') + '</td>' +
+        '<td style="text-align:right;">' + Number(rec.weight_m_kg || 0).toLocaleString('en-US') + '</td>' +
         '<td style="text-align:right;">' + Number(rec.weight_l_kg || 0).toLocaleString('en-US') + '</td>' +
         '<td style="text-align:right;">' + Number(rec.weight_s_kg || 0).toLocaleString('en-US') + '</td>' +
         '<td style="text-align:right; font-weight:bold;">' + Number(rec.total_weight_kg || 0).toLocaleString('en-US') + ' kg</td>' +
@@ -1908,7 +1919,7 @@ function printCpOutboundList() {
     '<div class="header"><div><strong>YUSUNG ADVANCED TECH CO., LTD</strong></div><div>Ngày in: ' + new Date().toLocaleString() + '</div></div>' +
     '<div class="title">BÁO CÁO DANH SÁCH PHIẾU XUẤT KHO NGUYÊN LIỆU (COMPOUND)</div>' +
     '<table>' +
-      '<thead><tr><th>#</th><th>Mã Phiếu</th><th>Ngày Xuất</th><th>Ca</th><th>Model</th><th>Pantone</th><th>Màu Ngăn</th><th>Từ Vị Trí</th><th>Đến Vị Trí</th><th>Size L (Kg)</th><th>Size S (Kg)</th><th>Tổng Xuất (Kg)</th><th>Số Mẻ</th><th>Người Nhận</th></tr></thead>' +
+      '<thead><tr><th>#</th><th>Mã Phiếu</th><th>Ngày Xuất</th><th>Ca</th><th>Model</th><th>Pantone</th><th>Màu Ngăn</th><th>Từ Vị Trí</th><th>Đến Vị Trí</th><th>Size M (Kg)</th><th>Size L (Kg)</th><th>Size S (Kg)</th><th>Tổng Xuất (Kg)</th><th>Số Mẻ</th><th>Người Nhận</th></tr></thead>' +
       '<tbody>');
 
   var sumW = 0, sumB = 0;
@@ -1925,6 +1936,7 @@ function printCpOutboundList() {
       '<td style="text-align:center;">' + (r.separator || '-') + '</td>' +
       '<td>' + r.from_position + '</td>' +
       '<td>' + r.to_position + '</td>' +
+      '<td style="text-align:right;">' + Number(r.weight_m_kg || 0).toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right;">' + Number(r.weight_l_kg || 0).toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right;">' + Number(r.weight_s_kg || 0).toLocaleString('en-US') + '</td>' +
       '<td style="text-align:right; font-weight:bold;">' + Number(r.total_weight_kg || 0).toLocaleString('en-US') + '</td>' +
@@ -1935,7 +1947,7 @@ function printCpOutboundList() {
 
   doc.write('</tbody>' +
     '<tfoot><tr>' +
-      '<td colspan="11" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>' +
+      '<td colspan="12" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>' +
       '<td style="text-align:right; font-weight:bold;">' + sumW.toLocaleString('en-US') + ' kg</td>' +
       '<td style="text-align:center; font-weight:bold;">' + sumB + '</td>' +
       '<td></td>' +
@@ -2010,9 +2022,9 @@ function exportCpOutboundExcel() {
       ws.getCell(1, 1).alignment = { vertical: 'middle', horizontal: 'center' };
 
       ws.addRow(['Ngày xuất báo cáo: ' + new Date().toLocaleString() + ' | Tổng bản ghi: ' + rows.length]);
-      ws.mergeCells(2, 1, 2, 14);
+      ws.mergeCells(2, 1, 2, 15);
 
-      var headers = ['STT', 'Mã Phiếu', 'Ngày Xuất', 'Ca', 'Model Code', 'Pantone Code', 'Màu Ngăn', 'Từ Vị Trí', 'Đến Vị Trí', 'Size L (Kg)', 'Size S (Kg)', 'Tổng Xuất (Kg)', 'Số Mẻ', 'Người Nhận'];
+      var headers = ['STT', 'Mã Phiếu', 'Ngày Xuất', 'Ca', 'Model Code', 'Pantone Code', 'Màu Ngăn', 'Từ Vị Trí', 'Đến Vị Trí', 'Size M (Kg)', 'Size L (Kg)', 'Size S (Kg)', 'Tổng Xuất (Kg)', 'Số Mẻ', 'Người Nhận'];
       var hRow = ws.addRow(headers);
       hRow.height = 22;
       hRow.eachCell(function(cell) {
@@ -2021,28 +2033,33 @@ function exportCpOutboundExcel() {
         cell.alignment = { vertical: 'middle', horizontal: 'center' };
       });
 
-      var totW = 0, totB = 0, totL = 0, totS = 0;
+      var totW = 0, totB = 0, totM = 0, totL = 0, totS = 0;
       rows.forEach(function(r, idx) {
+        var wM = Number(r.weight_m_kg || 0);
         var wL = Number(r.weight_l_kg || 0);
         var wS = Number(r.weight_s_kg || 0);
         var tot = Number(r.total_weight_kg || 0);
         var b = Number(r.total_batch_qty || 0);
+        totM += wM;
         totL += wL;
         totS += wS;
         totW += tot;
         totB += b;
         var row = ws.addRow([
           idx + 1, r.trans_code, r.trans_date, r.shift, r.model_code, r.pantone_code, r.separator, r.from_position, r.to_position,
-          wL, wS, tot, b, r.receiver_name
+          wM, wL, wS, tot, b, r.receiver_name
         ]);
         row.getCell(10).numFmt = '#,##0.0';
         row.getCell(11).numFmt = '#,##0.0';
         row.getCell(12).numFmt = '#,##0.0';
+        row.getCell(13).numFmt = '#,##0.0';
       });
 
-      var fRow = ws.addRow(['', 'TỔNG CỘNG', '', '', '', '', '', '', '', totL, totS, totW, totB, '']);
+      var fRow = ws.addRow(['', 'TỔNG CỘNG', '', '', '', '', '', '', '', totM, totL, totS, totW, totB, '']);
       fRow.getCell(10).numFmt = '#,##0.0';
       fRow.getCell(11).numFmt = '#,##0.0';
+      fRow.getCell(12).numFmt = '#,##0.0';
+      fRow.getCell(13).numFmt = '#,##0.0';
       fRow.getCell(12).numFmt = '#,##0.0';
       fRow.font = { name: 'Arial', size: 10, bold: true };
 

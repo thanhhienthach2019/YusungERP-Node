@@ -646,24 +646,27 @@
                   <th rowspan="2" data-i18n="col_model">Model Code</th>
                   <th rowspan="2" data-i18n="col_pantone">Pantone Code</th>
                   <th rowspan="2" data-i18n="col_separator">Màu Ngăn</th>
-                  <th colspan="3" style="background:#0284c7; color:#fff; text-align:center;" data-i18n="opt_shift_a">Ca A</th>
-                  <th colspan="3" style="background:#7c3aed; color:#fff; text-align:center;" data-i18n="opt_shift_b">Ca B</th>
-                  <th colspan="3" style="background:#059669; color:#fff; text-align:center;" data-i18n="col_daily_total">Tổng Ngày (Ca A + Ca B)</th>
+                  <th colspan="4" style="background:#0284c7; color:#fff; text-align:center;" data-i18n="opt_shift_a">Ca A</th>
+                  <th colspan="4" style="background:#7c3aed; color:#fff; text-align:center;" data-i18n="opt_shift_b">Ca B</th>
+                  <th colspan="4" style="background:#059669; color:#fff; text-align:center;" data-i18n="col_daily_total">Tổng Ngày (Ca A + Ca B)</th>
                 </tr>
                 <tr>
+                  <th style="background:#14b8a6; color:#fff; text-align:right;">SIZE M (kg)</th>
                   <th style="background:#38bdf8; color:#fff; text-align:right;">SIZE L (kg)</th>
                   <th style="background:#38bdf8; color:#fff; text-align:right;">SIZE S (kg)</th>
                   <th style="background:#0284c7; color:#fff; text-align:right;" data-i18n="col_total_kg">Tổng (kg)</th>
+                  <th style="background:#14b8a6; color:#fff; text-align:right;">SIZE M (kg)</th>
                   <th style="background:#a78bfa; color:#fff; text-align:right;">SIZE L (kg)</th>
                   <th style="background:#a78bfa; color:#fff; text-align:right;">SIZE S (kg)</th>
                   <th style="background:#7c3aed; color:#fff; text-align:right;" data-i18n="col_total_kg">Tổng (kg)</th>
+                  <th style="background:#2dd4bf; color:#064e3b; text-align:right;">SIZE M (kg)</th>
                   <th style="background:#34d399; color:#064e3b; text-align:right;">SIZE L (kg)</th>
                   <th style="background:#34d399; color:#064e3b; text-align:right;">SIZE S (kg)</th>
                   <th style="background:#059669; color:#fff; text-align:right;" data-i18n="col_total_kg">Tổng Kg</th>
                 </tr>
               </thead>
               <tbody id="cpInfoSummaryBody">
-                <tr><td colspan="14" style="padding:16px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="msg_loading_data">Đang tải dữ liệu...</span></td></tr>
+                <tr><td colspan="17" style="padding:16px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> <span data-i18n="msg_loading_data">Đang tải dữ liệu...</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -687,6 +690,7 @@
                   <th data-i18n="col_model">Model Code</th>
                   <th data-i18n="col_pantone">Pantone Code</th>
                   <th data-i18n="col_separator">Màu Ngăn</th>
+                  <th>SIZE M (Kg)</th>
                   <th>SIZE L (Kg)</th>
                   <th>SIZE S (Kg)</th>
                   <th data-i18n="col_total_weight_kg">Tổng Khối Lượng (Kg)</th>
@@ -695,7 +699,7 @@
                 </tr>
               </thead>
               <tbody id="cpInfoDetailsBody">
-                <tr><td colspan="13" style="padding:20px; color:#94a3b8; text-align:center;" data-i18n="msg_no_production_records">Không có tờ gạch kế hoạch sản xuất nào.</td></tr>
+                <tr><td colspan="14" style="padding:20px; color:#94a3b8; text-align:center;" data-i18n="msg_no_production_records">Không có tờ gạch kế hoạch sản xuất nào.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1025,14 +1029,17 @@
     summaryRows.forEach(function(r, idx) {
       var tr = document.createElement('tr');
       var pDate = r.prodDate || r.date || '-';
+      var wMA = (r.shiftA && r.shiftA.weightM > 0) ? Number(r.shiftA.weightM).toLocaleString() : '-';
       var wLA = (r.shiftA && r.shiftA.weightL > 0) ? Number(r.shiftA.weightL).toLocaleString() : '-';
       var wSA = (r.shiftA && r.shiftA.weightS > 0) ? Number(r.shiftA.weightS).toLocaleString() : '-';
       var totA = (r.shiftA && r.shiftA.totalKg > 0) ? Number(r.shiftA.totalKg).toLocaleString() : '-';
 
+      var wMB = (r.shiftB && r.shiftB.weightM > 0) ? Number(r.shiftB.weightM).toLocaleString() : '-';
       var wLB = (r.shiftB && r.shiftB.weightL > 0) ? Number(r.shiftB.weightL).toLocaleString() : '-';
       var wSB = (r.shiftB && r.shiftB.weightS > 0) ? Number(r.shiftB.weightS).toLocaleString() : '-';
       var totB = (r.shiftB && r.shiftB.totalKg > 0) ? Number(r.shiftB.totalKg).toLocaleString() : '-';
 
+      var wMDay = (r.totalDay && r.totalDay.weightM > 0) ? Number(r.totalDay.weightM).toLocaleString() : '-';
       var wLDay = (r.totalDay && r.totalDay.weightL > 0) ? Number(r.totalDay.weightL).toLocaleString() : '-';
       var wSDay = (r.totalDay && r.totalDay.weightS > 0) ? Number(r.totalDay.weightS).toLocaleString() : '-';
       var totDay = (r.totalDay && r.totalDay.totalKg > 0) ? Number(r.totalDay.totalKg).toLocaleString() : '0';
@@ -1044,14 +1051,17 @@
         <td>${r.pantoneCode || '-'}</td>
         <td>${r.separator || '-'}</td>
         <!-- Ca A -->
+        <td style="background:#ccfbf1; text-align:right;">${wMA}</td>
         <td style="background:#e0f2fe; text-align:right;">${wLA}</td>
         <td style="background:#e0f2fe; text-align:right;">${wSA}</td>
         <td style="background:#bae6fd; font-weight:700; text-align:right; color:#0369a1;">${totA}</td>
         <!-- Ca B -->
+        <td style="background:#ccfbf1; text-align:right;">${wMB}</td>
         <td style="background:#f3e8ff; text-align:right;">${wLB}</td>
         <td style="background:#f3e8ff; text-align:right;">${wSB}</td>
         <td style="background:#e9d5ff; font-weight:700; text-align:right; color:#6b21a8;">${totB}</td>
         <!-- Tong Ngay -->
+        <td style="background:#99f6e4; font-weight:800; text-align:right;">${wMDay}</td>
         <td style="background:#dcfce7; font-weight:800; text-align:right;">${wLDay}</td>
         <td style="background:#dcfce7; font-weight:800; text-align:right;">${wSDay}</td>
         <td style="background:#bbf7d0; font-weight:800; text-align:right; color:#065f46;">${totDay}</td>
@@ -1067,14 +1077,17 @@
       trTot.innerHTML = `
         <td colspan="5" style="text-align:center; font-weight:800; color:#0f172a;">${grandTotalText}</td>
         <!-- Ca A -->
+        <td style="background:#99f6e4; text-align:right; color:#0f766e;">${Number(grandTotal.shiftA.weightM || 0).toLocaleString()}</td>
         <td style="background:#bae6fd; text-align:right; color:#0369a1;">${Number(grandTotal.shiftA.weightL || 0).toLocaleString()}</td>
         <td style="background:#bae6fd; text-align:right; color:#0369a1;">${Number(grandTotal.shiftA.weightS || 0).toLocaleString()}</td>
         <td style="background:#7dd3fc; text-align:right; color:#0284c7; font-weight:900;">${Number(grandTotal.shiftA.totalKg || 0).toLocaleString()}</td>
         <!-- Ca B -->
+        <td style="background:#99f6e4; text-align:right; color:#0f766e;">${Number(grandTotal.shiftB.weightM || 0).toLocaleString()}</td>
         <td style="background:#e9d5ff; text-align:right; color:#6b21a8;">${Number(grandTotal.shiftB.weightL || 0).toLocaleString()}</td>
         <td style="background:#e9d5ff; text-align:right; color:#6b21a8;">${Number(grandTotal.shiftB.weightS || 0).toLocaleString()}</td>
         <td style="background:#d8b4fe; text-align:right; color:#7c3aed; font-weight:900;">${Number(grandTotal.shiftB.totalKg || 0).toLocaleString()}</td>
         <!-- Tong Ngay -->
+        <td style="background:#5eead4; text-align:right; color:#134e4a; font-weight:900;">${Number(grandTotal.totalDay.weightM || 0).toLocaleString()}</td>
         <td style="background:#86efac; text-align:right; color:#064e3b; font-weight:900;">${Number(grandTotal.totalDay.weightL || 0).toLocaleString()}</td>
         <td style="background:#86efac; text-align:right; color:#064e3b; font-weight:900;">${Number(grandTotal.totalDay.weightS || 0).toLocaleString()}</td>
         <td style="background:#4ade80; text-align:right; color:#064e3b; font-size:14px; font-weight:900;">${Number(grandTotal.totalDay.totalKg || 0).toLocaleString()} kg</td>
@@ -1090,7 +1103,7 @@
 
     var noRecText = typeof t === 'function' ? t('msg_no_production_records', 'Không có nhật ký sản xuất nào.') : 'Không có nhật ký sản xuất nào.';
     if (!records || records.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="13" style="padding:20px; color:#94a3b8; text-align:center;">${noRecText}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="14" style="padding:20px; color:#94a3b8; text-align:center;">${noRecText}</td></tr>`;
       return;
     }
 
@@ -1113,6 +1126,7 @@
         <td><strong>${r.modelCode || '-'}</strong></td>
         <td>${r.pantoneCode || '-'}</td>
         <td>${r.separator || '-'}</td>
+        <td style="text-align:right;">${r.weightM > 0 ? Number(r.weightM).toLocaleString() : '-'}</td>
         <td style="text-align:right;">${r.weightL > 0 ? Number(r.weightL).toLocaleString() : '-'}</td>
         <td style="text-align:right;">${r.weightS > 0 ? Number(r.weightS).toLocaleString() : '-'}</td>
         <td style="text-align:right; font-weight:800;">${Number(r.totalWeight || r.totalKg || 0).toLocaleString()}</td>
@@ -1191,12 +1205,12 @@
     var summaryRowsHtml = '';
     var rows = data.summaryRows || [];
     if (rows.length === 0) {
-      summaryRowsHtml = '<tr><td colspan="13" style="text-align:center; padding:12px; color:#64748b;">Không có dữ liệu tổng hợp.</td></tr>';
+      summaryRowsHtml = '<tr><td colspan="16" style="text-align:center; padding:12px; color:#64748b;">Không có dữ liệu tổng hợp.</td></tr>';
     } else {
       rows.forEach(function(r, idx) {
-        var sA = r.shiftA || { weightL: 0, weightS: 0, totalKg: 0 };
-        var sB = r.shiftB || { weightL: 0, weightS: 0, totalKg: 0 };
-        var sTot = r.totalDay || { weightL: 0, weightS: 0, totalKg: 0 };
+        var sA = r.shiftA || { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 };
+        var sB = r.shiftB || { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 };
+        var sTot = r.totalDay || { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 };
 
         summaryRowsHtml += `
           <tr>
@@ -1205,14 +1219,17 @@
             <td>${r.pantoneCode || '-'}</td>
             <td>${r.separator || '-'}</td>
             <!-- Ca A -->
+            <td style="text-align:right;">${sA.weightM > 0 ? Number(sA.weightM).toLocaleString() : '-'}</td>
             <td style="text-align:right;">${sA.weightL > 0 ? Number(sA.weightL).toLocaleString() : '-'}</td>
             <td style="text-align:right;">${sA.weightS > 0 ? Number(sA.weightS).toLocaleString() : '-'}</td>
             <td style="text-align:right; font-weight:700; background:#f0f9ff; color:#0369a1;">${Number(sA.totalKg || 0).toLocaleString()}</td>
             <!-- Ca B -->
+            <td style="text-align:right;">${sB.weightM > 0 ? Number(sB.weightM).toLocaleString() : '-'}</td>
             <td style="text-align:right;">${sB.weightL > 0 ? Number(sB.weightL).toLocaleString() : '-'}</td>
             <td style="text-align:right;">${sB.weightS > 0 ? Number(sB.weightS).toLocaleString() : '-'}</td>
             <td style="text-align:right; font-weight:700; background:#faf5ff; color:#6b21a8;">${Number(sB.totalKg || 0).toLocaleString()}</td>
             <!-- Tổng Ngày -->
+            <td style="text-align:right; font-weight:700; background:#f0fdf4;">${Number(sTot.weightM || 0).toLocaleString()}</td>
             <td style="text-align:right; font-weight:700; background:#f0fdf4;">${Number(sTot.weightL || 0).toLocaleString()}</td>
             <td style="text-align:right; font-weight:700; background:#f0fdf4;">${Number(sTot.weightS || 0).toLocaleString()}</td>
             <td style="text-align:right; font-weight:800; background:#dcfce7; color:#15803d;">${Number(sTot.totalKg || 0).toLocaleString()}</td>
@@ -1223,22 +1240,25 @@
       // Grand Total Row
       if (data.grandTotal) {
         var gt = data.grandTotal;
-        var gtA = gt.shiftA || { weightL: 0, weightS: 0, totalKg: 0 };
-        var gtB = gt.shiftB || { weightL: 0, weightS: 0, totalKg: 0 };
-        var gtTot = gt.totalDay || { weightL: 0, weightS: 0, totalKg: 0 };
+        var gtA = gt.shiftA || { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 };
+        var gtB = gt.shiftB || { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 };
+        var gtTot = gt.totalDay || { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 };
 
         summaryRowsHtml += `
           <tr style="background:#f1f5f9; font-weight:800; border-top:2px solid #0f172a;">
             <td colspan="4" style="text-align:center; font-weight:800; text-transform:uppercase; color:#0f172a;">TỔNG CỘNG (GRAND TOTAL)</td>
             <!-- Ca A -->
+            <td style="text-align:right; background:#ccfbf1; color:#0f766e;">${Number(gtA.weightM || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#e0f2fe; color:#0369a1;">${Number(gtA.weightL || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#e0f2fe; color:#0369a1;">${Number(gtA.weightS || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#bae6fd; color:#0284c7; font-weight:900;">${Number(gtA.totalKg || 0).toLocaleString()}</td>
             <!-- Ca B -->
+            <td style="text-align:right; background:#ccfbf1; color:#0f766e;">${Number(gtB.weightM || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#f3e8ff; color:#6b21a8;">${Number(gtB.weightL || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#f3e8ff; color:#6b21a8;">${Number(gtB.weightS || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#e9d5ff; color:#7c3aed; font-weight:900;">${Number(gtB.totalKg || 0).toLocaleString()}</td>
             <!-- Tổng Ngày -->
+            <td style="text-align:right; background:#99f6e4; color:#134e4a; font-weight:900;">${Number(gtTot.weightM || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#bbf7d0; color:#14532d; font-weight:900;">${Number(gtTot.weightL || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#bbf7d0; color:#14532d; font-weight:900;">${Number(gtTot.weightS || 0).toLocaleString()}</td>
             <td style="text-align:right; background:#86efac; color:#064e3b; font-size:12px; font-weight:900;">${Number(gtTot.totalKg || 0).toLocaleString()} kg</td>
@@ -1266,6 +1286,7 @@
             <td style="font-weight:bold;">${r.modelCode || '-'}</td>
             <td>${r.pantoneCode || '-'}</td>
             <td>${r.separator || '-'}</td>
+            <td style="text-align:right;">${r.weightM > 0 ? Number(r.weightM).toLocaleString() : '-'}</td>
             <td style="text-align:right;">${r.weightL > 0 ? Number(r.weightL).toLocaleString() : '-'}</td>
             <td style="text-align:right;">${r.weightS > 0 ? Number(r.weightS).toLocaleString() : '-'}</td>
             <td style="text-align:right; font-weight:bold;">${Number(r.totalWeight || r.totalKg || 0).toLocaleString()}</td>
@@ -1289,6 +1310,7 @@
                 <th style="width:90px;">Model Code</th>
                 <th style="width:90px;">Pantone Code</th>
                 <th style="width:80px;">Màu Ngăn</th>
+                <th style="width:65px;">SIZE M (Kg)</th>
                 <th style="width:65px;">SIZE L (Kg)</th>
                 <th style="width:65px;">SIZE S (Kg)</th>
                 <th style="width:75px;">Tổng (Kg)</th>
@@ -1458,17 +1480,20 @@
                 <th rowspan="2" style="width:110px;">Model Code</th>
                 <th rowspan="2" style="width:110px;">Pantone Code</th>
                 <th rowspan="2" style="width:90px;">Màu Ngăn</th>
-                <th colspan="3" style="background:#e0f2fe; color:#0369a1;">CA A (06:00 - 18:00)</th>
-                <th colspan="3" style="background:#f3e8ff; color:#6b21a8;">CA B (18:00 - 06:00)</th>
-                <th colspan="3" style="background:#dcfce7; color:#15803d;">TỔNG CẢ NGÀY (24H)</th>
+                <th colspan="4" style="background:#e0f2fe; color:#0369a1;">CA A (06:00 - 18:00)</th>
+                <th colspan="4" style="background:#f3e8ff; color:#6b21a8;">CA B (18:00 - 06:00)</th>
+                <th colspan="4" style="background:#dcfce7; color:#15803d;">TỔNG CẢ NGÀY (24H)</th>
               </tr>
               <tr>
+                <th style="background:#f0fdfa; width:65px;">SIZE M (Kg)</th>
                 <th style="background:#f0f9ff; width:65px;">SIZE L (Kg)</th>
                 <th style="background:#f0f9ff; width:65px;">SIZE S (Kg)</th>
                 <th style="background:#e0f2fe; width:75px; font-weight:800;">Tổng Ca A</th>
+                <th style="background:#f0fdfa; width:65px;">SIZE M (Kg)</th>
                 <th style="background:#faf5ff; width:65px;">SIZE L (Kg)</th>
                 <th style="background:#faf5ff; width:65px;">SIZE S (Kg)</th>
                 <th style="background:#f3e8ff; width:75px; font-weight:800;">Tổng Ca B</th>
+                <th style="background:#f0fdfa; width:65px;">SIZE M (Kg)</th>
                 <th style="background:#f0fdf4; width:65px;">SIZE L (Kg)</th>
                 <th style="background:#f0fdf4; width:65px;">SIZE S (Kg)</th>
                 <th style="background:#dcfce7; width:80px; font-weight:800;">Tổng Ngày (Kg)</th>

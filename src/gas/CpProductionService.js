@@ -380,12 +380,14 @@ function getCpProductionData(sessionToken, options) {
 
       if (!slipVal && !mVal) return;
 
+      const bM = Number(row.batch_m_qty) || 0;
       const bL = Number(row.batch_l_qty) || 0;
       const bS = Number(row.batch_s_qty) || 0;
+      const wM = Number(row.weight_m_kg) || 0;
       const wL = Number(row.weight_l_kg) || 0;
       const wS = Number(row.weight_s_kg) || 0;
-      const totB = Number(row.total_batch_qty) || (bL + bS);
-      const totW = Number(row.total_weight_kg) || (wL + wS);
+      const totB = Number(row.total_batch_qty) || (bM + bL + bS);
+      const totW = Number(row.total_weight_kg) || (wM + wL + wS);
 
       const item = {
         recordId: String(row.record_id || ("CP-" + (row.id || idx))).trim(),
@@ -398,8 +400,10 @@ function getCpProductionData(sessionToken, options) {
         shift: String(row.shift || "Ca A").trim(),
         machineId: String(row.machine_id || "").trim(),
         machineName: String(row.machine_name || "-").trim(),
+        batchM: bM,
         batchL: bL,
         batchS: bS,
+        weightM: Math.round(wM * 10) / 10,
         weightL: Math.round(wL * 10) / 10,
         weightS: Math.round(wS * 10) / 10,
         totalBatches: totB,
@@ -441,15 +445,19 @@ function getCpProductionData(sessionToken, options) {
     let kpiTotalOrders = 0;
     let kpiPrdCount = 0;
     let kpiClsCount = 0;
+    let kpiOrderMKg = 0;
     let kpiOrderLKg = 0;
     let kpiOrderSKg = 0;
     let kpiOrderTotalKg = 0;
+    let kpiProdBatchesM = 0;
     let kpiProdBatchesL = 0;
     let kpiProdBatchesS = 0;
     let kpiProdTotalBatches = 0;
+    let kpiProdMKg = 0;
     let kpiProdLKg = 0;
     let kpiProdSKg = 0;
     let kpiProdTotalKg = 0;
+    let kpiRemainMKg = 0;
     let kpiRemainLKg = 0;
     let kpiRemainSKg = 0;
     let kpiRemainTotalKg = 0;
@@ -496,27 +504,32 @@ function getCpProductionData(sessionToken, options) {
         fixedEtd = cpEtd;
       }
 
-      // Khối lượng net L / net S
+      // Khối lượng net M / net L / net S
+      let netMKg = Number(r.net_m_kg) || 0;
       let netLKg = Number(r.net_l_kg) || 0;
       let netSKg = Number(r.net_s_kg) || 0;
       let netTotalKg = Number(r.net_total_kg) || 0;
 
-      if (netTotalKg <= 0 && (netLKg > 0 || netSKg > 0)) {
-        netTotalKg = netLKg + netSKg;
+      if (netTotalKg <= 0 && (netMKg > 0 || netLKg > 0 || netSKg > 0)) {
+        netTotalKg = netMKg + netLKg + netSKg;
       } else if (netTotalKg <= 0 && reqMaterialKg > 0) {
         netTotalKg = reqMaterialKg;
       }
 
-      if (netLKg <= 0 && netSKg <= 0 && netTotalKg > 0) {
-        const bL = Number(r.blend_l) || 0;
-        const bS = Number(r.blend_s) || 0;
-        if (bL > 0 || bS > 0) {
-          const sumB = (bL + bS) || 1;
-          netLKg = Math.round((netTotalKg * (bL / sumB)) * 10) / 10;
-          netSKg = Math.round((netTotalKg - netLKg) * 10) / 10;
+      if (netMKg <= 0 && netLKg <= 0 && netSKg <= 0 && netTotalKg > 0) {
+        if (String(r.order_type || "").toUpperCase() === "M") {
+          netMKg = Math.round(netTotalKg * 10) / 10;
         } else {
-          netLKg = Math.round((netTotalKg / 2) * 10) / 10;
-          netSKg = Math.round((netTotalKg - netLKg) * 10) / 10;
+          const bL = Number(r.blend_l) || 0;
+          const bS = Number(r.blend_s) || 0;
+          if (bL > 0 || bS > 0) {
+            const sumB = (bL + bS) || 1;
+            netLKg = Math.round((netTotalKg * (bL / sumB)) * 10) / 10;
+            netSKg = Math.round((netTotalKg - netLKg) * 10) / 10;
+          } else {
+            netLKg = Math.round((netTotalKg / 2) * 10) / 10;
+            netSKg = Math.round((netTotalKg - netLKg) * 10) / 10;
+          }
         }
       }
 
@@ -551,30 +564,37 @@ function getCpProductionData(sessionToken, options) {
       const slipKey = slipNo.toUpperCase();
       const prodEntries = prodMap.get(fullOrdKey) || prodMap.get(simpleOrdKey) || (slipKey ? prodMap.get(slipKey) : []) || [];
 
+      let sumProdM = 0;
       let sumProdL = 0;
       let sumProdS = 0;
+      let sumWeightM = 0;
       let sumWeightL = 0;
       let sumWeightS = 0;
 
       if (isCompleted) {
         // Đơn đã COMPLETED: PRODUCED (KG) bằng đúng số lượng ORDERED (KG)
+        sumWeightM = netMKg;
         sumWeightL = netLKg;
         sumWeightS = netSKg;
+        sumProdM = netMKg > 0 ? (netMKg >= 50 ? Math.round(netMKg / 50) : 1) : 0;
         sumProdL = netLKg > 0 ? (netLKg >= 70 ? Math.round(netLKg / 70) : 1) : 0;
         sumProdS = netSKg > 0 ? (netSKg >= 35 ? Math.round(netSKg / 35) : 1) : 0;
       } else {
         // Đơn <> 'COMPLETED': tính tổng thực tế từ nhật ký CP_PRODUCTION y như cũ
         prodEntries.forEach(function(p) {
+          sumProdM += (Number(p.batchM) || 0);
           sumProdL += (Number(p.batchL) || 0);
           sumProdS += (Number(p.batchS) || 0);
+          sumWeightM += (Number(p.weightM) || 0);
           sumWeightL += (Number(p.weightL) || 0);
           sumWeightS += (Number(p.weightS) || 0);
         });
       }
 
-      const sumProdTotalBatches = sumProdL + sumProdS;
-      const sumProdTotalKg = isCompleted ? netTotalKg : Math.round((sumWeightL + sumWeightS) * 10) / 10;
+      const sumProdTotalBatches = sumProdM + sumProdL + sumProdS;
+      const sumProdTotalKg = isCompleted ? netTotalKg : Math.round((sumWeightM + sumWeightL + sumWeightS) * 10) / 10;
 
+      const remainWeightM = isCompleted ? 0 : Math.max(0, Math.round((netMKg - sumWeightM) * 10) / 10);
       const remainWeightL = isCompleted ? 0 : Math.max(0, Math.round((netLKg - sumWeightL) * 10) / 10);
       const remainWeightS = isCompleted ? 0 : Math.max(0, Math.round((netSKg - sumWeightS) * 10) / 10);
       const remainTotalKg = isCompleted ? 0 : Math.max(0, Math.round((netTotalKg - sumProdTotalKg) * 10) / 10);
@@ -582,17 +602,21 @@ function getCpProductionData(sessionToken, options) {
       kpiTotalOrders++;
       if (currentStage === "PRD") kpiPrdCount++; else kpiClsCount++;
 
+      kpiOrderMKg += netMKg;
       kpiOrderLKg += netLKg;
       kpiOrderSKg += netSKg;
       kpiOrderTotalKg += netTotalKg;
 
+      kpiProdBatchesM += sumProdM;
       kpiProdBatchesL += sumProdL;
       kpiProdBatchesS += sumProdS;
       kpiProdTotalBatches += sumProdTotalBatches;
+      kpiProdMKg += sumWeightM;
       kpiProdLKg += sumWeightL;
       kpiProdSKg += sumWeightS;
       kpiProdTotalKg += sumProdTotalKg;
 
+      kpiRemainMKg += remainWeightM;
       kpiRemainLKg += remainWeightL;
       kpiRemainSKg += remainWeightS;
       kpiRemainTotalKg += remainTotalKg;
@@ -613,20 +637,24 @@ function getCpProductionData(sessionToken, options) {
         status: cpdStatus,
         isCompleted: isCompleted,
         order: {
+          weightM: Math.round(netMKg * 10) / 10,
           weightL: Math.round(netLKg * 10) / 10,
           weightS: Math.round(netSKg * 10) / 10,
           totalKg: Math.round(netTotalKg * 10) / 10
         },
         prods: prodEntries,
         prodTotal: {
+          batchM: sumProdM,
           batchL: sumProdL,
           batchS: sumProdS,
           totalBatches: sumProdTotalBatches,
+          weightM: Math.round(sumWeightM * 10) / 10,
           weightL: Math.round(sumWeightL * 10) / 10,
           weightS: Math.round(sumWeightS * 10) / 10,
           totalKg: sumProdTotalKg
         },
         remain: {
+          weightM: remainWeightM,
           weightL: remainWeightL,
           weightS: remainWeightS,
           totalKg: remainTotalKg
@@ -654,9 +682,9 @@ function getCpProductionData(sessionToken, options) {
             separator: orderItem.separator || '',
             orders: [],
             items: [],
-            orderTotal: { weightL: 0, weightS: 0, totalKg: 0 },
-            prodTotal: { weightL: 0, weightS: 0, totalKg: 0, batchL: 0, batchS: 0, totalBatches: 0 },
-            remainTotal: { weightL: 0, weightS: 0, totalKg: 0 },
+            orderTotal: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 },
+            prodTotal: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0, batchM: 0, batchL: 0, batchS: 0, totalBatches: 0 },
+            remainTotal: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 },
             stage: 'CLS',
             prods: []
           });
@@ -665,17 +693,21 @@ function getCpProductionData(sessionToken, options) {
         pg.orders.push(orderItem);
         pg.items.push(orderItem);
 
+        pg.orderTotal.weightM += orderItem.order.weightM;
         pg.orderTotal.weightL += orderItem.order.weightL;
         pg.orderTotal.weightS += orderItem.order.weightS;
         pg.orderTotal.totalKg += orderItem.order.totalKg;
 
+        pg.prodTotal.weightM += orderItem.prodTotal.weightM;
         pg.prodTotal.weightL += orderItem.prodTotal.weightL;
         pg.prodTotal.weightS += orderItem.prodTotal.weightS;
         pg.prodTotal.totalKg += orderItem.prodTotal.totalKg;
+        pg.prodTotal.batchM += orderItem.prodTotal.batchM;
         pg.prodTotal.batchL += orderItem.prodTotal.batchL;
         pg.prodTotal.batchS += orderItem.prodTotal.batchS;
         pg.prodTotal.totalBatches += orderItem.prodTotal.totalBatches;
 
+        pg.remainTotal.weightM += orderItem.remain.weightM;
         pg.remainTotal.weightL += orderItem.remain.weightL;
         pg.remainTotal.weightS += orderItem.remain.weightS;
         pg.remainTotal.totalKg += orderItem.remain.totalKg;
@@ -699,21 +731,26 @@ function getCpProductionData(sessionToken, options) {
         extraProds.forEach(function(xp) {
           if (!pg.prods.some(function(p) { return p.recordId === xp.recordId; })) {
             pg.prods.push(xp);
+            pg.prodTotal.weightM += (xp.weightM || 0);
             pg.prodTotal.weightL += xp.weightL;
             pg.prodTotal.weightS += xp.weightS;
             pg.prodTotal.totalKg += xp.totalWeight;
+            pg.prodTotal.batchM += (xp.batchM || 0);
             pg.prodTotal.batchL += xp.batchL;
             pg.prodTotal.batchS += xp.batchS;
             pg.prodTotal.totalBatches += xp.totalBatches;
           }
         });
 
+        pg.orderTotal.weightM = Math.round(pg.orderTotal.weightM * 10) / 10;
         pg.orderTotal.weightL = Math.round(pg.orderTotal.weightL * 10) / 10;
         pg.orderTotal.weightS = Math.round(pg.orderTotal.weightS * 10) / 10;
         pg.orderTotal.totalKg = Math.round(pg.orderTotal.totalKg * 10) / 10;
+        pg.prodTotal.weightM = Math.round(pg.prodTotal.weightM * 10) / 10;
         pg.prodTotal.weightL = Math.round(pg.prodTotal.weightL * 10) / 10;
         pg.prodTotal.weightS = Math.round(pg.prodTotal.weightS * 10) / 10;
         pg.prodTotal.totalKg = Math.round(pg.prodTotal.totalKg * 10) / 10;
+        pg.remainTotal.weightM = Math.max(0, Math.round((pg.orderTotal.weightM - pg.prodTotal.weightM) * 10) / 10);
         pg.remainTotal.weightL = Math.max(0, Math.round((pg.orderTotal.weightL - pg.prodTotal.weightL) * 10) / 10);
         pg.remainTotal.weightS = Math.max(0, Math.round((pg.orderTotal.weightS - pg.prodTotal.weightS) * 10) / 10);
         pg.remainTotal.totalKg = Math.max(0, Math.round((pg.orderTotal.totalKg - pg.prodTotal.totalKg) * 10) / 10);
@@ -741,7 +778,7 @@ function getCpProductionData(sessionToken, options) {
         let caAWeight = 0;
         let caBWeight = 0;
         pg.prods.forEach(function(p) {
-          const w = (Number(p.totalWeight) || (Number(p.weightL) + Number(p.weightS)) || 0);
+          const w = (Number(p.totalWeight) || (Number(p.weightM || 0) + Number(p.weightL || 0) + Number(p.weightS || 0)) || 0);
           const s = String(p.shift || "").trim().toUpperCase();
           if (s === "CA B" || s.indexOf("B") !== -1) {
             caBWeight += w;
@@ -755,14 +792,17 @@ function getCpProductionData(sessionToken, options) {
         // Trường phẳng thuận tiện cho giao diện
         pg.orderTotalKg = pg.orderTotal.totalKg;
         pg.totalOrderedKg = pg.orderTotal.totalKg;
+        pg.orderWeightM = pg.orderTotal.weightM;
         pg.orderWeightL = pg.orderTotal.weightL;
         pg.orderWeightS = pg.orderTotal.weightS;
         pg.prodTotalKg = pg.prodTotal.totalKg;
         pg.totalProducedKg = pg.prodTotal.totalKg;
+        pg.prodTotalM = pg.prodTotal.weightM;
         pg.prodTotalL = pg.prodTotal.weightL;
         pg.prodTotalS = pg.prodTotal.weightS;
         pg.remainTotalKg = pg.remainTotal.totalKg;
         pg.totalRemainKg = pg.remainTotal.totalKg;
+        pg.remainWeightM = pg.remainTotal.weightM;
         pg.remainWeightL = pg.remainTotal.weightL;
         pg.remainWeightS = pg.remainTotal.weightS;
 
@@ -775,6 +815,7 @@ function getCpProductionData(sessionToken, options) {
 
       let mOrderTotalKg = 0;
       let mProdTotalKg = 0;
+      let mProdTotalM = 0;
       let mProdTotalL = 0;
       let mProdTotalS = 0;
       let mRemainTotalKg = 0;
@@ -783,6 +824,7 @@ function getCpProductionData(sessionToken, options) {
       pantoneGroups.forEach(function(pg) {
         mOrderTotalKg += (pg.orderTotalKg || 0);
         mProdTotalKg += (pg.prodTotalKg || 0);
+        mProdTotalM += (pg.prodTotalM || 0);
         mProdTotalL += (pg.prodTotalL || 0);
         mProdTotalS += (pg.prodTotalS || 0);
         mRemainTotalKg += (pg.remainTotalKg || 0);
@@ -799,6 +841,7 @@ function getCpProductionData(sessionToken, options) {
         totalOrderedKg: Math.round(mOrderTotalKg * 10) / 10,
         prodTotalKg: Math.round(mProdTotalKg * 10) / 10,
         totalProducedKg: Math.round(mProdTotalKg * 10) / 10,
+        prodTotalM: Math.round(mProdTotalM * 10) / 10,
         prodTotalL: Math.round(mProdTotalL * 10) / 10,
         prodTotalS: Math.round(mProdTotalS * 10) / 10,
         remainTotalKg: Math.round(mRemainTotalKg * 10) / 10,
@@ -831,24 +874,31 @@ function getCpProductionData(sessionToken, options) {
       clsCount: kpiClsCount,
       prdSlips: kpiPrdCount,
       clsSlips: kpiClsCount,
+      orderMKg: Math.round(kpiOrderMKg * 10) / 10,
       orderLKg: Math.round(kpiOrderLKg * 10) / 10,
       orderSKg: Math.round(kpiOrderSKg * 10) / 10,
       orderTotalKg: Math.round(kpiOrderTotalKg * 10) / 10,
       totalOrderedKg: Math.round(kpiOrderTotalKg * 10) / 10,
+      orderedM: Math.round(kpiOrderMKg * 10) / 10,
       orderedL: Math.round(kpiOrderLKg * 10) / 10,
       orderedS: Math.round(kpiOrderSKg * 10) / 10,
+      prodBatchesM: kpiProdBatchesM,
       prodBatchesL: kpiProdBatchesL,
       prodBatchesS: kpiProdBatchesS,
       prodTotalBatches: kpiProdTotalBatches,
+      prodMKg: Math.round(kpiProdMKg * 10) / 10,
       prodLKg: Math.round(kpiProdLKg * 10) / 10,
       prodSKg: Math.round(kpiProdSKg * 10) / 10,
       prodTotalKg: Math.round(kpiProdTotalKg * 10) / 10,
+      producedM: Math.round(kpiProdMKg * 10) / 10,
       producedL: Math.round(kpiProdLKg * 10) / 10,
       producedS: Math.round(kpiProdSKg * 10) / 10,
       totalProducedKg: Math.round(kpiProdTotalKg * 10) / 10,
+      remainMKg: Math.round(kpiRemainMKg * 10) / 10,
       remainLKg: Math.round(kpiRemainLKg * 10) / 10,
       remainSKg: Math.round(kpiRemainSKg * 10) / 10,
       remainTotalKg: Math.round(kpiRemainTotalKg * 10) / 10,
+      remainM: Math.round(kpiRemainMKg * 10) / 10,
       remainL: Math.round(kpiRemainLKg * 10) / 10,
       remainS: Math.round(kpiRemainSKg * 10) / 10,
       totalRemainKg: Math.round(kpiRemainTotalKg * 10) / 10,
@@ -905,10 +955,11 @@ function saveCpDailyProduction(sessionToken, payload) {
     return { status: false, message: "Vui lòng chọn Model Code và Pantone Code." };
   }
 
+  const weightM = Number(payload.weightM) || 0;
   const weightL = Number(payload.weightL) || 0;
   const weightS = Number(payload.weightS) || 0;
-  if (weightL <= 0 && weightS <= 0) {
-    return { status: false, message: "Vui lòng nhập khối lượng sản xuất (Size L hoặc Size S > 0 kg)." };
+  if (weightM <= 0 && weightL <= 0 && weightS <= 0) {
+    return { status: false, message: "Vui lòng nhập khối lượng sản xuất (Size M, Size L hoặc Size S > 0 kg)." };
   }
 
   const prodDate = formatCpdIsoDate_(payload.prodDate || new Date());
@@ -925,6 +976,7 @@ function saveCpDailyProduction(sessionToken, payload) {
     const planList = fetchAllSupabaseRows_("cp_production_plan", "*", "id.asc");
 
     // 2. Map nhật ký sản xuất đã ghi nhận
+    const slipProdMMap = new Map();
     const slipProdLMap = new Map();
     const slipProdSMap = new Map();
     prodList.forEach(function(row) {
@@ -934,8 +986,10 @@ function saveCpDailyProduction(sessionToken, payload) {
       const pVal = String(row.pantone_code || "").trim();
       const sepVal = String(row.separator || "").trim();
       const key = makeCpOrderMatchKey_(sVal, mVal, pVal, sepVal);
+      const wM = Number(row.weight_m_kg) || 0;
       const wL = Number(row.weight_l_kg) || 0;
       const wS = Number(row.weight_s_kg) || 0;
+      slipProdMMap.set(key, (slipProdMMap.get(key) || 0) + wM);
       slipProdLMap.set(key, (slipProdLMap.get(key) || 0) + wL);
       slipProdSMap.set(key, (slipProdSMap.get(key) || 0) + wS);
     });
@@ -1001,38 +1055,45 @@ function saveCpDailyProduction(sessionToken, payload) {
       const stage = stageMap.get(sVal.toUpperCase()) || "PRD";
       if (stage === "CLS") return;
 
-      // Tính net L, net S chuẩn
+      // Tính net M, net L, net S chuẩn
+      let netMKg = Number(row.net_m_kg) || 0;
       let netLKg = Number(row.net_l_kg) || 0;
       let netSKg = Number(row.net_s_kg) || 0;
       let netTotalKg = Number(row.net_total_kg) || 0;
 
-      if (netTotalKg <= 0 && (netLKg > 0 || netSKg > 0)) {
-        netTotalKg = netLKg + netSKg;
+      if (netTotalKg <= 0 && (netMKg > 0 || netLKg > 0 || netSKg > 0)) {
+        netTotalKg = netMKg + netLKg + netSKg;
       } else if (netTotalKg <= 0 && Number(row.req_material_kg) > 0) {
         netTotalKg = Number(row.req_material_kg);
       }
 
-      if (netLKg <= 0 && netSKg <= 0 && netTotalKg > 0) {
-        const bL = Number(row.blend_l) || 0;
-        const bS = Number(row.blend_s) || 0;
-        if (bL > 0 || bS > 0) {
-          const sumB = (bL + bS) || 1;
-          netLKg = Math.round((netTotalKg * (bL / sumB)) * 10) / 10;
-          netSKg = Math.round((netTotalKg - netLKg) * 10) / 10;
+      if (netMKg <= 0 && netLKg <= 0 && netSKg <= 0 && netTotalKg > 0) {
+        if (String(row.order_type || "").toUpperCase() === "M") {
+          netMKg = Math.round(netTotalKg * 10) / 10;
         } else {
-          netLKg = Math.round((netTotalKg / 2) * 10) / 10;
-          netSKg = Math.round((netTotalKg - netLKg) * 10) / 10;
+          const bL = Number(row.blend_l) || 0;
+          const bS = Number(row.blend_s) || 0;
+          if (bL > 0 || bS > 0) {
+            const sumB = (bL + bS) || 1;
+            netLKg = Math.round((netTotalKg * (bL / sumB)) * 10) / 10;
+            netSKg = Math.round((netTotalKg - netLKg) * 10) / 10;
+          } else {
+            netLKg = Math.round((netTotalKg / 2) * 10) / 10;
+            netSKg = Math.round((netTotalKg - netLKg) * 10) / 10;
+          }
         }
       }
 
       const orderKey = makeCpOrderMatchKey_(sVal, mVal, pVal, sepVal);
+      const producedM = slipProdMMap.get(orderKey) || 0;
       const producedL = slipProdLMap.get(orderKey) || 0;
       const producedS = slipProdSMap.get(orderKey) || 0;
 
+      const remainM = Math.max(0, Math.round((netMKg - producedM) * 10) / 10);
       const remainL = Math.max(0, Math.round((netLKg - producedL) * 10) / 10);
       const remainS = Math.max(0, Math.round((netSKg - producedS) * 10) / 10);
 
-      if (remainL > 0 || remainS > 0) {
+      if (remainM > 0 || remainL > 0 || remainS > 0) {
         const pInfo = planOrderMap.get(sVal.toUpperCase()) || null;
         candidateOrders.push({
           slipNo: sVal,
@@ -1042,6 +1103,7 @@ function saveCpDailyProduction(sessionToken, payload) {
           separator: sepVal,
           fixedEtd: formatCpDate_(row.fixed_etd),
           etdTs: parseCpEtdTimestamp_(row.fixed_etd),
+          remainM: remainM,
           remainL: remainL,
           remainS: remainS,
           hasPlan: !!pInfo,
@@ -1070,6 +1132,7 @@ function saveCpDailyProduction(sessionToken, payload) {
     });
 
     // 6. Phân bổ khối lượng sản xuất cho các đơn
+    let remToAllocM = weightM;
     let remToAllocL = weightL;
     let remToAllocS = weightS;
     const allocatedSlips = [];
@@ -1079,11 +1142,16 @@ function saveCpDailyProduction(sessionToken, payload) {
     let recSeq = 1;
 
     for (let c of candidateOrders) {
-      if (remToAllocL <= 0 && remToAllocS <= 0) break;
+      if (remToAllocM <= 0 && remToAllocL <= 0 && remToAllocS <= 0) break;
 
+      let allocM = 0;
       let allocL = 0;
       let allocS = 0;
 
+      if (remToAllocM > 0 && c.remainM > 0) {
+        allocM = Math.min(remToAllocM, c.remainM);
+        remToAllocM = roundUp1Decimal_(remToAllocM - allocM);
+      }
       if (remToAllocL > 0 && c.remainL > 0) {
         allocL = Math.min(remToAllocL, c.remainL);
         remToAllocL = roundUp1Decimal_(remToAllocL - allocL);
@@ -1093,10 +1161,11 @@ function saveCpDailyProduction(sessionToken, payload) {
         remToAllocS = roundUp1Decimal_(remToAllocS - allocS);
       }
 
-      if (allocL > 0 || allocS > 0) {
+      if (allocM > 0 || allocL > 0 || allocS > 0) {
+        const bM = allocM > 0 ? (allocM >= 50 ? Math.round(allocM / 50) : 1) : 0;
         const bL = allocL > 0 ? (allocL >= 70 ? Math.round(allocL / 70) : 1) : 0;
         const bS = allocS > 0 ? (allocS >= 35 ? Math.round(allocS / 35) : 1) : 0;
-        const totW = roundUp1Decimal_(allocL + allocS);
+        const totW = roundUp1Decimal_(allocM + allocL + allocS);
         const recId = "CP-REC-" + dateCompact + "-" + (recSeq++);
 
         rowsToPost.push({
@@ -1110,11 +1179,13 @@ function saveCpDailyProduction(sessionToken, payload) {
           model_code: c.modelCode,
           pantone_code: c.pantoneCode,
           separator: c.separator,
+          batch_m_qty: bM,
           batch_l_qty: bL,
           batch_s_qty: bS,
+          weight_m_kg: allocM,
           weight_l_kg: allocL,
           weight_s_kg: allocS,
-          total_batch_qty: bL + bS,
+          total_batch_qty: bM + bL + bS,
           total_weight_kg: totW,
           note: note,
           created_by: creator
@@ -1125,10 +1196,11 @@ function saveCpDailyProduction(sessionToken, payload) {
     }
 
     // Nếu vẫn còn dư khối lượng chưa phân bổ hết, lưu vào dòng unallocated
-    if (remToAllocL > 0 || remToAllocS > 0) {
+    if (remToAllocM > 0 || remToAllocL > 0 || remToAllocS > 0) {
+      const bM = remToAllocM > 0 ? (remToAllocM >= 50 ? Math.round(remToAllocM / 50) : 1) : 0;
       const bL = remToAllocL > 0 ? (remToAllocL >= 70 ? Math.round(remToAllocL / 70) : 1) : 0;
       const bS = remToAllocS > 0 ? (remToAllocS >= 35 ? Math.round(remToAllocS / 35) : 1) : 0;
-      const totW = roundUp1Decimal_(remToAllocL + remToAllocS);
+      const totW = roundUp1Decimal_(remToAllocM + remToAllocL + remToAllocS);
       const recId = "CP-REC-" + dateCompact + "-" + (recSeq++);
 
       rowsToPost.push({
@@ -1142,11 +1214,13 @@ function saveCpDailyProduction(sessionToken, payload) {
         model_code: modelCode,
         pantone_code: pantoneCode,
         separator: separator,
+        batch_m_qty: bM,
         batch_l_qty: bL,
         batch_s_qty: bS,
+        weight_m_kg: remToAllocM,
         weight_l_kg: remToAllocL,
         weight_s_kg: remToAllocS,
-        total_batch_qty: bL + bS,
+        total_batch_qty: bM + bL + bS,
         total_weight_kg: totW,
         note: note + " (Dư ngoài kế hoạch)",
         created_by: creator
@@ -1170,9 +1244,11 @@ function saveCpDailyProduction(sessionToken, payload) {
           model_code: r.model_code,
           pantone_code: r.pantone_code,
           separator: r.separator || "",
+          batch_m_qty: r.batch_m_qty || 0,
           batch_l_qty: r.batch_l_qty || 0,
           batch_s_qty: r.batch_s_qty || 0,
           total_batch_qty: r.total_batch_qty || 0,
+          weight_m_kg: r.weight_m_kg || 0,
           weight_l_kg: r.weight_l_kg || 0,
           weight_s_kg: r.weight_s_kg || 0,
           total_weight_kg: r.total_weight_kg || 0,
@@ -1326,9 +1402,10 @@ function getCpProductionPlanData(sessionToken, options) {
         if (filterDate && pDate !== filterDate) return;
         if (filterShift !== "ALL" && pShift !== filterShift) return;
 
+        const bM = Number(row.plan_batch_m) || 0;
         const bL = Number(row.plan_batch_l) || 0;
         const bS = Number(row.plan_batch_s) || 0;
-        const bType = row.batch_type ? String(row.batch_type).trim().toUpperCase() : (bL > 0 ? "L" : (bS > 0 ? "S" : "L"));
+        const bType = row.batch_type ? String(row.batch_type).trim().toUpperCase() : (bM > 0 ? "M" : (bL > 0 ? "L" : (bS > 0 ? "S" : "L")));
         const roundNo = Number(row.round_no) || 1;
 
         plans.push({
@@ -1344,10 +1421,11 @@ function getCpProductionPlanData(sessionToken, options) {
           slipNos: String(row.slip_nos || "").trim(),
           fixedEtd: formatCpDate_(row.fixed_etd),
           batchType: bType,
-          batchTypeName: bType === "L" ? "Size L" : "Size S",
+          batchTypeName: bType === "M" ? "Size M" : (bType === "L" ? "Size L" : "Size S"),
+          planBatchM: bM,
           planBatchL: bL,
           planBatchS: bS,
-          planBatches: bType === "L" ? bL : bS,
+          planBatches: bType === "M" ? bM : (bType === "L" ? bL : bS),
           planWeightKg: Number(row.plan_weight_kg) || 0,
           priority: Number(row.priority) || 1,
           status: String(row.status || "PLAN").trim().toUpperCase(),
@@ -1423,7 +1501,7 @@ function saveCpProductionPlan(sessionToken, payload) {
   let orders = Array.isArray(payload.orders) ? payload.orders.slice() : (Array.isArray(payload.items) ? payload.items.slice() : []);
   if (orders.length === 0 && (payload.slips || payload.slipNos)) {
     const rawSlips = String(payload.slips || payload.slipNos || "").split(",").map(function(s) { return s.trim(); }).filter(Boolean);
-    const divisor = (batchType === "S") ? 35 : 70;
+    const divisor = (batchType === "M") ? 50 : ((batchType === "S") ? 35 : 70);
     const totKg = Number(payload.planWeightKg) || 0;
     const eachKg = rawSlips.length > 0 ? (totKg / rawSlips.length) : totKg;
     rawSlips.forEach(function(sl) {
@@ -1458,7 +1536,7 @@ function saveCpProductionPlan(sessionToken, payload) {
     const savedPlanIds = [];
 
     orders.forEach(function(odr, idx) {
-      const divisor = (batchType === "S") ? 35 : 70;
+      const divisor = (batchType === "M") ? 50 : ((batchType === "S") ? 35 : 70);
       const weightKg = Number(odr.planWeightKg != null ? odr.planWeightKg : odr.weightKg) || 0;
       let planBatches = Number(odr.planBatches != null ? odr.planBatches : odr.batches) || 0;
       if (planBatches <= 0 && weightKg > 0) {
@@ -1469,9 +1547,10 @@ function saveCpProductionPlan(sessionToken, payload) {
       const pId = "CP-PLAN-" + dateCompact + "-" + ("0" + (idx + 1)).slice(-2);
       savedPlanIds.push(pId);
 
+      const batchM = (batchType === "M") ? planBatches : 0;
       const batchL = (batchType === "L") ? planBatches : 0;
       const batchS = (batchType === "S") ? planBatches : 0;
-      const finalWeightKg = weightKg > 0 ? weightKg : (batchType === "L" ? planBatches * 70 : planBatches * 35);
+      const finalWeightKg = weightKg > 0 ? weightKg : (planBatches * divisor);
       const fixedEtd = formatCpdIsoDate_(odr.fixedEtd || payload.fixedEtd || "");
 
       sbPlanRows.push({
@@ -1487,6 +1566,7 @@ function saveCpProductionPlan(sessionToken, payload) {
         slip_nos: String(odr.slipNo || "-").trim(),
         fixed_etd: fixedEtd,
         batch_type: batchType,
+        plan_batch_m: batchM,
         plan_batch_l: batchL,
         plan_batch_s: batchS,
         plan_weight_kg: finalWeightKg,
@@ -1505,7 +1585,7 @@ function saveCpProductionPlan(sessionToken, payload) {
 
     return {
       status: true,
-      message: "Lập kế hoạch thành công! Đã lưu chi tiết " + sbPlanRows.length + " dòng vào Supabase Cloud (" + (batchType === "L" ? "SIZE L" : "SIZE S") + ").",
+      message: "Lập kế hoạch thành công! Đã lưu chi tiết " + sbPlanRows.length + " dòng vào Supabase Cloud (" + (batchType === "M" ? "SIZE M" : (batchType === "L" ? "SIZE L" : "SIZE S")) + ").",
       planId: savedPlanIds[0],
       planIds: savedPlanIds
     };
@@ -1557,9 +1637,9 @@ function getCpProductionInfoData(sessionToken, options) {
     const records = [];
 
     const grandTotal = {
-      shiftA: { weightL: 0, weightS: 0, totalKg: 0 },
-      shiftB: { weightL: 0, weightS: 0, totalKg: 0 },
-      totalDay: { weightL: 0, weightS: 0, totalKg: 0 }
+      shiftA: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 },
+      shiftB: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 },
+      totalDay: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 }
     };
 
     // 1. Đọc dữ liệu từ Supabase Cloud dùng fetchAllSupabaseRows_ để không bị giới hạn 1000 dòng
@@ -1590,9 +1670,10 @@ function getCpProductionInfoData(sessionToken, options) {
       const mCode = String(pRow.model_code || "").trim().toUpperCase();
       const pCode = String(pRow.pantone_code || "").trim();
       const sep = String(pRow.separator || "").trim();
+      const wM = Number(pRow.weight_m_kg) || 0;
       const wL = Number(pRow.weight_l_kg) || 0;
       const wS = Number(pRow.weight_s_kg) || 0;
-      const totWeight = Number(pRow.total_weight_kg) || (wL + wS);
+      const totWeight = Number(pRow.total_weight_kg) || (wM + wL + wS);
       const slipNo = String(pRow.slip_no || "-").trim();
       const note = String(pRow.note || "").trim();
       const user = String(pRow.created_by || "-").trim();
@@ -1609,33 +1690,39 @@ function getCpProductionInfoData(sessionToken, options) {
           modelCode: mCode,
           pantoneCode: pCode,
           separator: sep || "-",
-          shiftA: { weightL: 0, weightS: 0, totalKg: 0 },
-          shiftB: { weightL: 0, weightS: 0, totalKg: 0 },
-          totalDay: { weightL: 0, weightS: 0, totalKg: 0 }
+          shiftA: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 },
+          shiftB: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 },
+          totalDay: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 }
         });
       }
       const sumItem = summaryMap.get(sumKey);
       if (isShiftB) {
+        sumItem.shiftB.weightM = roundUp1Decimal_(sumItem.shiftB.weightM + wM);
         sumItem.shiftB.weightL = roundUp1Decimal_(sumItem.shiftB.weightL + wL);
         sumItem.shiftB.weightS = roundUp1Decimal_(sumItem.shiftB.weightS + wS);
         sumItem.shiftB.totalKg = roundUp1Decimal_(sumItem.shiftB.totalKg + totWeight);
 
+        grandTotal.shiftB.weightM = roundUp1Decimal_(grandTotal.shiftB.weightM + wM);
         grandTotal.shiftB.weightL = roundUp1Decimal_(grandTotal.shiftB.weightL + wL);
         grandTotal.shiftB.weightS = roundUp1Decimal_(grandTotal.shiftB.weightS + wS);
         grandTotal.shiftB.totalKg = roundUp1Decimal_(grandTotal.shiftB.totalKg + totWeight);
       } else {
+        sumItem.shiftA.weightM = roundUp1Decimal_(sumItem.shiftA.weightM + wM);
         sumItem.shiftA.weightL = roundUp1Decimal_(sumItem.shiftA.weightL + wL);
         sumItem.shiftA.weightS = roundUp1Decimal_(sumItem.shiftA.weightS + wS);
         sumItem.shiftA.totalKg = roundUp1Decimal_(sumItem.shiftA.totalKg + totWeight);
 
+        grandTotal.shiftA.weightM = roundUp1Decimal_(grandTotal.shiftA.weightM + wM);
         grandTotal.shiftA.weightL = roundUp1Decimal_(grandTotal.shiftA.weightL + wL);
         grandTotal.shiftA.weightS = roundUp1Decimal_(grandTotal.shiftA.weightS + wS);
         grandTotal.shiftA.totalKg = roundUp1Decimal_(grandTotal.shiftA.totalKg + totWeight);
       }
+      sumItem.totalDay.weightM = roundUp1Decimal_(sumItem.shiftA.weightM + sumItem.shiftB.weightM);
       sumItem.totalDay.weightL = roundUp1Decimal_(sumItem.shiftA.weightL + sumItem.shiftB.weightL);
       sumItem.totalDay.weightS = roundUp1Decimal_(sumItem.shiftA.weightS + sumItem.shiftB.weightS);
       sumItem.totalDay.totalKg = roundUp1Decimal_(sumItem.shiftA.totalKg + sumItem.shiftB.totalKg);
 
+      grandTotal.totalDay.weightM = roundUp1Decimal_(grandTotal.shiftA.weightM + grandTotal.shiftB.weightM);
       grandTotal.totalDay.weightL = roundUp1Decimal_(grandTotal.shiftA.weightL + grandTotal.shiftB.weightL);
       grandTotal.totalDay.weightS = roundUp1Decimal_(grandTotal.shiftA.weightS + grandTotal.shiftB.weightS);
       grandTotal.totalDay.totalKg = roundUp1Decimal_(grandTotal.shiftA.totalKg + grandTotal.shiftB.totalKg);
@@ -1649,6 +1736,7 @@ function getCpProductionInfoData(sessionToken, options) {
         modelCode: mCode,
         pantoneCode: pCode,
         separator: sep || "-",
+        weightM: wM,
         weightL: wL,
         weightS: wS,
         totalWeight: totWeight,
@@ -1683,9 +1771,9 @@ function getCpProductionInfoData(sessionToken, options) {
           modelCode: mCode,
           pantoneCode: pCode,
           separator: sep || "-",
-          shiftA: { weightL: 0, weightS: 0, totalKg: 0 },
-          shiftB: { weightL: 0, weightS: 0, totalKg: 0 },
-          totalDay: { weightL: 0, weightS: 0, totalKg: 0 }
+          shiftA: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 },
+          shiftB: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 },
+          totalDay: { weightM: 0, weightL: 0, weightS: 0, totalKg: 0 }
         });
       }
 
@@ -1698,6 +1786,7 @@ function getCpProductionInfoData(sessionToken, options) {
         modelCode: mCode,
         pantoneCode: pCode,
         separator: sep || "-",
+        weightM: (bType === "M") ? planWeight : 0,
         weightL: (bType === "L") ? planWeight : 0,
         weightS: (bType === "S") ? planWeight : 0,
         totalWeight: planWeight,
@@ -1764,7 +1853,7 @@ function generateCpBarcodes(sessionToken, payload) {
   const sourceMode = String(payload.sourceMode || "PLAN").toUpperCase();
 
   const totalKg = Number(payload.totalKg) || 0;
-  const kgPerBag = Number(payload.kgPerBag) || (batchType === "L" ? 70 : 35);
+  const kgPerBag = Number(payload.kgPerBag) || (batchType === "M" ? 50 : (batchType === "L" ? 70 : 35));
 
   let fullBags = 0;
   let oddKg = 0;
@@ -1849,7 +1938,7 @@ function generateCpBarcodes(sessionToken, payload) {
       pantoneCode: pantoneCode,
       separator: separator,
       batchType: batchType,
-      batchTypeName: batchType === "L" ? "Size L" : "Size S",
+      batchTypeName: batchType === "M" ? "Size M" : (batchType === "L" ? "Size L" : "Size S"),
       bagNo: i,
       bagIndex: i,
       totalBags: totalBags,
@@ -1868,7 +1957,7 @@ function generateCpBarcodes(sessionToken, payload) {
     sendSupabaseBatchPost_("cp_barcode_log", sbRows, 100);
     return {
       status: true,
-      message: "Đã tạo " + totalBags + " tem " + (batchType === "L" ? "SIZE L" : "SIZE S") + " trên Supabase Cloud thành công.",
+      message: "Đã tạo " + totalBags + " tem " + (batchType === "M" ? "SIZE M" : (batchType === "L" ? "SIZE L" : "SIZE S")) + " trên Supabase Cloud thành công.",
       barcodes: newBarcodes,
       totalGenerated: totalBags
     };
@@ -2112,14 +2201,17 @@ function saveCpBarcodeProductionScans(sessionToken, scanEntries, explicitUsernam
       const machineName = String((logRow && logRow.machine_name) || entry.machineName || "-").trim() || "-";
 
       const sizeStr = String((logRow && logRow.batch_type) || entry.batchType || entry.size || "L").toUpperCase();
-      const isSizeS = (sizeStr === "S" || sizeStr.indexOf("SIZE S") !== -1 || sizeStr.indexOf("-S") !== -1);
-      const bType = isSizeS ? "S" : "L";
-      const weight = Number((logRow && logRow.weight_kg) || entry.weightKg || entry.qty) || (bType === "L" ? 70 : 35);
+      const isSizeM = (sizeStr === "M" || sizeStr.indexOf("SIZE M") !== -1 || sizeStr.indexOf("-M") !== -1);
+      const isSizeS = (!isSizeM && (sizeStr === "S" || sizeStr.indexOf("SIZE S") !== -1 || sizeStr.indexOf("-S") !== -1));
+      const bType = isSizeM ? "M" : (isSizeS ? "S" : "L");
+      const weight = Number((logRow && logRow.weight_kg) || entry.weightKg || entry.qty) || (bType === "M" ? 50 : (bType === "L" ? 70 : 35));
       const shift = String(entry.shift || (logRow && logRow.shift) || "Ca A").trim();
       const pDate = formatCpdIsoDate_(entry.prodDate || entry.productDate || new Date());
       const recId = "CP-REC-" + dateCompact + "-" + (idx + 1);
+      const bM = bType === "M" ? 1 : 0;
       const bL = bType === "L" ? 1 : 0;
       const bS = bType === "S" ? 1 : 0;
+      const wM = bType === "M" ? weight : 0;
       const wL = bType === "L" ? weight : 0;
       const wS = bType === "S" ? weight : 0;
 
@@ -2138,9 +2230,11 @@ function saveCpBarcodeProductionScans(sessionToken, scanEntries, explicitUsernam
           model_code: mCode,
           pantone_code: pCode,
           separator: sep,
+          batch_m_qty: bM,
           batch_l_qty: bL,
           batch_s_qty: bS,
           total_batch_qty: 1,
+          weight_m_kg: wM,
           weight_l_kg: wL,
           weight_s_kg: wS,
           total_weight_kg: weight,
@@ -2165,8 +2259,10 @@ function saveCpBarcodeProductionScans(sessionToken, scanEntries, explicitUsernam
           model_code: mCode,
           pantone_code: pCode,
           separator: sep,
+          batch_m_qty: bM,
           batch_l_qty: bL,
           batch_s_qty: bS,
+          weight_m_kg: wM,
           weight_l_kg: wL,
           weight_s_kg: wS,
           total_batch_qty: 1,
@@ -2185,9 +2281,11 @@ function saveCpBarcodeProductionScans(sessionToken, scanEntries, explicitUsernam
           model_code: mCode,
           pantone_code: pCode,
           separator: sep,
+          batch_m_qty: bM,
           batch_l_qty: bL,
           batch_s_qty: bS,
           total_batch_qty: 1,
+          weight_m_kg: wM,
           weight_l_kg: wL,
           weight_s_kg: wS,
           total_weight_kg: weight,
@@ -2395,6 +2493,7 @@ function getCpComprehensiveReportData(sessionToken, options) {
       const sep = String(row.separator || "").trim();
       const slips = String(row.slip_nos || "").trim();
       const bType = String(row.batch_type || "L").toUpperCase();
+      const bM = Number(row.plan_batch_m) || 0;
       const bL = Number(row.plan_batch_l) || 0;
       const bS = Number(row.plan_batch_s) || 0;
       const totW = Number(row.plan_weight_kg) || 0;
@@ -2409,9 +2508,10 @@ function getCpComprehensiveReportData(sessionToken, options) {
         pantoneCode: pCode,
         separator: sep,
         batchType: bType,
+        batchM: bM,
         batchL: bL,
         batchS: bS,
-        totalBatches: bL + bS,
+        totalBatches: bM + bL + bS,
         totalWeight: totW,
         slipNos: slips,
         note: String(row.note || "").trim(),
@@ -2450,9 +2550,10 @@ function getCpComprehensiveReportData(sessionToken, options) {
       const mCode = String(row.model_code || "").trim().toUpperCase();
       const pCode = String(row.pantone_code || "").trim();
       const sep = String(row.separator || "").trim();
+      const wM = Number(row.weight_m_kg) || 0;
       const wL = Number(row.weight_l_kg) || 0;
       const wS = Number(row.weight_s_kg) || 0;
-      const totW = Number(row.total_weight_kg) || roundUp1Decimal_(wL + wS);
+      const totW = Number(row.total_weight_kg) || roundUp1Decimal_(wM + wL + wS);
 
       detailLogs.push({
         recordId: recId,
@@ -2463,8 +2564,10 @@ function getCpComprehensiveReportData(sessionToken, options) {
         modelCode: mCode,
         pantoneCode: pCode,
         separator: sep,
+        batchM: Number(row.batch_m_qty) || 0,
         batchL: Number(row.batch_l_qty) || 0,
         batchS: Number(row.batch_s_qty) || 0,
+        weightM: wM,
         weightL: wL,
         weightS: wS,
         totalWeightKg: totW,
@@ -2485,6 +2588,7 @@ function getCpComprehensiveReportData(sessionToken, options) {
     let totalOrderedKg = 0;
     let totalPlannedKg = 0;
     let totalProducedKg = 0;
+    let producedWeightM = 0;
     let producedWeightL = 0;
     let producedWeightS = 0;
     let totalRemainKg = 0;
@@ -2521,33 +2625,37 @@ function getCpComprehensiveReportData(sessionToken, options) {
           if (searchHaystack.indexOf(search) === -1) return;
         }
 
-        // F. Tính toán sản lượng theo Ca A / Ca B & Size L / S
+        // F. Tính toán sản lượng theo Ca A / Ca B & Size M / L / S
         const isCompleted = item.isCompleted || (String(item.status || "").toUpperCase() === "COMPLETED");
         const ordTotal = Number(item.order.totalKg) || 0;
+        const ordM = Number(item.order.weightM) || 0;
         const ordL = Number(item.order.weightL) || 0;
         const ordS = Number(item.order.weightS) || 0;
 
+        let curProdM = 0;
         let curProdL = 0;
         let curProdS = 0;
         let curTotProd = 0;
-        let shiftA_L = 0, shiftA_S = 0, shiftA_tot = 0;
-        let shiftB_L = 0, shiftB_S = 0, shiftB_tot = 0;
+        let shiftA_M = 0, shiftA_L = 0, shiftA_S = 0, shiftA_tot = 0;
+        let shiftB_M = 0, shiftB_L = 0, shiftB_S = 0, shiftB_tot = 0;
 
         if (isCompleted) {
           curTotProd = ordTotal;
+          curProdM = ordM;
           curProdL = ordL;
           curProdS = ordS;
           // Phân bổ ca
           if (item.prods && item.prods.length > 0) {
             item.prods.forEach(function(pr) {
               const isB = String(pr.shift || "").toUpperCase().indexOf("B") !== -1;
+              const wM = Number(pr.weightM) || 0;
               const wL = Number(pr.weightL) || 0;
               const wS = Number(pr.weightS) || 0;
-              const wT = Number(pr.totalWeight) || (wL + wS);
+              const wT = Number(pr.totalWeight) || (wM + wL + wS);
               if (isB) {
-                shiftB_L += wL; shiftB_S += wS; shiftB_tot += wT;
+                shiftB_M += wM; shiftB_L += wL; shiftB_S += wS; shiftB_tot += wT;
               } else {
-                shiftA_L += wL; shiftA_S += wS; shiftA_tot += wT;
+                shiftA_M += wM; shiftA_L += wL; shiftA_S += wS; shiftA_tot += wT;
               }
             });
             if (shiftA_tot + shiftB_tot < ordTotal) {
@@ -2557,37 +2665,43 @@ function getCpComprehensiveReportData(sessionToken, options) {
           } else {
             shiftA_tot = Math.round((ordTotal / 2) * 10) / 10;
             shiftB_tot = roundUp1Decimal_(ordTotal - shiftA_tot);
+            shiftA_M = ordM;
             shiftA_L = ordL;
             shiftB_S = ordS;
           }
         } else {
           (item.prods || []).forEach(function(pr) {
             const isB = String(pr.shift || "").toUpperCase().indexOf("B") !== -1;
+            const wM = Number(pr.weightM) || 0;
             const wL = Number(pr.weightL) || 0;
             const wS = Number(pr.weightS) || 0;
-            const wT = Number(pr.totalWeight) || (wL + wS);
+            const wT = Number(pr.totalWeight) || (wM + wL + wS);
+            curProdM += wM;
             curProdL += wL;
             curProdS += wS;
             curTotProd += wT;
             if (isB) {
-              shiftB_L += wL; shiftB_S += wS; shiftB_tot += wT;
+              shiftB_M += wM; shiftB_L += wL; shiftB_S += wS; shiftB_tot += wT;
             } else {
-              shiftA_L += wL; shiftA_S += wS; shiftA_tot += wT;
+              shiftA_M += wM; shiftA_L += wL; shiftA_S += wS; shiftA_tot += wT;
             }
           });
         }
 
         // Áp dụng bộ lọc ca (Work Shift Filter)
+        let effectiveProdM = curProdM;
         let effectiveProdL = curProdL;
         let effectiveProdS = curProdS;
         let effectiveTotProd = curTotProd;
 
         if (isShiftFilterActive) {
           if (targetShiftIsB) {
+            effectiveProdM = shiftB_M;
             effectiveProdL = shiftB_L;
             effectiveProdS = shiftB_S;
             effectiveTotProd = shiftB_tot;
           } else {
+            effectiveProdM = shiftA_M;
             effectiveProdL = shiftA_L;
             effectiveProdS = shiftA_S;
             effectiveTotProd = shiftA_tot;
@@ -2614,15 +2728,19 @@ function getCpComprehensiveReportData(sessionToken, options) {
           pantoneCode: p,
           separator: s,
           orderedKg: ordTotal,
+          orderedM: ordM,
           orderedL: ordL,
           orderedS: ordS,
           plannedKg: planKg,
+          shiftA_M: roundUp1Decimal_(shiftA_M),
           shiftA_L: roundUp1Decimal_(shiftA_L),
           shiftA_S: roundUp1Decimal_(shiftA_S),
           shiftA_tot: roundUp1Decimal_(shiftA_tot),
+          shiftB_M: roundUp1Decimal_(shiftB_M),
           shiftB_L: roundUp1Decimal_(shiftB_L),
           shiftB_S: roundUp1Decimal_(shiftB_S),
           shiftB_tot: roundUp1Decimal_(shiftB_tot),
+          produced_M: roundUp1Decimal_(effectiveProdM),
           produced_L: roundUp1Decimal_(effectiveProdL),
           produced_S: roundUp1Decimal_(effectiveProdS),
           totalProducedKg: roundUp1Decimal_(effectiveTotProd),
@@ -2639,15 +2757,19 @@ function getCpComprehensiveReportData(sessionToken, options) {
             pantoneCode: p,
             separator: s,
             orderedKg: 0,
+            orderedM: 0,
             orderedL: 0,
             orderedS: 0,
             plannedKg: 0,
+            shiftA_M: 0,
             shiftA_L: 0,
             shiftA_S: 0,
             shiftA_tot: 0,
+            shiftB_M: 0,
             shiftB_L: 0,
             shiftB_S: 0,
             shiftB_tot: 0,
+            produced_M: 0,
             produced_L: 0,
             produced_S: 0,
             totalProducedKg: 0,
@@ -2657,15 +2779,19 @@ function getCpComprehensiveReportData(sessionToken, options) {
         }
         const sEntry = summaryGroupedMap.get(gKey);
         sEntry.orderedKg = roundUp1Decimal_(sEntry.orderedKg + ordTotal);
+        sEntry.orderedM = roundUp1Decimal_(sEntry.orderedM + ordM);
         sEntry.orderedL = roundUp1Decimal_(sEntry.orderedL + ordL);
         sEntry.orderedS = roundUp1Decimal_(sEntry.orderedS + ordS);
         sEntry.plannedKg = roundUp1Decimal_(sEntry.plannedKg + planKg);
+        sEntry.shiftA_M = roundUp1Decimal_(sEntry.shiftA_M + shiftA_M);
         sEntry.shiftA_L = roundUp1Decimal_(sEntry.shiftA_L + shiftA_L);
         sEntry.shiftA_S = roundUp1Decimal_(sEntry.shiftA_S + shiftA_S);
         sEntry.shiftA_tot = roundUp1Decimal_(sEntry.shiftA_tot + shiftA_tot);
+        sEntry.shiftB_M = roundUp1Decimal_(sEntry.shiftB_M + shiftB_M);
         sEntry.shiftB_L = roundUp1Decimal_(sEntry.shiftB_L + shiftB_L);
         sEntry.shiftB_S = roundUp1Decimal_(sEntry.shiftB_S + shiftB_S);
         sEntry.shiftB_tot = roundUp1Decimal_(sEntry.shiftB_tot + shiftB_tot);
+        sEntry.produced_M = roundUp1Decimal_(sEntry.produced_M + effectiveProdM);
         sEntry.produced_L = roundUp1Decimal_(sEntry.produced_L + effectiveProdL);
         sEntry.produced_S = roundUp1Decimal_(sEntry.produced_S + effectiveProdS);
         sEntry.totalProducedKg = roundUp1Decimal_(sEntry.totalProducedKg + effectiveTotProd);
@@ -2687,6 +2813,7 @@ function getCpComprehensiveReportData(sessionToken, options) {
       totalOrderedKg = roundUp1Decimal_(totalOrderedKg + sEntry.orderedKg);
       totalPlannedKg = roundUp1Decimal_(totalPlannedKg + sEntry.plannedKg);
       totalProducedKg = roundUp1Decimal_(totalProducedKg + sEntry.totalProducedKg);
+      producedWeightM = roundUp1Decimal_(producedWeightM + sEntry.produced_M);
       producedWeightL = roundUp1Decimal_(producedWeightL + sEntry.produced_L);
       producedWeightS = roundUp1Decimal_(producedWeightS + sEntry.produced_S);
       totalRemainKg = roundUp1Decimal_(totalRemainKg + sEntry.remainKg);
@@ -2714,6 +2841,7 @@ function getCpComprehensiveReportData(sessionToken, options) {
     });
 
     const sizeDistribution = {
+      weightM: producedWeightM,
       weightL: producedWeightL,
       weightS: producedWeightS
     };
@@ -2735,6 +2863,7 @@ function getCpComprehensiveReportData(sessionToken, options) {
       totalOrderedKg: totalOrderedKg,
       totalPlannedKg: totalPlannedKg,
       totalProducedKg: totalProducedKg,
+      producedWeightM: producedWeightM,
       producedWeightL: producedWeightL,
       producedWeightS: producedWeightS,
       totalRemainKg: totalRemainKg,
