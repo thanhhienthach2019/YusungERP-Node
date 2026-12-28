@@ -1337,7 +1337,7 @@ function getCpProductionPlanData(sessionToken, options) {
       prodDataRes.data.groups.forEach(function(g) {
         g.items.forEach(function(item) {
           if (item.isCompleted || item.status === "COMPLETED") return;
-          if (item.remain.weightL > 0 || item.remain.weightS > 0 || item.remain.totalKg > 0) {
+          if (item.remain.weightM > 0 || item.remain.weightL > 0 || item.remain.weightS > 0 || item.remain.totalKg > 0) {
             const etdDisplay = item.fixedEtd || item.cpEtd || "";
             availableOrders.push({
               slipNo: item.slipNo,
@@ -1351,19 +1351,24 @@ function getCpProductionPlanData(sessionToken, options) {
               fixedEtd: item.fixedEtd || "",
               cpEtd: item.cpEtd || "",
               etdStr: etdDisplay,
+              orderWeightM: item.order.weightM,
               orderWeightL: item.order.weightL,
               orderWeightS: item.order.weightS,
               orderTotalKg: item.order.totalKg,
               totalNetKg: item.order.totalKg,
+              netWeightM: item.order.weightM,
               netWeightL: item.order.weightL,
               netWeightS: item.order.weightS,
+              prodBatchM: item.prodTotal.batchM,
               prodBatchL: item.prodTotal.batchL,
               prodBatchS: item.prodTotal.batchS,
               prodTotalBatches: item.prodTotal.totalBatches,
+              prodWeightM: item.prodTotal.weightM,
               prodWeightL: item.prodTotal.weightL,
               prodWeightS: item.prodTotal.weightS,
               prodTotalKg: item.prodTotal.totalKg,
               totalProdKg: item.prodTotal.totalKg,
+              remainWeightM: item.remain.weightM,
               remainWeightL: item.remain.weightL,
               remainWeightS: item.remain.weightS,
               remainTotalKg: item.remain.totalKg,

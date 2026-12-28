@@ -583,19 +583,19 @@
           <input type="text" id="cpPlanModalSeparator" class="cp-plan-input" readonly style="width:100%; background:#f1f5f9; font-weight:700;">
         </div>
         <div>
-          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size_ls">Kích Cỡ Mẻ (Size M/L/S):</label>
+          <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_batch_size_ls">Kích Cỡ Mẻ:</label>
           <div style="display:flex; gap:16px; margin-top:8px;">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input type="radio" name="cpPlanModalBatchType" value="M" onchange="onCpPlanBatchTypeRadioChange()">
-              <strong style="color:#0d9488;">SIZE M</strong>
+              <strong style="color:#0d9488;">Size M</strong>
             </label>
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input type="radio" name="cpPlanModalBatchType" value="L" checked onchange="onCpPlanBatchTypeRadioChange()">
-              <strong style="color:#0284c7;">SIZE L</strong>
+              <strong style="color:#0284c7;">Size L</strong>
             </label>
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input type="radio" name="cpPlanModalBatchType" value="S" onchange="onCpPlanBatchTypeRadioChange()">
-              <strong style="color:#7c3aed;">SIZE S</strong>
+              <strong style="color:#7c3aed;">Size S</strong>
             </label>
           </div>
         </div>
@@ -616,10 +616,6 @@
         <div>
           <label style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_total_plan_weight">Tổng Khối Lượng (Kg):</label>
           <input type="number" step="0.1" id="cpPlanModalTotalKg" class="cp-plan-input" style="width:100%; font-weight:700;" oninput="onCpPlanAutoSplitParamsChange()">
-        </div>
-        <div>
-          <label id="cpPlanModalBatchesLabel" style="display:block; margin-bottom:4px; font-size:12px; font-weight:700;" data-i18n="lbl_calculated_batches">Số Mẻ Tính Ra (70kg/mẻ):</label>
-          <div id="cpPlanModalTotalBatchesCalc" style="padding:8px 12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; font-weight:800; color:#059669; text-align:center;">0 mẻ</div>
         </div>
       </div>
 
@@ -742,7 +738,7 @@
             </div>
             <div>
               <div class="cp-plan-title" data-i18n="cp_plan_title">Production Planning (Kế Hoạch & Tờ Gạch)</div>
-              <div class="cp-plan-subtitle" data-i18n="cp_plan_subtitle">Lập kế hoạch tờ gạch sản xuất Compound, điều độ các mẻ SIZE L & SIZE S theo ngày</div>
+              <div class="cp-plan-subtitle" data-i18n="cp_plan_subtitle">Lập kế hoạch tờ gạch sản xuất Compound, điều độ các mẻ Size M, Size L & Size S theo ngày</div>
             </div>
           </div>
           <div class="cp-plan-actions" style="display:flex;align-items:center;gap:10px;">
@@ -815,9 +811,9 @@
                   <th data-i18n="col_total_ordered_kg">ĐẶT HÀNG (KG)</th>
                   <th data-i18n="col_total_produced_kg_short">ĐÃ SX (KG)</th>
                   <th data-i18n="col_remain_balance_kg">CÒN LẠI (KG)</th>
-                  <th style="text-align:center; background:#f0fdfa; color:#0f766e;" data-i18n="col_sheet_size_m">TỜ GẠCH SIZE M</th>
-                  <th style="text-align:center; background:#ecfdf5; color:#065f46;" data-i18n="col_sheet_size_l">TỜ GẠCH SIZE L</th>
-                  <th style="text-align:center; background:#fdf4ff; color:#701a75;" data-i18n="col_sheet_size_s">TỜ GẠCH SIZE S</th>
+                  <th style="text-align:center; background:#f0fdfa; color:#0f766e;" data-i18n="col_sheet_size_m">Size M</th>
+                  <th style="text-align:center; background:#ecfdf5; color:#065f46;" data-i18n="col_sheet_size_l">Size L</th>
+                  <th style="text-align:center; background:#fdf4ff; color:#701a75;" data-i18n="col_sheet_size_s">Size S</th>
                 </tr>
               </thead>
               <tbody id="cpPlanRemainTableBody">
@@ -1412,8 +1408,6 @@
     var sepInp = document.getElementById('cpPlanModalSeparator');
     var dateInp = document.getElementById('cpPlanModalDate');
     var noteInp = document.getElementById('cpPlanModalNote');
-    var radioL = document.querySelector('input[name="cpPlanModalBatchType"][value="L"]');
-    var radioS = document.querySelector('input[name="cpPlanModalBatchType"][value="S"]');
 
     if (dateInp && !dateInp.value) {
       dateInp.value = new Date().toISOString().slice(0, 10);
@@ -1437,13 +1431,7 @@
       if (totalKgInp) totalKgInp.value = bulkObj.totalKg || 0;
 
       // Khóa cứng loại Size cho đơn gộp
-      if (bulkObj.batchType === 'L') {
-        if (radioL) { radioL.checked = true; radioL.disabled = false; }
-        if (radioS) { radioS.checked = false; radioS.disabled = true; }
-      } else {
-        if (radioS) { radioS.checked = true; radioS.disabled = false; }
-        if (radioL) { radioL.checked = false; radioL.disabled = true; }
-      }
+      lockCpPlanBatchRadios(bulkObj.batchType || 'L');
     } else {
       if (singleGroup) singleGroup.style.display = 'block';
       if (bulkBox) bulkBox.style.display = 'none';
@@ -1468,16 +1456,7 @@
       }
 
       // Khóa hoặc mở radio size
-      var radioM = document.querySelector('input[name="cpPlanModalBatchType"][value="M"]');
-      if (forcedBatchType) {
-        if (radioM) { radioM.checked = (forcedBatchType === 'M'); radioM.disabled = (forcedBatchType !== 'M'); }
-        if (radioL) { radioL.checked = (forcedBatchType === 'L'); radioL.disabled = (forcedBatchType !== 'L'); }
-        if (radioS) { radioS.checked = (forcedBatchType === 'S'); radioS.disabled = (forcedBatchType !== 'S'); }
-      } else {
-        if (radioM) radioM.disabled = false;
-        if (radioL) radioL.disabled = false;
-        if (radioS) radioS.disabled = false;
-      }
+      lockCpPlanBatchRadios(forcedBatchType || null);
 
       onCpPlanOrderChange(forcedBatchType);
     }
@@ -1487,15 +1466,33 @@
     modal.style.display = 'flex';
   }
 
+  function lockCpPlanBatchRadios(lockedType) {
+    document.querySelectorAll('input[name="cpPlanModalBatchType"]').forEach(function(r) {
+      var lbl = r.closest('label');
+      if (lockedType) {
+        var isMatch = (r.value === lockedType);
+        r.checked = isMatch;
+        r.disabled = !isMatch;
+        if (lbl) {
+          lbl.style.opacity = isMatch ? '1' : '0.35';
+          lbl.style.pointerEvents = isMatch ? 'auto' : 'none';
+          lbl.style.cursor = isMatch ? 'pointer' : 'not-allowed';
+        }
+      } else {
+        r.disabled = false;
+        if (lbl) {
+          lbl.style.opacity = '1';
+          lbl.style.pointerEvents = 'auto';
+          lbl.style.cursor = 'pointer';
+        }
+      }
+    });
+  }
+
   function closeCpPlanModal() {
     var modal = document.getElementById('cpCreatePlanModal');
     if (modal) modal.style.display = 'none';
-    var radioM = document.querySelector('input[name="cpPlanModalBatchType"][value="M"]');
-    var radioL = document.querySelector('input[name="cpPlanModalBatchType"][value="L"]');
-    var radioS = document.querySelector('input[name="cpPlanModalBatchType"][value="S"]');
-    if (radioM) radioM.disabled = false;
-    if (radioL) radioL.disabled = false;
-    if (radioS) radioS.disabled = false;
+    lockCpPlanBatchRadios(null);
   }
 
   function onCpPlanBatchTypeRadioChange() {
