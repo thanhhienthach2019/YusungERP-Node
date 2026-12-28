@@ -1975,7 +1975,25 @@ function getCompoundOrderReportData(sessionToken, fromDate, toDate, batch) {
     const batchSet = {};
     const modelSet = {};
     const pantoneSet = {};
+    const separatorSet = {};
     const orderTypeSet = {};
+
+    // Load Order Type & Separator from master_mapping
+    try {
+      const mapRows = fetchAllSupabaseRows_("master_mapping", "category,value", "id.asc");
+      (mapRows || []).forEach(function(m) {
+        const cat = String(m.category || "").trim().toLowerCase();
+        const val = String(m.value || "").trim();
+        if (!val) return;
+        if (cat === "separator") {
+          separatorSet[val] = true;
+        } else if (cat === "ordertype" || cat === "order_type" || cat === "divide") {
+          orderTypeSet[val] = true;
+        }
+      });
+    } catch (eMap) {
+      Logger.log("getCompoundOrderReportData master_mapping load warning: " + eMap.message);
+    }
 
     ["LAN 1", "LAN 2", "LAN 3", "LAN 4", "LAN 5", "LAN 6", "LAN 7"].forEach(function(b) {
       batchSet[b] = true;
@@ -1989,11 +2007,14 @@ function getCompoundOrderReportData(sessionToken, fromDate, toDate, batch) {
       const regDateStr = formatCompoundDate_(row.reg_date);
       const odrBatch = String(row.odr_batch || "LAN 1").trim();
       const pantone = String(row.pantone_code || "").trim();
+      const sepVal = String(row.separator || "").trim();
       const orderTypeVal = String(row.order_type || "").trim();
+      const reqOrderTypeVal = String(row.req_order_type || "L/S").trim().toUpperCase() === "M" ? "M" : "L/S";
 
       if (odrBatch) batchSet[odrBatch] = true;
       if (model) modelSet[model] = true;
       if (pantone) pantoneSet[pantone] = true;
+      if (sepVal) separatorSet[sepVal] = true;
       if (orderTypeVal) orderTypeSet[orderTypeVal] = true;
 
       items.push({
@@ -2002,23 +2023,26 @@ function getCompoundOrderReportData(sessionToken, fromDate, toDate, batch) {
         regDate: regDateStr,
         modelCode: model,
         pantoneCode: pantone,
-        separator: String(row.separator || "").trim(),
+        separator: sepVal,
         fixedEtd: formatCompoundDate_(row.fixed_etd),
         cpEtd: formatCompoundDate_(row.cp_etd),
         orderType: orderTypeVal || "Normal",
+        reqOrderType: reqOrderTypeVal,
         reqCount: String(row.req_count || "1st").trim(),
         totalPrs: Number(row.total_prs) || 0,
         reqMaterialKg: Number(row.req_material_kg) || 0,
         usageGPair: Number(row.usage_g_pair) || 0,
-        blendL: (!isNaN(Number(row.blend_l)) && Number(row.blend_l) > 0 && Number(row.blend_l) <= 10) ? Math.round(Number(row.blend_l) * 10) / 10 : 1.0,
-        blendS: (!isNaN(Number(row.blend_s)) && Number(row.blend_s) > 0 && Number(row.blend_s) <= 10) ? Math.round(Number(row.blend_s) * 10) / 10 : 1.0,
+        blendL: reqOrderTypeVal === "M" ? "" : ((!isNaN(Number(row.blend_l)) && Number(row.blend_l) > 0 && Number(row.blend_l) <= 10) ? Math.round(Number(row.blend_l) * 10) / 10 : 1.0),
+        blendS: reqOrderTypeVal === "M" ? "" : ((!isNaN(Number(row.blend_s)) && Number(row.blend_s) > 0 && Number(row.blend_s) <= 10) ? Math.round(Number(row.blend_s) * 10) / 10 : 1.0),
         invM: Number(row.inv_m) || 0,
         invL: Number(row.inv_l) || 0,
         invS: Number(row.inv_s) || 0,
+        shortageM: Number(row.shortage_m) || 0,
         shortageL: Number(row.shortage_l) || 0,
         shortageS: Number(row.shortage_s) || 0,
         lossRate: row.loss_rate !== null && row.loss_rate !== undefined && !isNaN(row.loss_rate) ? Number(row.loss_rate) : 15,
         netTotalKg: Number(row.net_total_kg) || 0,
+        netMKg: Number(row.net_m_kg) || 0,
         netLKg: Number(row.net_l_kg) || 0,
         netSKg: Number(row.net_s_kg) || 0,
         description: String(row.description || "").trim(),
@@ -2050,6 +2074,7 @@ function getCompoundOrderReportData(sessionToken, fromDate, toDate, batch) {
         batches: Object.keys(batchSet).sort(),
         models: Object.keys(modelSet).sort(),
         pantones: Object.keys(pantoneSet).sort(),
+        separators: Object.keys(separatorSet).sort(),
         orderTypes: Object.keys(orderTypeSet).sort(),
         databaseSource: "SUPABASE"
       }

@@ -1511,8 +1511,8 @@
     var container = document.getElementById('mainContent');
     if (!container) return;
 
-    var title = typeof t === 'function' ? t('cpdr_title', 'Compound Order Report (Batch S/L)') : 'Compound Order Report (Batch S/L)';
-    var subtitle = typeof t === 'function' ? t('cpdr_subtitle', 'Theo dõi tổng hợp & chi tiết nhu cầu NVL, tồn kho thực tế, thiếu hụt và tổng mẻ order (L/S)') : 'Theo dõi tổng hợp & chi tiết nhu cầu NVL, tồn kho thực tế, thiếu hụt và tổng mẻ order (L/S)';
+    var title = typeof t === 'function' ? t('cpdr_title', 'Compound Order Report') : 'Compound Order Report';
+    var subtitle = typeof t === 'function' ? t('cpdr_subtitle', 'Comprehensive tracking of raw material demand, actual inventory, shortages, and batch orders') : 'Comprehensive tracking of raw material demand, actual inventory, shortages, and batch orders';
 
     container.innerHTML = `
       <div class="cpdr-page cpdr-no-print">
@@ -1751,6 +1751,14 @@
               </div>
             </div>
 
+            <!-- Separator (Loaded from Mapping) -->
+            <div class="cpdr-filter-item">
+              <label class="cpdr-filter-label"><i class="fa-solid fa-sliders"></i> <span data-i18n="col_separator">${typeof t === 'function' ? t('col_separator', 'Separator') : 'Separator'}</span></label>
+              <select id="cpdrFilterSeparator" class="cpdr-select">
+                <option value="ALL">-- All Separators --</option>
+              </select>
+            </div>
+
             <!-- Search Box -->
             <div class="cpdr-filter-item" style="grid-column: span 2;">
               <label class="cpdr-filter-label"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="lbl_quick_search">${typeof t === 'function' ? t('lbl_quick_search', 'Tìm Kiếm Nhanh') : 'Tìm Kiếm Nhanh'}</span></label>
@@ -1766,7 +1774,7 @@
             </div>
 
             <!-- Search & Clear Action Buttons -->
-            <div class="cpdr-filter-item" style="grid-column: span 2;">
+            <div class="cpdr-filter-item" style="grid-column: span 1;">
               <label class="cpdr-filter-label">&nbsp;</label>
               <div style="display:flex; gap:8px;">
                 <!-- Main Search Button -->
@@ -1906,6 +1914,7 @@
     compoundReportState.batches = combinedBatches;
     compoundReportState.models = data.models || [];
     compoundReportState.pantones = data.pantones || [];
+    compoundReportState.separators = data.separators || [];
     compoundReportState.orderTypes = data.orderTypes || [];
     if (data.logoBase64) compoundReportState.logoBase64 = data.logoBase64;
 
@@ -1989,6 +1998,7 @@
     var bSel = document.getElementById('cpdrFilterBatch');
     var mSel = document.getElementById('cpdrFilterModel');
     var pSel = document.getElementById('cpdrFilterPantone');
+    var sepSel = document.getElementById('cpdrFilterSeparator');
     var tSel = document.getElementById('cpdrFilterType');
 
     // 1. Batches (Đảm bảo luôn có đầy đủ LAN 1, LAN 2, LAN 3, LAN 4, LAN 5, LAN 6, LAN 7)
@@ -2030,6 +2040,16 @@
       });
       pSel.innerHTML = pHtml;
       pSel.value = compoundReportState.pantone;
+    }
+
+    // 3b. Separator (From MAPPING)
+    if (sepSel) {
+      var sepHtml = '<option value="ALL">-- All Separators --</option>';
+      (compoundReportState.separators || []).forEach(function(sp) {
+        sepHtml += `<option value="${escapeCpdHtml(sp)}">${escapeCpdHtml(sp)}</option>`;
+      });
+      sepSel.innerHTML = sepHtml;
+      sepSel.value = compoundReportState.separator || 'ALL';
     }
 
     // 4. Order Type / Divide (From MAPPING Col G)
@@ -2520,6 +2540,7 @@
     var bSel = document.getElementById('cpdrFilterBatch');
     var mSel = document.getElementById('cpdrFilterModel');
     var pSel = document.getElementById('cpdrFilterPantone');
+    var sepSel = document.getElementById('cpdrFilterSeparator');
     var tSel = document.getElementById('cpdrFilterType');
     var sInput = document.getElementById('cpdrFilterSearch');
 
@@ -2530,6 +2551,7 @@
     compoundReportState.batch = bSel ? bSel.value : 'ALL';
     compoundReportState.model = mSel ? mSel.value : 'ALL';
     compoundReportState.pantone = pSel ? pSel.value : 'ALL';
+    compoundReportState.separator = sepSel ? sepSel.value : 'ALL';
     compoundReportState.orderType = tSel ? tSel.value : 'ALL';
     compoundReportState.searchQuery = sInput ? sInput.value.trim() : '';
     compoundReportState.currentPage = 1;
@@ -2578,6 +2600,7 @@
     compoundReportState.batch = 'ALL';
     compoundReportState.model = 'ALL';
     compoundReportState.pantone = 'ALL';
+    compoundReportState.separator = 'ALL';
     compoundReportState.orderType = 'ALL';
     compoundReportState.searchQuery = '';
     compoundReportState.currentPage = 1;
@@ -2653,6 +2676,7 @@
     var batch = compoundReportState.batch;
     var model = compoundReportState.model;
     var pantone = compoundReportState.pantone;
+    var sepFilter = compoundReportState.separator || 'ALL';
     var type = compoundReportState.orderType;
 
     var filtered = items.filter(function(it) {
@@ -2671,6 +2695,7 @@
       if (batch !== 'ALL' && it.odrBatch !== batch) return false;
       if (model !== 'ALL' && it.modelCode !== model) return false;
       if (pantone !== 'ALL' && it.pantoneCode !== pantone) return false;
+      if (sepFilter !== 'ALL' && String(it.separator || '').trim() !== sepFilter) return false;
       if (type !== 'ALL' && it.orderType !== type) return false;
 
       // Text Search
@@ -3485,6 +3510,26 @@
       ' | Pantone: ' + (compoundReportState.pantone || 'ALL') +
       ' | Type: ' + (compoundReportState.orderType || 'ALL');
 
+    function autoFitWorksheetColumns(ws) {
+      if (!ws || !ws.columns) return;
+      ws.columns.forEach(function(col, idx) {
+        var maxLen = 6;
+        ws.eachRow({ includeEmpty: false }, function(row, rowNumber) {
+          if (rowNumber <= 2) return; // Skip merged title/filter banner rows
+          var val = row.getCell(idx + 1).value;
+          if (val === null || val === undefined) return;
+          var txt = (typeof val === 'object' && val.richText)
+            ? val.richText.map(function(rt) { return rt.text || ''; }).join('')
+            : String(val);
+          if (typeof val === 'number') {
+            txt = val.toLocaleString('en-US', { maximumFractionDigits: 2 });
+          }
+          if (txt.length > maxLen) maxLen = txt.length;
+        });
+        col.width = Math.max(8, Math.min(48, maxLen + 4));
+      });
+    }
+
     function buildSummarySheet(workbook) {
       var ws = workbook.addWorksheet('Tong_Hop_Model_Mau', { views: [{ state: 'frozen', ySplit: 5 }] });
       ws.mergeCells('A1:M1');
@@ -3558,7 +3603,7 @@
         if (cIdx >= 7 && cIdx <= 13) cell.numFmt = '#,##0.00';
       });
 
-      ws.columns = [{ width: 6 }, { width: 16 }, { width: 18 }, { width: 10 }, { width: 12 }, { width: 16 }, { width: 18 }, { width: 18 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 18 }];
+      autoFitWorksheetColumns(ws);
       return ws;
     }
 
@@ -3680,13 +3725,7 @@
         if (cIdx === 13 || (cIdx >= 24 && cIdx <= 27)) cell.numFmt = '#,##0.00';
       });
 
-      ws.columns = [
-        { width: 5 }, { width: 15 }, { width: 13 }, { width: 16 }, { width: 18 }, { width: 10 },
-        { width: 12 }, { width: 13 }, { width: 11 }, { width: 13 }, { width: 11 }, { width: 16 },
-        { width: 16 }, { width: 12 }, { width: 9 }, { width: 9 }, { width: 11 }, { width: 11 },
-        { width: 11 }, { width: 11 }, { width: 11 }, { width: 11 }, { width: 9 }, { width: 15 },
-        { width: 12 }, { width: 12 }, { width: 12 }, { width: 22 }, { width: 13 }
-      ];
+      autoFitWorksheetColumns(ws);
       return ws;
     }
 
