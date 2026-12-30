@@ -1224,7 +1224,6 @@
         '<td style="font-weight:800; color:#38bdf8;">' + escapeHtml(s.slipNo) + '</td>' +
         '<td style="text-align:center;">' + escapeHtml(s.slipDate) + '</td>' +
         '<td style="text-align:right;">' + (Number(s.slipLossRate) || 0) + '%</td>' +
-        '<td style="max-width:200px; overflow:hidden; text-overflow:ellipsis;" title="' + escapeHtml(s.modelsText) + '">' + escapeHtml(s.modelsText) + '</td>' +
         '<td style="text-align:right;">' + s.matchedItems.length + '</td>' +
         '<td style="text-align:right;">' + s.calcReqKg.toLocaleString() + '</td>' +
         '<td style="text-align:right; color:#10b981;">' + s.calcStockKg.toLocaleString() + '</td>' +
@@ -1241,7 +1240,6 @@
           '<th>' + escapeHtml(rmorT_('rmor_col_slip_no', 'Order Slip No.')) + '</th>' +
           '<th>' + escapeHtml(rmorT_('rmor_col_req_date', 'Request Date')) + '</th>' +
           '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_loss', 'Loss (%)')) + '</th>' +
-          '<th>' + escapeHtml(rmorT_('rmor_col_models', 'Models')) + '</th>' +
           '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_materials', 'Materials')) + '</th>' +
           '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_req_kg', 'Required (Kg)')) + '</th>' +
           '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_stock_kg', 'Stock (Kg)')) + '</th>' +
@@ -1251,7 +1249,7 @@
           '<th style="text-align:center;">' + escapeHtml(rmorT_('rmor_col_action', 'Action')) + '</th>' +
         '</tr></thead>' +
         '<tbody>' + trs + '</tbody>' +
-        '<tfoot><tr><td colspan="6" style="text-align:right;">' + escapeHtml(rmorT_('rmor_grand_total', 'GRAND TOTAL:')) + '</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td><td colspan="2"></td></tr></tfoot>' +
+        '<tfoot><tr><td colspan="5" style="text-align:right;">' + escapeHtml(rmorT_('rmor_grand_total', 'GRAND TOTAL:')) + '</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td><td colspan="2"></td></tr></tfoot>' +
       '</table></div></div>';
   }
 
@@ -1452,16 +1450,16 @@
     autoFit(ws2);
 
     var ws3 = wb.addWorksheet('Order_Slips_Detail');
-    ws3.mergeCells('A1:J1');
+    ws3.mergeCells('A1:I1');
     ws3.getCell('A1').value = 'ORDER SLIPS DETAIL';
     ws3.getCell('A1').font = { bold: true, size: 13, color: { argb: 'FF1E3A8A' } };
     ws3.addRow([]);
-    styleHdr(ws3.addRow(['No.', 'Order Slip No.', 'Request Date', 'Loss (%)', 'Models', 'Materials', 'Required (Kg)', 'Stock (Kg)', 'Order Qty (Kg)', 'Prepared By']));
+    styleHdr(ws3.addRow(['No.', 'Order Slip No.', 'Request Date', 'Loss (%)', 'Materials', 'Required (Kg)', 'Stock (Kg)', 'Order Qty (Kg)', 'Prepared By']));
     rmorState.filteredSlips.forEach(function(s, i) {
-      var dr = ws3.addRow([i + 1, s.slipNo, s.slipDate, Number(s.slipLossRate) || 0, s.modelsText, s.matchedItems.length, s.calcReqKg, s.calcStockKg, s.calcNetKg, s.createdBy || s.updatedBy || '-']);
+      var dr = ws3.addRow([i + 1, s.slipNo, s.slipDate, Number(s.slipLossRate) || 0, s.matchedItems.length, s.calcReqKg, s.calcStockKg, s.calcNetKg, s.createdBy || s.updatedBy || '-']);
       dr.eachCell(function(c, cn) {
         c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-        if (cn >= 7 && cn <= 9) c.numFmt = '#,##0.00';
+        if (cn >= 6 && cn <= 8) c.numFmt = '#,##0.00';
       });
     });
     autoFit(ws3);
