@@ -1898,6 +1898,10 @@
 
   function hasUnsavedOrderRequestRows() {
     if (compoundOrderState.unsaved && compoundOrderState.unsaved.order) return true;
+    // Ở chế độ đang search dữ liệu và lưới không có thay đổi -> cho phép chuyển tab
+    if (compoundOrderState.hasSearched && compoundOrderState.hasSearched.order) {
+      return false;
+    }
     var targetDate = formatCpdDateObj(parseCpdDateStr(compoundOrderState.commonDate || compoundOrderState.topDate)) || compoundOrderState.commonDate;
     var targetBatch = String(compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1').trim();
     return (compoundOrderState.orders || []).some(function(r) {
@@ -1911,6 +1915,10 @@
 
   function hasUnsavedStockRows() {
     if (compoundOrderState.unsaved && compoundOrderState.unsaved.stock) return true;
+    // Ở chế độ đang search dữ liệu (hoặc đồng bộ dòng tồn = 0) và lưới không có thay đổi -> cho phép chuyển tab
+    if (compoundOrderState.hasSearched && compoundOrderState.hasSearched.stock) {
+      return false;
+    }
     var targetDate = formatCpdDateObj(parseCpdDateStr(compoundOrderState.commonDate || compoundOrderState.topDate)) || compoundOrderState.commonDate;
     var targetBatch = String(compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1').trim();
     return (compoundOrderState.stock || []).some(function(st) {
@@ -2045,6 +2053,8 @@
         compoundOrderState.hasSearched = { order: false, stock: false, requirement: false };
       }
       compoundOrderState.hasSearched.stock = true;
+      if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+      compoundOrderState.unsaved.stock = true;
     }
     return added;
   }
@@ -3725,6 +3735,8 @@
         compoundOrderState.hasSearched = { order: false, stock: false, requirement: false };
       }
       compoundOrderState.hasSearched.order = true;
+      if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+      compoundOrderState.unsaved.order = true;
       // Giữ default rỗng cho reqCount, không tự động tính evaluateOrderRequestCounts() khi paste
       renderOrderRows();
       updateBadges();
@@ -4315,6 +4327,8 @@
         compoundOrderState.hasSearched = { order: false, stock: false, requirement: false };
       }
       compoundOrderState.hasSearched.stock = true;
+      if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+      compoundOrderState.unsaved.stock = true;
       renderStockRows();
       updateBadges();
       validateAllStockInputs();
