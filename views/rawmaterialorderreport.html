@@ -1257,19 +1257,24 @@
     var s = (rmorState.filteredSlips || [])[idx];
     var wrap = document.getElementById('rmorDetailModalWrap');
     if (!s || !wrap) return;
+    var sumReq = 0, sumStk = 0, sumNet = 0, sumAmt = 0;
     var trs = (s.matchedItems || []).map(function(it, i) {
-      var net = Number(it.netOrderKg !== undefined ? it.netOrderKg : it.requiredKg) || 0;
-      return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td style="font-family:monospace;font-weight:700;">' + escapeHtml(it.materialCode) + '</td><td>' + escapeHtml(it.materialName) + '</td><td>' + escapeHtml(it.supplier || '-') + '</td><td style="text-align:right;">' + (Number(it.requiredKg) || 0).toLocaleString() + '</td><td style="text-align:right;color:#10b981;">' + (Number(it.stockKg) || 0).toLocaleString() + '</td><td style="text-align:right;font-weight:800;color:#0ea5e9;">' + net.toLocaleString() + '</td><td style="text-align:right;">' + (Number(it.estimatedAmount) || 0).toLocaleString() + ' ' + escapeHtml(it.currency || 'VND') + '</td></tr>';
+      var req = Number(it.requiredKg) || 0;
+      var stk = Number(it.stockKg) || 0;
+      var net = Number(it.netOrderKg !== undefined ? it.netOrderKg : req) || 0;
+      var amt = Number(it.estimatedAmount) || 0;
+      sumReq += req; sumStk += stk; sumNet += net; sumAmt += amt;
+      return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td style="font-family:monospace;font-weight:700;color:#38bdf8;">' + escapeHtml(it.materialCode) + '</td><td style="font-weight:600;">' + escapeHtml(it.materialName) + '</td><td>' + escapeHtml(it.supplier || '-') + '</td><td style="text-align:right;">' + req.toLocaleString() + '</td><td style="text-align:right;color:#10b981;">' + stk.toLocaleString() + '</td><td style="text-align:right;font-weight:800;color:#0ea5e9;">' + net.toLocaleString() + '</td><td style="text-align:right;font-weight:700;color:#f59e0b;">' + (amt ? amt.toLocaleString() : '-') + ' ' + escapeHtml(it.currency || 'VND') + '</td></tr>';
     }).join('');
     wrap.innerHTML =
       '<div style="position:fixed;inset:0;z-index:2600;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this) document.getElementById(\'rmorDetailModalWrap\').innerHTML=\'\'">' +
-        '<div class="rmor-card" style="width:100%;max-width:920px;max-height:85vh;display:flex;flex-direction:column;gap:12px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<div class="rmor-card" style="width:96%;max-width:1240px;max-height:88vh;display:flex;flex-direction:column;gap:12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">' +
             '<div><div style="font-size:15px;font-weight:800;">' + escapeHtml(rmorT_('rmor_slip_detail_title', 'Raw Material Order Slip Detail')) + ' — <span style="color:#38bdf8;">' + escapeHtml(s.slipNo) + '</span></div>' +
             '<div style="font-size:12px;color:#64748b;">' + escapeHtml(rmorT_('rmor_col_req_date', 'Date')) + ': ' + escapeHtml(s.slipDate) + ' | ' + escapeHtml(rmorT_('rmor_col_loss', 'Loss (%)')) + ': ' + (Number(s.slipLossRate) || 0) + '% | ' + escapeHtml(rmorT_('rmor_col_prepared_by', 'Prepared By')) + ': ' + escapeHtml(s.createdBy || s.updatedBy || '-') + '</div></div>' +
             '<button type="button" class="rmor-btn" onclick="document.getElementById(\'rmorDetailModalWrap\').innerHTML=\'\'">✕</button>' +
           '</div>' +
-          '<div class="rmor-table-wrap"><table class="rmor-table" style="min-width:700px;"><thead><tr><th>' + escapeHtml(rmorT_('rmor_col_no', 'NO.')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_mat_code', 'Code')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_mat_name', 'Material Name')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_supplier', 'Supplier')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_req_kg', 'Required')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_stock_kg', 'Stock')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_order_kg', 'Order Qty')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_est_amount', 'Est. Amount')) + '</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+          '<div class="rmor-table-wrap"><table class="rmor-table" style="min-width:100%;"><thead><tr><th>' + escapeHtml(rmorT_('rmor_col_no', 'NO.')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_mat_code', 'Code')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_mat_name', 'Material Name')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_supplier', 'Supplier')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_req_kg', 'Required')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_stock_kg', 'Stock')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_order_kg', 'Order Qty')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_est_amount', 'Est. Amount')) + '</th></tr></thead><tbody>' + trs + '</tbody><tfoot><tr><td colspan="4" style="text-align:right;">' + escapeHtml(rmorT_('rmor_grand_total', 'GRAND TOTAL:')) + '</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td></tr></tfoot></table></div>' +
         '</div>' +
       '</div>';
   }
