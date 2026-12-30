@@ -126,11 +126,65 @@ function subscribeErpEvents(handler) {
   return () => localBus.off('erp_event', handler);
 }
 
+async function getRedisDiagnostics() {
+  const url = String(process.env.REDIS_URL || '').trim();
+  let safeHost = '';
+  let tls = false;
+  if (url) {
+    tls = url.startsWith('rediss://');
+    try {
+      const parsed = new URL(url);
+      safeHost = parsed.hostname + (parsed.port ? ':' + parsed.port : '');
+    } catch (_) {
+      safeHost = 'configured';
+    }
+  }
+
+  let pingMs = null;
+  let dbSize = null;
+  let pingOk = false;
+  const ready = isRedisReady();
+  if (redisClient && ready) {
+    const t0 = Date.now();
+    try {
+      const pong = await Promise.race([
+        redisClient.ping(),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('Redis ping timeout')), 3000))
+      ]);
+      pingMs = Math.max(1, Date.now() - t0);
+      pingOk = String(pong).toUpperCase() === 'PONG';
+      try {
+        dbSize = await Promise.race([
+          redisClient.dbsize(),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('dbsize timeout')), 1500))
+        ]);
+      } catch (_) {}
+    } catch (_) {
+      pingMs = Math.max(1, Date.now() - t0);
+      pingOk = false;
+    }
+  }
+
+  return {
+    configured: Boolean(url),
+    connected: Boolean(ready && pingOk),
+    ready: ready,
+    mode: ready ? 'upstash-redis' : 'in-memory-fallback',
+    clientStatus: redisClient ? redisClient.status : 'unconfigured',
+    host: safeHost || 'localhost (memory)',
+    tls: tls,
+    pingMs: pingMs,
+    dbSize: typeof dbSize === 'number' ? dbSize : memoryCache.size,
+    memoryCacheKeys: memoryCache.size
+  };
+}
+
 module.exports = {
   isRedisReady,
   cacheGet,
   cacheSet,
   cacheDelPrefix,
   publishErpEvent,
-  subscribeErpEvents
+  subscribeErpEvents,
+  getRedisDiagnostics
 };

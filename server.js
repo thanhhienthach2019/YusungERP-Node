@@ -94,6 +94,18 @@ function renderHtmlView(viewName) {
 let lastSupabasePingAt = 0;
 let lastSupabasePingOk = null;
 const SUPABASE_PING_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
+const healthPingHistory = [];
+const telemetryHistory = [];
+
+function recordHealthPing_(req) {
+  const ua = String((req && req.headers && req.headers['user-agent']) || '');
+  const isUptimeRobot = /uptimerobot/i.test(ua);
+  healthPingHistory.push({
+    ts: new Date().toISOString(),
+    source: isUptimeRobot ? 'UptimeRobot' : 'Probe'
+  });
+  if (healthPingHistory.length > 50) healthPingHistory.shift();
+}
 
 function pingSupabaseIfDue_() {
   const now = Date.now();
@@ -118,7 +130,8 @@ function pingSupabaseIfDue_() {
     });
 }
 
-app.get('/health', (_req, res) => {
+app.get('/health', (req, res) => {
+  recordHealthPing_(req);
   pingSupabaseIfDue_();
   res.json({
     ok: true,
@@ -258,6 +271,208 @@ app.get('/api/redis/health', async (_req, res) => {
   } catch (e) {
     res.json({ status: false, redisReady: false, message: e.message });
   }
+});
+
+app.get('/api/system/health', async (req, res) => {
+  const checkedAt = new Date().toISOString();
+
+  // 1. Render Cloud Hosting / Node.js Runtime
+  const tRender0 = Date.now();
+  const mem = process.memoryUsage();
+  const heapUsedMb = Math.round((mem.heapUsed / 1048576) * 10) / 10;
+  const rssMb = Math.round((mem.rss / 1048576) * 10) / 10;
+  const isRender = Boolean(process.env.RENDER || process.env.RENDER_SERVICE_ID || process.env.RENDER_EXTERNAL_URL);
+  const renderInfo = {
+    name: 'Render Cloud',
+    connected: true,
+    status: 'connected',
+    latencyMs: Math.max(1, Date.now() - tRender0 + 1),
+    serviceName: process.env.RENDER_SERVICE_NAME || 'yusung-erp-node',
+    environment: isRender ? 'Render Cloud Web Service' : 'Node.js Server Runtime',
+    nodeVersion: process.version,
+    uptimeSeconds: Math.floor(process.uptime()),
+    heapUsedMb: heapUsedMb,
+    rssMb: rssMb,
+    workerOnline: Boolean(rpcWorker),
+    sseClients: erpSseClients.size + mappingSseClients.size,
+    dashboardUrl: 'https://dashboard.render.com/'
+  };
+
+  // 2. Upstash Redis Pub/Sub & Cache (live PING + DBSIZE)
+  let upstashInfo = {
+    name: 'Upstash Redis',
+    connected: false,
+    status: 'fallback',
+    latencyMs: null,
+    host: 'unconfigured',
+    tls: false,
+    dbSize: 0,
+    mode: 'in-memory-fallback',
+    dashboardUrl: 'https://console.upstash.com/redis/063236a9-6c22-4354-9bac-a2c30ce2f58b/details?teamid=0'
+  };
+  try {
+    const rd = await redisSvc.getRedisDiagnostics();
+    upstashInfo = Object.assign(upstashInfo, {
+      connected: rd.connected,
+      status: rd.connected ? 'connected' : (rd.configured ? 'error' : 'fallback'),
+      latencyMs: rd.pingMs,
+      host: rd.host,
+      tls: rd.tls,
+      dbSize: rd.dbSize,
+      memoryCacheKeys: rd.memoryCacheKeys,
+      mode: rd.mode
+    });
+  } catch (e) {
+    upstashInfo.error = e.message;
+  }
+
+  // 3. Supabase Cloud DB (live timed REST query)
+  const sbUrl = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+  const sbKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  let sbRef = '';
+  try {
+    if (sbUrl) sbRef = new URL(sbUrl).hostname.split('.')[0] || sbUrl;
+  } catch (_) {}
+  const supabaseInfo = {
+    name: 'Supabase PostgreSQL',
+    connected: false,
+    status: sbUrl && sbKey ? 'checking' : 'unconfigured',
+    latencyMs: null,
+    projectRef: sbRef || 'whodhhsaojzfftzwdyrt',
+    httpStatus: null,
+    keepAliveLastAt: lastSupabasePingAt ? new Date(lastSupabasePingAt).toISOString() : null,
+    keepAliveLastOk: lastSupabasePingOk,
+    dashboardUrl: 'https://supabase.com/dashboard/project/whodhhsaojzfftzwdyrt'
+  };
+  if (sbUrl && sbKey) {
+    const tSb0 = Date.now();
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const sbRes = await fetch(sbUrl + '/rest/v1/erp_settings?select=key&limit=1', {
+        method: 'GET',
+        headers: { apikey: sbKey, Authorization: 'Bearer ' + sbKey },
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      supabaseInfo.latencyMs = Math.max(1, Date.now() - tSb0);
+      supabaseInfo.httpStatus = sbRes.status;
+      supabaseInfo.connected = sbRes.ok;
+      supabaseInfo.status = sbRes.ok ? 'connected' : 'error';
+      lastSupabasePingAt = Date.now();
+      lastSupabasePingOk = sbRes.ok;
+      supabaseInfo.keepAliveLastAt = new Date(lastSupabasePingAt).toISOString();
+      supabaseInfo.keepAliveLastOk = sbRes.ok;
+    } catch (e) {
+      supabaseInfo.latencyMs = Math.max(1, Date.now() - tSb0);
+      supabaseInfo.status = 'error';
+      supabaseInfo.error = e.message;
+    }
+  }
+
+  // 4. UptimeRobot Keep-Alive Monitor (/health endpoint + optional UptimeRobot API)
+  const uptimeInfo = {
+    name: 'UptimeRobot Monitor',
+    connected: false,
+    status: 'checking',
+    latencyMs: null,
+    endpointPath: '/health',
+    apiMode: 'health-probe',
+    uptimeRatio: null,
+    pingCountRecorded: healthPingHistory.length,
+    lastRobotPingAt: null,
+    lastProbeAt: checkedAt,
+    dashboardUrl: 'https://dashboard.uptimerobot.com/monitors'
+  };
+  for (let i = healthPingHistory.length - 1; i >= 0; i--) {
+    if (healthPingHistory[i].source === 'UptimeRobot') {
+      uptimeInfo.lastRobotPingAt = healthPingHistory[i].ts;
+      break;
+    }
+  }
+
+  const uptimeApiKey = String(process.env.UPTIMEROBOT_API_KEY || '').trim();
+  if (uptimeApiKey) {
+    const tUr0 = Date.now();
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const urRes = await fetch('https://api.uptimerobot.com/v2/getMonitors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'api_key=' + encodeURIComponent(uptimeApiKey) + '&format=json&all_time_uptime_ratio=1&response_times=1&response_times_limit=1',
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      const urJson = await urRes.json();
+      uptimeInfo.latencyMs = Math.max(1, Date.now() - tUr0);
+      if (urJson && urJson.stat === 'ok' && Array.isArray(urJson.monitors) && urJson.monitors.length > 0) {
+        const mon = urJson.monitors[0];
+        uptimeInfo.apiMode = 'uptimerobot-api';
+        uptimeInfo.connected = Number(mon.status) === 2;
+        uptimeInfo.status = Number(mon.status) === 2 ? 'connected' : 'warn';
+        uptimeInfo.uptimeRatio = mon.all_time_uptime_ratio ? Number(mon.all_time_uptime_ratio) : null;
+        uptimeInfo.monitorName = mon.friendly_name || '';
+        if (mon.average_response_time) uptimeInfo.latencyMs = Math.round(Number(mon.average_response_time));
+      }
+    } catch (e) {
+      uptimeInfo.error = e.message;
+    }
+  }
+
+  if (uptimeInfo.apiMode !== 'uptimerobot-api') {
+    // Live self-probe of local /health endpoint
+    const tHp0 = Date.now();
+    try {
+      const hpRes = await fetch(`http://127.0.0.1:${PORT}/health`, {
+        headers: { 'User-Agent': 'YusungERP-SystemHealthCheck/1.0' }
+      });
+      uptimeInfo.latencyMs = Math.max(1, Date.now() - tHp0);
+      uptimeInfo.connected = hpRes.ok;
+      uptimeInfo.status = hpRes.ok ? 'connected' : 'error';
+      uptimeInfo.httpStatus = hpRes.status;
+    } catch (e) {
+      uptimeInfo.latencyMs = Math.max(1, Date.now() - tHp0);
+      uptimeInfo.status = 'error';
+      uptimeInfo.error = e.message;
+    }
+  }
+
+  // Count i18n dictionary keys from public/locales/i18n.json
+  let i18nKeyCount = 0;
+  try {
+    const i18nPath = path.join(__dirname, 'public', 'locales', 'i18n.json');
+    if (fs.existsSync(i18nPath)) {
+      const dict = JSON.parse(fs.readFileSync(i18nPath, 'utf8'));
+      if (dict && dict.en) i18nKeyCount = Object.keys(dict.en).length;
+    }
+  } catch (_) {}
+
+  // Append telemetry sample (keep last 12)
+  const dNow = new Date();
+  const timeLabel = String(dNow.getHours()).padStart(2, '0') + ':' + String(dNow.getMinutes()).padStart(2, '0') + ':' + String(dNow.getSeconds()).padStart(2, '0');
+  telemetryHistory.push({
+    ts: checkedAt,
+    label: timeLabel,
+    renderMs: renderInfo.latencyMs || 1,
+    uptimeMs: uptimeInfo.latencyMs || 0,
+    redisMs: upstashInfo.latencyMs || 0,
+    supabaseMs: supabaseInfo.latencyMs || 0
+  });
+  if (telemetryHistory.length > 12) telemetryHistory.shift();
+
+  res.json({
+    status: true,
+    checkedAt: checkedAt,
+    i18nKeyCount: i18nKeyCount,
+    services: {
+      uptimerobot: uptimeInfo,
+      render: renderInfo,
+      upstash: upstashInfo,
+      supabase: supabaseInfo
+    },
+    telemetryHistory: telemetryHistory
+  });
 });
 
 app.post('/api/redis/clear-cache', async (_req, res) => {

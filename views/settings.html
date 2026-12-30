@@ -80,6 +80,73 @@
 .stg-stat-val { font-size: 18px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
 .stg-dot-ok { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; display: inline-block; }
 .stg-dot-warn { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 8px #f59e0b; display: inline-block; }
+.stg-dot-err { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; display: inline-block; }
+
+.stg-health-banner {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 12px 16px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(14,165,233,0.08));
+  border: 1px solid rgba(16,185,129,0.28);
+}
+.stg-health-banner-left { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: #f8fafc; }
+.stg-health-banner-right { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #94a3b8; }
+
+.stg-tech-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stg-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1200px) { .stg-tech-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .stg-charts-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .stg-tech-grid { grid-template-columns: 1fr; } }
+
+.stg-tech-card {
+  position: relative; padding: 15px; border-radius: 12px;
+  background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.18);
+  display: flex; flex-direction: column; gap: 10px; transition: transform .15s, border-color .15s;
+}
+.stg-tech-card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.42); }
+.stg-tech-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stg-tech-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.stg-tech-ico {
+  width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: #fff; flex-shrink: 0;
+}
+.stg-tech-name { font-size: 13px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stg-tech-role { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stg-pill-conn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+}
+.stg-pill-ok { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+.stg-pill-warn { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+.stg-pill-err { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+
+.stg-tech-specs {
+  display: flex; flex-direction: column; gap: 5px; padding: 9px 10px; border-radius: 9px;
+  background: rgba(2,6,23,0.42); border: 1px solid rgba(148,163,184,0.1); font-size: 11.5px;
+}
+.stg-spec-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.stg-spec-k { color: #94a3b8; font-weight: 600; }
+.stg-spec-v { color: #e2e8f0; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; overflow: hidden; text-overflow: ellipsis; max-width: 65%; white-space: nowrap; }
+
+.stg-tech-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.stg-lat-chip {
+  font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+  background: rgba(56,189,248,0.12); color: #38bdf8; border: 1px solid rgba(56,189,248,0.25);
+}
+.stg-console-link {
+  font-size: 11.5px; font-weight: 700; color: #38bdf8; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 7px;
+  background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.2); transition: all .15s;
+}
+.stg-console-link:hover { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+
+.stg-chart-box {
+  padding: 15px; border-radius: 12px; background: rgba(15,23,42,0.72);
+  border: 1px solid rgba(148,163,184,0.16); display: flex; flex-direction: column; gap: 10px;
+}
+.stg-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stg-chart-title { font-size: 12.5px; font-weight: 800; color: #f1f5f9; display: flex; align-items: center; gap: 7px; }
+.stg-chart-sub { font-size: 11px; color: #94a3b8; }
+.stg-chart-canvas-wrap { position: relative; height: 225px; width: 100%; }
 
 .stg-table-wrap { width: 100%; overflow-x: auto; border: 1px solid rgba(148,163,184,0.16); border-radius: 10px; }
 .stg-table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -103,7 +170,18 @@ body:not(.theme-dark) .stg-header,
 body:not(.theme-dark) .stg-tabs,
 body:not(.theme-dark) .stg-card,
 body:not(.theme-dark) .stg-subpanel,
-body:not(.theme-dark) .stg-stat-tile { background: #ffffff !important; border-color: #e2e8f0 !important; }
+body:not(.theme-dark) .stg-stat-tile,
+body:not(.theme-dark) .stg-tech-card,
+body:not(.theme-dark) .stg-chart-box { background: #ffffff !important; border-color: #e2e8f0 !important; }
+body:not(.theme-dark) .stg-health-banner { background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(14,165,233,0.06)) !important; border-color: rgba(16,185,129,0.28) !important; }
+body:not(.theme-dark) .stg-health-banner-left,
+body:not(.theme-dark) .stg-tech-name,
+body:not(.theme-dark) .stg-chart-title,
+body:not(.theme-dark) .stg-spec-v { color: #0f172a !important; }
+body:not(.theme-dark) .stg-tech-specs { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+body:not(.theme-dark) .stg-pill-ok { color: #15803d !important; background: #dcfce7 !important; border-color: #86efac !important; }
+body:not(.theme-dark) .stg-pill-warn { color: #b45309 !important; background: #fef3c7 !important; border-color: #fcd34d !important; }
+body:not(.theme-dark) .stg-pill-err { color: #b91c1c !important; background: #fee2e2 !important; border-color: #fca5a5 !important; }
 body:not(.theme-dark) .stg-title,
 body:not(.theme-dark) .stg-card-title,
 body:not(.theme-dark) .stg-stat-val,
@@ -260,9 +338,12 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
   <!-- TAB 3: SYSTEM & REDIS CACHE -->
   <div id="stgPane_system" class="stg-card" style="display:none;">
     <div class="stg-card-head">
-      <div class="stg-card-title"><i class="fa-solid fa-server"></i> <span data-i18n="stg_system_heading">Runtime Health, Redis Cache &amp; UI Preferences</span></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn" onclick="testSettingsRedisHealth()" style="height:36px; border-radius:9px;">
+      <div class="stg-card-title"><i class="fa-solid fa-server"></i> <span data-i18n="stg_system_heading">Infrastructure Health, Redis Cache &amp; UI Preferences</span></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn" id="stgAutoHealthBtn" onclick="toggleSettingsHealthAutoRefresh()" style="height:36px; border-radius:9px;">
+          <i class="fa-solid fa-wave-square"></i> <span data-i18n="stg_btn_auto_probe">Auto Probe: Off</span>
+        </button>
+        <button type="button" class="btn" onclick="testSettingsRedisHealth(true)" style="height:36px; border-radius:9px;">
           <i class="fa-solid fa-heart-pulse"></i> <span data-i18n="stg_btn_check_health">Check Health</span>
         </button>
         <button type="button" class="btn btn-primary" onclick="clearErpRedisCacheFromSettings()" style="height:36px; border-radius:9px;">
@@ -270,6 +351,7 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
         </button>
       </div>
     </div>
+
     <div class="stg-grid-4">
       <div class="stg-stat-tile">
         <div class="stg-stat-lbl" data-i18n="stg_lbl_redis">Upstash Redis Pub/Sub</div>
@@ -277,7 +359,7 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
       </div>
       <div class="stg-stat-tile">
         <div class="stg-stat-lbl" data-i18n="stg_lbl_supabase">Supabase Cloud DB</div>
-        <div class="stg-stat-val" id="stgSupaStatus"><span class="stg-dot-ok"></span> Connected</div>
+        <div class="stg-stat-val" id="stgSupaStatus"><span class="stg-dot-warn"></span> Checking...</div>
       </div>
       <div class="stg-stat-tile">
         <div class="stg-stat-lbl" data-i18n="stg_lbl_i18n_cnt">I18N Dictionary Keys</div>
@@ -286,6 +368,44 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
       <div class="stg-stat-tile">
         <div class="stg-stat-lbl" data-i18n="stg_lbl_build_ver">Build Version</div>
         <div class="stg-stat-val" id="stgBuildVersion">v1.0.0</div>
+      </div>
+    </div>
+
+    <!-- Connected Infrastructure Summary Banner -->
+    <div class="stg-health-banner">
+      <div class="stg-health-banner-left">
+        <span class="stg-dot-ok" id="stgInfraOverallDot"></span>
+        <span id="stgInfraOverallText" data-i18n="stg_infra_checking">Checking cloud infrastructure connections...</span>
+      </div>
+      <div class="stg-health-banner-right">
+        <span id="stgInfraCheckedAt">-</span>
+      </div>
+    </div>
+
+    <!-- 4 Technology Health Cards (UptimeRobot, Render, Upstash Redis, Supabase) -->
+    <div class="stg-tech-grid" id="stgTechCardsGrid"></div>
+
+    <!-- Connected Telemetry Charts -->
+    <div class="stg-charts-grid">
+      <div class="stg-chart-box">
+        <div class="stg-chart-head">
+          <div>
+            <div class="stg-chart-title"><i class="fa-solid fa-plug-circle-check" style="color:#22c55e;"></i> <span data-i18n="stg_chart_status_title">Connected Services &amp; Response Latency (ms)</span></div>
+            <div class="stg-chart-sub" data-i18n="stg_chart_status_sub">Live handshake latency across active cloud stack</div>
+          </div>
+          <span class="stg-pill-conn stg-pill-ok" id="stgChartConnBadge">0 / 4 Connected</span>
+        </div>
+        <div class="stg-chart-canvas-wrap"><canvas id="stgHealthBarChart"></canvas></div>
+      </div>
+
+      <div class="stg-chart-box">
+        <div class="stg-chart-head">
+          <div>
+            <div class="stg-chart-title"><i class="fa-solid fa-chart-line" style="color:#38bdf8;"></i> <span data-i18n="stg_chart_trend_title">Multi-Service Telemetry Probe History (ms)</span></div>
+            <div class="stg-chart-sub" data-i18n="stg_chart_trend_sub">Rolling real-time latency across UptimeRobot, Render, Upstash &amp; Supabase</div>
+          </div>
+        </div>
+        <div class="stg-chart-canvas-wrap"><canvas id="stgHealthTrendChart"></canvas></div>
       </div>
     </div>
 
@@ -392,12 +512,28 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
 
 <script>
 var stgI18nState = { page: 1, totalPages: 1, rows: [] };
+var stgHealthAutoTimer = null;
+var stgLastHealthData = null;
+
+function destroySettingsCharts() {
+  ['stgHealthBarChart', 'stgHealthTrendChart'].forEach(function(id) {
+    try {
+      var canvas = document.getElementById(id);
+      if (canvas && typeof Chart !== 'undefined' && typeof Chart.getChart === 'function') {
+        var ch = Chart.getChart(canvas) || Chart.getChart(id);
+        if (ch) ch.destroy();
+      }
+    } catch (_) {}
+  });
+}
 
 function renderSettingsModulePage() {
   var mc = document.getElementById('mainContent');
   var tpl = document.getElementById('settingsModuleTemplate');
   if (!mc || !tpl) return;
   if (typeof destroyDashboardCharts === 'function') destroyDashboardCharts();
+  destroySettingsCharts();
+  if (stgHealthAutoTimer) { clearInterval(stgHealthAutoTimer); stgHealthAutoTimer = null; }
   mc.innerHTML = tpl.innerHTML;
   if (typeof applyTranslations === 'function') applyTranslations(mc);
   loadSettingsModuleData();
@@ -410,7 +546,7 @@ function switchSettingsTab(tab) {
     if (pane) pane.style.display = (t === tab) ? 'flex' : 'none';
     if (btn) btn.classList.toggle('active', t === tab);
   });
-  if (tab === 'system') testSettingsRedisHealth();
+  if (tab === 'system') testSettingsRedisHealth(false);
   if (tab === 'i18n' && stgI18nState.rows.length === 0) loadSettingsI18n(1);
 }
 
@@ -440,7 +576,11 @@ function loadSettingsModuleData() {
         if (notice) notice.style.display = d.tableReady === false ? 'flex' : 'none';
 
         var lCnt = document.getElementById('stgLangCount');
-        if (lCnt) lCnt.textContent = Number(d.langCount || 0).toLocaleString();
+        var fallbackCnt = (window.ERP_I18N && window.ERP_I18N.dictionaries && window.ERP_I18N.dictionaries.en)
+          ? Object.keys(window.ERP_I18N.dictionaries.en).length
+          : 0;
+        var resolvedCnt = Number(d.langCount || 0) || fallbackCnt;
+        if (lCnt && resolvedCnt > 0) lCnt.textContent = resolvedCnt.toLocaleString();
 
         var c = s.company || {};
         setVal('stgCompanyName', c.companyName || '');
@@ -528,21 +668,363 @@ function saveKpiAndProductionSettings() {
     .saveErpSettings(token, { key: 'kpi', value: kpiVal });
 }
 
-function testSettingsRedisHealth() {
-  var el = document.getElementById('stgRedisStatus');
-  fetch('/api/redis/health')
+function formatStgUptime_(sec) {
+  sec = Math.max(0, Number(sec || 0));
+  var d = Math.floor(sec / 86400);
+  var h = Math.floor((sec % 86400) / 3600);
+  var m = Math.floor((sec % 3600) / 60);
+  if (d > 0) return d + 'd ' + h + 'h ' + m + 'm';
+  if (h > 0) return h + 'h ' + m + 'm';
+  return m + 'm ' + (sec % 60) + 's';
+}
+
+function toggleSettingsHealthAutoRefresh() {
+  var btn = document.getElementById('stgAutoHealthBtn');
+  if (stgHealthAutoTimer) {
+    clearInterval(stgHealthAutoTimer);
+    stgHealthAutoTimer = null;
+    if (btn) {
+      btn.classList.remove('btn-primary');
+      btn.innerHTML = '<i class="fa-solid fa-wave-square"></i> <span>' + (typeof t === 'function' ? t('stg_btn_auto_probe', 'Auto Probe: Off') : 'Auto Probe: Off') + '</span>';
+    }
+    return;
+  }
+  if (btn) {
+    btn.classList.add('btn-primary');
+    btn.innerHTML = '<i class="fa-solid fa-wave-square"></i> <span>' + (typeof t === 'function' ? t('stg_btn_auto_probe_on', 'Auto Probe: 15s') : 'Auto Probe: 15s') + '</span>';
+  }
+  testSettingsRedisHealth(false);
+  stgHealthAutoTimer = setInterval(function() {
+    var pane = document.getElementById('stgPane_system');
+    if (!pane) {
+      clearInterval(stgHealthAutoTimer);
+      stgHealthAutoTimer = null;
+      return;
+    }
+    if (pane.style.display !== 'none') testSettingsRedisHealth(false);
+  }, 15000);
+}
+
+function testSettingsRedisHealth(showNotice) {
+  var elRedis = document.getElementById('stgRedisStatus');
+  var elSupa = document.getElementById('stgSupaStatus');
+  var elLang = document.getElementById('stgLangCount');
+  fetch('/api/system/health')
     .then(function(r) { return r.json(); })
     .then(function(d) {
-      if (!el) return;
-      if (d && d.redisReady) {
-        el.innerHTML = '<span class="stg-dot-ok"></span> Connected (Upstash)';
-      } else {
-        el.innerHTML = '<span class="stg-dot-warn"></span> In-Memory Fallback';
+      if (!d || !d.status || !d.services) return;
+      stgLastHealthData = d;
+      var s = d.services;
+
+      if (elLang && Number(d.i18nKeyCount || 0) > 0) {
+        elLang.textContent = Number(d.i18nKeyCount).toLocaleString();
+      }
+
+      if (elRedis) {
+        if (s.upstash && s.upstash.connected) {
+          elRedis.innerHTML = '<span class="stg-dot-ok"></span> Connected (' + (s.upstash.latencyMs || 1) + ' ms)';
+        } else {
+          elRedis.innerHTML = '<span class="stg-dot-warn"></span> In-Memory Fallback';
+        }
+      }
+      if (elSupa) {
+        if (s.supabase && s.supabase.connected) {
+          elSupa.innerHTML = '<span class="stg-dot-ok"></span> Connected (' + (s.supabase.latencyMs || 1) + ' ms)';
+        } else {
+          elSupa.innerHTML = '<span class="stg-dot-err"></span> Disconnected';
+        }
+      }
+
+      var list = [s.uptimerobot, s.render, s.upstash, s.supabase].filter(Boolean);
+      var connectedCount = list.filter(function(x) { return x.connected; }).length;
+      var overallDot = document.getElementById('stgInfraOverallDot');
+      var overallTxt = document.getElementById('stgInfraOverallText');
+      var checkedAtEl = document.getElementById('stgInfraCheckedAt');
+      var chartBadge = document.getElementById('stgChartConnBadge');
+
+      if (overallDot) {
+        overallDot.className = connectedCount === list.length ? 'stg-dot-ok' : (connectedCount > 0 ? 'stg-dot-warn' : 'stg-dot-err');
+      }
+      if (overallTxt) {
+        var tmpl = typeof t === 'function' ? t('stg_infra_connected_summary', '{ok} / {total} Infrastructure Services Connected') : '{ok} / {total} Infrastructure Services Connected';
+        overallTxt.textContent = tmpl.replace('{ok}', connectedCount).replace('{total}', list.length);
+      }
+      if (checkedAtEl && d.checkedAt) {
+        var dt = new Date(d.checkedAt);
+        checkedAtEl.textContent = (typeof t === 'function' ? t('stg_last_probe', 'Last Probe:') : 'Last Probe:') + ' ' + dt.toLocaleTimeString();
+      }
+      if (chartBadge) {
+        chartBadge.className = 'stg-pill-conn ' + (connectedCount === list.length ? 'stg-pill-ok' : 'stg-pill-warn');
+        chartBadge.textContent = connectedCount + ' / ' + list.length + ' Connected';
+      }
+
+      renderSettingsTechCards_(s);
+      renderSettingsHealthCharts_(s, d.telemetryHistory || []);
+
+      if (showNotice && typeof showToast === 'function') {
+        showToast(connectedCount + ' / ' + list.length + ' services connected.', connectedCount === list.length ? 'success' : 'warning');
       }
     })
     .catch(function() {
-      if (el) el.innerHTML = '<span class="stg-dot-warn"></span> Unavailable';
+      if (elRedis) elRedis.innerHTML = '<span class="stg-dot-warn"></span> Unavailable';
+      if (elSupa) elSupa.innerHTML = '<span class="stg-dot-err"></span> Unavailable';
     });
+}
+
+function renderSettingsTechCards_(s) {
+  var grid = document.getElementById('stgTechCardsGrid');
+  if (!grid || !s) return;
+
+  var ur = s.uptimerobot || {};
+  var rn = s.render || {};
+  var up = s.upstash || {};
+  var sb = s.supabase || {};
+
+  var cards = [
+    {
+      title: 'UptimeRobot',
+      role: typeof t === 'function' ? t('stg_role_uptimerobot', 'Keep-Alive Monitor') : 'Keep-Alive Monitor',
+      icon: 'fa-heart-pulse',
+      bg: 'linear-gradient(135deg, #10b981, #059669)',
+      connected: !!ur.connected,
+      statusText: ur.connected ? 'Connected' : 'Warning',
+      latency: ur.latencyMs !== null && ur.latencyMs !== undefined ? (ur.latencyMs + ' ms') : '-',
+      specs: [
+        { k: 'Endpoint', v: ur.endpointPath || '/health' },
+        { k: 'Probe Mode', v: ur.apiMode === 'uptimerobot-api' ? ('API (' + (ur.uptimeRatio || '-') + '%)') : 'HTTP /health' },
+        { k: 'Health Pings', v: (ur.pingCountRecorded || 0) + (ur.lastRobotPingAt ? ' (Bot Active)' : ' recorded') }
+      ],
+      url: ur.dashboardUrl || 'https://dashboard.uptimerobot.com/monitors'
+    },
+    {
+      title: 'Render Cloud',
+      role: typeof t === 'function' ? t('stg_role_render', 'Cloud Hosting & Runtime') : 'Cloud Hosting & Runtime',
+      icon: 'fa-cloud',
+      bg: 'linear-gradient(135deg, #6366f1, #4f46e5)',
+      connected: !!rn.connected,
+      statusText: rn.connected ? 'Connected' : 'Offline',
+      latency: rn.latencyMs !== null && rn.latencyMs !== undefined ? (rn.latencyMs + ' ms') : '-',
+      specs: [
+        { k: 'Runtime', v: (rn.nodeVersion || 'Node') + ' • ' + (rn.environment === 'Render Cloud Web Service' ? 'Render' : 'Local') },
+        { k: 'Uptime', v: formatStgUptime_(rn.uptimeSeconds) },
+        { k: 'Heap / SSE', v: (rn.heapUsedMb || 0) + ' MB • ' + (rn.sseClients || 0) + ' SSE' }
+      ],
+      url: rn.dashboardUrl || 'https://dashboard.render.com/'
+    },
+    {
+      title: 'Upstash Redis',
+      role: typeof t === 'function' ? t('stg_role_upstash', 'Pub/Sub & Dashboard Cache') : 'Pub/Sub & Cache',
+      icon: 'fa-bolt',
+      bg: 'linear-gradient(135deg, #06b6d4, #0284c7)',
+      connected: !!up.connected,
+      statusText: up.connected ? 'Connected' : 'Fallback',
+      latency: up.latencyMs !== null && up.latencyMs !== undefined ? (up.latencyMs + ' ms') : '-',
+      specs: [
+        { k: 'Host', v: up.host || '-' },
+        { k: 'Security', v: up.tls ? 'TLS (rediss://)' : (up.mode || 'memory') },
+        { k: 'Keys (DBSIZE)', v: String(up.dbSize !== null && up.dbSize !== undefined ? up.dbSize : 0) }
+      ],
+      url: up.dashboardUrl || 'https://console.upstash.com/redis/063236a9-6c22-4354-9bac-a2c30ce2f58b/details?teamid=0'
+    },
+    {
+      title: 'Supabase DB',
+      role: typeof t === 'function' ? t('stg_role_supabase', 'PostgreSQL Cloud Database') : 'PostgreSQL Cloud DB',
+      icon: 'fa-database',
+      bg: 'linear-gradient(135deg, #22c55e, #15803d)',
+      connected: !!sb.connected,
+      statusText: sb.connected ? 'Connected' : 'Error',
+      latency: sb.latencyMs !== null && sb.latencyMs !== undefined ? (sb.latencyMs + ' ms') : '-',
+      specs: [
+        { k: 'Project Ref', v: sb.projectRef || 'whodhhsaojzfftzwdyrt' },
+        { k: 'REST API', v: sb.httpStatus ? ('HTTP ' + sb.httpStatus) : (sb.status || '-') },
+        { k: 'Keep-Alive', v: sb.keepAliveLastOk ? 'OK (6h timer)' : (sb.keepAliveLastOk === false ? 'Failed' : 'Standby') }
+      ],
+      url: sb.dashboardUrl || 'https://supabase.com/dashboard/project/whodhhsaojzfftzwdyrt'
+    }
+  ];
+
+  grid.innerHTML = cards.map(function(c) {
+    var pillCls = c.connected ? 'stg-pill-ok' : (c.statusText === 'Fallback' || c.statusText === 'Warning' ? 'stg-pill-warn' : 'stg-pill-err');
+    var dotCls = c.connected ? 'stg-dot-ok' : (c.statusText === 'Fallback' || c.statusText === 'Warning' ? 'stg-dot-warn' : 'stg-dot-err');
+    var specHtml = c.specs.map(function(sp) {
+      return '<div class="stg-spec-row"><span class="stg-spec-k">' + escapeHtml(sp.k) + '</span><span class="stg-spec-v" title="' + escapeHtml(sp.v) + '">' + escapeHtml(sp.v) + '</span></div>';
+    }).join('');
+    return '<div class="stg-tech-card">' +
+      '<div class="stg-tech-head">' +
+        '<div class="stg-tech-brand">' +
+          '<div class="stg-tech-ico" style="background:' + c.bg + ';"><i class="fa-solid ' + c.icon + '"></i></div>' +
+          '<div style="min-width:0;">' +
+            '<div class="stg-tech-name">' + escapeHtml(c.title) + '</div>' +
+            '<div class="stg-tech-role">' + escapeHtml(c.role) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="stg-pill-conn ' + pillCls + '"><span class="' + dotCls + '" style="width:7px;height:7px;"></span> ' + escapeHtml(c.statusText) + '</span>' +
+      '</div>' +
+      '<div class="stg-tech-specs">' + specHtml + '</div>' +
+      '<div class="stg-tech-foot">' +
+        '<span class="stg-lat-chip"><i class="fa-solid fa-gauge-high"></i> ' + escapeHtml(c.latency) + '</span>' +
+        '<a class="stg-console-link" href="' + escapeHtml(c.url) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span>' + escapeHtml(typeof t === 'function' ? t('stg_open_console', 'Open Console') : 'Open Console') + '</span> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;"></i>' +
+        '</a>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderSettingsHealthCharts_(s, history) {
+  if (typeof Chart === 'undefined') return;
+  destroySettingsCharts();
+
+  var isDark = document.body.classList.contains('theme-dark');
+  var txtColor = isDark ? '#cbd5e1' : '#334155';
+  var mutedColor = isDark ? '#94a3b8' : '#64748b';
+  var gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+
+  var ur = s.uptimerobot || {};
+  var rn = s.render || {};
+  var up = s.upstash || {};
+  var sb = s.supabase || {};
+
+  // Chart 1: Connected Services & Response Latency Bar Chart
+  var barCanvas = document.getElementById('stgHealthBarChart');
+  if (barCanvas) {
+    var labels = [
+      'UptimeRobot (' + (ur.connected ? 'Connected' : 'Down') + ')',
+      'Render Cloud (' + (rn.connected ? 'Connected' : 'Down') + ')',
+      'Upstash Redis (' + (up.connected ? 'Connected' : 'Fallback') + ')',
+      'Supabase DB (' + (sb.connected ? 'Connected' : 'Error') + ')'
+    ];
+    var values = [
+      Number(ur.latencyMs || 0),
+      Number(rn.latencyMs || 0),
+      Number(up.latencyMs || 0),
+      Number(sb.latencyMs || 0)
+    ];
+    var colors = [
+      ur.connected ? 'rgba(16, 185, 129, 0.85)' : 'rgba(239, 68, 68, 0.85)',
+      rn.connected ? 'rgba(99, 102, 241, 0.85)' : 'rgba(239, 68, 68, 0.85)',
+      up.connected ? 'rgba(6, 182, 212, 0.85)' : 'rgba(245, 158, 11, 0.85)',
+      sb.connected ? 'rgba(34, 197, 94, 0.85)' : 'rgba(239, 68, 68, 0.85)'
+    ];
+    new Chart(barCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Latency (ms)',
+          data: values,
+          backgroundColor: colors,
+          borderRadius: 8,
+          borderSkipped: false,
+          barPercentage: 0.56
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return ' Latency: ' + ctx.parsed.x + ' ms';
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: gridColor },
+            ticks: { color: mutedColor, callback: function(v) { return v + ' ms'; } }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: txtColor, font: { weight: '700', size: 11 } }
+          }
+        }
+      }
+    });
+  }
+
+  // Chart 2: Multi-Service Telemetry Probe History Line Chart
+  var trendCanvas = document.getElementById('stgHealthTrendChart');
+  if (trendCanvas) {
+    var pts = Array.isArray(history) && history.length ? history : [{
+      label: new Date().toTimeString().slice(0, 8),
+      uptimeMs: ur.latencyMs || 0,
+      renderMs: rn.latencyMs || 0,
+      redisMs: up.latencyMs || 0,
+      supabaseMs: sb.latencyMs || 0
+    }];
+    new Chart(trendCanvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: pts.map(function(p) { return p.label; }),
+        datasets: [
+          {
+            label: 'UptimeRobot',
+            data: pts.map(function(p) { return Number(p.uptimeMs || 0); }),
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16,185,129,0.12)',
+            tension: 0.35,
+            fill: true,
+            pointRadius: 3
+          },
+          {
+            label: 'Render Cloud',
+            data: pts.map(function(p) { return Number(p.renderMs || 0); }),
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99,102,241,0.10)',
+            tension: 0.35,
+            fill: false,
+            pointRadius: 3
+          },
+          {
+            label: 'Upstash Redis',
+            data: pts.map(function(p) { return Number(p.redisMs || 0); }),
+            borderColor: '#06b6d4',
+            backgroundColor: 'rgba(6,182,212,0.10)',
+            tension: 0.35,
+            fill: false,
+            pointRadius: 3
+          },
+          {
+            label: 'Supabase DB',
+            data: pts.map(function(p) { return Number(p.supabaseMs || 0); }),
+            borderColor: '#22c55e',
+            backgroundColor: 'rgba(34,197,94,0.12)',
+            tension: 0.35,
+            fill: false,
+            pointRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: txtColor, boxWidth: 12, usePointStyle: true, font: { size: 11, weight: '600' } }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: gridColor },
+            ticks: { color: mutedColor, font: { size: 10.5 } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: gridColor },
+            ticks: { color: mutedColor, callback: function(v) { return v + ' ms'; } }
+          }
+        }
+      }
+    });
+  }
 }
 
 function clearErpRedisCacheFromSettings() {
@@ -563,6 +1045,11 @@ function applySettingsThemePref(theme) {
     applyAppTheme(theme);
   } else {
     localStorage.setItem('erp_theme', theme);
+  }
+  if (stgLastHealthData && stgLastHealthData.services) {
+    setTimeout(function() {
+      renderSettingsHealthCharts_(stgLastHealthData.services, stgLastHealthData.telemetryHistory || []);
+    }, 60);
   }
 }
 
