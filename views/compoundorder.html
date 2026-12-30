@@ -2139,9 +2139,9 @@
     }
 
     if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
-    if (targetTab === 'order' || !targetTab) compoundOrderState.unsaved.order = false;
-    if (targetTab === 'stock' || !targetTab) compoundOrderState.unsaved.stock = false;
-    if (targetTab === 'requirement' || !targetTab) compoundOrderState.unsaved.requirement = false;
+    if (curTab === 'order' || curTab === 'ALL') compoundOrderState.unsaved.order = false;
+    if (curTab === 'stock' || curTab === 'ALL') compoundOrderState.unsaved.stock = false;
+    if (curTab === 'requirement' || curTab === 'ALL') compoundOrderState.unsaved.requirement = false;
 
     showCpdOrderSavingIndicator(typeof t === 'function' ? t('msg_loading_data', 'Loading data...') : 'Loading data...');
 
