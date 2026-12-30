@@ -75,7 +75,7 @@ var ERP_SYSTEM_MENUS = [
   },
   {
     key: "raw-material-order-report",
-    title: { vi: "Báo Cáo Đặt Nguyên Liệu Thô", en: "Raw Material Order Report", ko: "원자재 발주 보고서", zh: "原材料订购报表" },
+    title: { vi: "Báo Cáo Đặt Hàng", en: "Order Report", ko: "발주 보고서", zh: "订购报表" },
     icon: "fa-chart-column",
     group: "purchasing"
   },

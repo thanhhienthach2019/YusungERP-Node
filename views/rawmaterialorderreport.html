@@ -40,7 +40,7 @@
   .rmor-preset-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3); }
 
   .rmor-btn {
-    height: 34px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1;
+    height: 35px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1;
     background: #fff; color: #0f172a; font-size: 12.5px; font-weight: 700; cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
   }
@@ -76,19 +76,25 @@
   .rmor-kpi-sub { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .rmor-filter-card {
-    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 13px 16px;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px;
     margin-bottom: 14px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    display: flex; flex-direction: column; gap: 12px;
   }
-  .rmor-filter-grid {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end;
+  .rmor-filter-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end;
   }
-  @media (max-width: 1200px) { .rmor-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 680px) { .rmor-filter-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { .rmor-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .rmor-filter-row { grid-template-columns: 1fr; } }
 
-  .rmor-fgroup { display: flex; flex-direction: column; gap: 4px; }
-  .rmor-fgroup label { font-size: 11px; font-weight: 700; color: #64748b; }
+  .rmor-fgroup { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .rmor-fgroup label { font-size: 11.5px; font-weight: 700; color: #64748b; }
+  .rmor-combo-wrap { position: relative; display: flex; align-items: center; }
+  .rmor-combo-wrap .rmor-input { padding-right: 26px; }
+  .rmor-combo-ico {
+    position: absolute; right: 10px; font-size: 10px; color: #64748b; pointer-events: none;
+  }
   .rmor-input {
-    height: 35px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+    height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1;
     background: #ffffff; color: #0f172a; font-size: 12.5px; width: 100%; box-sizing: border-box; outline: none;
   }
   .rmor-input:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }
@@ -175,33 +181,69 @@
     if (!window.ERP_I18N || !window.ERP_I18N.dictionaries) return;
     var dict = {
       vi: {
-        nav_raw_material_order_report: 'Báo Cáo Đặt Nguyên Liệu Thô',
-        rmor_subtitle: 'Tổng hợp nhu cầu nguyên liệu, tồn kho khấu trừ, khối lượng đặt mua & ước tính chi phí theo nhà cung cấp',
+        nav_raw_material_order_report: 'Báo Cáo Đặt Hàng',
+        rmor_subtitle: 'Tổng hợp nhu cầu nguyên liệu, tồn kho khấu trừ, khối lượng đặt mua & chi phí dự kiến theo nhà cung cấp',
         rmor_kpi_slips: 'Tổng Phiếu Đặt Hàng',
         rmor_kpi_pairs: 'Tổng Sản Lượng Đơn',
         rmor_kpi_req: 'Nhu Cầu Nguyên Liệu',
         rmor_kpi_stock: 'Tồn Kho Khấu Trừ',
         rmor_kpi_net: 'Cần Đặt Mua (Kg)',
         rmor_kpi_spend: 'Chi Phí Dự Kiến',
+        rmor_kpi_sub_models_mats: '{models} mẫu • {mats} nguyên liệu',
+        rmor_kpi_sub_suppliers: '{count} nhà cung cấp',
+        rmor_kpi_sub_bom: 'Tính theo Size BOM + Batch M/L/S',
+        rmor_kpi_sub_covered: 'Khấu trừ {pct}% từ tồn kho',
+        rmor_kpi_sub_avg_loss: 'Loss TB: {loss}%',
+        rmor_kpi_sub_spend: 'Tổng tiền dự kiến đặt hàng',
         rmor_tab_mat: 'Tổng Hợp Theo Nguyên Liệu',
         rmor_tab_sup: 'Tổng Hợp Theo Nhà Cung Cấp',
         rmor_tab_slips: 'Chi Tiết Phiếu Đặt Hàng',
         rmor_tab_charts: 'Biểu Đồ Phân Tích',
+        rmor_flt_date_from: 'Từ Ngày',
+        rmor_flt_date_to: 'Đến Ngày',
         rmor_flt_supplier: 'Nhà Cung Cấp',
         rmor_flt_category: 'Nhóm Nguyên Liệu',
-        rmor_flt_model: 'Mã Khuôn (Model)',
-        rmor_flt_keyword: 'Số phiếu / Mã liệu / Người lập...',
+        rmor_flt_model: 'Mã Khuôn (Model Code)',
+        rmor_flt_pantone: 'Mã Màu (Pantone Code)',
+        rmor_flt_separator: 'Separator',
+        rmor_flt_keyword: 'Từ Khóa Tìm Kiếm',
+        rmor_flt_keyword_ph: 'Số phiếu / Mã liệu / Người lập...',
+        rmor_all: 'Tất Cả (ALL)',
+        rmor_prompt_title: 'Chọn điều kiện lọc và bấm Tìm Kiếm',
+        rmor_prompt_sub: 'Vui lòng chọn khoảng ngày hoặc bộ lọc phía trên rồi nhấn Search để tải dữ liệu báo cáo đặt hàng.',
+        rmor_empty: 'Không có dữ liệu phù hợp bộ lọc.',
         rmor_chart_daily: 'Xu Hướng Đặt Nguyên Liệu Theo Ngày (Kg)',
         rmor_chart_top_mat: 'Top 10 Nguyên Liệu Đặt Mua Nhiều Nhất (Kg)',
         rmor_chart_sup: 'Tỷ Trọng Đặt Mua Theo Nhà Cung Cấp (Kg)',
-        rmor_chart_cat: 'Tỷ Trọng Theo Nhóm Nguyên Liệu (Kg)',
-        rmor_empty: 'Không có dữ liệu phù hợp bộ lọc.',
-        rmor_models_col: 'Mẫu Giày (Models)',
-        rmor_loss_col: 'Loss (%)',
-        rmor_slip_detail_title: 'Chi Tiết Phiếu Đặt Nguyên Liệu'
+        rmor_col_no: 'STT',
+        rmor_col_mat_code: 'Mã Nguyên Liệu',
+        rmor_col_mat_name: 'Tên Nguyên Liệu',
+        rmor_col_category: 'Nhóm',
+        rmor_col_unit: 'ĐVT',
+        rmor_col_supplier: 'Nhà Cung Cấp',
+        rmor_col_slips: 'Số Phiếu',
+        rmor_col_materials: 'Số Nguyên Liệu',
+        rmor_col_req_kg: 'Nhu Cầu (Kg)',
+        rmor_col_stock_kg: 'Tồn Kho (Kg)',
+        rmor_col_order_kg: 'Cần Đặt (Kg)',
+        rmor_col_unit_price: 'Đơn Giá',
+        rmor_col_currency: 'Tiền Tệ',
+        rmor_col_est_amount: 'Thành Tiền Dự Kiến',
+        rmor_col_spend_cur: 'Chi Phí Dự Kiến (Theo Tiền Tệ)',
+        rmor_col_slip_no: 'Số Phiếu Order',
+        rmor_col_req_date: 'Ngày Yêu Cầu',
+        rmor_col_loss: 'Loss (%)',
+        rmor_col_models: 'Mẫu Giày (Models)',
+        rmor_col_prepared_by: 'Người Lập Phiếu',
+        rmor_col_action: 'Thao Tác',
+        rmor_btn_detail: 'Chi Tiết',
+        rmor_grand_total: 'TỔNG CỘNG:',
+        rmor_slip_detail_title: 'Chi Tiết Phiếu Đặt Nguyên Liệu',
+        rmor_summary_line: '{slips} phiếu | {mats} nguyên liệu | {kg} kg',
+        rmor_search_first_msg: 'Vui lòng bấm Tìm Kiếm trước khi xuất báo cáo.'
       },
       en: {
-        nav_raw_material_order_report: 'Raw Material Order Report',
+        nav_raw_material_order_report: 'Order Report',
         rmor_subtitle: 'Comprehensive analytics of raw material demand, inventory deduction, net order quantities & supplier spend',
         rmor_kpi_slips: 'Total Order Slips',
         rmor_kpi_pairs: 'Total Demand Pairs',
@@ -209,25 +251,61 @@
         rmor_kpi_stock: 'Deducted Stock',
         rmor_kpi_net: 'Net Order Quantity',
         rmor_kpi_spend: 'Estimated Spend',
+        rmor_kpi_sub_models_mats: '{models} models • {mats} materials',
+        rmor_kpi_sub_suppliers: '{count} active suppliers',
+        rmor_kpi_sub_bom: 'Calculated via Size BOM + Batch M/L/S',
+        rmor_kpi_sub_covered: '{pct}% covered by existing stock',
+        rmor_kpi_sub_avg_loss: 'Avg Loss: {loss}%',
+        rmor_kpi_sub_spend: 'Estimated procurement total',
         rmor_tab_mat: 'Summary by Material',
         rmor_tab_sup: 'Summary by Supplier',
         rmor_tab_slips: 'Order Slips Detail',
         rmor_tab_charts: 'Visual Analytics',
+        rmor_flt_date_from: 'Date From',
+        rmor_flt_date_to: 'Date To',
         rmor_flt_supplier: 'Supplier',
         rmor_flt_category: 'Category',
         rmor_flt_model: 'Model Code',
-        rmor_flt_keyword: 'Slip No. / Material / Prepared By...',
+        rmor_flt_pantone: 'Pantone Code',
+        rmor_flt_separator: 'Separator',
+        rmor_flt_keyword: 'Keyword',
+        rmor_flt_keyword_ph: 'Slip No. / Material / Prepared By...',
+        rmor_all: 'ALL',
+        rmor_prompt_title: 'Select filters and click Search',
+        rmor_prompt_sub: 'Choose a date range or filter above, then click Search to load the Order Report.',
+        rmor_empty: 'No matching raw material order data found.',
         rmor_chart_daily: 'Daily Net Order Quantity Trend (Kg)',
         rmor_chart_top_mat: 'Top 10 Raw Materials by Order Qty (Kg)',
         rmor_chart_sup: 'Order Quantity Share by Supplier (Kg)',
-        rmor_chart_cat: 'Order Quantity Share by Category (Kg)',
-        rmor_empty: 'No matching raw material order data found.',
-        rmor_models_col: 'Models',
-        rmor_loss_col: 'Loss (%)',
-        rmor_slip_detail_title: 'Raw Material Order Slip Detail'
+        rmor_col_no: 'NO.',
+        rmor_col_mat_code: 'Material Code',
+        rmor_col_mat_name: 'Material Name',
+        rmor_col_category: 'Category',
+        rmor_col_unit: 'Unit',
+        rmor_col_supplier: 'Supplier',
+        rmor_col_slips: 'Slips',
+        rmor_col_materials: 'Materials',
+        rmor_col_req_kg: 'Required (Kg)',
+        rmor_col_stock_kg: 'Stock (Kg)',
+        rmor_col_order_kg: 'Order Qty (Kg)',
+        rmor_col_unit_price: 'Unit Price',
+        rmor_col_currency: 'Currency',
+        rmor_col_est_amount: 'Est. Amount',
+        rmor_col_spend_cur: 'Est. Spend (by Currency)',
+        rmor_col_slip_no: 'Order Slip No.',
+        rmor_col_req_date: 'Request Date',
+        rmor_col_loss: 'Loss (%)',
+        rmor_col_models: 'Models',
+        rmor_col_prepared_by: 'Prepared By',
+        rmor_col_action: 'Action',
+        rmor_btn_detail: 'Detail',
+        rmor_grand_total: 'GRAND TOTAL:',
+        rmor_slip_detail_title: 'Raw Material Order Slip Detail',
+        rmor_summary_line: '{slips} slips | {mats} materials | {kg} kg',
+        rmor_search_first_msg: 'Please click Search before exporting or printing.'
       },
       ko: {
-        nav_raw_material_order_report: '원자재 발주 보고서',
+        nav_raw_material_order_report: '발주 보고서',
         rmor_subtitle: '원자재 소요량, 재고 차감, 순발주 수량 및 공급업체별 예상 비용 종합 분석',
         rmor_kpi_slips: '총 발주서 수',
         rmor_kpi_pairs: '총 수요 수량 (PRS)',
@@ -235,25 +313,61 @@
         rmor_kpi_stock: '차감 재고 (KG)',
         rmor_kpi_net: '순발주 수량 (KG)',
         rmor_kpi_spend: '예상 발주 금액',
+        rmor_kpi_sub_models_mats: '{models}개 모델 • {mats}개 원자재',
+        rmor_kpi_sub_suppliers: '공급업체 {count}곳',
+        rmor_kpi_sub_bom: 'Size BOM + Batch M/L/S 기준 계산',
+        rmor_kpi_sub_covered: '기존 재고 {pct}% 차감',
+        rmor_kpi_sub_avg_loss: '평균 Loss: {loss}%',
+        rmor_kpi_sub_spend: '예상 총 발주 금액',
         rmor_tab_mat: '원자재별 요약',
         rmor_tab_sup: '공급업체별 요약',
         rmor_tab_slips: '발주서 상세 목록',
         rmor_tab_charts: '시각화 차트 분석',
+        rmor_flt_date_from: '시작일',
+        rmor_flt_date_to: '종료일',
         rmor_flt_supplier: '공급업체',
         rmor_flt_category: '분류',
         rmor_flt_model: '모델 코드',
-        rmor_flt_keyword: '전표번호 / 원자재 / 작성자...',
+        rmor_flt_pantone: '팬톤 코드',
+        rmor_flt_separator: 'Separator',
+        rmor_flt_keyword: '검색어',
+        rmor_flt_keyword_ph: '전표번호 / 원자재 / 작성자...',
+        rmor_all: '전체 (ALL)',
+        rmor_prompt_title: '필터 조건을 선택 후 검색하세요',
+        rmor_prompt_sub: '위에서 날짜 또는 필터를 선택한 후 검색(Search) 버튼을 클릭하세요.',
+        rmor_empty: '조건에 맞는 원자재 발주 데이터가 없습니다.',
         rmor_chart_daily: '일별 원자재 발주 추이 (Kg)',
         rmor_chart_top_mat: '발주량 상위 10개 원자재 (Kg)',
         rmor_chart_sup: '공급업체별 발주 비중 (Kg)',
-        rmor_chart_cat: '분류별 발주 비중 (Kg)',
-        rmor_empty: '조건에 맞는 원자재 발주 데이터가 없습니다.',
-        rmor_models_col: '모델',
-        rmor_loss_col: 'Loss (%)',
-        rmor_slip_detail_title: '원자재 발주서 상세'
+        rmor_col_no: 'NO.',
+        rmor_col_mat_code: '원자재 코드',
+        rmor_col_mat_name: '원자재명',
+        rmor_col_category: '분류',
+        rmor_col_unit: '단위',
+        rmor_col_supplier: '공급업체',
+        rmor_col_slips: '전표 수',
+        rmor_col_materials: '원자재 수',
+        rmor_col_req_kg: '필요량 (Kg)',
+        rmor_col_stock_kg: '재고 (Kg)',
+        rmor_col_order_kg: '발주 수량 (Kg)',
+        rmor_col_unit_price: '단가',
+        rmor_col_currency: '통화',
+        rmor_col_est_amount: '예상 금액',
+        rmor_col_spend_cur: '예상 금액 (통화별)',
+        rmor_col_slip_no: '발주 번호',
+        rmor_col_req_date: '요청 일자',
+        rmor_col_loss: 'Loss (%)',
+        rmor_col_models: '모델',
+        rmor_col_prepared_by: '작성자',
+        rmor_col_action: '작업',
+        rmor_btn_detail: '상세',
+        rmor_grand_total: '총 합계:',
+        rmor_slip_detail_title: '원자재 발주서 상세',
+        rmor_summary_line: '{slips}건 전표 | {mats}개 원자재 | {kg} kg',
+        rmor_search_first_msg: '내보내기 또는 인쇄 전에 먼저 검색(Search)을 실행하세요.'
       },
       zh: {
-        nav_raw_material_order_report: '原材料订购报表',
+        nav_raw_material_order_report: '订购报表',
         rmor_subtitle: '综合分析原材料需求量、库存抵扣、净订购量及各供应商预估金额',
         rmor_kpi_slips: '订购单总数',
         rmor_kpi_pairs: '总需求双数',
@@ -261,44 +375,103 @@
         rmor_kpi_stock: '抵扣库存总量',
         rmor_kpi_net: '净订购总量',
         rmor_kpi_spend: '预估采购金额',
+        rmor_kpi_sub_models_mats: '{models} 个款式 • {mats} 种原料',
+        rmor_kpi_sub_suppliers: '{count} 家供应商',
+        rmor_kpi_sub_bom: '按 Size BOM + Batch M/L/S 计算',
+        rmor_kpi_sub_covered: '库存抵扣 {pct}%',
+        rmor_kpi_sub_avg_loss: '平均损耗: {loss}%',
+        rmor_kpi_sub_spend: '预估采购总金额',
         rmor_tab_mat: '按原材料汇总',
         rmor_tab_sup: '按供应商汇总',
         rmor_tab_slips: '订购单明细',
         rmor_tab_charts: '可视化图表分析',
+        rmor_flt_date_from: '开始日期',
+        rmor_flt_date_to: '结束日期',
         rmor_flt_supplier: '供应商',
         rmor_flt_category: '类别',
         rmor_flt_model: '款式代码',
-        rmor_flt_keyword: '单号 / 原料 / 制单人...',
+        rmor_flt_pantone: '潘通色号',
+        rmor_flt_separator: 'Separator',
+        rmor_flt_keyword: '关键词',
+        rmor_flt_keyword_ph: '单号 / 原料 / 制单人...',
+        rmor_all: '全部 (ALL)',
+        rmor_prompt_title: '请选择筛选条件并点击搜索',
+        rmor_prompt_sub: '请在上方选择日期或筛选条件，然后点击 Search 加载订购报表数据。',
+        rmor_empty: '未找到符合筛选条件的原材料订购数据。',
         rmor_chart_daily: '每日净订购量趋势 (Kg)',
         rmor_chart_top_mat: '订购量前 10 原材料 (Kg)',
         rmor_chart_sup: '各供应商订购量占比 (Kg)',
-        rmor_chart_cat: '各类别订购量占比 (Kg)',
-        rmor_empty: '未找到符合筛选条件的原材料订购数据。',
-        rmor_models_col: '款式',
-        rmor_loss_col: '损耗 (%)',
-        rmor_slip_detail_title: '原材料订购单详情'
+        rmor_col_no: '序号',
+        rmor_col_mat_code: '原料编码',
+        rmor_col_mat_name: '原料名称',
+        rmor_col_category: '类别',
+        rmor_col_unit: '单位',
+        rmor_col_supplier: '供应商',
+        rmor_col_slips: '单据数',
+        rmor_col_materials: '原料数',
+        rmor_col_req_kg: '需求量 (Kg)',
+        rmor_col_stock_kg: '库存 (Kg)',
+        rmor_col_order_kg: '订购量 (Kg)',
+        rmor_col_unit_price: '单价',
+        rmor_col_currency: '币种',
+        rmor_col_est_amount: '预估金额',
+        rmor_col_spend_cur: '预估金额（按币种）',
+        rmor_col_slip_no: '订购单号',
+        rmor_col_req_date: '需求日期',
+        rmor_col_loss: '损耗 (%)',
+        rmor_col_models: '款式',
+        rmor_col_prepared_by: '制单人',
+        rmor_col_action: '操作',
+        rmor_btn_detail: '详情',
+        rmor_grand_total: '总计:',
+        rmor_slip_detail_title: '原材料订购单详情',
+        rmor_summary_line: '{slips} 张单据 | {mats} 种原料 | {kg} kg',
+        rmor_search_first_msg: '请先点击 Search 查询数据后再导出或打印。'
       }
     };
     ['vi', 'en', 'ko', 'zh'].forEach(function(lang) {
       if (!window.ERP_I18N.dictionaries[lang]) window.ERP_I18N.dictionaries[lang] = {};
       Object.assign(window.ERP_I18N.dictionaries[lang], dict[lang]);
     });
+    if (!window._rmorLangBound) {
+      window._rmorLangBound = true;
+      window.addEventListener('erpLanguageChanged', function() {
+        var root = document.getElementById('rmorRootContainer');
+        if (root && root.innerHTML.trim()) {
+          if (typeof setText === 'function') {
+            setText('pageTitle', rmorT_('nav_raw_material_order_report', 'Order Report'));
+          }
+          renderRmorPage_();
+          populateRmorMetaDropdowns_();
+          if (rmorState.hasLoaded) {
+            applyRmorFilters();
+          } else {
+            renderRmorInitialPrompt_();
+          }
+        }
+      });
+    }
   })();
 
   var rmorState = {
     activeTab: 'materials',
-    datePreset: 'all',
+    datePreset: '',
     dateFrom: '',
     dateTo: '',
     supplier: 'ALL',
     category: 'ALL',
-    modelCode: 'ALL',
+    modelCode: '',
+    pantoneCode: '',
+    separator: '',
     keyword: '',
+    hasLoaded: false,
+    mapping: { modelCode: [], pantoneCode: [], separator: ['-'] },
+    suppliersList: [],
+    categoriesList: [],
     rawSlips: [],
     filteredSlips: [],
     byMaterial: [],
     bySupplier: [],
-    byCategory: [],
     byDate: [],
     logoBase64: '',
     currentUserName: '',
@@ -309,12 +482,24 @@
     return typeof t === 'function' ? t(k, fb) : (fb || k);
   }
 
+  function normRmorVal_(v) {
+    var s = String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim();
+    if (!s || s.toUpperCase() === 'ALL') return '';
+    return s;
+  }
+
+  function normRmorSep_(v) {
+    var s = normRmorVal_(v).toUpperCase();
+    if (s === '-' || s === '--' || s === 'NONE' || s === 'N/A' || s === 'NA') return '';
+    return s;
+  }
+
   function destroyRmorCharts_() {
     Object.keys(rmorState.charts || {}).forEach(function(k) {
       try { if (rmorState.charts[k]) rmorState.charts[k].destroy(); } catch (_) {}
       delete rmorState.charts[k];
     });
-    ['rmorChartDaily', 'rmorChartTopMat', 'rmorChartSup', 'rmorChartCat'].forEach(function(id) {
+    ['rmorChartDaily', 'rmorChartTopMat', 'rmorChartSup'].forEach(function(id) {
       try {
         var c = document.getElementById(id);
         if (c && typeof Chart !== 'undefined' && typeof Chart.getChart === 'function') {
@@ -334,26 +519,38 @@
     var link = document.querySelector('.nav a[data-page="raw-material-order-report"]');
     if (link) link.classList.add('active');
     if (typeof setText === 'function') {
-      setText('pageTitle', rmorT_('nav_raw_material_order_report', 'Raw Material Order Report'));
+      setText('pageTitle', rmorT_('nav_raw_material_order_report', 'Order Report'));
     }
+    rmorState.hasLoaded = false;
+    rmorState.rawSlips = [];
+    rmorState.filteredSlips = [];
+    rmorState.byMaterial = [];
+    rmorState.bySupplier = [];
+    rmorState.byDate = [];
     renderRmorPage_();
-    loadRmorData_(false);
+    loadRmorMeta_();
+    renderRmorInitialPrompt_();
   }
   window._openRawMaterialOrderReportDirect = openRawMaterialOrderReportDirect;
-  window.renderRawMaterialOrderReportPage = function() { renderRmorPage_(); loadRmorData_(false); };
+  window.renderRawMaterialOrderReportPage = function() { openRawMaterialOrderReportDirect(); };
 
   function renderRmorPage_() {
     var mc = document.getElementById('mainContent');
     if (!mc) return;
     destroyRmorCharts_();
 
+    var allTxt = rmorT_('rmor_all', 'ALL');
+
     mc.innerHTML = `
+      <datalist id="rmorModelList"></datalist>
+      <datalist id="rmorPantoneList"></datalist>
+      <datalist id="rmorSepList"></datalist>
       <div class="rmor-page">
         <div class="rmor-header-card">
           <div class="rmor-title-wrap">
             <div class="rmor-icon-badge"><i class="fa-solid fa-chart-column"></i></div>
             <div>
-              <h2 class="rmor-title" data-i18n="nav_raw_material_order_report">${escapeHtml(rmorT_('nav_raw_material_order_report', 'Raw Material Order Report'))}</h2>
+              <h2 class="rmor-title" data-i18n="nav_raw_material_order_report">${escapeHtml(rmorT_('nav_raw_material_order_report', 'Order Report'))}</h2>
               <div class="rmor-subtitle" data-i18n="rmor_subtitle">${escapeHtml(rmorT_('rmor_subtitle', 'Comprehensive analytics of raw material demand, inventory deduction, net order quantities & supplier spend'))}</div>
             </div>
           </div>
@@ -364,7 +561,7 @@
               <button type="button" class="rmor-preset-btn ${rmorState.datePreset === '30days' ? 'active' : ''}" onclick="setRmorDatePreset('30days')">${escapeHtml(rmorT_('preset_30days', '30 Days'))}</button>
               <button type="button" class="rmor-preset-btn ${rmorState.datePreset === 'all' ? 'active' : ''}" onclick="setRmorDatePreset('all')">${escapeHtml(rmorT_('preset_all', 'All'))}</button>
             </div>
-            <button type="button" class="rmor-btn" onclick="loadRmorData_(true)">
+            <button type="button" class="rmor-btn" onclick="searchRmorReport(true)">
               <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${escapeHtml(rmorT_('btn_refresh', 'Refresh'))}</span>
             </button>
             <button type="button" class="rmor-btn" onclick="printRmorReport()">
@@ -409,34 +606,59 @@
           </div>
         </div>
 
+        <!-- Balanced 2-Row Filter Grid (4 equal columns per row) -->
         <div class="rmor-filter-card">
-          <div class="rmor-filter-grid">
+          <div class="rmor-filter-row">
             <div class="rmor-fgroup">
-              <label data-i18n="rmo_flt_date_from">${escapeHtml(rmorT_('rmo_flt_date_from', 'Date From'))}</label>
+              <label data-i18n="rmor_flt_date_from">${escapeHtml(rmorT_('rmor_flt_date_from', 'Date From'))}</label>
               <input type="date" id="rmorDateFrom" class="rmor-input" value="${escapeHtml(rmorState.dateFrom)}">
             </div>
             <div class="rmor-fgroup">
-              <label data-i18n="rmo_flt_date_to">${escapeHtml(rmorT_('rmo_flt_date_to', 'Date To'))}</label>
+              <label data-i18n="rmor_flt_date_to">${escapeHtml(rmorT_('rmor_flt_date_to', 'Date To'))}</label>
               <input type="date" id="rmorDateTo" class="rmor-input" value="${escapeHtml(rmorState.dateTo)}">
             </div>
             <div class="rmor-fgroup">
               <label data-i18n="rmor_flt_supplier">${escapeHtml(rmorT_('rmor_flt_supplier', 'Supplier'))}</label>
-              <select id="rmorFltSupplier" class="rmor-input"><option value="ALL">ALL</option></select>
+              <select id="rmorFltSupplier" class="rmor-input"><option value="ALL">${escapeHtml(allTxt)}</option></select>
             </div>
             <div class="rmor-fgroup">
               <label data-i18n="rmor_flt_category">${escapeHtml(rmorT_('rmor_flt_category', 'Category'))}</label>
-              <select id="rmorFltCategory" class="rmor-input"><option value="ALL">ALL</option></select>
+              <select id="rmorFltCategory" class="rmor-input"><option value="ALL">${escapeHtml(allTxt)}</option></select>
             </div>
+          </div>
+
+          <div class="rmor-filter-row">
             <div class="rmor-fgroup">
               <label data-i18n="rmor_flt_model">${escapeHtml(rmorT_('rmor_flt_model', 'Model Code'))}</label>
-              <select id="rmorFltModel" class="rmor-input"><option value="ALL">ALL</option></select>
+              <div class="rmor-combo-wrap">
+                <input type="text" id="rmorFltModel" class="rmor-input" list="rmorModelList" placeholder="${escapeHtml(allTxt)}" value="${escapeHtml(rmorState.modelCode)}" onkeydown="if(event.key==='Enter') searchRmorReport(false)">
+                <i class="fa-solid fa-chevron-down rmor-combo-ico"></i>
+              </div>
             </div>
             <div class="rmor-fgroup">
-              <label data-i18n="btn_search">${escapeHtml(rmorT_('btn_search', 'Keyword'))}</label>
+              <label data-i18n="rmor_flt_pantone">${escapeHtml(rmorT_('rmor_flt_pantone', 'Pantone Code'))}</label>
+              <div class="rmor-combo-wrap">
+                <input type="text" id="rmorFltPantone" class="rmor-input" list="rmorPantoneList" placeholder="${escapeHtml(allTxt)}" value="${escapeHtml(rmorState.pantoneCode)}" onkeydown="if(event.key==='Enter') searchRmorReport(false)">
+                <i class="fa-solid fa-chevron-down rmor-combo-ico"></i>
+              </div>
+            </div>
+            <div class="rmor-fgroup">
+              <label data-i18n="rmor_flt_separator">${escapeHtml(rmorT_('rmor_flt_separator', 'Separator'))}</label>
+              <div class="rmor-combo-wrap">
+                <input type="text" id="rmorFltSep" class="rmor-input" list="rmorSepList" placeholder="${escapeHtml(allTxt)}" value="${escapeHtml(rmorState.separator)}" onkeydown="if(event.key==='Enter') searchRmorReport(false)">
+                <i class="fa-solid fa-chevron-down rmor-combo-ico"></i>
+              </div>
+            </div>
+            <div class="rmor-fgroup">
+              <label data-i18n="rmor_flt_keyword">${escapeHtml(rmorT_('rmor_flt_keyword', 'Keyword'))}</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" id="rmorFltKeyword" class="rmor-input" placeholder="${escapeHtml(rmorT_('rmor_flt_keyword', 'Slip No. / Material / User...'))}" value="${escapeHtml(rmorState.keyword)}" onkeydown="if(event.key==='Enter') applyRmorFilters()">
-                <button type="button" class="rmor-btn rmor-btn-primary" onclick="applyRmorFilters()" style="padding:0 12px; flex-shrink:0;"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button type="button" class="rmor-btn" onclick="resetRmorFilters()" style="padding:0 10px; flex-shrink:0;" title="Reset"><i class="fa-solid fa-rotate-left"></i></button>
+                <input type="text" id="rmorFltKeyword" class="rmor-input" placeholder="${escapeHtml(rmorT_('rmor_flt_keyword_ph', 'Slip No. / Material / Prepared By...'))}" value="${escapeHtml(rmorState.keyword)}" onkeydown="if(event.key==='Enter') searchRmorReport(false)">
+                <button type="button" class="rmor-btn rmor-btn-primary" onclick="searchRmorReport(false)" style="padding:0 14px; flex-shrink:0;">
+                  <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search">${escapeHtml(rmorT_('btn_search', 'Search'))}</span>
+                </button>
+                <button type="button" class="rmor-btn" onclick="resetRmorFilters()" style="padding:0 11px; flex-shrink:0;" title="Reset">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </button>
               </div>
             </div>
           </div>
@@ -471,11 +693,81 @@
     if (typeof applyTranslations === 'function') applyTranslations(mc);
   }
 
+  function renderRmorInitialPrompt_() {
+    var body = document.getElementById('rmorBodyContainer');
+    if (!body) return;
+    body.innerHTML =
+      '<div class="rmor-card" style="text-align:center; padding:54px 20px;">' +
+        '<div style="width:52px;height:52px;border-radius:14px;background:rgba(37,99,235,0.12);color:#3b82f6;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px;"><i class="fa-solid fa-magnifying-glass"></i></div>' +
+        '<div style="font-size:15px;font-weight:800;margin-bottom:6px;">' + escapeHtml(rmorT_('rmor_prompt_title', 'Select filters and click Search')) + '</div>' +
+        '<div style="font-size:12.5px;color:#64748b;max-width:520px;margin:0 auto;">' + escapeHtml(rmorT_('rmor_prompt_sub', 'Choose a date range or filter above, then click Search to load the Order Report.')) + '</div>' +
+      '</div>';
+  }
+
+  function loadRmorMeta_() {
+    var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
+    if (!token) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.status || !res.data) return;
+        var d = res.data;
+        if (d.mapping) rmorState.mapping = d.mapping;
+        if (Array.isArray(d.suppliers)) rmorState.suppliersList = d.suppliers;
+        if (Array.isArray(d.categories)) rmorState.categoriesList = d.categories;
+        if (d.logoBase64) rmorState.logoBase64 = d.logoBase64;
+        if (d.currentUserName) rmorState.currentUserName = d.currentUserName;
+        populateRmorMetaDropdowns_();
+      })
+      .getRawMaterialOrderReportMeta(token);
+  }
+
+  function populateRmorMetaDropdowns_() {
+    var m = rmorState.mapping || {};
+    var mkList = function(id, arr) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = '<option value="ALL">' + (arr || []).map(function(v) {
+        return '<option value="' + escapeHtml(v) + '">';
+      }).join('');
+    };
+    mkList('rmorModelList', m.modelCode || m.models || []);
+    mkList('rmorPantoneList', m.pantoneCode || m.pantones || []);
+    mkList('rmorSepList', m.separator || m.separators || ['-']);
+
+    var supSet = new Set(rmorState.suppliersList || []);
+    var catSet = new Set(rmorState.categoriesList || []);
+    (rmorState.rawSlips || []).forEach(function(s) {
+      (s.orderItems || []).forEach(function(it) {
+        if (it.supplier) supSet.add(String(it.supplier).trim());
+        if (it.category) catSet.add(String(it.category).trim());
+      });
+    });
+
+    var allTxt = rmorT_('rmor_all', 'ALL');
+    var fillSelect = function(id, setObj, cur) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = '<option value="ALL">' + escapeHtml(allTxt) + '</option>' + Array.from(setObj).sort().map(function(v) {
+        return '<option value="' + escapeHtml(v) + '"' + (v === cur ? ' selected' : '') + '>' + escapeHtml(v) + '</option>';
+      }).join('');
+    };
+    fillSelect('rmorFltSupplier', supSet, rmorState.supplier);
+    fillSelect('rmorFltCategory', catSet, rmorState.category);
+  }
+
+  function searchRmorReport(forceReload) {
+    if (!rmorState.hasLoaded || forceReload) {
+      loadRmorData_(!!forceReload);
+      return;
+    }
+    applyRmorFilters();
+  }
+
   function loadRmorData_(showMsg) {
     var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
     if (!token) return;
     var body = document.getElementById('rmorBodyContainer');
-    if (body && !rmorState.rawSlips.length) {
+    if (body) {
       body.innerHTML = '<div class="rmor-card" style="text-align:center; padding:44px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> ' + escapeHtml(rmorT_('msg_loading_data', 'Loading report data...')) + '</div>';
     }
     google.script.run
@@ -484,45 +776,21 @@
           if (body) body.innerHTML = '<div class="rmor-card" style="text-align:center; padding:44px; color:#ef4444;">' + escapeHtml((res && res.message) || 'Failed to load report.') + '</div>';
           return;
         }
+        rmorState.hasLoaded = true;
         rmorState.rawSlips = res.data.slips || [];
+        if (res.data.mapping) rmorState.mapping = res.data.mapping;
         if (res.data.logoBase64) rmorState.logoBase64 = res.data.logoBase64;
         if (res.data.currentUserName) rmorState.currentUserName = res.data.currentUserName;
-        populateRmorFilterDropdowns_();
+        populateRmorMetaDropdowns_();
         applyRmorFilters();
         if (showMsg && typeof showToast === 'function') {
-          showToast('Report refreshed (' + rmorState.rawSlips.length + ' slips).', 'success');
+          showToast(rmorState.rawSlips.length + ' slips loaded.', 'success');
         }
       })
       .withFailureHandler(function(err) {
         if (body) body.innerHTML = '<div class="rmor-card" style="text-align:center; padding:44px; color:#ef4444;">' + escapeHtml(err && err.message ? err.message : String(err)) + '</div>';
       })
       .getRawMaterialOrderReportData(token, {});
-  }
-
-  function populateRmorFilterDropdowns_() {
-    var supSet = new Set();
-    var catSet = new Set();
-    var modSet = new Set();
-    (rmorState.rawSlips || []).forEach(function(s) {
-      (s.orderItems || []).forEach(function(it) {
-        if (it.supplier) supSet.add(String(it.supplier).trim());
-        if (it.category) catSet.add(String(it.category).trim());
-      });
-      (s.rows || []).forEach(function(r) {
-        if (r.modelCode) modSet.add(String(r.modelCode).trim());
-      });
-    });
-    var fill = function(id, setObj, cur) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      var opts = '<option value="ALL">ALL</option>' + Array.from(setObj).sort().map(function(v) {
-        return '<option value="' + escapeHtml(v) + '"' + (v === cur ? ' selected' : '') + '>' + escapeHtml(v) + '</option>';
-      }).join('');
-      el.innerHTML = opts;
-    };
-    fill('rmorFltSupplier', supSet, rmorState.supplier);
-    fill('rmorFltCategory', catSet, rmorState.category);
-    fill('rmorFltModel', modSet, rmorState.modelCode);
   }
 
   function setRmorDatePreset(preset) {
@@ -553,28 +821,45 @@
     document.querySelectorAll('.rmor-preset-btn').forEach(function(b) { b.classList.remove('active'); });
     var activeBtn = document.querySelector('.rmor-preset-btn[onclick*="\'' + preset + '\'"]');
     if (activeBtn) activeBtn.classList.add('active');
-    applyRmorFilters();
+    searchRmorReport(false);
   }
 
   function resetRmorFilters() {
-    rmorState.datePreset = 'all';
+    rmorState.datePreset = '';
     rmorState.dateFrom = '';
     rmorState.dateTo = '';
     rmorState.supplier = 'ALL';
     rmorState.category = 'ALL';
-    rmorState.modelCode = 'ALL';
+    rmorState.modelCode = '';
+    rmorState.pantoneCode = '';
+    rmorState.separator = '';
     rmorState.keyword = '';
+    rmorState.hasLoaded = false;
+    rmorState.filteredSlips = [];
+    rmorState.byMaterial = [];
+    rmorState.bySupplier = [];
+    rmorState.byDate = [];
     var setV = function(id, v) { var el = document.getElementById(id); if (el) el.value = v; };
     setV('rmorDateFrom', '');
     setV('rmorDateTo', '');
     setV('rmorFltSupplier', 'ALL');
     setV('rmorFltCategory', 'ALL');
-    setV('rmorFltModel', 'ALL');
+    setV('rmorFltModel', '');
+    setV('rmorFltPantone', '');
+    setV('rmorFltSep', '');
     setV('rmorFltKeyword', '');
+    setV('rmorKpiSlips', '-'); setV('rmorKpiSlipsSub', '-');
+    setV('rmorKpiPairs', '-'); setV('rmorKpiPairsSub', '-');
+    setV('rmorKpiReq', '-'); setV('rmorKpiReqSub', '-');
+    setV('rmorKpiStock', '-'); setV('rmorKpiStockSub', '-');
+    setV('rmorKpiNet', '-'); setV('rmorKpiNetSub', '-');
+    setV('rmorKpiSpend', '-'); setV('rmorKpiSpendSub', '-');
+    setV('rmorBadgeMat', '0'); setV('rmorBadgeSup', '0'); setV('rmorBadgeSlips', '0');
+    var noteEl = document.getElementById('rmorSummaryNote');
+    if (noteEl) noteEl.textContent = '';
     document.querySelectorAll('.rmor-preset-btn').forEach(function(b) { b.classList.remove('active'); });
-    var allBtn = document.querySelector('.rmor-preset-btn[onclick*="\'all\'"]');
-    if (allBtn) allBtn.classList.add('active');
-    applyRmorFilters();
+    destroyRmorCharts_();
+    renderRmorInitialPrompt_();
   }
 
   function applyRmorFilters() {
@@ -583,7 +868,9 @@
     rmorState.dateTo = g('rmorDateTo', '');
     rmorState.supplier = g('rmorFltSupplier', 'ALL') || 'ALL';
     rmorState.category = g('rmorFltCategory', 'ALL') || 'ALL';
-    rmorState.modelCode = g('rmorFltModel', 'ALL') || 'ALL';
+    rmorState.modelCode = g('rmorFltModel', '');
+    rmorState.pantoneCode = g('rmorFltPantone', '');
+    rmorState.separator = g('rmorFltSep', '');
     rmorState.keyword = g('rmorFltKeyword', '');
 
     var kw = rmorState.keyword.toLowerCase();
@@ -591,11 +878,14 @@
     var dt = rmorState.dateTo;
     var fltSup = rmorState.supplier;
     var fltCat = rmorState.category;
-    var fltMod = rmorState.modelCode;
+    var fltMod = normRmorVal_(rmorState.modelCode).toLowerCase();
+    var fltPan = normRmorVal_(rmorState.pantoneCode).toLowerCase();
+    var fltSepRaw = normRmorVal_(rmorState.separator);
+    var fltSep = fltSepRaw ? normRmorSep_(fltSepRaw).toLowerCase() : '';
+    var hasSepFilter = Boolean(fltSepRaw);
 
     var matMap = {};
     var supMap = {};
-    var catMap = {};
     var dateMap = {};
     var filteredSlips = [];
     var totalPairs = 0, totalReqKg = 0, totalStockKg = 0, totalNetKg = 0, sumLoss = 0;
@@ -607,9 +897,19 @@
       if (df && sDate < df) return;
       if (dt && sDate > dt) return;
 
-      var slipModels = Array.from(new Set((s.rows || []).map(function(r) { return String(r.modelCode || '').trim(); }).filter(Boolean)));
-      if (fltMod !== 'ALL' && slipModels.indexOf(fltMod) === -1) return;
+      var allDemandRows = Array.isArray(s.rows) && s.rows.length ? s.rows : (Array.isArray(s.calcRows) ? s.calcRows : []);
+      var matchingDemandRows = allDemandRows.filter(function(r) {
+        var rm = String(r.modelCode || '').trim();
+        var rp = String(r.pantoneCode || '').trim();
+        var rs = normRmorSep_(r.separator).toLowerCase();
+        if (fltMod && rm.toLowerCase().indexOf(fltMod) === -1) return false;
+        if (fltPan && rp.toLowerCase().indexOf(fltPan) === -1) return false;
+        if (hasSepFilter && rs !== fltSep) return false;
+        return true;
+      });
+      if ((fltMod || fltPan || hasSepFilter) && !matchingDemandRows.length) return;
 
+      var slipModels = Array.from(new Set(matchingDemandRows.map(function(r) { return String(r.modelCode || '').trim(); }).filter(Boolean)));
       var matchedItems = (s.orderItems || []).filter(function(it) {
         if (fltSup !== 'ALL' && String(it.supplier || '').trim() !== fltSup) return false;
         if (fltCat !== 'ALL' && String(it.category || '').trim() !== fltCat) return false;
@@ -622,8 +922,7 @@
       if (!matchedItems.length) return;
 
       var slipPairs = 0;
-      (s.rows || []).forEach(function(r) {
-        if (fltMod !== 'ALL' && String(r.modelCode || '').trim() !== fltMod) return;
+      matchingDemandRows.forEach(function(r) {
         slipPairs += Number(r.totalPairs) || 0;
         if (r.modelCode) uniqueModels.add(String(r.modelCode).trim());
       });
@@ -631,7 +930,6 @@
       sumLoss += Number(s.slipLossRate) || 0;
 
       var sReq = 0, sStk = 0, sNet = 0, sAmt = 0;
-      var sCurrencies = new Set();
       matchedItems.forEach(function(it) {
         var req = Number(it.requiredKg) || 0;
         var stk = Number(it.stockKg) || 0;
@@ -639,7 +937,6 @@
         var amt = Number(it.estimatedAmount) || 0;
         var cur = String(it.currency || 'VND').trim() || 'VND';
         sReq += req; sStk += stk; sNet += net; sAmt += amt;
-        sCurrencies.add(cur);
 
         totalReqKg += req;
         totalStockKg += stk;
@@ -688,9 +985,6 @@
         supMap[sup].netOrderKg += net;
         supMap[sup].spendByCurrency[cur] = (supMap[sup].spendByCurrency[cur] || 0) + amt;
 
-        var cat = String(it.category || '').trim() || 'Other';
-        catMap[cat] = (catMap[cat] || 0) + net;
-
         var dKey = sDate || 'N/A';
         dateMap[dKey] = (dateMap[dKey] || 0) + net;
       });
@@ -702,8 +996,7 @@
         calcReqKg: Math.round(sReq * 100) / 100,
         calcStockKg: Math.round(sStk * 100) / 100,
         calcNetKg: Math.round(sNet * 100) / 100,
-        calcAmount: Math.round(sAmt),
-        currenciesText: Array.from(sCurrencies).join('/') || 'VND'
+        calcAmount: Math.round(sAmt)
       }));
     });
 
@@ -739,28 +1032,23 @@
       };
     }).sort(function(a, b) { return b.netOrderKg - a.netOrderKg; });
 
-    rmorState.byCategory = Object.keys(catMap).map(function(k) {
-      return { category: k, netOrderKg: Math.round(catMap[k] * 100) / 100 };
-    }).sort(function(a, b) { return b.netOrderKg - a.netOrderKg; });
-
     rmorState.byDate = Object.keys(dateMap).sort().map(function(k) {
       return { date: k, netOrderKg: Math.round(dateMap[k] * 100) / 100 };
     });
 
-    // Update KPI Cards
     var setTxt = function(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
     setTxt('rmorKpiSlips', filteredSlips.length.toLocaleString());
-    setTxt('rmorKpiSlipsSub', uniqueModels.size + ' models • ' + rmorState.byMaterial.length + ' materials');
+    setTxt('rmorKpiSlipsSub', rmorT_('rmor_kpi_sub_models_mats', '{models} models • {mats} materials').replace('{models}', uniqueModels.size).replace('{mats}', rmorState.byMaterial.length));
     setTxt('rmorKpiPairs', Math.round(totalPairs).toLocaleString() + ' prs');
-    setTxt('rmorKpiPairsSub', rmorState.bySupplier.length + ' active suppliers');
+    setTxt('rmorKpiPairsSub', rmorT_('rmor_kpi_sub_suppliers', '{count} active suppliers').replace('{count}', rmorState.bySupplier.length));
     setTxt('rmorKpiReq', (Math.round(totalReqKg * 100) / 100).toLocaleString() + ' kg');
-    setTxt('rmorKpiReqSub', 'Calculated via Size BOM + Batch M/L/S');
+    setTxt('rmorKpiReqSub', rmorT_('rmor_kpi_sub_bom', 'Calculated via Size BOM + Batch M/L/S'));
     setTxt('rmorKpiStock', (Math.round(totalStockKg * 100) / 100).toLocaleString() + ' kg');
     var stockCov = totalReqKg > 0 ? Math.round((totalStockKg / totalReqKg) * 1000) / 10 : 0;
-    setTxt('rmorKpiStockSub', stockCov + '% covered by existing stock');
+    setTxt('rmorKpiStockSub', rmorT_('rmor_kpi_sub_covered', '{pct}% covered by existing stock').replace('{pct}', stockCov));
     setTxt('rmorKpiNet', (Math.round(totalNetKg * 100) / 100).toLocaleString() + ' kg');
     var avgLoss = filteredSlips.length ? Math.round((sumLoss / filteredSlips.length) * 10) / 10 : 0;
-    setTxt('rmorKpiNetSub', 'Avg Loss: ' + avgLoss + '%');
+    setTxt('rmorKpiNetSub', rmorT_('rmor_kpi_sub_avg_loss', 'Avg Loss: {loss}%').replace('{loss}', avgLoss));
 
     var curKeys = Object.keys(spendByCurrency).filter(function(c) { return spendByCurrency[c] > 0; });
     if (!curKeys.length) {
@@ -772,13 +1060,16 @@
       var others = curKeys.filter(function(c) { return c !== primaryCur; }).map(function(c) {
         return Math.round(spendByCurrency[c]).toLocaleString() + ' ' + c;
       });
-      setTxt('rmorKpiSpendSub', others.length ? ('+ ' + others.join(' | ')) : 'Estimated procurement total');
+      setTxt('rmorKpiSpendSub', others.length ? ('+ ' + others.join(' | ')) : rmorT_('rmor_kpi_sub_spend', 'Estimated procurement total'));
     }
 
     setTxt('rmorBadgeMat', rmorState.byMaterial.length);
     setTxt('rmorBadgeSup', rmorState.bySupplier.length);
     setTxt('rmorBadgeSlips', filteredSlips.length);
-    setTxt('rmorSummaryNote', filteredSlips.length + ' slips | ' + rmorState.byMaterial.length + ' materials | ' + (Math.round(totalNetKg * 100) / 100).toLocaleString() + ' kg');
+    setTxt('rmorSummaryNote', rmorT_('rmor_summary_line', '{slips} slips | {mats} materials | {kg} kg')
+      .replace('{slips}', filteredSlips.length)
+      .replace('{mats}', rmorState.byMaterial.length)
+      .replace('{kg}', (Math.round(totalNetKg * 100) / 100).toLocaleString()));
 
     renderRmorActiveTab_();
   }
@@ -788,6 +1079,10 @@
     document.querySelectorAll('.rmor-tab-btn').forEach(function(b) { b.classList.remove('active'); });
     var btn = document.querySelector('.rmor-tab-btn[onclick*="\'' + tab + '\'"]');
     if (btn) btn.classList.add('active');
+    if (!rmorState.hasLoaded) {
+      renderRmorInitialPrompt_();
+      return;
+    }
     renderRmorActiveTab_();
   }
 
@@ -795,6 +1090,10 @@
     var body = document.getElementById('rmorBodyContainer');
     if (!body) return;
     destroyRmorCharts_();
+    if (!rmorState.hasLoaded) {
+      renderRmorInitialPrompt_();
+      return;
+    }
     if (rmorState.activeTab === 'materials') renderRmorMaterialsTable_(body);
     else if (rmorState.activeTab === 'suppliers') renderRmorSuppliersTable_(body);
     else if (rmorState.activeTab === 'slips') renderRmorSlipsTable_(body);
@@ -828,9 +1127,23 @@
     }).join('');
     body.innerHTML =
       '<div class="rmor-card"><div class="rmor-table-wrap"><table class="rmor-table">' +
-        '<thead><tr><th>NO.</th><th>Material Code</th><th>Material Name</th><th>Category</th><th>Unit</th><th>Supplier</th><th style="text-align:right;">Slips</th><th style="text-align:right;">Required (Kg)</th><th style="text-align:right;">Stock (Kg)</th><th style="text-align:right;">Order Qty (Kg)</th><th style="text-align:right;">Unit Price</th><th style="text-align:center;">Currency</th><th style="text-align:right;">Est. Amount</th></tr></thead>' +
+        '<thead><tr>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_no', 'NO.')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_mat_code', 'Material Code')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_mat_name', 'Material Name')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_category', 'Category')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_unit', 'Unit')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_supplier', 'Supplier')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_slips', 'Slips')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_req_kg', 'Required (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_stock_kg', 'Stock (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_order_kg', 'Order Qty (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_unit_price', 'Unit Price')) + '</th>' +
+          '<th style="text-align:center;">' + escapeHtml(rmorT_('rmor_col_currency', 'Currency')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_est_amount', 'Est. Amount')) + '</th>' +
+        '</tr></thead>' +
         '<tbody>' + trs + '</tbody>' +
-        '<tfoot><tr><td colspan="7" style="text-align:right;">GRAND TOTAL:</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td colspan="2"></td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td></tr></tfoot>' +
+        '<tfoot><tr><td colspan="7" style="text-align:right;">' + escapeHtml(rmorT_('rmor_grand_total', 'GRAND TOTAL:')) + '</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td colspan="2"></td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td></tr></tfoot>' +
       '</table></div></div>';
   }
 
@@ -859,9 +1172,18 @@
     }).join('');
     body.innerHTML =
       '<div class="rmor-card"><div class="rmor-table-wrap"><table class="rmor-table" style="min-width:820px;">' +
-        '<thead><tr><th>NO.</th><th>Supplier</th><th style="text-align:right;">Slips</th><th style="text-align:right;">Materials</th><th style="text-align:right;">Required (Kg)</th><th style="text-align:right;">Stock (Kg)</th><th style="text-align:right;">Order Qty (Kg)</th><th style="text-align:right;">Est. Spend (by Currency)</th></tr></thead>' +
+        '<thead><tr>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_no', 'NO.')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_supplier', 'Supplier')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_slips', 'Slips')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_materials', 'Materials')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_req_kg', 'Required (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_stock_kg', 'Stock (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_order_kg', 'Order Qty (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_spend_cur', 'Est. Spend (by Currency)')) + '</th>' +
+        '</tr></thead>' +
         '<tbody>' + trs + '</tbody>' +
-        '<tfoot><tr><td colspan="4" style="text-align:right;">GRAND TOTAL:</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td></td></tr></tfoot>' +
+        '<tfoot><tr><td colspan="4" style="text-align:right;">' + escapeHtml(rmorT_('rmor_grand_total', 'GRAND TOTAL:')) + '</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td></td></tr></tfoot>' +
       '</table></div></div>';
   }
 
@@ -872,6 +1194,7 @@
       return;
     }
     var sumReq = 0, sumStk = 0, sumNet = 0, sumAmt = 0;
+    var detailLbl = rmorT_('rmor_btn_detail', 'Detail');
     var trs = rows.map(function(s, i) {
       sumReq += s.calcReqKg; sumStk += s.calcStockKg; sumNet += s.calcNetKg; sumAmt += s.calcAmount;
       return '<tr>' +
@@ -886,14 +1209,27 @@
         '<td style="text-align:right; font-weight:800; color:#0ea5e9;">' + s.calcNetKg.toLocaleString() + '</td>' +
         '<td style="text-align:right; font-weight:700; color:#f59e0b;">' + (s.calcAmount ? s.calcAmount.toLocaleString() : '-') + '</td>' +
         '<td>' + escapeHtml(s.createdBy || s.updatedBy || '-') + '</td>' +
-        '<td style="text-align:center;"><button type="button" class="rmor-btn" style="height:26px; padding:0 10px; font-size:11.5px;" onclick="viewRmorSlipDetail(' + i + ')"><i class="fa-solid fa-eye"></i> Detail</button></td>' +
+        '<td style="text-align:center;"><button type="button" class="rmor-btn" style="height:26px; padding:0 10px; font-size:11.5px;" onclick="viewRmorSlipDetail(' + i + ')"><i class="fa-solid fa-eye"></i> ' + escapeHtml(detailLbl) + '</button></td>' +
       '</tr>';
     }).join('');
     body.innerHTML =
       '<div class="rmor-card"><div class="rmor-table-wrap"><table class="rmor-table">' +
-        '<thead><tr><th>NO.</th><th>Order Slip No.</th><th>Request Date</th><th style="text-align:right;">Loss (%)</th><th>Models</th><th style="text-align:right;">Materials</th><th style="text-align:right;">Required (Kg)</th><th style="text-align:right;">Stock (Kg)</th><th style="text-align:right;">Order Qty (Kg)</th><th style="text-align:right;">Est. Amount</th><th>Prepared By</th><th style="text-align:center;">Action</th></tr></thead>' +
+        '<thead><tr>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_no', 'NO.')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_slip_no', 'Order Slip No.')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_req_date', 'Request Date')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_loss', 'Loss (%)')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_models', 'Models')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_materials', 'Materials')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_req_kg', 'Required (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_stock_kg', 'Stock (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_order_kg', 'Order Qty (Kg)')) + '</th>' +
+          '<th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_est_amount', 'Est. Amount')) + '</th>' +
+          '<th>' + escapeHtml(rmorT_('rmor_col_prepared_by', 'Prepared By')) + '</th>' +
+          '<th style="text-align:center;">' + escapeHtml(rmorT_('rmor_col_action', 'Action')) + '</th>' +
+        '</tr></thead>' +
         '<tbody>' + trs + '</tbody>' +
-        '<tfoot><tr><td colspan="6" style="text-align:right;">GRAND TOTAL:</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td><td colspan="2"></td></tr></tfoot>' +
+        '<tfoot><tr><td colspan="6" style="text-align:right;">' + escapeHtml(rmorT_('rmor_grand_total', 'GRAND TOTAL:')) + '</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td><td colspan="2"></td></tr></tfoot>' +
       '</table></div></div>';
   }
 
@@ -910,10 +1246,10 @@
         '<div class="rmor-card" style="width:100%;max-width:920px;max-height:85vh;display:flex;flex-direction:column;gap:12px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;">' +
             '<div><div style="font-size:15px;font-weight:800;">' + escapeHtml(rmorT_('rmor_slip_detail_title', 'Raw Material Order Slip Detail')) + ' — <span style="color:#38bdf8;">' + escapeHtml(s.slipNo) + '</span></div>' +
-            '<div style="font-size:12px;color:#64748b;">Date: ' + escapeHtml(s.slipDate) + ' | Loss: ' + (Number(s.slipLossRate) || 0) + '% | Prepared By: ' + escapeHtml(s.createdBy || s.updatedBy || '-') + '</div></div>' +
+            '<div style="font-size:12px;color:#64748b;">' + escapeHtml(rmorT_('rmor_col_req_date', 'Date')) + ': ' + escapeHtml(s.slipDate) + ' | ' + escapeHtml(rmorT_('rmor_col_loss', 'Loss (%)')) + ': ' + (Number(s.slipLossRate) || 0) + '% | ' + escapeHtml(rmorT_('rmor_col_prepared_by', 'Prepared By')) + ': ' + escapeHtml(s.createdBy || s.updatedBy || '-') + '</div></div>' +
             '<button type="button" class="rmor-btn" onclick="document.getElementById(\'rmorDetailModalWrap\').innerHTML=\'\'">✕</button>' +
           '</div>' +
-          '<div class="rmor-table-wrap"><table class="rmor-table" style="min-width:700px;"><thead><tr><th>NO.</th><th>Code</th><th>Material Name</th><th>Supplier</th><th style="text-align:right;">Required</th><th style="text-align:right;">Stock</th><th style="text-align:right;">Order Qty</th><th style="text-align:right;">Est. Amount</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+          '<div class="rmor-table-wrap"><table class="rmor-table" style="min-width:700px;"><thead><tr><th>' + escapeHtml(rmorT_('rmor_col_no', 'NO.')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_mat_code', 'Code')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_mat_name', 'Material Name')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_supplier', 'Supplier')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_req_kg', 'Required')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_stock_kg', 'Stock')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_order_kg', 'Order Qty')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_est_amount', 'Est. Amount')) + '</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
         '</div>' +
       '</div>';
   }
@@ -943,6 +1279,7 @@
     var isDark = document.body.classList.contains('theme-dark');
     var txtC = isDark ? '#cbd5e1' : '#334155';
     var gridC = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+    var qtyLabel = rmorT_('rmor_col_order_kg', 'Order Qty (Kg)');
 
     var cDaily = document.getElementById('rmorChartDaily');
     if (cDaily) {
@@ -951,7 +1288,7 @@
         data: {
           labels: rmorState.byDate.map(function(x) { return x.date; }),
           datasets: [{
-            label: 'Order Qty (Kg)',
+            label: qtyLabel,
             data: rmorState.byDate.map(function(x) { return x.netOrderKg; }),
             borderColor: '#0ea5e9',
             backgroundColor: 'rgba(14,165,233,0.16)',
@@ -979,7 +1316,7 @@
         data: {
           labels: top10.map(function(x) { return x.materialCode; }),
           datasets: [{
-            label: 'Order Qty (Kg)',
+            label: qtyLabel,
             data: top10.map(function(x) { return x.netOrderKg; }),
             backgroundColor: 'rgba(99, 102, 241, 0.85)',
             borderRadius: 6
@@ -1020,6 +1357,10 @@
   }
 
   function exportRmorExcel() {
+    if (!rmorState.hasLoaded) {
+      if (typeof showToast === 'function') showToast(rmorT_('rmor_search_first_msg', 'Please click Search before exporting.'), 'warning');
+      return;
+    }
     if (typeof ExcelJS === 'undefined') {
       if (typeof showToast === 'function') showToast('ExcelJS not loaded.', 'error');
       return;
@@ -1057,12 +1398,11 @@
       });
     };
 
-    // Sheet 1: Summary by Material
     var ws1 = wb.addWorksheet('Summary_By_Material');
     ws1.mergeCells('A1:M1');
-    ws1.getCell('A1').value = 'YUSUNG VINA TECH CO., LTD — RAW MATERIAL ORDER REPORT (BY MATERIAL)';
+    ws1.getCell('A1').value = 'YUSUNG VINA TECH CO., LTD — ORDER REPORT (BY MATERIAL)';
     ws1.getCell('A1').font = { bold: true, size: 13, color: { argb: 'FF1E3A8A' } };
-    ws1.addRow(['Date From:', rmorState.dateFrom || 'All', 'Date To:', rmorState.dateTo || 'All', 'Supplier:', rmorState.supplier, 'Category:', rmorState.category, 'Model:', rmorState.modelCode]);
+    ws1.addRow(['Date:', (rmorState.dateFrom || 'All') + ' ~ ' + (rmorState.dateTo || 'All'), 'Supplier:', rmorState.supplier, 'Model:', rmorState.modelCode || 'ALL', 'Pantone:', rmorState.pantoneCode || 'ALL', 'Sep:', rmorState.separator || 'ALL']);
     styleHdr(ws1.addRow(['No.', 'Material Code', 'Material Name', 'Category', 'Unit', 'Supplier', 'Slips', 'Required (Kg)', 'Stock (Kg)', 'Order Qty (Kg)', 'Unit Price', 'Currency', 'Est. Amount']));
     rmorState.byMaterial.forEach(function(r, i) {
       var dr = ws1.addRow([i + 1, r.materialCode, r.materialName, r.category, r.unit, r.supplier, r.slipCount, r.requiredKg, r.stockKg, r.netOrderKg, r.unitPrice, r.currency, r.estimatedAmount]);
@@ -1074,10 +1414,9 @@
     });
     autoFit(ws1);
 
-    // Sheet 2: Summary by Supplier
     var ws2 = wb.addWorksheet('Summary_By_Supplier');
     ws2.mergeCells('A1:G1');
-    ws2.getCell('A1').value = 'RAW MATERIAL ORDER REPORT (BY SUPPLIER)';
+    ws2.getCell('A1').value = 'ORDER REPORT (BY SUPPLIER)';
     ws2.getCell('A1').font = { bold: true, size: 13, color: { argb: 'FF1E3A8A' } };
     ws2.addRow([]);
     styleHdr(ws2.addRow(['No.', 'Supplier', 'Slips', 'Materials', 'Required (Kg)', 'Stock (Kg)', 'Order Qty (Kg)']));
@@ -1090,10 +1429,9 @@
     });
     autoFit(ws2);
 
-    // Sheet 3: Slips Detail
     var ws3 = wb.addWorksheet('Order_Slips_Detail');
     ws3.mergeCells('A1:J1');
-    ws3.getCell('A1').value = 'RAW MATERIAL ORDER SLIPS DETAIL';
+    ws3.getCell('A1').value = 'ORDER SLIPS DETAIL';
     ws3.getCell('A1').font = { bold: true, size: 13, color: { argb: 'FF1E3A8A' } };
     ws3.addRow([]);
     styleHdr(ws3.addRow(['No.', 'Order Slip No.', 'Request Date', 'Loss (%)', 'Models', 'Materials', 'Required (Kg)', 'Stock (Kg)', 'Order Qty (Kg)', 'Prepared By']));
@@ -1112,7 +1450,7 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'Raw_Material_Order_Report_' + todayStr + '.xlsx';
+      a.download = 'Purchasing_Order_Report_' + todayStr + '.xlsx';
       document.body.appendChild(a);
       a.click();
       setTimeout(function() { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 30000);
@@ -1120,6 +1458,10 @@
   }
 
   function printRmorReport() {
+    if (!rmorState.hasLoaded) {
+      if (typeof showToast === 'function') showToast(rmorT_('rmor_search_first_msg', 'Please click Search before printing.'), 'warning');
+      return;
+    }
     if (!rmorState.filteredSlips.length) {
       if (typeof showToast === 'function') showToast(rmorT_('rmor_empty', 'No data to print.'), 'warning');
       return;
@@ -1135,9 +1477,9 @@
         ? window.buildErpPrintHeaderHtml('Purchasing & Raw Material Procurement System', 'RAW MATERIAL ORDER REPORT', logoHtml)
         : '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px;"><div><div style="font-size:14px;font-weight:900;color:#1e3a8a;">YUSUNG VINA TECH CO., LTD</div><div style="font-size:15px;font-weight:900;margin-top:4px;">RAW MATERIAL ORDER REPORT</div></div><div>' + logoHtml + '</div></div>';
 
-      var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Raw Material Order Report</title><style>@page{size:A4 landscape;margin:10mm;}body{font-family:Arial,sans-serif;font-size:10.5px;color:#0f172a;margin:0;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}table{width:100%;border-collapse:collapse;margin-top:8px;}th,td{border:1px solid #475569;padding:4px 6px;}th{background:#1e3a8a;color:#fff;} .meta{display:flex;gap:18px;flex-wrap:wrap;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;margin-bottom:8px;} .signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:24px;text-align:center;} .sign-line{border-top:1px solid #64748b;margin-top:40px;padding-top:5px;font-weight:bold;}</style></head><body>' +
+      var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Order Report</title><style>@page{size:A4 landscape;margin:10mm;}body{font-family:Arial,sans-serif;font-size:10.5px;color:#0f172a;margin:0;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}table{width:100%;border-collapse:collapse;margin-top:8px;}th,td{border:1px solid #475569;padding:4px 6px;}th{background:#1e3a8a;color:#fff;} .meta{display:flex;gap:16px;flex-wrap:wrap;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;margin-bottom:8px;} .signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:24px;text-align:center;} .sign-line{border-top:1px solid #64748b;margin-top:40px;padding-top:5px;font-weight:bold;}</style></head><body>' +
         hdrHtml +
-        '<div class="meta"><div><b>Date:</b> ' + escapeHtml((rmorState.dateFrom || 'All') + ' ~ ' + (rmorState.dateTo || 'All')) + '</div><div><b>Supplier:</b> ' + escapeHtml(rmorState.supplier) + '</div><div><b>Category:</b> ' + escapeHtml(rmorState.category) + '</div><div><b>Total Slips:</b> ' + rmorState.filteredSlips.length + '</div><div><b>Prepared By:</b> ' + escapeHtml(rmorState.currentUserName || '-') + '</div></div>' +
+        '<div class="meta"><div><b>Date:</b> ' + escapeHtml((rmorState.dateFrom || 'All') + ' ~ ' + (rmorState.dateTo || 'All')) + '</div><div><b>Supplier:</b> ' + escapeHtml(rmorState.supplier) + '</div><div><b>Model:</b> ' + escapeHtml(rmorState.modelCode || 'ALL') + '</div><div><b>Pantone:</b> ' + escapeHtml(rmorState.pantoneCode || 'ALL') + '</div><div><b>Sep:</b> ' + escapeHtml(rmorState.separator || 'ALL') + '</div><div><b>Total Slips:</b> ' + rmorState.filteredSlips.length + '</div><div><b>Prepared By:</b> ' + escapeHtml(rmorState.currentUserName || '-') + '</div></div>' +
         '<table><thead><tr><th>NO.</th><th>Material Code</th><th>Material Name</th><th>Category</th><th>Supplier</th><th>Required (Kg)</th><th>Stock (Kg)</th><th>Order Qty (Kg)</th><th>Est. Amount</th></tr></thead><tbody>' + trs + '</tbody><tfoot><tr style="background:#eff6ff;font-weight:bold;"><td colspan="5" style="text-align:right;">TOTAL:</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td></tr></tfoot></table>' +
         '<div class="signs"><div><div><b>Prepared By</b></div><div class="sign-line">(Signature)</div></div><div><div><b>Checked By</b></div><div class="sign-line">(Signature)</div></div><div><div><b>Approved By</b></div><div class="sign-line">(Signature)</div></div></div></body></html>';
 

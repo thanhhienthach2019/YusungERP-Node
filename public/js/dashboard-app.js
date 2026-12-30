@@ -855,7 +855,7 @@
     { key: "shipping-report", title: { vi: "Báo Cáo Xuất Hàng (Shipping Report)", en: "Shipping Report", ko: "출하 보고서", zh: "出货报表" } },
     { key: "compound-main", title: { vi: "Định Lượng & BOM Liệu (Compound & BOM)", en: "Compound & BOM Management", ko: "배합 및 BOM 관리", zh: "配料与 BOM 管理" } },
     { key: "raw-material-order", title: { vi: "Yêu Cầu Nguyên Liệu Thô (BOM)", en: "Raw Material Order (BOM)", ko: "원자재 발주 요청 (BOM)", zh: "原材料采购申请 (BOM)" } },
-    { key: "raw-material-order-report", title: { vi: "Báo Cáo Đặt Nguyên Liệu Thô", en: "Raw Material Order Report", ko: "원자재 발주 보고서", zh: "原材料订购报表" } },
+    { key: "raw-material-order-report", title: { vi: "Báo Cáo Đặt Hàng", en: "Order Report", ko: "발주 보고서", zh: "订购报表" } },
     { key: "compound-order", title: { vi: "Yêu Cầu & Đặt Trộn Liệu (S/L)", en: "Compound Batch Order", ko: "원료 배합(S/L) 요청 & 발주", zh: "混炼料(S/L)申请与订购" } },
     { key: "compound-report", title: { vi: "Báo Cáo Đặt Trộn Liệu", en: "Compound Order Report", ko: "원료 배합 발주 보고서", zh: "混炼料订购报表" } },
     { key: "cp-planning", title: { vi: "Kế Hoạch Sản Xuất (CP)", en: "Production Planning (CP)", ko: "생산 계획 (CP)", zh: "生产计划 (CP)" } },

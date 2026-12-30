@@ -2953,6 +2953,7 @@ function getRawMaterialOrderReportData(sessionToken, filters) {
       status: true,
       data: {
         slips: slips,
+        mapping: getCompoundMappingOptions_(sessionToken),
         logoBase64: logoBase64,
         currentUserName: (session.user && (session.user.fullName || session.user.username)) || ''
       }
@@ -2960,5 +2961,48 @@ function getRawMaterialOrderReportData(sessionToken, filters) {
   } catch (err) {
     Logger.log("getRawMaterialOrderReportData error: " + err.message);
     return { status: false, message: "Lỗi tải báo cáo Raw Material Order: " + err.message };
+  }
+}
+
+function getRawMaterialOrderReportMeta(sessionToken) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
+  }
+  try {
+    const mapping = getCompoundMappingOptions_(sessionToken) || {};
+    const supSet = {};
+    const catSet = {};
+    try {
+      const matRes = getRawMaterials(sessionToken, '', 'ALL');
+      const mats = (matRes && matRes.status && matRes.data && matRes.data.items) ? matRes.data.items : [];
+      mats.forEach(function(m) {
+        if (m && m.supplier) supSet[String(m.supplier).trim()] = true;
+        if (m && m.category) catSet[String(m.category).trim()] = true;
+      });
+    } catch (_) {}
+
+    let logoBase64 = '';
+    try {
+      if (typeof getLocalImageBase64_ === 'function') {
+        logoBase64 = getLocalImageBase64_('src/image/logo.jpeg') || '';
+      }
+      if (!logoBase64 && typeof getCompoundLogoBase64_ === 'function') {
+        logoBase64 = getCompoundLogoBase64_() || '';
+      }
+    } catch (_) {}
+
+    return {
+      status: true,
+      data: {
+        mapping: mapping,
+        suppliers: Object.keys(supSet).filter(Boolean).sort(),
+        categories: Object.keys(catSet).filter(Boolean).sort(),
+        logoBase64: logoBase64,
+        currentUserName: (session.user && (session.user.fullName || session.user.username)) || ''
+      }
+    };
+  } catch (err) {
+    return { status: false, message: err.message };
   }
 }
