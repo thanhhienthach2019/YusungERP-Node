@@ -15,7 +15,6 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: #1e293b;
     -webkit-font-smoothing: antialiased;
-    animation: mapsetFadeIn 0.22s ease-out;
   }
   @keyframes mapsetFadeIn {
     from { opacity: 0; transform: translateY(5px); }
@@ -1084,8 +1083,15 @@
       mappingSettingsState.currentPage = 1;
     }
 
+    var hasCachedData = Object.keys(mappingSettingsState.data || {}).some(function(k) {
+      return Array.isArray(mappingSettingsState.data[k]) && mappingSettingsState.data[k].length > 0;
+    });
+    if (!hasCachedData) {
+      mappingSettingsState.isLoading = true;
+    }
+
     renderMappingSettingsPage();
-    loadMappingData();
+    loadMappingData(hasCachedData);
   }
   window._openMappingSettingsModule = openMappingSettingsModule;
   window.openMappingSettingsModule = openMappingSettingsModule;
