@@ -1374,7 +1374,7 @@
       return;
     }
 
-    showCpdOrderSavingIndicator('Đang tải dữ liệu Master Mapping từ Supabase Cloud...');
+    showCpdOrderSavingIndicator(cpdoMsg('loading_mapping'));
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -1643,40 +1643,52 @@
         zh: '请先将 Stock 数据保存到数据库，然后再切换到 Requirement 选项卡。'
       },
       saving: {
-        en: 'Saving changes to database...',
-        vi: 'Đang lưu dữ liệu vào cơ sở dữ liệu...',
-        ko: '데이터베이스에 저장하는 중...',
-        zh: '正在保存数据到数据库...'
+        en: 'Saving...',
+        vi: 'Đang lưu...',
+        ko: '저장 중...',
+        zh: '正在保存...'
       },
       deleting: {
-        en: 'Removing record...',
-        vi: 'Đang xóa dòng dữ liệu...',
-        ko: '항목을 삭제하는 중...',
-        zh: '正在删除记录...'
+        en: 'Deleting...',
+        vi: 'Đang xóa...',
+        ko: '삭제 중...',
+        zh: '正在删除...'
       },
       loading_mapping: {
-        en: 'Loading master mapping data...',
-        vi: 'Đang tải dữ liệu Master Mapping...',
-        ko: '마스터 매핑 데이터를 불러오는 중...',
-        zh: '正在加载主映射数据...'
+        en: 'Loading data...',
+        vi: 'Đang tải dữ liệu...',
+        ko: '데이터를 불러오는 중...',
+        zh: '正在加载数据...'
+      },
+      checking_orders: {
+        en: 'Checking orders...',
+        vi: 'Đang kiểm tra đơn hàng...',
+        ko: '주문 확인 중...',
+        zh: '正在检查订单...'
+      },
+      exporting_excel: {
+        en: 'Exporting Excel...',
+        vi: 'Đang xuất Excel...',
+        ko: 'Excel 내보내는 중...',
+        zh: '正在导出 Excel...'
       },
       save_order_ok: {
-        en: 'Saved {count} Order Request row(s) successfully.',
-        vi: 'Đã lưu {count} dòng Order Request vào cơ sở dữ liệu thành công.',
-        ko: '{count}건의 Order Request 데이터가 성공적으로 저장되었습니다.',
-        zh: '已成功保存 {count} 条 Order Request 数据。'
+        en: 'Saved {count} row(s).',
+        vi: 'Đã lưu {count} dòng.',
+        ko: '{count}건 저장되었습니다.',
+        zh: '已保存 {count} 条数据。'
       },
       save_stock_ok: {
-        en: 'Saved {count} Stock row(s) successfully.',
-        vi: 'Đã lưu {count} dòng Stock vào cơ sở dữ liệu thành công.',
-        ko: '{count}건의 Stock 데이터가 성공적으로 저장되었습니다.',
-        zh: '已成功保存 {count} 条 Stock 数据。'
+        en: 'Saved {count} stock row(s).',
+        vi: 'Đã lưu {count} dòng tồn kho.',
+        ko: '재고 {count}건이 저장되었습니다.',
+        zh: '已保存 {count} 条库存数据。'
       },
       save_req_ok: {
-        en: 'Saved {count} Material Requirement row(s) successfully.',
-        vi: 'Đã lưu {count} dòng Requirement vào cơ sở dữ liệu thành công.',
-        ko: '{count}건의 Requirement 데이터가 성공적으로 저장되었습니다.',
-        zh: '已成功保存 {count} 条 Requirement 数据。'
+        en: 'Saved {count} requirement row(s).',
+        vi: 'Đã lưu {count} dòng yêu cầu.',
+        ko: '소요량 {count}건이 저장되었습니다.',
+        zh: '已保存 {count} 条需求数据。'
       },
       save_err: {
         en: 'Save failed: {msg}',
@@ -2766,8 +2778,8 @@
           <button type="button" class="cpdo-btn cpdo-btn-primary" onclick="addCompoundOrderRow()">
             <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">+ Add</span>
           </button>
-          <button type="button" class="cpdo-btn" style="background:#4f46e5; color:#ffffff; border-color:#4338ca; box-shadow:0 2px 6px rgba(79,70,229,0.25);" onclick="calculateOrderRequestCountsManually()" title="Tự động kiểm tra và tính toán lại Re. Count cho các dòng theo cơ sở dữ liệu">
-            <i class="fa-solid fa-calculator"></i> <span data-i18n="btn_calc_req_count">Tính Re. Count</span>
+          <button type="button" class="cpdo-btn" style="background:#4f46e5; color:#ffffff; border-color:#4338ca; box-shadow:0 2px 6px rgba(79,70,229,0.25);" onclick="calculateOrderRequestCountsManually()">
+            <i class="fa-solid fa-calculator"></i> <span data-i18n="btn_calc_req_count">Calculate Request Count</span>
           </button>
           <button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundOrderRows()">
             <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_order">Lưu Đăng Ký Yêu Cầu</span>
@@ -4461,7 +4473,7 @@
 
     if (matchingOrders.length === 0) {
       if (!compoundOrderState.hasSearched.order) {
-        showCpdOrderSavingIndicator('Đang kiểm tra dữ liệu đơn hàng ngày ' + filterDate + '...');
+        showCpdOrderSavingIndicator(cpdoMsg('checking_orders'));
         var token = requireSession();
         if (token) {
           google.script.run
@@ -5806,7 +5818,7 @@
       callback(true);
       return;
     }
-    showCpdOrderSavingIndicator('Đang chuẩn bị thư viện xuất Excel...');
+    showCpdOrderSavingIndicator(cpdoMsg('exporting_excel'));
     var cdns = [
       'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
       'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
@@ -5845,7 +5857,7 @@
       callback(compoundOrderState.logoBase64);
       return;
     }
-    showCpdOrderSavingIndicator('Đang nạp logo...');
+    showCpdOrderSavingIndicator(cpdoMsg('exporting_excel'));
     if (window.google && google.script && google.script.run) {
       google.script.run
         .withSuccessHandler(function(res) {
@@ -6670,7 +6682,7 @@
 
   /* Fallback xuất Excel XML tương thích 100% trong mọi tình huống */
   function exportRequirementXmlFallback(reqs, filterDate, filterBatch, docNo, orderRoundNum, requesterName) {
-    showCpdOrderSavingIndicator('Đang xuất file Excel dự phòng...');
+    showCpdOrderSavingIndicator(cpdoMsg('exporting_excel'));
     var sumPrs = 0, sumReqKg = 0, sumInvM = 0, sumInvL = 0, sumInvS = 0;
     var sumShortL = 0, sumShortS = 0, sumNetTotKg = 0, sumNetLKg = 0, sumNetSKg = 0;
 
