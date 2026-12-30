@@ -2047,7 +2047,7 @@
       }
       if (pf !== 'ALL') {
         var grpPantone = String(grp.pantoneCode || '').trim().toUpperCase();
-        if (grpPantone !== pf && grpPantone.indexOf(pf) === -1) {
+        if (grpPantone !== pf) {
           return false;
         }
       }
@@ -2756,7 +2756,7 @@
       if (activePantone && activePantone !== 'ALL') {
         var pfUpper = String(activePantone).trim().toUpperCase();
         var grpPantone = String(grp.pantoneCode || '').trim().toUpperCase();
-        if (grpPantone !== pfUpper && grpPantone.indexOf(pfUpper) === -1) {
+        if (grpPantone !== pfUpper) {
           return false;
         }
       }
@@ -2957,8 +2957,10 @@
         setTimeout(function() { if (iframe.contentWindow) { iframe.contentWindow.focus(); iframe.contentWindow.print(); } }, 350);
       }
     };
-    if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
-    else doPrint('');
+    try {
+      if (typeof window.getErpPrintLogoHtml === 'function') window.getErpPrintLogoHtml(doPrint);
+      else doPrint('');
+    } catch (e) {
       showToast('Không thể tạo trang in: ' + (e.message || e));
     }
   }

@@ -471,6 +471,9 @@ function getOrderBalanceReportData(sessionToken, options) {
     if (filters.pantoneCode && item.pantoneCode.toUpperCase() !== String(filters.pantoneCode).trim().toUpperCase()) {
       return false;
     }
+    if (filters.separator && String(item.separator || '').trim().toUpperCase() !== String(filters.separator).trim().toUpperCase()) {
+      return false;
+    }
     if (filters.planningCode && String(item.planningCode || '').toUpperCase().indexOf(String(filters.planningCode).trim().toUpperCase()) === -1) {
       return false;
     }
@@ -1143,13 +1146,13 @@ function getShippingReportData(sessionToken, options) {
     if (!opts.ignoreOrderTypePill && filters.orderTypePill && filters.orderTypePill !== 'ALL') {
       if (String(item.orderType || '').trim().toUpperCase() !== String(filters.orderTypePill).toUpperCase()) return false;
     }
-    if (filters.orderType && String(item.orderType || '').toUpperCase().indexOf(String(filters.orderType).trim().toUpperCase()) === -1) return false;
-    if (filters.customerName && String(item.customerName || '').toUpperCase().indexOf(String(filters.customerName).trim().toUpperCase()) === -1) return false;
-    if (!opts.ignoreModel && activeModel && activeModel.toUpperCase() !== 'ALL' && String(item.modelCode || '').toUpperCase() !== activeModel.toUpperCase()) return false;
-    if (filters.pantoneCode && String(item.pantoneCode || '').toUpperCase().indexOf(String(filters.pantoneCode).trim().toUpperCase()) === -1) return false;
-    if (filters.separator && String(item.separator || '').toUpperCase().indexOf(String(filters.separator).trim().toUpperCase()) === -1) return false;
+    if (filters.orderType && String(item.orderType || '').trim().toUpperCase() !== String(filters.orderType).trim().toUpperCase()) return false;
+    if (filters.customerName && String(item.customerName || '').trim().toUpperCase() !== String(filters.customerName).trim().toUpperCase()) return false;
+    if (!opts.ignoreModel && activeModel && activeModel.toUpperCase() !== 'ALL' && String(item.modelCode || '').trim().toUpperCase() !== activeModel.toUpperCase()) return false;
+    if (filters.pantoneCode && String(item.pantoneCode || '').trim().toUpperCase() !== String(filters.pantoneCode).trim().toUpperCase()) return false;
+    if (filters.separator && String(item.separator || '').trim().toUpperCase() !== String(filters.separator).trim().toUpperCase()) return false;
     if (filters.customerPO && String(item.poNumber || '').toUpperCase().indexOf(String(filters.customerPO).trim().toUpperCase()) === -1) return false;
-    if (filters.division && String(item.division || '').toUpperCase().indexOf(String(filters.division).trim().toUpperCase()) === -1) return false;
+    if (filters.division && String(item.division || '').trim().toUpperCase() !== String(filters.division).trim().toUpperCase()) return false;
 
     if (filters.shipDateFrom || filters.shipDateTo) {
       const sdNum = toOrderDateNumber_(item.shipDate);
@@ -1779,14 +1782,14 @@ function getSalesOrderReportData(sessionToken, options) {
     if (!opts.ignoreOrderTypePill && filters.orderTypePill && filters.orderTypePill !== 'ALL') {
       if (String(item.orderType || '').trim().toUpperCase() !== String(filters.orderTypePill).toUpperCase()) return false;
     }
-    if (filters.orderType && String(item.orderType || '').toUpperCase().indexOf(String(filters.orderType).trim().toUpperCase()) === -1) return false;
-    if (filters.customerName && String(item.customerName || '').toUpperCase().indexOf(String(filters.customerName).trim().toUpperCase()) === -1) return false;
-    if (!opts.ignoreModel && activeModel && activeModel.toUpperCase() !== 'ALL' && String(item.modelCode || '').toUpperCase() !== activeModel.toUpperCase()) return false;
-    if (filters.pantoneCode && String(item.pantoneCode || '').toUpperCase().indexOf(String(filters.pantoneCode).trim().toUpperCase()) === -1) return false;
-    if (filters.separator && String(item.separator || '').toUpperCase().indexOf(String(filters.separator).trim().toUpperCase()) === -1) return false;
+    if (filters.orderType && String(item.orderType || '').trim().toUpperCase() !== String(filters.orderType).trim().toUpperCase()) return false;
+    if (filters.customerName && String(item.customerName || '').trim().toUpperCase() !== String(filters.customerName).trim().toUpperCase()) return false;
+    if (!opts.ignoreModel && activeModel && activeModel.toUpperCase() !== 'ALL' && String(item.modelCode || '').trim().toUpperCase() !== activeModel.toUpperCase()) return false;
+    if (filters.pantoneCode && String(item.pantoneCode || '').trim().toUpperCase() !== String(filters.pantoneCode).trim().toUpperCase()) return false;
+    if (filters.separator && String(item.separator || '').trim().toUpperCase() !== String(filters.separator).trim().toUpperCase()) return false;
     if (filters.planningCode && String(item.planningCode || '').toUpperCase().indexOf(String(filters.planningCode).trim().toUpperCase()) === -1) return false;
     if (filters.customerPO && String(item.poNumber || '').toUpperCase().indexOf(String(filters.customerPO).trim().toUpperCase()) === -1) return false;
-    if (filters.division && String(item.division || '').toUpperCase().indexOf(String(filters.division).trim().toUpperCase()) === -1) return false;
+    if (filters.division && String(item.division || '').trim().toUpperCase() !== String(filters.division).trim().toUpperCase()) return false;
     if (filters.period && String(item.period || '').toUpperCase().indexOf(String(filters.period).trim().toUpperCase()) === -1) return false;
     if (filters.periodFrom || filters.periodTo) {
       const parsePeriodNum = function(val) {

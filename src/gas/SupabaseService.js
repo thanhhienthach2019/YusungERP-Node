@@ -357,16 +357,16 @@ function getSupabaseOrderListData(sessionToken, page, pageSize, search, filters)
       filterParts.push("order_type=eq." + encodeURIComponent(filters.orderType.trim()));
     }
     if (filters.customerName) {
-      filterParts.push("customer_name=ilike." + encodeURIComponent("%" + filters.customerName.trim() + "%"));
+      filterParts.push("customer_name=ilike." + encodeURIComponent(filters.customerName.trim()));
     }
     if (filters.modelCode) {
-      filterParts.push("model_code=ilike." + encodeURIComponent("%" + filters.modelCode.trim() + "%"));
+      filterParts.push("model_code=ilike." + encodeURIComponent(filters.modelCode.trim()));
     }
     if (filters.pantoneCode) {
-      filterParts.push("pantone_code=ilike." + encodeURIComponent("%" + filters.pantoneCode.trim() + "%"));
+      filterParts.push("pantone_code=ilike." + encodeURIComponent(filters.pantoneCode.trim()));
     }
     if (filters.separator) {
-      filterParts.push("separator=ilike." + encodeURIComponent("%" + filters.separator.trim() + "%"));
+      filterParts.push("separator=ilike." + encodeURIComponent(filters.separator.trim()));
     }
     if (filters.period) {
       filterParts.push("period=ilike." + encodeURIComponent("%" + filters.period.trim() + "%"));
@@ -847,16 +847,16 @@ function getSupabaseShippingListData(sessionToken, page, pageSize, search, filte
       filterParts.push("order_type=eq." + encodeURIComponent(filters.orderType.trim()));
     }
     if (filters.customerName) {
-      filterParts.push("customer_name=ilike." + encodeURIComponent("%" + filters.customerName.trim() + "%"));
+      filterParts.push("customer_name=ilike." + encodeURIComponent(filters.customerName.trim()));
     }
     if (filters.modelCode) {
-      filterParts.push("model_code=ilike." + encodeURIComponent("%" + filters.modelCode.trim() + "%"));
+      filterParts.push("model_code=ilike." + encodeURIComponent(filters.modelCode.trim()));
     }
     if (filters.pantoneCode) {
-      filterParts.push("pantone_code=ilike." + encodeURIComponent("%" + filters.pantoneCode.trim() + "%"));
+      filterParts.push("pantone_code=ilike." + encodeURIComponent(filters.pantoneCode.trim()));
     }
     if (filters.separator) {
-      filterParts.push("separator=ilike." + encodeURIComponent("%" + filters.separator.trim() + "%"));
+      filterParts.push("separator=ilike." + encodeURIComponent(filters.separator.trim()));
     }
 
     if (search) {

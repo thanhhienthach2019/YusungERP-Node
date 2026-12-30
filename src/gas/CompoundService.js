@@ -2494,10 +2494,10 @@ function pullOrderListGroupedForRawMaterialOrder(sessionToken, filters) {
       if (!model && !pantone) continue;
 
       if (fOrderType && ot.toLowerCase() !== fOrderType) continue;
-      if (fCustomer && cust.toLowerCase().indexOf(fCustomer) === -1) continue;
-      if (fModel && model.toLowerCase().indexOf(fModel) === -1) continue;
-      if (fPantone && pantone.toLowerCase().indexOf(fPantone) === -1) continue;
-      if (fSep && sep.toLowerCase().indexOf(fSep) === -1) continue;
+      if (fCustomer && cust.toLowerCase() !== fCustomer) continue;
+      if (fModel && model.toLowerCase() !== fModel) continue;
+      if (fPantone && pantone.toLowerCase() !== fPantone) continue;
+      if (fSep && sep.toLowerCase() !== fSep) continue;
       if (fPO && po.toLowerCase().indexOf(fPO) === -1) continue;
       if (fPeriod && period.toLowerCase().indexOf(fPeriod) === -1 && period.toLowerCase().indexOf(fPeriodNorm) === -1) continue;
 

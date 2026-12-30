@@ -575,10 +575,10 @@ function getFgOutboundData(sessionToken, filters) {
         const d = String(r.tx_date || '');
         if (dateFrom && d < dateFrom) return;
         if (dateTo && d > dateTo) return;
-        if (model && String(r.model_code || '').toUpperCase().indexOf(model) === -1) return;
-        if (pantone && String(r.pantone_code || '').toUpperCase().indexOf(pantone) === -1) return;
-        if (separator && String(r.separator || '').toUpperCase() !== separator) return;
-        if (customer && String(r.customer_name || '').toUpperCase().indexOf(customer) === -1) return;
+        if (model && String(r.model_code || '').trim().toUpperCase() !== model) return;
+        if (pantone && String(r.pantone_code || '').trim().toUpperCase() !== pantone) return;
+        if (separator && String(r.separator || '').trim().toUpperCase() !== separator) return;
+        if (customer && String(r.customer_name || '').trim().toUpperCase() !== customer) return;
         if (search) {
           const hay = [r.tx_id, r.planning_code, r.customer_name, r.model_code, r.pantone_code, r.destination, r.note].join(' ').toLowerCase();
           if (!hay.includes(search)) return;
@@ -830,10 +830,10 @@ function getFgInventoryReport(sessionToken, filters) {
     allTx.forEach(function(r) {
       const d = String(r.tx_date || '');
       if (reportDate && d > reportDate) return;
-      if (model && String(r.model_code || '').toUpperCase().indexOf(model) === -1) return;
-      if (pantone && String(r.pantone_code || '').toUpperCase().indexOf(pantone) === -1) return;
-      if (separator && String(r.separator || '').toUpperCase() !== separator) return;
-      if (customer && String(r.customer_name || '').toUpperCase().indexOf(customer) === -1) return;
+      if (model && String(r.model_code || '').trim().toUpperCase() !== model) return;
+      if (pantone && String(r.pantone_code || '').trim().toUpperCase() !== pantone) return;
+      if (separator && String(r.separator || '').trim().toUpperCase() !== separator) return;
+      if (customer && String(r.customer_name || '').trim().toUpperCase() !== customer) return;
       if (search) {
         const hay = [r.tx_id, r.planning_code, r.customer_name, r.model_code, r.pantone_code, r.destination, r.note].join(' ').toLowerCase();
         if (!hay.includes(search)) return;

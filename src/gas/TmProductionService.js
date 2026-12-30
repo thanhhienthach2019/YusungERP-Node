@@ -619,8 +619,8 @@ function getTmTransactionHistory(sessionToken, filterOptions) {
         // Check filters
         if (fromDate && dateStr < fromDate) return;
         if (toDate && dateStr > toDate) return;
-        if (modelCode && mCode.toUpperCase().indexOf(modelCode) < 0) return;
-        if (pantoneCode && pCode.toUpperCase().indexOf(pantoneCode) < 0) return;
+        if (modelCode && mCode.toUpperCase() !== modelCode) return;
+        if (pantoneCode && pCode.toUpperCase() !== pantoneCode) return;
         if (partner && partnerOrDept.toLowerCase().indexOf(partner) < 0) return;
 
         // Size values
@@ -788,8 +788,8 @@ function getTmReportData(sessionToken, filterOptions) {
 
         if (fromDate && dateStr < fromDate) return;
         if (toDate && dateStr > toDate) return;
-        if (modelCode && modelCode !== "ALL" && mCode.toUpperCase().indexOf(modelCode) < 0) return;
-        if (pantoneCode && pantoneCode !== "ALL" && pCode.toUpperCase().indexOf(pantoneCode) < 0) return;
+        if (modelCode && modelCode !== "ALL" && mCode.toUpperCase() !== modelCode) return;
+        if (pantoneCode && pantoneCode !== "ALL" && pCode.toUpperCase() !== pantoneCode) return;
         if (separator && separator !== "ALL") {
           if (separator === "-" || separator === "TRỐNG" || separator === "EMPTY") {
             if (sep !== "" && sep !== "-") return;

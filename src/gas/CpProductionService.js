@@ -1998,11 +1998,11 @@ function searchCpBarcodeLogs(sessionToken, filterParams) {
   try {
     let query = "/rest/v1/cp_barcode_log?select=*&order=id.desc&limit=2000";
     if (filterBarcode) query += "&barcode=ilike.*" + encodeURIComponent(filterBarcode) + "*";
-    if (filterModel) query += "&model_code=ilike.*" + encodeURIComponent(filterModel) + "*";
-    if (filterPantone) query += "&pantone_code=ilike.*" + encodeURIComponent(filterPantone) + "*";
-    if (filterSep) query += "&separator=ilike.*" + encodeURIComponent(filterSep) + "*";
+    if (filterModel) query += "&model_code=ilike." + encodeURIComponent(filterModel);
+    if (filterPantone) query += "&pantone_code=ilike." + encodeURIComponent(filterPantone);
+    if (filterSep) query += "&separator=ilike." + encodeURIComponent(filterSep);
     if (filterSize && filterSize !== "ALL") query += "&batch_type=eq." + encodeURIComponent(filterSize);
-    if (filterShift && filterShift !== "ALL") query += "&shift=ilike.*" + encodeURIComponent(filterShift) + "*";
+    if (filterShift && filterShift !== "ALL") query += "&shift=ilike." + encodeURIComponent(filterShift);
     if (filterStatus && filterStatus !== "ALL") {
       if (filterStatus === "SCANNED") {
         query += "&scan_status=in.(SCANNED,COMPLETED)";

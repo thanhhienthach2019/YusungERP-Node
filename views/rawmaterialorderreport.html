@@ -967,8 +967,8 @@
         var rm = String(r.modelCode || '').trim();
         var rp = String(r.pantoneCode || '').trim();
         var rs = normRmorSep_(r.separator).toLowerCase();
-        if (fltMod && rm.toLowerCase().indexOf(fltMod) === -1) return false;
-        if (fltPan && rp.toLowerCase().indexOf(fltPan) === -1) return false;
+        if (fltMod && rm.toLowerCase() !== fltMod) return false;
+        if (fltPan && rp.toLowerCase() !== fltPan) return false;
         if (hasSepFilter && rs !== fltSep) return false;
         return true;
       });

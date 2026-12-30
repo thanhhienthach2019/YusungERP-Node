@@ -6036,10 +6036,10 @@ function searchBarcodeLogs(sessionToken, filterParams) {
           if (!matchCreated && !matchProduct) return;
         }
 
-        if (modelCode && rModel !== modelCode && rModel.indexOf(modelCode) === -1 && modelCode.indexOf(rModel) === -1) return;
-        if (pantoneCode && rPantone !== pantoneCode && rPantone.indexOf(pantoneCode) === -1) return;
+        if (modelCode && rModel !== modelCode) return;
+        if (pantoneCode && rPantone !== pantoneCode) return;
         let rSep = String(r.separator || "").trim().toUpperCase();
-        if (separatorFilter && rSep !== separatorFilter && rSep.indexOf(separatorFilter) === -1) return;
+        if (separatorFilter && rSep !== separatorFilter) return;
         if (divisionFilter && divisionFilter !== 'ALL' && rDiv !== divisionFilter) return;
         if (sizeFilter && rSize !== sizeFilter) return;
         if (planningCode && rPlan.indexOf(planningCode) === -1) return;

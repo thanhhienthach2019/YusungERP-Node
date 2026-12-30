@@ -2991,7 +2991,7 @@
     var targetStatus = compoundState.filterBomM.status || 'ALL';
 
     var filtered = allBoms.filter(function(b) {
-      if (targetModel !== 'ALL' && String(b.modelCode || '').toUpperCase().indexOf(targetModel.toUpperCase()) === -1) {
+      if (targetModel !== 'ALL' && String(b.modelCode || '').trim().toUpperCase() !== targetModel.trim().toUpperCase()) {
         return false;
       }
       if (targetSep !== 'ALL' && String(b.separator || '').toUpperCase() !== targetSep.toUpperCase()) {
