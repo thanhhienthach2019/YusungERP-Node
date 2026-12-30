@@ -86,28 +86,98 @@
     .erp-route-loading {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 58vh;
-      gap: 14px;
+      align-items: stretch;
+      justify-content: flex-start;
+      min-height: 62vh;
+      gap: 16px;
+      padding: 6px 2px 24px;
       color: var(--muted, #94a3b8);
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      animation: erpPanelFadeIn 0.2s ease-out;
+    }
+    .erp-route-loading-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: var(--surface, rgba(15, 23, 42, 0.72));
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.12);
+    }
+    .erp-route-loading-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
     .erp-route-loading-spinner {
-      width: 42px;
-      height: 42px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      border: 3px solid rgba(59, 130, 246, 0.2);
+      border: 3px solid rgba(59, 130, 246, 0.18);
       border-top-color: #3b82f6;
-      animation: erpRouteSpin 0.75s linear infinite;
+      animation: erpRouteSpin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    .erp-route-loading-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .erp-route-loading-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text, #e2e8f0);
+      letter-spacing: 0.15px;
+    }
+    .erp-route-loading-sub {
+      font-size: 12px;
+      color: var(--muted, #94a3b8);
+    }
+    .erp-route-skeleton-bar,
+    .erp-route-skeleton-grid {
+      border-radius: 14px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.14));
+      background: var(--surface, rgba(15, 23, 42, 0.55));
+      padding: 16px 18px;
+    }
+    .erp-route-skeleton-line {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.12) 25%, rgba(148, 163, 184, 0.24) 50%, rgba(148, 163, 184, 0.12) 75%);
+      background-size: 200% 100%;
+      animation: erpSkeletonShimmer 1.35s ease-in-out infinite;
+    }
+    .erp-route-skeleton-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    body.theme-light .erp-route-loading-hero,
+    body.theme-light .erp-route-skeleton-bar,
+    body.theme-light .erp-route-skeleton-grid {
+      background: #ffffff;
+      border-color: #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    body.theme-light .erp-route-loading-text {
+      color: #0f172a;
     }
     @keyframes erpRouteSpin {
       to { transform: rotate(360deg); }
     }
-    .erp-route-loading-text {
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: 0.2px;
+    @keyframes erpSkeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes erpPanelFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #mainContent > * {
+      animation: erpPanelFadeIn 0.18s ease-out;
     }
     #mainContent, #mainContent table, #mainContent input, #mainContent select, #mainContent button {
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;

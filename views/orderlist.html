@@ -1212,6 +1212,20 @@ function toggleSalesMenu(event) {
 /* ============================================================
    OPEN ORDER LIST
    ============================================================ */
+function resetOrderListState_() {
+  orderListState.rows = [];
+  orderListState.page = 1;
+  orderListState.totalRows = 0;
+  orderListState.totalPages = 1;
+  orderListState.search = '';
+  if (orderListState.dirtyRows && orderListState.dirtyRows.clear) orderListState.dirtyRows.clear();
+  if (orderListState.selectedRows && orderListState.selectedRows.clear) orderListState.selectedRows.clear();
+  orderListState.newRows = [];
+}
+if (typeof window.erpRegisterModuleReset === 'function') {
+  window.erpRegisterModuleReset('order-list', resetOrderListState_);
+}
+
 function openOrderList(event) {
   if (event && event.preventDefault) event.preventDefault();
 
@@ -1233,6 +1247,7 @@ function openOrderList(event) {
 
   setText('pageTitle', typeof t === 'function' ? t('nav_order_list', 'Order List') : 'Order List');
 
+  resetOrderListState_();
   renderOrderListPage();
   initOrderListMappingRealtime();
 }

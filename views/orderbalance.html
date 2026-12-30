@@ -1353,6 +1353,37 @@ function toOrderDateNumber_(val) {
 /* ============================================================
    OPEN ORDER BALANCE PAGE (NAVIGATION ENTRY)
    ============================================================ */
+function resetOrderBalanceState_() {
+  orderBalanceState.viewMode = 'items';
+  orderBalanceState.displayMode = 'balance';
+  orderBalanceState.page = 1;
+  orderBalanceState.search = '';
+  orderBalanceState.filters = {
+    status: 'ALL',
+    orderType: 'Normal',
+    customerName: '',
+    modelCode: '',
+    pantoneCode: '',
+    separator: '',
+    customerPO: '',
+    planningCode: '',
+    fixedETDFrom: '',
+    fixedETDTo: '',
+    period: '',
+    orderDateFrom: '',
+    orderDateTo: ''
+  };
+  if (orderBalanceState.expandedGroups && orderBalanceState.expandedGroups.clear) orderBalanceState.expandedGroups.clear();
+  orderBalanceState.hasLoadedData = false;
+  orderBalanceState.lastAllModelTabs = null;
+  orderBalanceState.rawItems = null;
+  orderBalanceState.data = null;
+  orderBalanceState.summary = null;
+}
+if (typeof window.erpRegisterModuleReset === 'function') {
+  window.erpRegisterModuleReset('order-balance', resetOrderBalanceState_);
+}
+
 function openOrderBalance(event) {
   if (event && event.preventDefault) event.preventDefault();
 
@@ -1374,9 +1405,7 @@ function openOrderBalance(event) {
 
   setText('pageTitle', typeof t === 'function' ? t('ob_title', 'Order Balance & Remaining Report') : 'Order Balance & Remaining Report');
 
-  orderBalanceState.hasLoadedData = false;
-  orderBalanceState.data = null;
-  orderBalanceState.summary = null;
+  resetOrderBalanceState_();
   renderOrderBalancePage();
 }
 window.openOrderBalanceDirect = openOrderBalance;

@@ -1470,6 +1470,35 @@
     chartTrend: null
   };
 
+  function resetCompoundReportState_() {
+    ['chartModel', 'chartRatio', 'chartTrend'].forEach(function(k) {
+      if (compoundReportState[k] && typeof compoundReportState[k].destroy === 'function') {
+        try { compoundReportState[k].destroy(); } catch (_) {}
+      }
+      compoundReportState[k] = null;
+    });
+    compoundReportState.activeTab = 'summary';
+    compoundReportState.hasSearched = false;
+    compoundReportState.rawItems = [];
+    compoundReportState.filteredItems = [];
+    compoundReportState.groupedItems = [];
+    compoundReportState.datePreset = 'none';
+    compoundReportState.regFromDate = '';
+    compoundReportState.regToDate = '';
+    compoundReportState.etdFromDate = '';
+    compoundReportState.etdToDate = '';
+    compoundReportState.batch = 'ALL';
+    compoundReportState.model = 'ALL';
+    compoundReportState.pantone = 'ALL';
+    compoundReportState.separator = 'ALL';
+    compoundReportState.orderType = 'ALL';
+    compoundReportState.searchQuery = '';
+    compoundReportState.currentPage = 1;
+  }
+  if (typeof window.erpRegisterModuleReset === 'function') {
+    window.erpRegisterModuleReset('compound-report', resetCompoundReportState_);
+  }
+
   /* ========================================================
      ENTRY POINT: OPEN MODULE
   ======================================================== */
@@ -1493,6 +1522,7 @@
       setText('pageTitle', typeof t === 'function' ? t('nav_compound_report', 'Compound Order Report') : 'Compound Order Report');
     }
 
+    resetCompoundReportState_();
     if (tab) compoundReportState.activeTab = tab;
 
     // Render full page frame

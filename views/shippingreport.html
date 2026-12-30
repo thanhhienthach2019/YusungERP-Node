@@ -586,6 +586,35 @@ function srGetSizeMm(sizeStr) {
 /* ============================================================
    ENTRY POINT & PAGE RENDERING
    ============================================================ */
+function resetShippingReportState_() {
+  shippingReportState.viewMode = 'items';
+  shippingReportState.page = 1;
+  shippingReportState.hideEmptySizes = false;
+  shippingReportState.includeLossSample = true;
+  shippingReportState.showAnalytics = false;
+  shippingReportState.sortBy = 'default';
+  shippingReportState.filters = {
+    orderTypePill: 'ALL',
+    orderType: '',
+    customerName: '',
+    modelCode: '',
+    pantoneCode: '',
+    separator: '',
+    customerPO: '',
+    division: '',
+    shipDateFrom: '',
+    shipDateTo: ''
+  };
+  shippingReportState.modelTabs = [];
+  shippingReportState.computed = null;
+  if (shippingReportState.expandedGroups && shippingReportState.expandedGroups.clear) shippingReportState.expandedGroups.clear();
+  shippingReportState.hasLoadedData = false;
+  shippingReportState.lastAllModelTabs = null;
+}
+if (typeof window.erpRegisterModuleReset === 'function') {
+  window.erpRegisterModuleReset('shipping-report', resetShippingReportState_);
+}
+
 function openShippingReportDirect(event) {
   if (event && event.preventDefault) event.preventDefault();
   document.body.classList.remove('sidebar-open');
@@ -601,9 +630,7 @@ function openShippingReportDirect(event) {
     setText('pageTitle', srTr('sr_page_title', 'Báo Cáo Xuất Hàng (Shipping Report)'));
   }
 
-  shippingReportState.hasLoadedData = false;
-  shippingReportState.lastAllModelTabs = null;
-  shippingReportState.computed = null;
+  resetShippingReportState_();
   renderShippingReportPage();
   showShippingReportInitialPrompt();
   loadShippingFilterOptions();

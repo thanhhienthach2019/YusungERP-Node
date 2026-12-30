@@ -1402,6 +1402,36 @@
       .getCompoundMappingData(token);
   }
 
+  function resetCompoundOrderState_() {
+    var todayStr = getCpdOrderTodayStr();
+    compoundOrderState.activeTab = 'order';
+    compoundOrderState.hasSearched = { order: false, stock: false, requirement: false };
+    compoundOrderState.commonDate = todayStr;
+    compoundOrderState.commonBatch = 'LAN 1';
+    compoundOrderState.tabDates = { order: todayStr, stock: todayStr, requirement: todayStr };
+    compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
+    compoundOrderState.searchedDates = { order: '', stock: '', requirement: '' };
+    compoundOrderState.topDate = todayStr;
+    compoundOrderState.topBatch = 'LAN 1';
+    compoundOrderState.reqFilterDate = '';
+    compoundOrderState.reqFilterBatch = 'LAN 1';
+    compoundOrderState.printFilterDate = '';
+    compoundOrderState.printFilterBatch = 'LAN 1';
+    compoundOrderState.orders = [];
+    compoundOrderState.stock = [];
+    compoundOrderState.requirements = [];
+    compoundOrderState.pendingStockSync = false;
+    var printBackdrop = document.getElementById('cpdoPrintModalBackdrop');
+    if (printBackdrop) printBackdrop.classList.remove('active');
+    var customBackdrop = document.getElementById('cpdoCustomModalBackdrop');
+    if (customBackdrop && customBackdrop.parentNode) customBackdrop.parentNode.removeChild(customBackdrop);
+    var saveInd = document.getElementById('cpdoSaveIndicator');
+    if (saveInd) saveInd.classList.remove('show');
+  }
+  if (typeof window.erpRegisterModuleReset === 'function') {
+    window.erpRegisterModuleReset('compound-order', resetCompoundOrderState_);
+  }
+
   /* ========================================================
      ENTRY POINT: OPEN MODULE
   ======================================================== */
@@ -1422,16 +1452,8 @@
       setText('pageTitle', typeof t === 'function' ? t('nav_compound_order', 'Compound Batch Order') : 'Compound Batch Order');
     }
 
+    resetCompoundOrderState_();
     if (tab) compoundOrderState.activeTab = tab;
-    var todayStr = getCpdOrderTodayStr();
-    if (!compoundOrderState.commonDate) compoundOrderState.commonDate = todayStr;
-    if (!compoundOrderState.commonBatch) compoundOrderState.commonBatch = 'LAN 1';
-    if (!compoundOrderState.topDate) compoundOrderState.topDate = todayStr;
-    if (!compoundOrderState.topBatch) compoundOrderState.topBatch = 'LAN 1';
-    if (!compoundOrderState.tabDates) compoundOrderState.tabDates = {};
-    if (!compoundOrderState.tabDates.order) compoundOrderState.tabDates.order = todayStr;
-    if (!compoundOrderState.tabDates.stock) compoundOrderState.tabDates.stock = todayStr;
-    if (!compoundOrderState.tabDates.requirement) compoundOrderState.tabDates.requirement = todayStr;
 
     renderCompoundOrderPage();
     ensureCompoundMappingLoaded();

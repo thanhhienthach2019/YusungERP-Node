@@ -165,11 +165,13 @@
       var isModuleDeepLink = (initPath !== '/' && initPath !== '/dashboard' && initPath !== '/login');
       if (isModuleDeepLink) {
         var mcInit = document.getElementById('mainContent');
-        if (mcInit) {
-          mcInit.innerHTML = '<div class="erp-route-loading"><div class="erp-route-loading-spinner"></div><div class="erp-route-loading-text">Loading...</div></div>';
-        }
         var deepKey = erpPathToPageKey(initPath);
         if (deepKey) window._erpCurrentCacheKey = deepKey;
+        if (mcInit) {
+          mcInit.innerHTML = (typeof erpRenderRouteLoadingHtml === 'function')
+            ? erpRenderRouteLoadingHtml(deepKey)
+            : '<div class="erp-route-loading"><div class="erp-route-loading-spinner"></div><div class="erp-route-loading-text">Loading...</div></div>';
+        }
       }
       showAppDashboard();
       initializeSidebar();
@@ -1016,6 +1018,9 @@
       showAccessDeniedModal('dashboard');
       return;
     }
+    if (typeof erpPrepareRouteTransition === 'function') {
+      erpPrepareRouteTransition('dashboard', false);
+    }
     window._erpCurrentCacheKey = 'dashboard';
     if (typeof erpSetModuleUrl === 'function') erpSetModuleUrl('/');
     document.body.classList.remove('sidebar-open');
@@ -1066,6 +1071,181 @@
   };
 
   window._erpCurrentCacheKey = 'dashboard';
+  var _erpModuleResetters = {};
+  var _erpModuleToPageKey = {
+    'mappingsettings': 'mapping-settings',
+    'usermanagement': 'user-management',
+    'settings': 'settings',
+    'orderlist': 'order-list',
+    'shippinglist': 'shipping-list',
+    'orderbalance': 'order-balance',
+    'salesorderreport': 'order-report',
+    'shippingreport': 'shipping-report',
+    'compound': 'compound-main',
+    'rawmaterialorder': 'raw-material-order',
+    'rawmaterialorderreport': 'raw-material-order-report',
+    'compoundorder': 'compound-order',
+    'compoundreport': 'compound-report',
+    'cpplanning': 'cp-planning',
+    'cpproduction': 'cp-production',
+    'cpoutbound': 'cp-outbound',
+    'cpinventory': 'cp-inventory',
+    'cpinfo': 'cp-info',
+    'cpbarcode': 'cp-barcode',
+    'cpreport': 'cp-report',
+    'productionplanning': 'production-planning',
+    'ipproduction': 'ip-production',
+    'productioninfo': 'production-info',
+    'barcodeproduction': 'barcode-production',
+    'tmproduction': 'tm-production',
+    'tmreport': 'tm-report',
+    'packingproduction': 'packing-production',
+    'fgoutbound': 'fg-outbound',
+    'fginventoryreport': 'fg-inventory-report',
+    'qualitydefects': 'quality-defects',
+    'qualityscrap': 'quality-scrap',
+    'qualityreport': 'quality-report'
+  };
+  var _erpPageKeyToModule = {};
+  Object.keys(_erpModuleToPageKey).forEach(function(mKey) {
+    _erpPageKeyToModule[_erpModuleToPageKey[mKey]] = mKey;
+  });
+
+  function erpRegisterModuleReset(pageKey, resetFn) {
+    if (!pageKey || typeof resetFn !== 'function') return;
+    var normKey = (pageKey === 'users') ? 'user-management' : String(pageKey);
+    _erpModuleResetters[normKey] = resetFn;
+  }
+  window.erpRegisterModuleReset = erpRegisterModuleReset;
+
+  function erpRenderRouteLoadingHtml(targetKey) {
+    var msgLoad = (typeof t === 'function') ? t('msg_loading_data', 'Loading module...') : 'Loading module...';
+    var msgSub = (typeof t === 'function') ? t('msg_preparing_workspace', 'Preparing clean workspace & synchronizing master data...') : 'Preparing clean workspace & synchronizing master data...';
+    return '' +
+      '<div class="erp-route-loading">' +
+        '<div class="erp-route-loading-hero">' +
+          '<div class="erp-route-loading-left">' +
+            '<div class="erp-route-loading-spinner"></div>' +
+            '<div class="erp-route-loading-meta">' +
+              '<div class="erp-route-loading-text">' + msgLoad + '</div>' +
+              '<div class="erp-route-loading-sub">' + msgSub + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="erp-route-skeleton-bar">' +
+          '<div class="erp-route-skeleton-line" style="width:36%;"></div>' +
+        '</div>' +
+        '<div class="erp-route-skeleton-grid">' +
+          '<div class="erp-route-skeleton-line" style="width:24%; height:14px;"></div>' +
+          '<div class="erp-route-skeleton-rows">' +
+            '<div class="erp-route-skeleton-line" style="width:100%;"></div>' +
+            '<div class="erp-route-skeleton-line" style="width:94%;"></div>' +
+            '<div class="erp-route-skeleton-line" style="width:97%;"></div>' +
+            '<div class="erp-route-skeleton-line" style="width:88%;"></div>' +
+            '<div class="erp-route-skeleton-line" style="width:92%;"></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function erpCleanupActiveModule(nextKey) {
+    var prevKey = window._erpCurrentCacheKey || 'dashboard';
+
+    // 1. Destroy active Chart.js instances (Dashboard + Report/Settings modules + any remaining canvas in #mainContent)
+    try { if (typeof destroyDashboardCharts === 'function') destroyDashboardCharts(); } catch (_) {}
+    try { if (typeof destroySettingsCharts === 'function') destroySettingsCharts(); } catch (_) {}
+    try { if (typeof destroyRmorCharts_ === 'function') destroyRmorCharts_(); } catch (_) {}
+    try { if (typeof destroyQcReportCharts_ === 'function') destroyQcReportCharts_(); } catch (_) {}
+    try {
+      if (window.compoundReportState) {
+        ['chartModel', 'chartRatio', 'chartTrend'].forEach(function(k) {
+          if (window.compoundReportState[k] && typeof window.compoundReportState[k].destroy === 'function') {
+            window.compoundReportState[k].destroy();
+          }
+          window.compoundReportState[k] = null;
+        });
+      }
+    } catch (_) {}
+    try {
+      var mcCanvas = document.querySelectorAll('#mainContent canvas');
+      if (typeof Chart !== 'undefined' && typeof Chart.getChart === 'function') {
+        mcCanvas.forEach(function(cv) {
+          var ch = Chart.getChart(cv);
+          if (ch && typeof ch.destroy === 'function') ch.destroy();
+        });
+      }
+    } catch (_) {}
+
+    // 2. Clear active polling/health intervals
+    try {
+      if (window.stgHealthAutoTimer) {
+        clearInterval(window.stgHealthAutoTimer);
+        window.stgHealthAutoTimer = null;
+      }
+    } catch (_) {}
+
+    // 3. Remove or hide transient floating modals/overlays left on document.body
+    ['cpdoCustomModalBackdrop', 'rmorDetailModalWrap', 'cpdrDownloadModal', 'cpiDlModal', 'cpoDlModal'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    [
+      'cpdoPrintModalBackdrop', 'cpdoSaveIndicator', 'cpoNewModal',
+      'cpCreatePlanModal', 'cpPlanDetailModal', 'cpAddProdModal', 'cpBcScannerModal',
+      'ipProdModalBackdrop', 'cpdMatModal', 'cpdPriceModal', 'cpdBomBatchModal', 'cpdBomMModal',
+      'bcLoadingOverlay', 'cpBcLoadingOverlay', 'cpInfoProcessingOverlay',
+      'cpPlanProcessingOverlay', 'cpProdProcessingOverlay',
+      'accessDeniedModal', 'logoutConfirmModal'
+    ].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('active', 'show');
+      if (el.id === 'cpdoSaveIndicator' || el.id === 'bcLoadingOverlay' || el.id === 'cpBcLoadingOverlay' ||
+          el.id === 'cpInfoProcessingOverlay' || el.id === 'cpPlanProcessingOverlay' || el.id === 'cpProdProcessingOverlay' ||
+          el.id === 'accessDeniedModal' || el.id === 'logoutConfirmModal') {
+        el.style.display = 'none';
+      }
+      if (el.id === 'cpdMatModal' || el.id === 'cpdPriceModal' || el.id === 'cpdBomBatchModal' || el.id === 'cpdBomMModal') {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }
+    });
+
+    document.body.classList.remove('sidebar-open');
+    document.body.style.overflow = '';
+
+    // 4. Reset previous module's transient filter/grid state when navigating away
+    if (prevKey && nextKey && prevKey !== nextKey && typeof _erpModuleResetters[prevKey] === 'function') {
+      try { _erpModuleResetters[prevKey](); } catch (e) { console.error('Module reset error:', prevKey, e); }
+    }
+
+    // 5. Reset scroll position
+    var mc = document.getElementById('mainContent');
+    if (mc) mc.scrollTop = 0;
+    try { window.scrollTo(0, 0); } catch (_) {}
+  }
+  window.erpCleanupActiveModule = erpCleanupActiveModule;
+
+  function erpPrepareRouteTransition(targetKey, showLoading) {
+    var normKey = (targetKey === 'users') ? 'user-management' : String(targetKey || 'dashboard');
+    var curKey = window._erpCurrentCacheKey || 'dashboard';
+    var isSwitchingRoute = (normKey !== curKey);
+
+    if (isSwitchingRoute) {
+      erpCleanupActiveModule(normKey);
+      window._erpCurrentCacheKey = normKey;
+      var mc = document.getElementById('mainContent');
+      if (mc) {
+        if (showLoading) {
+          mc.innerHTML = erpRenderRouteLoadingHtml(normKey);
+        } else {
+          mc.innerHTML = '';
+        }
+      }
+    }
+    return isSwitchingRoute;
+  }
+  window.erpPrepareRouteTransition = erpPrepareRouteTransition;
+
   function getErpCacheHost_() {
     var host = document.getElementById('erpModuleDomCache');
     if (!host) {
@@ -1089,17 +1269,9 @@
 
   function erpActivateCachedView(targetKey) {
     var normKey = (targetKey === 'users') ? 'user-management' : String(targetKey || 'dashboard');
-    var curKey = window._erpCurrentCacheKey || 'dashboard';
-    if (normKey === curKey) return false;
-    var mc = document.getElementById('mainContent');
-    if (!mc) return false;
-
-    // Clear old module DOM to keep browser memory light & fast across 23+ modules
-    if (typeof destroyDashboardCharts === 'function') {
-      destroyDashboardCharts();
-    }
-    window._erpCurrentCacheKey = normKey;
-    mc.innerHTML = '<div class="erp-route-loading"><div class="erp-route-loading-spinner"></div><div class="erp-route-loading-text">Loading...</div></div>';
+    var modName = _erpPageKeyToModule[normKey];
+    var needFetch = !!(modName && !_loadedModules[modName]);
+    erpPrepareRouteTransition(normKey, needFetch);
     return false;
   }
   window.erpActivateCachedView = erpActivateCachedView;
@@ -2385,11 +2557,22 @@
   var _loadedModules = {};
   var _loadingModules = {};
 
-  function loadModuleAndExecute(moduleName, onReady) {
+  function loadModuleAndExecute(moduleName, onReady, pageKeyOverride) {
     var m = String(moduleName || '').toLowerCase().trim();
+    var targetPageKey = pageKeyOverride || _erpModuleToPageKey[m] || m;
+
+    if (typeof erpPrepareRouteTransition === 'function') {
+      erpPrepareRouteTransition(targetPageKey, !_loadedModules[m]);
+    }
+
     if (_loadedModules[m]) {
       if (typeof onReady === 'function') onReady();
       return;
+    }
+
+    var mcWait = document.getElementById('mainContent');
+    if (mcWait && !mcWait.querySelector('.erp-route-loading') && mcWait.innerHTML.trim() === '') {
+      mcWait.innerHTML = erpRenderRouteLoadingHtml(targetPageKey);
     }
 
     if (_loadingModules[m]) {
@@ -2417,6 +2600,11 @@
 
         var callbacks = _loadingModules[m] || [];
         delete _loadingModules[m];
+
+        // Avoid rendering a stale module if the user navigated elsewhere mid-flight
+        if (window._erpCurrentCacheKey && targetPageKey && window._erpCurrentCacheKey !== targetPageKey) {
+          return;
+        }
 
         callbacks.forEach(function(cb) {
           if (typeof cb === 'function') {

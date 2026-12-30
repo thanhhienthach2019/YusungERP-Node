@@ -1062,6 +1062,17 @@
                      : (typeof t === 'function' ? t('mapset_field_desc_ph', 'Nhập mô tả chi tiết...') : 'Nhập mô tả chi tiết...');
   }
 
+  function resetMappingSettingsState_() {
+    mappingSettingsState.activeCategory = 'pantone';
+    mappingSettingsState.searchQuery = '';
+    mappingSettingsState.currentPage = 1;
+    mappingSettingsState.editingItem = null;
+    mappingSettingsState.deletingItem = null;
+  }
+  if (typeof window.erpRegisterModuleReset === 'function') {
+    window.erpRegisterModuleReset('mapping-settings', resetMappingSettingsState_);
+  }
+
   /* ========================================================
      ENTRY POINT: OPEN MODULE
   ======================================================== */
@@ -1078,6 +1089,7 @@
       setText('pageTitle', typeof t === 'function' ? t('nav_mapping_settings', 'Cấu Hình Mapping (Master Data)') : 'Cấu Hình Mapping (Master Data)');
     }
 
+    resetMappingSettingsState_();
     if (tab && MAPSET_CATEGORIES[tab]) {
       mappingSettingsState.activeCategory = tab;
       mappingSettingsState.currentPage = 1;

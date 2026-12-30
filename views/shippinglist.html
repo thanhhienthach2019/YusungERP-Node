@@ -1008,6 +1008,20 @@ function formatShippingTotalDisplay(total) {
 /* ============================================================
    OPEN SHIPPING LIST
    ============================================================ */
+function resetShippingListState_() {
+  shippingListState.rows = [];
+  shippingListState.page = 1;
+  shippingListState.totalRows = 0;
+  shippingListState.totalPages = 1;
+  shippingListState.search = '';
+  if (shippingListState.dirtyRows && shippingListState.dirtyRows.clear) shippingListState.dirtyRows.clear();
+  if (shippingListState.selectedRows && shippingListState.selectedRows.clear) shippingListState.selectedRows.clear();
+  shippingListState.newRows = [];
+}
+if (typeof window.erpRegisterModuleReset === 'function') {
+  window.erpRegisterModuleReset('shipping-list', resetShippingListState_);
+}
+
 function openShippingList(event) {
   if (event) event.preventDefault();
 
@@ -1029,6 +1043,7 @@ function openShippingList(event) {
 
   setText('pageTitle', typeof t === 'function' ? t('nav_shipping_list', 'Shipping List') : 'Shipping List');
 
+  resetShippingListState_();
   renderShippingListPage();
   loadShippingList();
   loadShippingListMapping();

@@ -1604,6 +1604,40 @@ function orShiftMonthKey(ymKey, deltaMonths) {
 /* ============================================================
    ENTRY POINT & PAGE RENDERING
    ============================================================ */
+function resetSalesOrderReportState_() {
+  salesOrderReportState.viewMode = 'items';
+  salesOrderReportState.page = 1;
+  salesOrderReportState.search = '';
+  salesOrderReportState.hideEmptySizes = false;
+  salesOrderReportState.includeLossSample = true;
+  salesOrderReportState.showAnalytics = false;
+  salesOrderReportState.sortBy = 'model_pantone';
+  salesOrderReportState.filters = {
+    orderTypePill: 'ALL',
+    orderType: '',
+    customerName: '',
+    modelCode: '',
+    pantoneCode: '',
+    separator: '',
+    customerPO: '',
+    division: '',
+    periodFrom: '',
+    periodTo: '',
+    fixedETDFrom: '',
+    fixedETDTo: '',
+    orderDateFrom: '',
+    orderDateTo: ''
+  };
+  salesOrderReportState.rawItems = [];
+  salesOrderReportState.computed = null;
+  if (salesOrderReportState.expandedGroups && salesOrderReportState.expandedGroups.clear) salesOrderReportState.expandedGroups.clear();
+  salesOrderReportState.hasLoadedData = false;
+  salesOrderReportState.lastAllModelTabs = null;
+}
+if (typeof window.erpRegisterModuleReset === 'function') {
+  window.erpRegisterModuleReset('order-report', resetSalesOrderReportState_);
+}
+
 function openOrderReportDirect(event) {
   if (event && event.preventDefault) event.preventDefault();
   document.body.classList.remove('sidebar-open');
@@ -1619,9 +1653,7 @@ function openOrderReportDirect(event) {
     setText('pageTitle', orTr('or_page_title', 'Báo Cáo Đơn Hàng (Order Report)'));
   }
 
-  salesOrderReportState.hasLoadedData = false;
-  salesOrderReportState.lastAllModelTabs = null;
-  salesOrderReportState.computed = null;
+  resetSalesOrderReportState_();
   renderSalesOrderReportPage();
   showSalesOrderReportInitialPrompt();
   loadSalesOrderFilterOptions();

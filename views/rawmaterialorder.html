@@ -747,6 +747,36 @@
     return s;
   }
 
+  function resetRawMaterialOrderState_() {
+    rawMaterialOrderState.activeTab = 'demand';
+    rawMaterialOrderState.showOrderFilterPanel = false;
+    rawMaterialOrderState.slipNo = '';
+    rawMaterialOrderState.slipDate = new Date().toISOString().slice(0, 10);
+    rawMaterialOrderState.slipLossRate = 0;
+    rawMaterialOrderState.slipNote = '';
+    rawMaterialOrderState.rows = [];
+    rawMaterialOrderState.calcRows = [];
+    rawMaterialOrderState.orderItems = [];
+    rawMaterialOrderState.manualItems = [];
+    rawMaterialOrderState.manualOrderQtyMap = {};
+    rawMaterialOrderState.stockMap = {};
+    rawMaterialOrderState.savedSlips = [];
+    rawMaterialOrderState.savedSlipsFilter = {
+      slipNo: '',
+      dateFrom: '',
+      dateTo: '',
+      createdBy: '',
+      search: '',
+      page: 1,
+      pageSize: 15,
+      totalCount: 0,
+      totalPages: 1
+    };
+  }
+  if (typeof window.erpRegisterModuleReset === 'function') {
+    window.erpRegisterModuleReset('raw-material-order', resetRawMaterialOrderState_);
+  }
+
   function openRawMaterialOrderModule(event) {
     if (event && event.preventDefault) event.preventDefault();
     document.body.classList.remove('sidebar-open');
@@ -758,6 +788,7 @@
     if (typeof setText === 'function') {
       setText('pageTitle', typeof t === 'function' ? t('nav_raw_material_order', 'Yêu Cầu Nguyên Liệu Thô') : 'Yêu Cầu Nguyên Liệu Thô');
     }
+    resetRawMaterialOrderState_();
     renderRawMaterialOrderPage();
     loadRawMaterialOrderBundle();
     initRmoMappingRealtime_();

@@ -1458,6 +1458,23 @@
     return str.length >= 7 ? str.slice(0, 7) : str;
   }
 
+  function resetCompoundState_() {
+    compoundState.activeTab = 'materials';
+    compoundState.selectedMonth = '';
+    compoundState.selectedModel = 'ALL';
+    compoundState.searchKeyword = '';
+    compoundState.selectedCategory = 'ALL';
+    compoundState.filterBomBatchM = { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false };
+    compoundState.filterBomS = { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false };
+    compoundState.filterBomL = { modelCode: 'ALL', separator: 'ALL', pantoneCode: 'ALL', status: 'ACTIVE', bomCode: '', hasSearched: false };
+    compoundState.filterBomM = { modelCode: 'ALL', separator: 'ALL', status: 'ACTIVE', hasSearched: false };
+    compoundState.filterMaterial = { page: 1, pageSize: 20 };
+    compoundState.filterPrice = { search: '', month: 'ALL', status: 'ACTIVE', page: 1, pageSize: 15 };
+  }
+  if (typeof window.erpRegisterModuleReset === 'function') {
+    window.erpRegisterModuleReset('compound-main', resetCompoundState_);
+  }
+
   function openCompoundModule(event, tab) {
     if (event && event.preventDefault) event.preventDefault();
 
@@ -1475,6 +1492,7 @@
       setText('pageTitle', typeof t === 'function' ? t('nav_compound', 'Pha Chế & Phối Liệu (Compound)') : 'Pha Chế & Phối Liệu (Compound)');
     }
 
+    resetCompoundState_();
     if (tab) compoundState.activeTab = tab;
 
     renderCompoundPage();
