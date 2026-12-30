@@ -1981,6 +1981,7 @@
   }
 
   function syncOrdersToStockTab() {
+    if (!compoundOrderState.pendingStockSync) return false;
     var orders = compoundOrderState.orders || [];
     if (!orders.length) return false;
 
@@ -2053,9 +2054,8 @@
         compoundOrderState.hasSearched = { order: false, stock: false, requirement: false };
       }
       compoundOrderState.hasSearched.stock = true;
-      if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
-      compoundOrderState.unsaved.stock = true;
     }
+    compoundOrderState.pendingStockSync = false;
     return added;
   }
 
@@ -2136,6 +2136,7 @@
       compoundOrderState.topDate = curDate;
       compoundOrderState.reqFilterDate = curDate;
       compoundOrderState.commonDate = curDate;
+      compoundOrderState.pendingStockSync = false;
     }
 
     if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
@@ -3536,6 +3537,7 @@
         if (res && res.status) {
           if (!compoundOrderState.unsaved) compoundOrderState.unsaved = { order: false, stock: false, requirement: false };
           compoundOrderState.unsaved.order = false;
+          compoundOrderState.pendingStockSync = true;
           showToast(cpdoMsg('save_order_ok', { count: batchRows.length }), 'success');
           loadCompoundOrderInitialData(null, saveDate, 'order');
         } else {
