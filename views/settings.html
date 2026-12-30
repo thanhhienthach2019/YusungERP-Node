@@ -442,9 +442,9 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
   <!-- TAB 4: I18N DICTIONARY -->
   <div id="stgPane_i18n" class="stg-card" style="display:none;">
     <div class="stg-card-head">
-      <div class="stg-card-title"><i class="fa-solid fa-language"></i> <span data-i18n="stg_i18n_heading">Multi-Language Dictionary (public.languages)</span></div>
+      <div class="stg-card-title"><i class="fa-solid fa-language"></i> <span data-i18n="stg_i18n_heading">Multi-Language Dictionary (locales/i18n.json)</span></div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <input type="text" id="stgI18nSearch" class="stg-input" placeholder="Search key or text..." style="width:240px; height:34px;" onkeydown="if(event.key==='Enter') loadSettingsI18n(1)">
+        <input type="text" id="stgI18nSearch" class="stg-input" placeholder="Search key or text..." style="width:260px; height:34px;" oninput="loadSettingsI18n(1)" onkeydown="if(event.key==='Enter') loadSettingsI18n(1)">
         <button type="button" class="btn btn-primary" onclick="loadSettingsI18n(1)" style="height:34px; border-radius:8px;">
           <i class="fa-solid fa-magnifying-glass"></i> Search
         </button>
@@ -454,12 +454,11 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
       <table class="stg-table">
         <thead>
           <tr>
-            <th style="width:180px;">Key</th>
+            <th style="width:210px;">Key</th>
             <th>Vietnamese (VI)</th>
             <th>English (EN)</th>
             <th>Korean (KO)</th>
             <th>Chinese (ZH)</th>
-            <th style="width:76px; text-align:center;">Action</th>
           </tr>
         </thead>
         <tbody id="stgI18nBody"></tbody>
@@ -474,44 +473,10 @@ body:not(.theme-dark) .stg-table th { background: #f1f5f9 !important; color: #1d
     </div>
   </div>
 </div>
-
-<!-- I18N EDIT MODAL -->
-<div id="stgI18nModal" style="display:none; position:fixed; inset:0; z-index:2500; background:rgba(2,6,23,0.78); align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeStgI18nModal()">
-  <div class="stg-card" style="width:100%; max-width:560px;">
-    <div class="stg-card-head">
-      <div class="stg-card-title"><i class="fa-solid fa-pen-to-square"></i> Edit Translation Key</div>
-      <button type="button" class="btn" onclick="closeStgI18nModal()" style="height:30px; padding:0 10px;">✕</button>
-    </div>
-    <div class="stg-field">
-      <label>Key</label>
-      <input type="text" id="stgEditKey" class="stg-input" readonly>
-    </div>
-    <div class="stg-field">
-      <label>Vietnamese (VI)</label>
-      <input type="text" id="stgEditVi" class="stg-input">
-    </div>
-    <div class="stg-field">
-      <label>English (EN)</label>
-      <input type="text" id="stgEditEn" class="stg-input">
-    </div>
-    <div class="stg-field">
-      <label>Korean (KO)</label>
-      <input type="text" id="stgEditKo" class="stg-input">
-    </div>
-    <div class="stg-field">
-      <label>Chinese (ZH)</label>
-      <input type="text" id="stgEditZh" class="stg-input">
-    </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button type="button" class="btn" onclick="closeStgI18nModal()">Cancel</button>
-      <button type="button" class="btn btn-primary" onclick="saveStgI18nEdit()">Save Translation</button>
-    </div>
-  </div>
-</div>
 </template>
 
 <script>
-var stgI18nState = { page: 1, totalPages: 1, rows: [] };
+var stgI18nState = { page: 1, totalPages: 1, rows: [], allRows: null };
 var stgHealthAutoTimer = null;
 var stgLastHealthData = null;
 
@@ -1061,87 +1026,97 @@ function applySettingsSidebarPref(collapsedVal) {
   if (typeof updateSidebarCollapseUI === 'function') updateSidebarCollapseUI(isCol);
 }
 
-function loadSettingsI18n(page) {
-  var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
-  if (!token) return;
-  page = Math.max(1, Number(page || 1));
-  var q = (document.getElementById('stgI18nSearch') || {}).value || '';
+function renderStgI18nFromRows_(allRows, page) {
+  var q = String((document.getElementById('stgI18nSearch') || {}).value || '').trim().toLowerCase();
+  var filtered = !q ? allRows : allRows.filter(function(r) {
+    return r.key.toLowerCase().indexOf(q) !== -1 ||
+      (r.vi || '').toLowerCase().indexOf(q) !== -1 ||
+      (r.en || '').toLowerCase().indexOf(q) !== -1 ||
+      (r.ko || '').toLowerCase().indexOf(q) !== -1 ||
+      (r.zh || '').toLowerCase().indexOf(q) !== -1;
+  });
+
+  var pageSize = 25;
+  var totalRows = filtered.length;
+  var totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+  page = Math.min(totalPages, Math.max(1, Number(page || 1)));
+  var start = (page - 1) * pageSize;
+  var pageRows = filtered.slice(start, start + pageSize);
+
+  stgI18nState.page = page;
+  stgI18nState.totalPages = totalPages;
+  stgI18nState.rows = pageRows;
+
   var tbody = document.getElementById('stgI18nBody');
-  if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#94a3b8;">Loading...</td></tr>';
+  if (tbody) {
+    if (!pageRows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:18px; color:#94a3b8;">No matching keys</td></tr>';
+    } else {
+      tbody.innerHTML = pageRows.map(function(r) {
+        return '<tr>' +
+          '<td style="font-family:monospace; font-weight:700; color:#38bdf8;">' + escapeHtml(r.key) + '</td>' +
+          '<td>' + escapeHtml(r.vi || '') + '</td>' +
+          '<td>' + escapeHtml(r.en || '') + '</td>' +
+          '<td>' + escapeHtml(r.ko || '') + '</td>' +
+          '<td>' + escapeHtml(r.zh || '') + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+  }
+  var info = document.getElementById('stgI18nPageInfo');
+  if (info) info.textContent = 'Page ' + page + ' / ' + totalPages + ' (' + totalRows.toLocaleString() + ' keys)';
+  var prev = document.getElementById('stgI18nPrevBtn');
+  var next = document.getElementById('stgI18nNextBtn');
+  if (prev) prev.disabled = page <= 1;
+  if (next) next.disabled = page >= totalPages;
+}
 
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.status || !res.data) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#f87171;">Failed to load translations</td></tr>';
-        return;
-      }
-      var d = res.data;
-      stgI18nState.page = d.page || 1;
-      stgI18nState.totalPages = d.totalPages || 1;
-      stgI18nState.rows = d.rows || [];
-      if (tbody) {
-        if (!stgI18nState.rows.length) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#94a3b8;">No matching keys</td></tr>';
-        } else {
-          tbody.innerHTML = stgI18nState.rows.map(function(r, idx) {
-            return '<tr>' +
-              '<td style="font-family:monospace; font-weight:700; color:#38bdf8;">' + escapeHtml(r.key) + '</td>' +
-              '<td>' + escapeHtml(r.vi || '') + '</td>' +
-              '<td>' + escapeHtml(r.en || '') + '</td>' +
-              '<td>' + escapeHtml(r.ko || '') + '</td>' +
-              '<td>' + escapeHtml(r.zh || '') + '</td>' +
-              '<td style="text-align:center;"><button type="button" class="btn" style="height:26px; padding:0 10px; font-size:11px;" onclick="openStgI18nModal(' + idx + ')">Edit</button></td>' +
-            '</tr>';
-          }).join('');
-        }
-      }
-      var info = document.getElementById('stgI18nPageInfo');
-      if (info) info.textContent = 'Page ' + stgI18nState.page + ' / ' + stgI18nState.totalPages + ' (' + (d.totalRows || 0) + ' keys)';
-      var prev = document.getElementById('stgI18nPrevBtn');
-      var next = document.getElementById('stgI18nNextBtn');
-      if (prev) prev.disabled = stgI18nState.page <= 1;
-      if (next) next.disabled = stgI18nState.page >= stgI18nState.totalPages;
+function buildStgI18nRowsFromDict_(dict) {
+  dict = dict || {};
+  var vi = dict.vi || {};
+  var en = dict.en || {};
+  var ko = dict.ko || {};
+  var zh = dict.zh || {};
+  var keySet = Object.create(null);
+  [en, vi, ko, zh].forEach(function(langObj) {
+    Object.keys(langObj).forEach(function(k) { keySet[k] = true; });
+  });
+  return Object.keys(keySet).map(function(k) {
+    return {
+      key: k,
+      vi: vi[k] || '',
+      en: en[k] || '',
+      ko: ko[k] || '',
+      zh: zh[k] || ''
+    };
+  });
+}
+
+function loadSettingsI18n(page) {
+  page = Math.max(1, Number(page || 1));
+  if (Array.isArray(stgI18nState.allRows) && stgI18nState.allRows.length > 0) {
+    renderStgI18nFromRows_(stgI18nState.allRows, page);
+    return;
+  }
+  var tbody = document.getElementById('stgI18nBody');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:18px; color:#94a3b8;">Loading...</td></tr>';
+
+  fetch('/locales/i18n.json?t=' + Date.now())
+    .then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
     })
-    .getSettingsI18nList(token, q, page, 25);
-}
-
-function openStgI18nModal(idx) {
-  var r = stgI18nState.rows[idx];
-  if (!r) return;
-  setVal('stgEditKey', r.key || '');
-  setVal('stgEditVi', r.vi || '');
-  setVal('stgEditEn', r.en || '');
-  setVal('stgEditKo', r.ko || '');
-  setVal('stgEditZh', r.zh || '');
-  var m = document.getElementById('stgI18nModal');
-  if (m) m.style.display = 'flex';
-}
-
-function closeStgI18nModal() {
-  var m = document.getElementById('stgI18nModal');
-  if (m) m.style.display = 'none';
-}
-
-function saveStgI18nEdit() {
-  var token = typeof requireSession === 'function' ? requireSession() : localStorage.getItem('ERP_SESSION');
-  if (!token) return;
-  var row = {
-    key: (document.getElementById('stgEditKey') || {}).value || '',
-    vi: (document.getElementById('stgEditVi') || {}).value || '',
-    en: (document.getElementById('stgEditEn') || {}).value || '',
-    ko: (document.getElementById('stgEditKo') || {}).value || '',
-    zh: (document.getElementById('stgEditZh') || {}).value || ''
-  };
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.status) {
-        closeStgI18nModal();
-        if (typeof showToast === 'function') showToast('Translation updated!', 'success');
-        loadSettingsI18n(stgI18nState.page);
-      } else {
-        if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to save', 'error');
-      }
+    .then(function(dict) {
+      stgI18nState.allRows = buildStgI18nRowsFromDict_(dict);
+      renderStgI18nFromRows_(stgI18nState.allRows, page);
     })
-    .saveSettingsI18nRow(token, row);
+    .catch(function() {
+      if (window.ERP_I18N && window.ERP_I18N.dictionaries) {
+        stgI18nState.allRows = buildStgI18nRowsFromDict_(window.ERP_I18N.dictionaries);
+        renderStgI18nFromRows_(stgI18nState.allRows, page);
+      } else if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#f87171;">Failed to load locales/i18n.json</td></tr>';
+      }
+    });
 }
 </script>
