@@ -51,9 +51,9 @@
   .rmor-btn-success:hover { background: #059669; }
 
   .rmor-kpi-grid {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
   }
-  @media (max-width: 1350px) { .rmor-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 1200px) { .rmor-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 720px) { .rmor-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   .rmor-kpi-card {
@@ -161,13 +161,18 @@
     background: #0f172a; border-color: #1e293b; color: #f8fafc;
   }
   body.theme-dark .rmor-preset-group { background: #1e293b; }
-  body.theme-dark .rmor-preset-btn { color: #94a3b8; }
+  body.theme-dark .rmor-preset-btn { color: #cbd5e1; }
+  body.theme-dark .rmor-preset-btn:hover { color: #ffffff; }
   body.theme-dark .rmor-btn { background: #1e293b; border-color: #334155; color: #f8fafc; }
   body.theme-dark .rmor-btn:hover { background: #334155; }
   body.theme-dark .rmor-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
   body.theme-dark .rmor-btn-success { background: #10b981; border-color: #10b981; color: #fff; }
   body.theme-dark .rmor-input { background: #0b1220; border-color: #334155; color: #f8fafc; }
-  body.theme-dark .rmor-tab-btn { color: #94a3b8; }
+  body.theme-dark .rmor-tab-btn { color: #e2e8f0; }
+  body.theme-dark .rmor-tab-btn:hover { color: #ffffff; background: rgba(148, 163, 184, 0.16); }
+  body.theme-dark .rmor-tab-btn.active { color: #ffffff; }
+  body.theme-dark .rmor-badge { background: rgba(148, 163, 184, 0.28); color: #f1f5f9; }
+  body.theme-dark .rmor-tab-btn.active .rmor-badge { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
   body.theme-dark .rmor-table-wrap { border-color: #1e293b; }
   body.theme-dark .rmor-table th { background: #1e293b; color: #cbd5e1; border-color: #334155; }
   body.theme-dark .rmor-table td { border-color: #1e293b; color: #e2e8f0; }
@@ -240,6 +245,8 @@
         rmor_grand_total: 'TỔNG CỘNG:',
         rmor_slip_detail_title: 'Chi Tiết Phiếu Đặt Nguyên Liệu',
         rmor_summary_line: '{slips} phiếu | {mats} nguyên liệu | {kg} kg',
+        rmor_btn_show_filters: 'Hiện Bộ Lọc',
+        rmor_btn_hide_filters: 'Ẩn Bộ Lọc',
         rmor_search_first_msg: 'Vui lòng bấm Tìm Kiếm trước khi xuất báo cáo.'
       },
       en: {
@@ -302,6 +309,8 @@
         rmor_grand_total: 'GRAND TOTAL:',
         rmor_slip_detail_title: 'Raw Material Order Slip Detail',
         rmor_summary_line: '{slips} slips | {mats} materials | {kg} kg',
+        rmor_btn_show_filters: 'Show Filters',
+        rmor_btn_hide_filters: 'Hide Filters',
         rmor_search_first_msg: 'Please click Search before exporting or printing.'
       },
       ko: {
@@ -364,6 +373,8 @@
         rmor_grand_total: '총 합계:',
         rmor_slip_detail_title: '원자재 발주서 상세',
         rmor_summary_line: '{slips}건 전표 | {mats}개 원자재 | {kg} kg',
+        rmor_btn_show_filters: '필터 보기',
+        rmor_btn_hide_filters: '필터 숨기기',
         rmor_search_first_msg: '내보내기 또는 인쇄 전에 먼저 검색(Search)을 실행하세요.'
       },
       zh: {
@@ -426,6 +437,8 @@
         rmor_grand_total: '总计:',
         rmor_slip_detail_title: '原材料订购单详情',
         rmor_summary_line: '{slips} 张单据 | {mats} 种原料 | {kg} kg',
+        rmor_btn_show_filters: '显示筛选',
+        rmor_btn_hide_filters: '隐藏筛选',
         rmor_search_first_msg: '请先点击 Search 查询数据后再导出或打印。'
       }
     };
@@ -455,6 +468,7 @@
 
   var rmorState = {
     activeTab: 'materials',
+    showFilters: false,
     datePreset: '',
     dateFrom: '',
     dateTo: '',
@@ -522,6 +536,7 @@
       setText('pageTitle', rmorT_('nav_raw_material_order_report', 'Order Report'));
     }
     rmorState.hasLoaded = false;
+    rmorState.showFilters = false;
     rmorState.rawSlips = [];
     rmorState.filteredSlips = [];
     rmorState.byMaterial = [];
@@ -561,6 +576,9 @@
               <button type="button" class="rmor-preset-btn ${rmorState.datePreset === '30days' ? 'active' : ''}" onclick="setRmorDatePreset('30days')">${escapeHtml(rmorT_('preset_30days', '30 Days'))}</button>
               <button type="button" class="rmor-preset-btn ${rmorState.datePreset === 'all' ? 'active' : ''}" onclick="setRmorDatePreset('all')">${escapeHtml(rmorT_('preset_all', 'All'))}</button>
             </div>
+            <button type="button" class="rmor-btn ${rmorState.showFilters ? 'rmor-btn-primary' : ''}" id="rmorToggleFilterBtn" onclick="toggleRmorFilters()">
+              <i class="fa-solid fa-filter"></i> <span id="rmorToggleFilterTxt">${escapeHtml(rmorT_(rmorState.showFilters ? 'rmor_btn_hide_filters' : 'rmor_btn_show_filters', rmorState.showFilters ? 'Hide Filters' : 'Show Filters'))}</span>
+            </button>
             <button type="button" class="rmor-btn" onclick="searchRmorReport(true)">
               <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">${escapeHtml(rmorT_('btn_refresh', 'Refresh'))}</span>
             </button>
@@ -599,15 +617,10 @@
             <div class="rmor-kpi-val" style="color:#0ea5e9;" id="rmorKpiNet">-</div>
             <div class="rmor-kpi-sub" id="rmorKpiNetSub">-</div>
           </div>
-          <div class="rmor-kpi-card">
-            <div class="rmor-kpi-top"><span class="rmor-kpi-lbl" data-i18n="rmor_kpi_spend">${escapeHtml(rmorT_('rmor_kpi_spend', 'Estimated Spend'))}</span><div class="rmor-kpi-ico rmor-ico-amber"><i class="fa-solid fa-coins"></i></div></div>
-            <div class="rmor-kpi-val" style="color:#f59e0b;" id="rmorKpiSpend">-</div>
-            <div class="rmor-kpi-sub" id="rmorKpiSpendSub">-</div>
-          </div>
         </div>
 
-        <!-- Balanced 2-Row Filter Grid (4 equal columns per row) -->
-        <div class="rmor-filter-card">
+        <!-- Balanced 2-Row Filter Grid (4 equal columns per row, hidden by default) -->
+        <div class="rmor-filter-card" id="rmorFilterCard" style="display:${rmorState.showFilters ? 'flex' : 'none'};">
           <div class="rmor-filter-row">
             <div class="rmor-fgroup">
               <label data-i18n="rmor_flt_date_from">${escapeHtml(rmorT_('rmor_flt_date_from', 'Date From'))}</label>
@@ -824,6 +837,16 @@
     searchRmorReport(false);
   }
 
+  function toggleRmorFilters() {
+    rmorState.showFilters = !rmorState.showFilters;
+    var card = document.getElementById('rmorFilterCard');
+    var btn = document.getElementById('rmorToggleFilterBtn');
+    var txt = document.getElementById('rmorToggleFilterTxt');
+    if (card) card.style.display = rmorState.showFilters ? 'flex' : 'none';
+    if (btn) btn.classList.toggle('rmor-btn-primary', rmorState.showFilters);
+    if (txt) txt.textContent = rmorT_(rmorState.showFilters ? 'rmor_btn_hide_filters' : 'rmor_btn_show_filters', rmorState.showFilters ? 'Hide Filters' : 'Show Filters');
+  }
+
   function resetRmorFilters() {
     rmorState.datePreset = '';
     rmorState.dateFrom = '';
@@ -853,7 +876,6 @@
     setV('rmorKpiReq', '-'); setV('rmorKpiReqSub', '-');
     setV('rmorKpiStock', '-'); setV('rmorKpiStockSub', '-');
     setV('rmorKpiNet', '-'); setV('rmorKpiNetSub', '-');
-    setV('rmorKpiSpend', '-'); setV('rmorKpiSpendSub', '-');
     setV('rmorBadgeMat', '0'); setV('rmorBadgeSup', '0'); setV('rmorBadgeSlips', '0');
     var noteEl = document.getElementById('rmorSummaryNote');
     if (noteEl) noteEl.textContent = '';
