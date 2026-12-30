@@ -7340,28 +7340,37 @@
     }
     html.theme-dark body.theme-dark #mainContent .mapset-tabs-wrap {
       background: #11131b !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+      padding: 6px !important;
+      border-radius: 12px !important;
     }
     html.theme-dark body.theme-dark #mainContent .mapset-tab-btn {
       color: #a1a1aa !important;
       background: transparent !important;
       border-color: transparent !important;
+      border-radius: 9px !important;
+      padding: 7px 13px !important;
     }
     html.theme-dark body.theme-dark #mainContent .mapset-tab-btn:hover {
-      background: #1c1c24 !important;
-      color: #f4f4f5 !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: #ffffff !important;
     }
     html.theme-dark body.theme-dark #mainContent .mapset-tab-btn.active {
-      background: #2563eb !important;
-      color: #ffffff !important;
+      background: #1e2433 !important;
+      color: #60a5fa !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
     }
     html.theme-dark body.theme-dark #mainContent .mapset-tab-badge {
       background: rgba(255, 255, 255, 0.08) !important;
       color: #d4d4d8 !important;
     }
     html.theme-dark body.theme-dark #mainContent .mapset-tab-btn.active .mapset-tab-badge {
-      background: rgba(255, 255, 255, 0.22) !important;
-      color: #ffffff !important;
+      background: rgba(96, 165, 250, 0.18) !important;
+      color: #93c5fd !important;
+    }
+    #mainContent .mapset-page,
+    #mainContent .mapset-page * {
+      animation: none !important;
     }
     html.theme-dark body.theme-dark #mainContent .mapset-search-box input,
     html.theme-dark body.theme-dark #mainContent .mapset-col-pill,
@@ -7436,6 +7445,20 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .mapset-tabs-wrap {
       background: #f1f5f9 !important;
       border-color: #e2e8f0 !important;
+      padding: 6px !important;
+      border-radius: 12px !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .mapset-tab-btn {
+      color: #64748b !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      border-radius: 9px !important;
+      padding: 7px 13px !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .mapset-tab-btn.active {
+      background: #ffffff !important;
+      color: #2563eb !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .mapset-table thead th {
       background: #f1f5f9 !important;

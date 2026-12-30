@@ -1528,8 +1528,8 @@
     // Render full page frame
     renderCompoundReportPage();
 
-    // Fetch master data & raw list (cached in background, waiting for search)
-    loadCompoundReportData();
+    // Fast initial load: fetch ONLY master_mapping dropdown options (Model, Pantone, Separator, Order Type, Order Round)
+    loadCompoundReportMappingOptions_();
   }
   window._openCompoundReportModule = openCompoundReportModule;
   window.openCompoundReportModule = openCompoundReportModule;
@@ -1568,7 +1568,7 @@
             </div>
 
             <!-- Reload Master Data Button -->
-            <button class="cpdr-btn cpdr-btn-outline" onclick="loadCompoundReportData(true)" data-i18n-title="btn_refresh" title="${typeof t === 'function' ? t('btn_refresh', 'Làm Mới') : 'Làm Mới'}">
+            <button class="cpdr-btn cpdr-btn-outline" onclick="refreshCompoundReportModule()" data-i18n-title="btn_refresh" title="${typeof t === 'function' ? t('btn_refresh', 'Làm Mới') : 'Làm Mới'}">
               <i class="fa-solid fa-rotate" id="cpdrReloadIcon"></i>
               <span data-i18n="btn_refresh">${typeof t === 'function' ? t('btn_refresh', 'Làm Mới') : 'Làm Mới'}</span>
             </button>
@@ -1658,8 +1658,8 @@
             <div class="cpdr-filter-item">
               <label class="cpdr-filter-label"><i class="fa-solid fa-calendar-day"></i> <span data-i18n="lbl_reg_date_from">${typeof t === 'function' ? t('lbl_reg_date_from', 'Re. Date (From)') : 'Re. Date (From)'}</span></label>
               <div class="cpdr-date-wrapper">
-                <input type="text" id="cpdrFilterRegFrom" class="cpdr-input" placeholder="yyyy-mm-dd" autocomplete="off" onchange="this.value = toIsoDate(this.value)">
-                <input type="date" class="cpdr-native-date-picker" onchange="var p=this.previousElementSibling; if(p){ p.value=this.value; }" tabindex="-1">
+                <input type="text" id="cpdrFilterRegFrom" class="cpdr-input" placeholder="yyyy-mm-dd" autocomplete="off" oninput="syncCpdrDateInput_('regFromDate', this.value, false)" onchange="syncCpdrDateInput_('regFromDate', this.value, true)">
+                <input type="date" class="cpdr-native-date-picker" onmousedown="var p=this.previousElementSibling; if(p){ this.value=toIsoDate(p.value)||''; }" onfocus="var p=this.previousElementSibling; if(p){ this.value=toIsoDate(p.value)||''; }" onchange="syncCpdrDateFromNative_('regFromDate', this)" tabindex="-1">
                 <i class="fa-solid fa-calendar-days cpdr-date-icon"></i>
               </div>
             </div>
@@ -1668,8 +1668,8 @@
             <div class="cpdr-filter-item">
               <label class="cpdr-filter-label"><i class="fa-solid fa-calendar-day"></i> <span data-i18n="lbl_reg_date_to">${typeof t === 'function' ? t('lbl_reg_date_to', 'Reg. Date (To)') : 'Reg. Date (To)'}</span></label>
               <div class="cpdr-date-wrapper">
-                <input type="text" id="cpdrFilterRegTo" class="cpdr-input" placeholder="yyyy-mm-dd" autocomplete="off" onchange="this.value = toIsoDate(this.value)">
-                <input type="date" class="cpdr-native-date-picker" onchange="var p=this.previousElementSibling; if(p){ p.value=this.value; }" tabindex="-1">
+                <input type="text" id="cpdrFilterRegTo" class="cpdr-input" placeholder="yyyy-mm-dd" autocomplete="off" oninput="syncCpdrDateInput_('regToDate', this.value, false)" onchange="syncCpdrDateInput_('regToDate', this.value, true)">
+                <input type="date" class="cpdr-native-date-picker" onmousedown="var p=this.previousElementSibling; if(p){ this.value=toIsoDate(p.value)||''; }" onfocus="var p=this.previousElementSibling; if(p){ this.value=toIsoDate(p.value)||''; }" onchange="syncCpdrDateFromNative_('regToDate', this)" tabindex="-1">
                 <i class="fa-solid fa-calendar-days cpdr-date-icon"></i>
               </div>
             </div>
@@ -1678,8 +1678,8 @@
             <div class="cpdr-filter-item">
               <label class="cpdr-filter-label"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="lbl_etd_date_from">${typeof t === 'function' ? t('lbl_etd_date_from', 'Fixed ETD (From)') : 'Fixed ETD (From)'}</span></label>
               <div class="cpdr-date-wrapper">
-                <input type="text" id="cpdrFilterEtdFrom" class="cpdr-input" placeholder="yyyy-mm-dd" autocomplete="off" onchange="this.value = toIsoDate(this.value)">
-                <input type="date" class="cpdr-native-date-picker" onchange="var p=this.previousElementSibling; if(p){ p.value=this.value; }" tabindex="-1">
+                <input type="text" id="cpdrFilterEtdFrom" class="cpdr-input" placeholder="yyyy-mm-dd" autocomplete="off" oninput="syncCpdrDateInput_('etdFromDate', this.value, false)" onchange="syncCpdrDateInput_('etdFromDate', this.value, true)">
+                <input type="date" class="cpdr-native-date-picker" onmousedown="var p=this.previousElementSibling; if(p){ this.value=toIsoDate(p.value)||''; }" onfocus="var p=this.previousElementSibling; if(p){ this.value=toIsoDate(p.value)||''; }" onchange="syncCpdrDateFromNative_('etdFromDate', this)" tabindex="-1">
                 <i class="fa-solid fa-calendar-days cpdr-date-icon"></i>
               </div>
             </div>
@@ -1688,25 +1688,25 @@
             <div class="cpdr-filter-item">
               <label class="cpdr-filter-label"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="lbl_etd_date_to">${typeof t === 'function' ? t('lbl_etd_date_to', 'Fixed ETD (To)') : 'Fixed ETD (To)'}</span></label>
               <div class="cpdr-date-wrapper">
-                <input type="text" id="cpdrFilterEtdTo" class="cpdr-input" placeholder="yyyy-mm-dd" autocomplete="off" onchange="this.value = toIsoDate(this.value)">
-                <input type="date" class="cpdr-native-date-picker" onchange="var p=this.previousElementSibling; if(p){ p.value=this.value; }" tabindex="-1">
+                <input type="text" id="cpdrFilterEtdTo" class="cpdr-input" placeholder="yyyy-mm-dd" autocomplete="off" oninput="syncCpdrDateInput_('etdToDate', this.value, false)" onchange="syncCpdrDateInput_('etdToDate', this.value, true)">
+                <input type="date" class="cpdr-native-date-picker" onmousedown="var p=this.previousElementSibling; if(p){ this.value=toIsoDate(p.value)||''; }" onfocus="var p=this.previousElementSibling; if(p){ this.value=toIsoDate(p.value)||''; }" onchange="syncCpdrDateFromNative_('etdToDate', this)" tabindex="-1">
                 <i class="fa-solid fa-calendar-days cpdr-date-icon"></i>
               </div>
             </div>
 
-            <!-- ODR Batch -->
+            <!-- Order Round (Loaded from Master Data) -->
             <div class="cpdr-filter-item">
-              <label class="cpdr-filter-label"><i class="fa-solid fa-layer-group"></i> <span data-i18n="lbl_order_batch">${typeof t === 'function' ? t('lbl_order_batch', 'Đợt Order') : 'Đợt Order'}</span></label>
-              <select id="cpdrFilterBatch" class="cpdr-select">
-                <option value="ALL" data-i18n="opt_all_batches">${typeof t === 'function' ? t('opt_all_batches', '-- Tất Cả Đợt --') : '-- Tất Cả Đợt --'}</option>
+              <label class="cpdr-filter-label"><i class="fa-solid fa-layer-group"></i> <span data-i18n="lbl_order_batch">${typeof t === 'function' ? t('lbl_order_batch', 'Order Round') : 'Order Round'}</span></label>
+              <select id="cpdrFilterBatch" class="cpdr-select" onchange="compoundReportState.batch = this.value || 'ALL'">
+                <option value="ALL" data-i18n="opt_all_batches">${typeof t === 'function' ? t('opt_all_batches', '-- All Rounds --') : '-- All Rounds --'}</option>
               </select>
             </div>
 
-            <!-- Order Type / Divide (Loaded from MAPPING Col G) -->
+            <!-- Order Type / Divide (Loaded from MAPPING) -->
             <div class="cpdr-filter-item">
-              <label class="cpdr-filter-label"><i class="fa-solid fa-tag"></i> <span data-i18n="lbl_order_type">${typeof t === 'function' ? t('lbl_order_type', 'Loại Đơn') : 'Loại Đơn'}</span></label>
-              <select id="cpdrFilterType" class="cpdr-select">
-                <option value="ALL" data-i18n="opt_all_types">${typeof t === 'function' ? t('opt_all_types', '-- Tất Cả Loại --') : '-- Tất Cả Loại --'}</option>
+              <label class="cpdr-filter-label"><i class="fa-solid fa-tag"></i> <span data-i18n="lbl_order_type">${typeof t === 'function' ? t('lbl_order_type', 'Order Type') : 'Order Type'}</span></label>
+              <select id="cpdrFilterType" class="cpdr-select" onchange="compoundReportState.orderType = this.value || 'ALL'">
+                <option value="ALL" data-i18n="opt_all_types">${typeof t === 'function' ? t('opt_all_types', '-- All Types --') : '-- All Types --'}</option>
               </select>
             </div>
           </div>
@@ -1778,7 +1778,7 @@
             <!-- Separator (Loaded from Mapping) -->
             <div class="cpdr-filter-item">
               <label class="cpdr-filter-label"><i class="fa-solid fa-sliders"></i> <span data-i18n="col_separator">${typeof t === 'function' ? t('col_separator', 'Separator') : 'Separator'}</span></label>
-              <select id="cpdrFilterSeparator" class="cpdr-select">
+              <select id="cpdrFilterSeparator" class="cpdr-select" onchange="compoundReportState.separator = this.value || 'ALL'">
                 <option value="ALL">-- All Separators --</option>
               </select>
             </div>
@@ -1884,6 +1884,75 @@
     if (typeof applyTranslations === 'function') applyTranslations(container);
   }
 
+  var _cpdrDateFieldToId = {
+    regFromDate: 'cpdrFilterRegFrom',
+    regToDate: 'cpdrFilterRegTo',
+    etdFromDate: 'cpdrFilterEtdFrom',
+    etdToDate: 'cpdrFilterEtdTo'
+  };
+
+  function syncCpdrDateInput_(fieldKey, rawVal, normalizeText) {
+    var iso = toIsoDate(rawVal);
+    compoundReportState[fieldKey] = iso;
+    var el = document.getElementById(_cpdrDateFieldToId[fieldKey]);
+    if (el) {
+      if (normalizeText) el.value = iso;
+      var nativeEl = el.nextElementSibling;
+      if (nativeEl && nativeEl.type === 'date' && (iso === '' || /^\d{4}-\d{2}-\d{2}$/.test(iso))) {
+        nativeEl.value = iso;
+      }
+    }
+  }
+
+  function syncCpdrDateFromNative_(fieldKey, nativeEl) {
+    if (!nativeEl) return;
+    var iso = toIsoDate(nativeEl.value);
+    compoundReportState[fieldKey] = iso;
+    var textEl = nativeEl.previousElementSibling;
+    if (textEl) textEl.value = iso;
+  }
+
+  function mergeUniqueSortedList_(arrA, arrB) {
+    var seen = {};
+    var out = [];
+    (arrA || []).concat(arrB || []).forEach(function(v) {
+      var s = String(v || '').trim();
+      if (s && !seen[s]) {
+        seen[s] = true;
+        out.push(s);
+      }
+    });
+    return out;
+  }
+
+  function loadCompoundReportMappingOptions_() {
+    var token = requireSession();
+    if (!token || typeof google === 'undefined' || !google.script || !google.script.run) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.status || !res.data) return;
+        var d = res.data;
+        if (Array.isArray(d.orderRounds) && d.orderRounds.length) {
+          compoundReportState.batches = d.orderRounds.slice();
+        } else if (Array.isArray(d.orderRound) && d.orderRound.length) {
+          compoundReportState.batches = d.orderRound.slice();
+        }
+        compoundReportState.models = mergeUniqueSortedList_(d.models || d.modelCode, compoundReportState.models).sort();
+        compoundReportState.pantones = mergeUniqueSortedList_(d.pantones || d.pantoneCode, compoundReportState.pantones).sort();
+        compoundReportState.separators = mergeUniqueSortedList_(d.separators || d.separator, compoundReportState.separators).sort();
+        compoundReportState.orderTypes = mergeUniqueSortedList_(d.orderTypes || d.orderType, compoundReportState.orderTypes).sort();
+        populateFilterDropdowns();
+      })
+      .getCompoundMappingData(token);
+  }
+
+  function refreshCompoundReportModule() {
+    loadCompoundReportMappingOptions_();
+    if (compoundReportState.hasSearched) {
+      loadCompoundReportData(true);
+    }
+  }
+
   /* ========================================================
      LOAD INITIAL MASTER DATA (MAPPING & RAW CPD_REQUIREMENT)
   ======================================================== */
@@ -1928,7 +1997,9 @@
   function handleReportDataSuccess(data) {
     compoundReportState.rawItems = data.items || [];
     var defaultBatches = ['LAN 1', 'LAN 2', 'LAN 3', 'LAN 4', 'LAN 5', 'LAN 6', 'LAN 7'];
-    var combinedBatches = defaultBatches.slice();
+    var combinedBatches = (compoundReportState.batches && compoundReportState.batches.length)
+      ? compoundReportState.batches.slice()
+      : defaultBatches.slice();
     (data.batches || []).forEach(function(b) {
       var cleanB = String(b || '').trim();
       if (cleanB && combinedBatches.indexOf(cleanB) === -1) {
@@ -1936,10 +2007,10 @@
       }
     });
     compoundReportState.batches = combinedBatches;
-    compoundReportState.models = data.models || [];
-    compoundReportState.pantones = data.pantones || [];
-    compoundReportState.separators = data.separators || [];
-    compoundReportState.orderTypes = data.orderTypes || [];
+    compoundReportState.models = mergeUniqueSortedList_(compoundReportState.models, data.models).sort();
+    compoundReportState.pantones = mergeUniqueSortedList_(compoundReportState.pantones, data.pantones).sort();
+    compoundReportState.separators = mergeUniqueSortedList_(compoundReportState.separators, data.separators).sort();
+    compoundReportState.orderTypes = mergeUniqueSortedList_(compoundReportState.orderTypes, data.orderTypes).sort();
     if (data.logoBase64) compoundReportState.logoBase64 = data.logoBase64;
 
     populateFilterDropdowns();
@@ -1949,7 +2020,7 @@
       elBadge.textContent = 'Nguồn: Supabase Cloud';
     }
 
-    // Nếu người dùng đã từng bấm search trước đó (ví dụ khi reload), tự động chạy lại search
+    // Nếu người dùng đã từng bấm search, tự động chạy lại filter
     if (compoundReportState.hasSearched) {
       applyCompoundReportFilters();
       setSearchingState(false);
@@ -2092,10 +2163,27 @@
     var etdFromEl = document.getElementById('cpdrFilterEtdFrom');
     var etdToEl = document.getElementById('cpdrFilterEtdTo');
 
-    if (regFromEl) regFromEl.value = compoundReportState.regFromDate;
-    if (regToEl) regToEl.value = compoundReportState.regToDate;
-    if (etdFromEl) etdFromEl.value = compoundReportState.etdFromDate;
-    if (etdToEl) etdToEl.value = compoundReportState.etdToDate;
+    // Preserve user-entered DOM date values even if background dropdowns arrive right after typing/picking
+    if (regFromEl) {
+      if (regFromEl.value && !compoundReportState.regFromDate) compoundReportState.regFromDate = toIsoDate(regFromEl.value);
+      regFromEl.value = compoundReportState.regFromDate || '';
+      if (regFromEl.nextElementSibling && regFromEl.nextElementSibling.type === 'date') regFromEl.nextElementSibling.value = compoundReportState.regFromDate || '';
+    }
+    if (regToEl) {
+      if (regToEl.value && !compoundReportState.regToDate) compoundReportState.regToDate = toIsoDate(regToEl.value);
+      regToEl.value = compoundReportState.regToDate || '';
+      if (regToEl.nextElementSibling && regToEl.nextElementSibling.type === 'date') regToEl.nextElementSibling.value = compoundReportState.regToDate || '';
+    }
+    if (etdFromEl) {
+      if (etdFromEl.value && !compoundReportState.etdFromDate) compoundReportState.etdFromDate = toIsoDate(etdFromEl.value);
+      etdFromEl.value = compoundReportState.etdFromDate || '';
+      if (etdFromEl.nextElementSibling && etdFromEl.nextElementSibling.type === 'date') etdFromEl.nextElementSibling.value = compoundReportState.etdFromDate || '';
+    }
+    if (etdToEl) {
+      if (etdToEl.value && !compoundReportState.etdToDate) compoundReportState.etdToDate = toIsoDate(etdToEl.value);
+      etdToEl.value = compoundReportState.etdToDate || '';
+      if (etdToEl.nextElementSibling && etdToEl.nextElementSibling.type === 'date') etdToEl.nextElementSibling.value = compoundReportState.etdToDate || '';
+    }
 
     // Render Searchable Dropdown lists for Model and Pantone
     renderSearchDropdownOptions('model');

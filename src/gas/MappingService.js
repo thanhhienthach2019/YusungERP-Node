@@ -138,6 +138,18 @@ const MAPPING_CATEGORIES = {
     labels: ["Sequence", "Description"],
     placeholders: ["Mã thứ tự (ví dụ: SEQ1)", "Mô tả thứ tự"],
     primaryKey: "code"
+  },
+  orderRound: {
+    key: "orderRound",
+    title: "Order Round",
+    titleVi: "Đợt Order (Order Round)",
+    colInfo: "Cột R & S",
+    startCol: 18,
+    numCols: 2,
+    fields: ["code", "description"],
+    labels: ["Order Round", "Description"],
+    placeholders: ["Mã đợt order (ví dụ: LAN 1)", "Mô tả đợt order"],
+    primaryKey: "code"
   }
 };
 
@@ -214,7 +226,8 @@ function getMappingAllData(sessionToken) {
     stage: [],
     divide: [],
     replacementType: [],
-    sequence: []
+    sequence: [],
+    orderRound: []
   };
 
   if (lastRow < 2) {
@@ -274,6 +287,11 @@ function getMappingAllData(sessionToken) {
     const seq = String(row[15] || "").trim();
     const seqDesc = String(row[16] || "").trim();
     if (seq || seqDesc) result.sequence.push({ row: rowNum, code: seq, description: seqDesc });
+
+    // Col R & S (17, 18): Order Round & Description
+    const ornd = String(row[17] || "").trim();
+    const orndDesc = String(row[18] || "").trim();
+    if (ornd || orndDesc) result.orderRound.push({ row: rowNum, code: ornd, description: orndDesc });
   });
 
   return {
@@ -291,7 +309,8 @@ function getMappingAllData(sessionToken) {
       stage: result.stage.length,
       divide: result.divide.length,
       replacementType: result.replacementType.length,
-      sequence: result.sequence.length
+      sequence: result.sequence.length,
+      orderRound: result.orderRound.length
     }
   };
 }

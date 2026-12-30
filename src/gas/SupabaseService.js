@@ -1500,13 +1500,15 @@ function getSupabaseMappingAllData(sessionToken) {
     stage: [],
     divide: [],
     replacementType: [],
-    sequence: []
+    sequence: [],
+    orderRound: []
   };
 
   records.forEach(function(rec) {
     let cat = String(rec.category || "").trim();
     if (cat === "order_type") cat = "orderType";
     if (cat === "replacement_type") cat = "replacementType";
+    if (cat === "order_round") cat = "orderRound";
     if (!result[cat]) result[cat] = [];
 
     const rowId = rec.id;
@@ -1550,7 +1552,8 @@ function getSupabaseMappingAllData(sessionToken) {
       stage: result.stage.length,
       divide: result.divide.length,
       replacementType: result.replacementType.length,
-      sequence: result.sequence.length
+      sequence: result.sequence.length,
+      orderRound: (result.orderRound && result.orderRound.length) || 0
     }
   };
 }

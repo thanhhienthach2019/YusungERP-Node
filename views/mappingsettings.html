@@ -939,7 +939,8 @@
       stage: [],
       divide: [],
       replacementType: [],
-      sequence: []
+      sequence: [],
+      orderRound: []
     },
     editingItem: null,
     deletingItem: null
@@ -1025,13 +1026,21 @@
       colInfo: 'Cột P & Q',
       numCols: 2,
       fields: ['code', 'description']
+    },
+    orderRound: {
+      key: 'orderRound',
+      icon: 'fa-layer-group',
+      title: 'Order Round',
+      colInfo: 'Order Round',
+      numCols: 2,
+      fields: ['code', 'description']
     }
   };
 
   /* Helper functions for multi-language display */
   function getCategoryTitle(key) {
     if (typeof t === 'function') {
-      var mapKey = 'mapset_cat_' + (key === 'orderType' ? 'order_type' : (key === 'replacementType' ? 'replacement_type' : key));
+      var mapKey = 'mapset_cat_' + (key === 'orderType' ? 'order_type' : (key === 'replacementType' ? 'replacement_type' : (key === 'orderRound' ? 'order_round' : key)));
       var trans = t(mapKey, '');
       if (trans) return trans;
     }
@@ -1042,6 +1051,7 @@
     if (key === 'pantone') return (typeof t === 'function' ? t('mapset_field_pantone', 'Mã Màu Pantone') : 'Mã Màu Pantone');
     if (key === 'model') return (typeof t === 'function' ? t('mapset_field_model', 'Mã Model') : 'Mã Model');
     if (key === 'division') return (typeof t === 'function' ? t('mapset_field_division', 'Mã Bộ Phận (Division)') : 'Mã Bộ Phận (Division)');
+    if (key === 'orderRound' && idx === 0) return (typeof t === 'function' ? t('mapset_field_order_round', 'Order Round') : 'Order Round');
     if (key === 'customer') {
       return idx === 0 ? (typeof t === 'function' ? t('mapset_field_cust_name', 'Customer Name (Tên Đầy Đủ)') : 'Customer Name (Tên Đầy Đủ)')
                        : (typeof t === 'function' ? t('mapset_field_cust_short', 'Short Name (Tên Viết Tắt)') : 'Short Name (Tên Viết Tắt)');
@@ -1054,6 +1064,7 @@
     if (key === 'pantone') return (typeof t === 'function' ? t('mapset_field_pantone_ph', 'Nhập mã màu Pantone (ví dụ: 19-4052 TCX)') : 'Nhập mã màu Pantone (ví dụ: 19-4052 TCX)');
     if (key === 'model') return (typeof t === 'function' ? t('mapset_field_model_ph', 'Nhập mã Model (ví dụ: MD001)') : 'Nhập mã Model (ví dụ: MD001)');
     if (key === 'division') return (typeof t === 'function' ? t('mapset_field_division_ph', 'Nhập mã bộ phận (ví dụ: IP, CP, TM...)') : 'Nhập mã bộ phận (ví dụ: IP, CP, TM...)');
+    if (key === 'orderRound' && idx === 0) return (typeof t === 'function' ? t('mapset_field_order_round_ph', 'Nhập đợt order (ví dụ: LAN 1)') : 'Nhập đợt order (ví dụ: LAN 1)');
     if (key === 'customer') {
       return idx === 0 ? (typeof t === 'function' ? t('mapset_field_cust_name_ph', 'Nhập tên đầy đủ khách hàng (ví dụ: YUSUNG TECH)') : 'Nhập tên đầy đủ khách hàng (ví dụ: YUSUNG TECH)')
                        : (typeof t === 'function' ? t('mapset_field_cust_short_ph', 'Nhập tên viết tắt (ví dụ: YS)') : 'Nhập tên viết tắt (ví dụ: YS)');
@@ -1098,12 +1109,18 @@
     var hasCachedData = Object.keys(mappingSettingsState.data || {}).some(function(k) {
       return Array.isArray(mappingSettingsState.data[k]) && mappingSettingsState.data[k].length > 0;
     });
-    if (!hasCachedData) {
+    if (hasCachedData) {
+      mappingSettingsState.isLoading = false;
+      renderMappingSettingsPage();
+      loadMappingData(true);
+    } else {
       mappingSettingsState.isLoading = true;
+      var mcInit = document.getElementById('mainContent');
+      if (mcInit && typeof erpRenderRouteLoadingHtml === 'function') {
+        mcInit.innerHTML = erpRenderRouteLoadingHtml('mapping-settings');
+      }
+      loadMappingData(false);
     }
-
-    renderMappingSettingsPage();
-    loadMappingData(hasCachedData);
   }
   window._openMappingSettingsModule = openMappingSettingsModule;
   window.openMappingSettingsModule = openMappingSettingsModule;
@@ -1143,18 +1160,17 @@
       `;
     });
 
-    var txtPageTitle = typeof t === 'function' ? t('mapset_page_title', 'CẤU HÌNH THUỘC TÍNH MAPPING (MASTER DATA)') : 'CẤU HÌNH THUỘC TÍNH MAPPING (MASTER DATA)';
+    var txtPageTitle = typeof t === 'function' ? t('mapset_page_title', 'Mapping Attribute Settings (Master Data)') : 'Mapping Attribute Settings (Master Data)';
     var txtPageDesc = typeof t === 'function' ? t('mapset_page_desc', 'Quản trị danh mục thông tin cơ sở và tham số định nghĩa dùng chung hệ thống') : 'Quản trị danh mục thông tin cơ sở và tham số định nghĩa dùng chung hệ thống';
     var txtMasterSheet = typeof t === 'function' ? t('mapset_master_sheet', 'Dữ Liệu Nguồn (Master Data)') : 'Dữ Liệu Nguồn (Master Data)';
     var txtRefresh = typeof t === 'function' ? t('btn_refresh', 'Làm Mới') : 'Làm Mới';
     var txtTotalCat = typeof t === 'function' ? t('mapset_kpi_total_categories', 'Tổng Danh Mục') : 'Tổng Danh Mục';
-    var txtGroupsVal = typeof t === 'function' ? t('mapset_kpi_groups_val', '10 Phân Nhóm') : '10 Phân Nhóm';
+    var txtGroupsVal = typeof t === 'function' ? t('mapset_kpi_groups_val', '11 Phân Nhóm') : '11 Phân Nhóm';
     var txtTotalRec = typeof t === 'function' ? t('mapset_kpi_total_records', 'Tổng Số Bản Ghi') : 'Tổng Số Bản Ghi';
     var txtActiveCat = typeof t === 'function' ? t('mapset_kpi_current_category', 'Danh Mục Đang Chọn') : 'Danh Mục Đang Chọn';
     var txtAntiDup = typeof t === 'function' ? t('mapset_kpi_anti_duplicate', 'Kiểm Soát Trùng Lặp') : 'Kiểm Soát Trùng Lặp';
     var txtAntiDupActive = typeof t === 'function' ? t('mapset_kpi_anti_duplicate_active', 'Đang Kích Hoạt') : 'Đang Kích Hoạt';
     var txtSearchPh = typeof t === 'function' ? t('mapset_search_placeholder', 'Tìm kiếm nhanh trong danh mục...') : 'Tìm kiếm nhanh trong danh mục...';
-    var txtColStorage = typeof t === 'function' ? t('mapset_col_storage', 'Cấu trúc lưu trữ') : 'Cấu trúc lưu trữ';
     var txtBtnAdd = typeof t === 'function' ? t('mapset_btn_add', 'Thêm Mới Bản Ghi') : 'Thêm Mới Bản Ghi';
 
     var html = `
@@ -1195,7 +1211,7 @@
             </div>
             <div class="mapset-kpi-meta">
               <h4>${escapeMapsetHtml(txtTotalRec)}</h4>
-              <p class="val">${totalAllRecords.toLocaleString('en-US')}</p>
+              <p class="val" id="mapsetTotalRecordsVal">${totalAllRecords.toLocaleString('en-US')}</p>
             </div>
           </div>
 
@@ -1235,10 +1251,6 @@
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="text" id="mapsetSearchInput" placeholder="${escapeMapsetHtml(txtSearchPh)}" value="${escapeMapsetHtml(mappingSettingsState.searchQuery)}" oninput="filterMappingTable(this.value)">
               </div>
-              <span class="mapset-col-pill">
-                <i class="fa-solid fa-table-columns" style="color:#2563eb;"></i>
-                ${escapeMapsetHtml(txtColStorage)}: <b id="mapsetColInfoText">${curCat.colInfo}</b>
-              </span>
             </div>
             <div class="mapset-toolbar-right">
               <button class="mapset-btn mapset-btn-success" onclick="openAddMappingModal()">
@@ -1475,9 +1487,6 @@
     var searchEl = document.getElementById('mapsetSearchInput');
     if (searchEl) searchEl.value = '';
 
-    var colEl = document.getElementById('mapsetColInfoText');
-    if (colEl) colEl.textContent = curCat.colInfo;
-
     var btnAddEl = document.getElementById('mapsetBtnAddLabel');
     if (btnAddEl) {
       var txtBtnAdd = typeof t === 'function' ? t('mapset_btn_add', 'Thêm Mới Bản Ghi') : 'Thêm Mới Bản Ghi';
@@ -1494,11 +1503,39 @@
     if (c) c.innerHTML = renderMappingTableHtml();
   }
 
+  function updateMappingPageInPlace_() {
+    var tableContainer = document.getElementById('mapsetTableContainer');
+    if (!tableContainer) {
+      renderMappingSettingsPage();
+      return;
+    }
+    var curCatKey = mappingSettingsState.activeCategory || 'pantone';
+    var totalAll = 0;
+    Object.keys(MAPSET_CATEGORIES).forEach(function(k) {
+      var cnt = (mappingSettingsState.data[k] && mappingSettingsState.data[k].length) || 0;
+      totalAll += cnt;
+      var btn = document.querySelector('.mapset-tab-btn[data-cat="' + k + '"]');
+      if (btn) {
+        var badge = btn.querySelector('.mapset-tab-badge');
+        if (badge) badge.textContent = cnt;
+      }
+    });
+    var totalEl = document.getElementById('mapsetTotalRecordsVal');
+    if (totalEl) totalEl.textContent = totalAll.toLocaleString('en-US');
+    var activeValEl = document.getElementById('mapsetActiveCatVal');
+    if (activeValEl) {
+      var curCatCount = (mappingSettingsState.data[curCatKey] && mappingSettingsState.data[curCatKey].length) || 0;
+      activeValEl.textContent = getCategoryTitle(curCatKey) + ' (' + curCatCount + ')';
+    }
+    tableContainer.innerHTML = renderMappingTableHtml();
+  }
+
   /* ========================================================
      DATA LOADING VIA APPS SCRIPT API
   ======================================================== */
   function loadMappingData(silent) {
-    if (!silent) {
+    var hasMounted = !!document.getElementById('mapsetTableContainer');
+    if (!silent && hasMounted) {
       mappingSettingsState.isLoading = true;
       var c = document.getElementById('mapsetTableContainer');
       if (c) c.innerHTML = renderMappingTableHtml();
@@ -1511,12 +1548,19 @@
       if (res && res.status && res.data) {
         mappingSettingsState.data = res.data;
         mappingSettingsState.source = res.source || 'SUPABASE';
-        renderMappingSettingsPage();
+        if (document.getElementById('mapsetTableContainer')) {
+          updateMappingPageInPlace_();
+        } else {
+          renderMappingSettingsPage();
+        }
       } else {
         if (!silent) {
           showToast((res && res.message) || (typeof t === 'function' ? t('msg_loading_data_fail', 'Không thể tải dữ liệu danh mục.') : 'Không thể tải dữ liệu danh mục.'), 'error');
-          var c = document.getElementById('mapsetTableContainer');
-          if (c) c.innerHTML = renderMappingTableHtml();
+          if (!document.getElementById('mapsetTableContainer')) {
+            renderMappingSettingsPage();
+          } else {
+            document.getElementById('mapsetTableContainer').innerHTML = renderMappingTableHtml();
+          }
         }
       }
     }
@@ -1526,8 +1570,11 @@
       console.error('loadMappingData error:', err);
       if (!silent) {
         showToast((typeof t === 'function' ? t('msg_loading_data_fail', 'Lỗi khi tải dữ liệu:') : 'Lỗi khi tải dữ liệu:') + ' ' + (err.message || err), 'error');
-        var c = document.getElementById('mapsetTableContainer');
-        if (c) c.innerHTML = renderMappingTableHtml();
+        if (!document.getElementById('mapsetTableContainer')) {
+          renderMappingSettingsPage();
+        } else {
+          document.getElementById('mapsetTableContainer').innerHTML = renderMappingTableHtml();
+        }
       }
     }
 

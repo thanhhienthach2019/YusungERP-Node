@@ -1156,10 +1156,12 @@ function getCompoundMappingOptions_(sessionToken) {
       const pantones = (d.pantone || []).map(function(item) { return String(item.code || item.name || '').trim(); }).filter(Boolean);
       const separators = (d.separator || []).map(function(item) { return String(item.code || item.name || '').trim(); }).filter(Boolean);
       const orderTypes = (d.orderType || []).map(function(item) { return String(item.code || item.name || '').trim(); }).filter(Boolean);
+      const orderRounds = (d.orderRound || []).map(function(item) { return String(item.code || item.name || '').trim(); }).filter(Boolean);
       const customers = (d.customer || []).map(function(item) { return String(item.name || item.code || '').trim(); }).filter(Boolean);
 
       // Divide load từ category orderType trong master_mapping
       const divideOptions = orderTypes.length > 0 ? orderTypes : ['Normal', 'Shortage', 'Replacement', 'Loss', 'Sample'];
+      const roundOptions = orderRounds.length > 0 ? orderRounds : ['LAN 1', 'LAN 2', 'LAN 3', 'LAN 4', 'LAN 5', 'LAN 6', 'LAN 7'];
 
       return {
         modelCode: models,
@@ -1167,6 +1169,8 @@ function getCompoundMappingOptions_(sessionToken) {
         separator: separators.length ? separators : ['-'],
         orderType: divideOptions,
         orderTypes: divideOptions,
+        orderRound: roundOptions,
+        orderRounds: roundOptions,
         divide: divideOptions,
         divides: divideOptions,
         models: models,
@@ -1186,6 +1190,8 @@ function getCompoundMappingOptions_(sessionToken) {
     separator: ['-'],
     orderType: ['Normal', 'Shortage', 'Replacement', 'Loss', 'Sample'],
     orderTypes: ['Normal', 'Shortage', 'Replacement', 'Loss', 'Sample'],
+    orderRound: ['LAN 1', 'LAN 2', 'LAN 3', 'LAN 4', 'LAN 5', 'LAN 6', 'LAN 7'],
+    orderRounds: ['LAN 1', 'LAN 2', 'LAN 3', 'LAN 4', 'LAN 5', 'LAN 6', 'LAN 7'],
     divide: ['Normal', 'Shortage', 'Replacement', 'Loss', 'Sample'],
     divides: ['Normal', 'Shortage', 'Replacement', 'Loss', 'Sample'],
     models: [],
@@ -1996,26 +2002,34 @@ function getCompoundOrderReportData(sessionToken, fromDate, toDate, batch) {
     const separatorSet = {};
     const orderTypeSet = {};
 
-    // Load Order Type & Separator from master_mapping
+    // Load Model, Pantone, Separator, Order Type & Order Round from master_mapping
     try {
-      const mapRows = fetchAllSupabaseRows_("master_mapping", "category,value", "id.asc");
+      const mapRows = fetchAllSupabaseRows_("master_mapping", "category,code,name,sort_order", "sort_order.asc,id.asc");
       (mapRows || []).forEach(function(m) {
         const cat = String(m.category || "").trim().toLowerCase();
-        const val = String(m.value || "").trim();
+        const val = String(m.code || m.name || "").trim();
         if (!val) return;
-        if (cat === "separator") {
+        if (cat === "model") {
+          modelSet[val] = true;
+        } else if (cat === "pantone") {
+          pantoneSet[val] = true;
+        } else if (cat === "separator") {
           separatorSet[val] = true;
         } else if (cat === "ordertype" || cat === "order_type" || cat === "divide") {
           orderTypeSet[val] = true;
+        } else if (cat === "orderround" || cat === "order_round") {
+          batchSet[val] = true;
         }
       });
     } catch (eMap) {
       Logger.log("getCompoundOrderReportData master_mapping load warning: " + eMap.message);
     }
 
-    ["LAN 1", "LAN 2", "LAN 3", "LAN 4", "LAN 5", "LAN 6", "LAN 7"].forEach(function(b) {
-      batchSet[b] = true;
-    });
+    if (Object.keys(batchSet).length === 0) {
+      ["LAN 1", "LAN 2", "LAN 3", "LAN 4", "LAN 5", "LAN 6", "LAN 7"].forEach(function(b) {
+        batchSet[b] = true;
+      });
+    }
 
     (sbRes || []).forEach(function(row) {
       const id = String(row.req_calc_id || "").trim();
