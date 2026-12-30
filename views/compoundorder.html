@@ -1582,11 +1582,17 @@
               <div class="cpdo-subtitle" data-i18n="cpdo_subtitle">${subtitle}</div>
             </div>
           </div>
-          <div class="cpdo-header-actions" style="display:flex;align-items:center;gap:10px;">
-            <button type="button" class="cpdo-btn" onclick="openCompoundModule(event, 'bom_m')">
+          <div class="cpdo-header-actions" id="cpdoHeaderActions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button type="button" id="cpdoBtnViewBomM" class="cpdo-btn" onclick="openCompoundModule(event, 'bom_m')">
               <i class="fa-solid fa-flask-vial"></i> <span data-i18n="btn_view_bom_m">View BOM Size IP</span>
             </button>
-            <button type="button" class="cpdo-btn" onclick="refreshCompoundOrderModule()">
+            <button type="button" id="cpdoBtnExportReqExcel" class="cpdo-btn cpdo-btn-primary" onclick="exportRequirementReportToExcel()" style="display:none;">
+              <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel_request">Export Excel</span>
+            </button>
+            <button type="button" id="cpdoBtnPrintReqReport" class="cpdo-btn" onclick="printRequirementReportFromDb()" style="display:none;">
+              <i class="fa-solid fa-print"></i> <span data-i18n="btn_print_report">Print Report</span>
+            </button>
+            <button type="button" id="cpdoBtnRefresh" class="cpdo-btn" onclick="refreshCompoundOrderModule()">
               <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Làm mới</span>
             </button>
           </div>
@@ -1618,20 +1624,23 @@
           </div>
         </div>
 
-        <!-- 3. Switcher Tabs -->
-        <div class="cpdo-nav-tabs">
-          <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'order' ? 'active' : ''}" onclick="switchCompoundOrderTab('order')">
-            <i class="fa-solid fa-clipboard-list"></i> <span data-i18n="tab_cpd_order">Order Request</span>
-            <span class="cpdo-tab-badge" id="cpdoBadgeOrderCount">0</span>
-          </button>
-          <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'stock' ? 'active' : ''}" onclick="switchCompoundOrderTab('stock')">
-            <i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="tab_cpd_stock">Stock</span>
-            <span class="cpdo-tab-badge" id="cpdoBadgeStockCount">0</span>
-          </button>
-          <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'requirement' ? 'active' : ''}" onclick="switchCompoundOrderTab('requirement')">
-            <i class="fa-solid fa-calculator"></i> <span data-i18n="tab_cpd_requirement">Requirement</span>
-            <span class="cpdo-tab-badge" id="cpdoBadgeReqCount">0</span>
-          </button>
+        <!-- 3. Switcher Tabs & Inline Right Action Buttons -->
+        <div class="cpdo-tabs-bar-row">
+          <div class="cpdo-nav-tabs">
+            <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'order' ? 'active' : ''}" onclick="switchCompoundOrderTab('order')">
+              <i class="fa-solid fa-clipboard-list"></i> <span data-i18n="tab_cpd_order">Order Request</span>
+              <span class="cpdo-tab-badge" id="cpdoBadgeOrderCount">0</span>
+            </button>
+            <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'stock' ? 'active' : ''}" onclick="switchCompoundOrderTab('stock')">
+              <i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="tab_cpd_stock">Stock</span>
+              <span class="cpdo-tab-badge" id="cpdoBadgeStockCount">0</span>
+            </button>
+            <button type="button" class="cpdo-tab-btn ${compoundOrderState.activeTab === 'requirement' ? 'active' : ''}" onclick="switchCompoundOrderTab('requirement')">
+              <i class="fa-solid fa-calculator"></i> <span data-i18n="tab_cpd_requirement">Requirement</span>
+              <span class="cpdo-tab-badge" id="cpdoBadgeReqCount">0</span>
+            </button>
+          </div>
+          <div class="cpdo-tab-actions" id="cpdoTabActions"></div>
         </div>
 
         <!-- 4. Dynamic Tab Content Panes (Giữ nguyên DOM và dữ liệu đã tìm kiếm của từng tab) -->
@@ -1981,6 +1990,49 @@
     if (paneOrder) paneOrder.style.display = (tab === 'order') ? 'block' : 'none';
     if (paneStock) paneStock.style.display = (tab === 'stock') ? 'block' : 'none';
     if (paneReq) paneReq.style.display = (tab === 'requirement') ? 'block' : 'none';
+
+    var btnViewBomM = document.getElementById('cpdoBtnViewBomM');
+    var btnExportExcel = document.getElementById('cpdoBtnExportReqExcel');
+    var btnPrintReport = document.getElementById('cpdoBtnPrintReqReport');
+    if (btnViewBomM) btnViewBomM.style.display = (tab === 'requirement') ? 'none' : 'inline-flex';
+    if (btnExportExcel) btnExportExcel.style.display = (tab === 'requirement') ? 'inline-flex' : 'none';
+    if (btnPrintReport) btnPrintReport.style.display = (tab === 'requirement') ? 'inline-flex' : 'none';
+
+    var actionsEl = document.getElementById('cpdoTabActions');
+    if (actionsEl) {
+      if (tab === 'order') {
+        actionsEl.innerHTML =
+          '<button type="button" class="cpdo-btn cpdo-btn-primary" onclick="addCompoundOrderRow()">' +
+            '<i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">+ Add</span>' +
+          '</button>' +
+          '<button type="button" id="cpdoBtnReqCount" class="cpdo-btn" style="box-shadow:none;" onclick="calculateOrderRequestCountsManually()">' +
+            '<i class="fa-solid fa-calculator"></i> <span data-i18n="btn_calc_req_count">Request Count</span>' +
+          '</button>' +
+          '<button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundOrderRows()">' +
+            '<i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_order">Save Request</span>' +
+          '</button>';
+      } else if (tab === 'stock') {
+        actionsEl.innerHTML =
+          '<button type="button" class="cpdo-btn cpdo-btn-primary" onclick="addCompoundStockRow()">' +
+            '<i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">+ Add</span>' +
+          '</button>' +
+          '<button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundStockRows()">' +
+            '<i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_stock">Save Stock</span>' +
+          '</button>';
+      } else if (tab === 'requirement') {
+        actionsEl.innerHTML =
+          '<button type="button" class="cpdo-btn cpdo-btn-indigo" onclick="calculateRequirementBySelectedBatch()">' +
+            '<i class="fa-solid fa-calculator"></i> <span data-i18n="btn_calculate">Calculate</span>' +
+          '</button>' +
+          '<button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundRequirementRows()">' +
+            '<i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_requirement">Save Requirement</span>' +
+          '</button>' +
+          '<button type="button" class="cpdo-btn" onclick="clearAllCompoundRequirementRows()" title="Delete all requirement data">' +
+            '<i class="fa-solid fa-trash-can"></i> <span data-i18n="btn_delete_all_req">Delete Data</span>' +
+          '</button>';
+      }
+      if (typeof applyTranslations === 'function') applyTranslations(actionsEl);
+    }
 
     if (tab === 'order') {
       if (paneOrder && !paneOrder.innerHTML.trim()) {
@@ -2804,22 +2856,8 @@
     var topDateVal = (compoundOrderState.tabDates && compoundOrderState.tabDates.order) || compoundOrderState.topDate || getCpdOrderTodayStr();
     var topBatchVal = String(compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1').trim();
 
-    // Toolbar
+    // Grid Table Card
     var html = `
-      <div class="cpdo-toolbar" style="justify-content:flex-end;">
-        <div class="cpdo-control-group">
-          <button type="button" class="cpdo-btn cpdo-btn-primary" onclick="addCompoundOrderRow()">
-            <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">+ Add</span>
-          </button>
-          <button type="button" class="cpdo-btn" style="background:#4f46e5; color:#ffffff; border-color:#4338ca; box-shadow:0 2px 6px rgba(79,70,229,0.25);" onclick="calculateOrderRequestCountsManually()">
-            <i class="fa-solid fa-calculator"></i> <span data-i18n="btn_calc_req_count">Calculate Request Count</span>
-          </button>
-          <button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundOrderRows()">
-            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_order">Lưu Đăng Ký Yêu Cầu</span>
-          </button>
-        </div>
-      </div>
-
       <!-- Grid Table Card -->
       <div class="cpdo-table-card">
         <div class="cpdo-table-container" id="cpdoOrderTableContainer">
@@ -3784,17 +3822,6 @@
     var topBatchVal = String(compoundOrderState.commonBatch || compoundOrderState.topBatch || 'LAN 1').trim();
 
     var html = `
-      <div class="cpdo-toolbar" style="justify-content:flex-end;">
-        <div class="cpdo-control-group">
-          <button type="button" class="cpdo-btn cpdo-btn-primary" onclick="addCompoundStockRow()">
-            <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_row">+ Add</span>
-          </button>
-          <button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundStockRows()">
-            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_stock">Lưu Bảng Tồn Kho</span>
-          </button>
-        </div>
-      </div>
-
       <!-- Stock Table Card -->
       <div class="cpdo-table-card">
         <div class="cpdo-table-container" id="cpdoStockTableContainer">
@@ -4949,27 +4976,6 @@
     var sumInvTot = sumInvM + sumInvL + sumInvS;
 
     var html = `
-      <!-- Toolbar Điều Khiển Tab Requirement -->
-      <div class="cpdo-toolbar" style="justify-content:flex-end;">
-        <div class="cpdo-control-group">
-          <button type="button" class="cpdo-btn cpdo-btn-indigo" onclick="calculateRequirementBySelectedBatch()">
-            <i class="fa-solid fa-calculator"></i> <span>Calculate</span>
-          </button>
-          <button type="button" class="cpdo-btn cpdo-btn-primary" onclick="exportRequirementReportToExcel()">
-            <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_export_excel_request">Export Excel</span>
-          </button>
-          <button type="button" class="cpdo-btn" onclick="printRequirementReportFromDb()">
-            <i class="fa-solid fa-print"></i> <span data-i18n="btn_print_report">Print Report</span>
-          </button>
-          <button type="button" class="cpdo-btn cpdo-btn-success" onclick="saveCompoundRequirementRows()">
-            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_requirement">Lưu Phiếu Yêu Cầu</span>
-          </button>
-          <button type="button" class="cpdo-btn" onclick="clearAllCompoundRequirementRows()" title="Xóa tất cả dữ liệu nhu cầu liệu trong bảng">
-            <i class="fa-solid fa-trash-can"></i> <span data-i18n="btn_delete_all_req">Xóa Bảng</span>
-          </button>
-        </div>
-      </div>
-
       <!-- 3. Requirement Calculation Table - 2 Tầng Header Chuẩn & Fixed Left Tới ETD -->
       <div class="cpdo-table-card">
         <div class="cpdo-table-container" id="cpdoReqTableContainer">

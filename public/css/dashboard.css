@@ -5428,10 +5428,33 @@
       transition: none !important;
       animation: none !important;
     }
+    .cpdo-tabs-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .cpdo-tabs-bar-row .cpdo-nav-tabs {
+      margin-bottom: 0 !important;
+    }
+    .cpdo-tab-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
     html.theme-dark body.theme-dark #mainContent .cpdo-btn:not(.cpdo-btn-primary):not(.cpdo-btn-success):not(.cpdo-btn-indigo):not(.cpdo-btn-amber):not([style*="ef4444"]) {
       background: #1c1c24 !important;
       border: 1px solid rgba(255, 255, 255, 0.10) !important;
       color: #e4e4e7 !important;
+      box-shadow: none !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpdo-tabs-bar-row .cpdo-btn,
+    html.theme-dark body.theme-dark #mainContent #cpdoBtnReqCount {
+      box-shadow: none !important;
     }
     html.theme-dark body.theme-dark #mainContent .cpdo-btn-primary {
       background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
