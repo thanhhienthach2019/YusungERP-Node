@@ -176,8 +176,21 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Freeze all transitions & animations cleanly during Dark/Light toggle or Language switch */
+    html.erp-theme-switching,
+    html.erp-theme-switching *,
+    html.erp-theme-switching *::before,
+    html.erp-theme-switching *::after,
+    html.erp-no-anim,
+    html.erp-no-anim *,
+    html.erp-no-anim *::before,
+    html.erp-no-anim *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+    /* Avoid full-panel fade-in flicker when re-rendering forms, filters, tabs, or translations */
     #mainContent > * {
-      animation: erpPanelFadeIn 0.18s ease-out;
+      animation: none;
     }
     #mainContent, #mainContent table, #mainContent input, #mainContent select, #mainContent button {
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
@@ -5353,13 +5366,13 @@
       border-color: rgba(59, 130, 246, 0.38) !important;
     }
 
-    /* Buttons & Tabs */
+    /* Buttons & Tabs - avoid transition:all color lag on large forms during theme toggle */
     .cpd-btn, .rmo-btn, .rmo-tab-btn, .cpdo-btn, .cpdr-btn,
     .cp-plan-btn, .cp-btn, .cpo-btn, .cpi-btn, .cp-info-btn, .cp-bc-btn, .cpr-btn,
     .pp-btn, .ip-btn, .pinf-btn, .bc-btn, .tmr-btn, .um-btn {
       border-radius: 9px !important;
       font-weight: 600 !important;
-      transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.14s ease !important;
     }
 
     /* Material Management Layer 2 & 3 (Panels, Segmented Tabs, Badges, Buttons, Grids) */
@@ -5503,6 +5516,33 @@
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody tr:hover td,
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody tr:hover td[class*="sticky"] {
       background: #f8fafc !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td .cpdo-cell-input,
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td .cpdo-combo {
+      color: #f4f4f5 !important;
+      background: transparent !important;
+      transition: none !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td .cpdo-cell-input,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td .cpdo-combo {
+      color: #0f172a !important;
+      transition: none !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td .cpdo-select-req-count.has-val {
+      background: rgba(99, 102, 241, 0.18) !important;
+      color: #a5b4fc !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td .cpdo-select-req-count.is-empty {
+      background: transparent !important;
+      color: #71717a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td .cpdo-select-req-count.has-val {
+      background: #eef2ff !important;
+      color: #4338ca !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td .cpdo-select-req-count.is-empty {
+      background: transparent !important;
+      color: #94a3b8 !important;
     }
     html.theme-dark body.theme-dark #mainContent .cpdo-badge-divide-normal { background: rgba(59, 130, 246, 0.22) !important; color: #93c5fd !important; }
     html.theme-dark body.theme-dark #mainContent .cpdo-badge-divide-shortage { background: rgba(239, 68, 68, 0.22) !important; color: #fca5a5 !important; }

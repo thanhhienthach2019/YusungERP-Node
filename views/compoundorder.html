@@ -622,7 +622,6 @@
     font-weight: 600;
     color: #0f172a;
     padding: 0 6px;
-    transition: all 0.1s ease;
     box-sizing: border-box;
   }
   .cpdo-cell-input:focus {
@@ -3044,7 +3043,7 @@
         <tr data-row-idx="${idx}">
           <td class="cpdo-ord-sticky-stt" style="font-weight:700; color:#64748b; text-align:center;">${displayIdx + 1}</td>
           <td class="cpdo-ord-sticky-date"><input type="text" class="cpdo-cell-input" value="${escapeHtml(row.regDate || '')}" data-field="regDate" data-idx="${idx}" style="width:100%; text-align:center;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'regDate', this.value)" onblur="validateCpdOrderInput(this, true)"></td>
-          <td class="cpdo-ord-sticky-model cpdo-combo-cell"><input type="text" list="cpdoOrderModelList" class="cpdo-combo" value="${escapeHtml(row.modelCode || '')}" data-field="modelCode" data-mapping-key="modelCode" data-idx="${idx}" style="font-weight:800; color:#0f172a; text-align:left;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'modelCode', this.value)" onblur="validateCpdOrderInput(this, true)" autocomplete="off" spellcheck="false"></td>
+          <td class="cpdo-ord-sticky-model cpdo-combo-cell"><input type="text" list="cpdoOrderModelList" class="cpdo-combo" value="${escapeHtml(row.modelCode || '')}" data-field="modelCode" data-mapping-key="modelCode" data-idx="${idx}" style="font-weight:800; text-align:left;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'modelCode', this.value)" onblur="validateCpdOrderInput(this, true)" autocomplete="off" spellcheck="false"></td>
           <td class="cpdo-ord-sticky-pantone cpdo-combo-cell"><input type="text" list="cpdoOrderPantoneList" class="cpdo-combo" value="${escapeHtml(row.pantoneCode || '')}" data-field="pantoneCode" data-mapping-key="pantoneCode" data-idx="${idx}" style="text-align:left;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'pantoneCode', this.value)" onblur="validateCpdOrderInput(this, true)" autocomplete="off" spellcheck="false"></td>
           <td class="cpdo-ord-sticky-sep cpdo-combo-cell"><input type="text" list="cpdoOrderSepList" class="cpdo-combo" value="${escapeHtml(row.separator || '')}" data-field="separator" data-mapping-key="separator" data-idx="${idx}" style="text-align:center;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'separator', this.value)" onblur="validateCpdOrderInput(this, true)" autocomplete="off" spellcheck="false"></td>
           <td class="cpdo-ord-sticky-etd"><input type="text" class="cpdo-cell-input" value="${escapeHtml(row.fixedEtd || '')}" data-field="fixedEtd" data-idx="${idx}" style="width:100%; text-align:center;" oninput="validateCpdOrderInput(this, false)" onchange="onOrderCellChange(${idx}, 'fixedEtd', this.value)" onblur="validateCpdOrderInput(this, true)"></td>
@@ -3056,7 +3055,7 @@
             </select>
           </td>
           <td style="text-align:center; width:105px; min-width:105px; padding:0;">
-            <select class="cpdo-cell-input cpdo-select-req-count" data-field="reqCount" style="width:100%; height:33px; display:block; font-weight:800; text-align:center; color:${currentReqCount ? '#4338ca' : '#94a3b8'}; background:${currentReqCount ? '#eef2ff' : 'transparent'}; border:0; border-radius:0; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'reqCount', this.value)">
+            <select class="cpdo-cell-input cpdo-select-req-count ${currentReqCount ? 'has-val' : 'is-empty'}" data-field="reqCount" style="width:100%; height:33px; display:block; font-weight:800; text-align:center; border:0; border-radius:0; cursor:pointer;" onchange="onOrderCellChange(${idx}, 'reqCount', this.value)">
               ${reqCountOptions.map(function(opt) {
                 var label = opt === '' ? '--' : opt;
                 return '<option value="' + escapeHtml(opt) + '" ' + (String(opt).toLowerCase() === String(currentReqCount).toLowerCase() ? 'selected' : '') + '>' + escapeHtml(label) + '</option>';
@@ -6875,9 +6874,14 @@
 
   // React to language change in compound order
   window.addEventListener('erpLanguageChanged', function() {
-    var activeOrderNav = document.querySelector('.nav a[data-page="compound-order"].active') || document.getElementById('cpdoTabPaneOrder') || document.getElementById('cpdoTabContentArea');
-    if (activeOrderNav && typeof renderCompoundOrderPage === 'function') {
-      renderCompoundOrderPage();
+    var cpdoPage = document.querySelector('#mainContent .cpdo-page');
+    if (cpdoPage) {
+      if (typeof applyTranslations === 'function') {
+        applyTranslations(document.getElementById('mainContent'));
+      }
+      if (typeof updateCommonFilterStatus === 'function') {
+        updateCommonFilterStatus();
+      }
     }
   });
 

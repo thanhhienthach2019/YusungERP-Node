@@ -86,25 +86,29 @@
     var icon = document.getElementById('themeToggleIcon');
     var btn = document.getElementById('themeToggleBtn');
     var isDark = (theme === 'dark');
+    var root = document.documentElement;
+
+    // Freeze transitions/animations so every panel, sidebar, button & grid cell repaints atomically
+    root.classList.add('erp-theme-switching');
 
     if (isDark) {
-      document.documentElement.classList.add('theme-dark');
-      document.documentElement.classList.remove('theme-light');
+      root.classList.add('theme-dark');
+      root.classList.remove('theme-light');
       document.body.classList.add('theme-dark');
       document.body.classList.remove('theme-light');
-      document.documentElement.style.colorScheme = 'dark';
+      root.style.colorScheme = 'dark';
     } else {
-      document.documentElement.classList.remove('theme-dark');
-      document.documentElement.classList.add('theme-light');
+      root.classList.remove('theme-dark');
+      root.classList.add('theme-light');
       document.body.classList.remove('theme-dark');
       document.body.classList.add('theme-light');
-      document.documentElement.style.colorScheme = 'light';
+      root.style.colorScheme = 'light';
     }
 
-    // Dynamic style update so the preloaded background switches immediately
+    // Dynamic style update matching Lucian Obsidian / Light tokens
     var preload = document.getElementById('erp-theme-preload');
-    var bg = isDark ? '#0b1324' : '#f4f7fb';
-    var color = isDark ? '#f1f5f9' : '#162033';
+    var bg = isDark ? '#09090b' : '#f8fafc';
+    var color = isDark ? '#f4f4f5' : '#0f172a';
     if (!preload) {
       preload = document.createElement('style');
       preload.id = 'erp-theme-preload';
@@ -121,6 +125,15 @@
         ? (typeof t === 'function' ? t('lbl_theme_dark', 'Chế độ: Tối (Bấm để chuyển Sáng)') : 'Chế độ: Tối (Bấm để chuyển Sáng)')
         : (typeof t === 'function' ? t('lbl_theme_light', 'Chế độ: Sáng (Bấm để chuyển Tối)') : 'Chế độ: Sáng (Bấm để chuyển Tối)');
     }
+
+    // Flush computed styles before re-enabling transitions on next painted frame
+    void root.offsetHeight;
+    if (window._erpThemeSwitchRaf) cancelAnimationFrame(window._erpThemeSwitchRaf);
+    window._erpThemeSwitchRaf = requestAnimationFrame(function() {
+      window._erpThemeSwitchRaf = requestAnimationFrame(function() {
+        root.classList.remove('erp-theme-switching');
+      });
+    });
   }
 
   function toggleAppTheme() {

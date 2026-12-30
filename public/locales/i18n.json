@@ -1876,7 +1876,8 @@
     "msg_compound_formula_name_m": "Công thức phối trộn size M hình thể {modelCode}, màu {pantoneCode}",
     "mapset_cat_order_round": "Đợt Order (Order Round)",
     "mapset_field_order_round": "Mã Đợt Order",
-    "mapset_field_order_round_ph": "Nhập đợt order (ví dụ: LAN 1)"
+    "mapset_field_order_round_ph": "Nhập đợt order (ví dụ: LAN 1)",
+    "btn_calculate": "Tính Toán"
   },
   "ko": {
     "nav_workspace": "작업 공간",
@@ -3755,7 +3756,8 @@
     "msg_compound_formula_name_m": "{modelCode} 모델, {pantoneCode} 컬러 M 사이즈 배합 공식",
     "mapset_cat_order_round": "주문 차수 (Order Round)",
     "mapset_field_order_round": "주문 차수",
-    "mapset_field_order_round_ph": "주문 차수 입력 (예: LAN 1)"
+    "mapset_field_order_round_ph": "주문 차수 입력 (예: LAN 1)",
+    "btn_calculate": "계산"
   },
   "zh": {
     "nav_workspace": "工作区",
@@ -5634,7 +5636,8 @@
     "msg_compound_formula_name_m": "款号 {modelCode} 颜色 {pantoneCode} M 号混炼配方",
     "mapset_cat_order_round": "订购轮次 (Order Round)",
     "mapset_field_order_round": "订购轮次",
-    "mapset_field_order_round_ph": "输入订购轮次（例如：LAN 1）"
+    "mapset_field_order_round_ph": "输入订购轮次（例如：LAN 1）",
+    "btn_calculate": "计算"
   },
   "en": {
     "nav_workspace": "Workspace",
@@ -7513,6 +7516,7 @@
     "msg_compound_formula_name_m": "Batch M compound formula for {modelCode}, color {pantoneCode}",
     "mapset_cat_order_round": "Order Round",
     "mapset_field_order_round": "Order Round",
-    "mapset_field_order_round_ph": "Enter order round (e.g. LAN 1)"
+    "mapset_field_order_round_ph": "Enter order round (e.g. LAN 1)",
+    "btn_calculate": "Calculate"
   }
 }

@@ -7951,6 +7951,9 @@ function setLanguage(langCode) {
     return;
   }
 
+  var root = document.documentElement;
+  root.classList.add('erp-no-anim');
+
   window.ERP_I18N.currentLang = langCode;
   localStorage.setItem('ERP_LANGUAGE', langCode);
 
@@ -7958,46 +7961,38 @@ function setLanguage(langCode) {
   applyTranslations();
   if (typeof window.populateGfPeriodSelects_ === 'function') window.populateGfPeriodSelects_();
 
-  // Dispatch custom event for views to re-render if needed
+  // Dispatch custom event for active view to update dynamic strings cleanly
   window.dispatchEvent(new CustomEvent('erpLanguageChanged', { detail: { lang: langCode } }));
 
-  // Re-render active view if applicable
+  // Update topbar page title without duplicate full-page teardowns
   var activeOrderList = document.querySelector('.nav-submenu a[data-page="order-list"].active');
-  if (activeOrderList && typeof renderOrderListPage === 'function') {
+  if (activeOrderList) {
     setText('pageTitle', t('nav_order_list', 'Order List'));
   }
 
   var activeShipping = document.querySelector('.nav-submenu a[data-page="shipping-list"].active');
-  if (activeShipping && typeof renderShippingListPage === 'function') {
+  if (activeShipping) {
     setText('pageTitle', t('nav_shipping_list', 'Shipping List'));
   }
 
   var activeBalance = document.querySelector('.nav-submenu a[data-page="order-balance"].active');
-  if (activeBalance && typeof renderOrderBalancePage === 'function') {
+  if (activeBalance) {
     setText('pageTitle', t('ob_title', 'Order Balance & Remaining Report'));
-    if (typeof orderBalanceState !== 'undefined' && orderBalanceState.data) {
-      renderOrderBalanceTable(orderBalanceState.data);
-    }
   }
 
   var activeCompoundOrder = document.querySelector('.nav-submenu a[data-page="compound-order"].active');
-  if (activeCompoundOrder && typeof renderCompoundOrderPage === 'function') {
-    setText('pageTitle', t('nav_compound_order', 'Yêu Cầu & Order Liệu'));
-    renderCompoundOrderPage();
+  if (activeCompoundOrder) {
+    setText('pageTitle', t('nav_compound_order', 'Compound Batch Order'));
   }
 
   var activeCompoundMain = document.querySelector('.nav-submenu a[data-page="compound-main"].active');
   if (activeCompoundMain) {
-    setText('pageTitle', t('nav_compound_bom_management', 'Định Lượng & BOM Liệu'));
-    // Do not call renderCompoundPage() here to avoid re-fetching data over network;
-    // compound.html listens to 'erpLanguageChanged' and re-renders in-place.
+    setText('pageTitle', t('nav_compound_bom_management', 'Compound & BOM'));
   }
 
   var activeCompoundReport = document.querySelector('.nav-submenu a[data-page="compound-report"].active');
-  if (activeCompoundReport && typeof renderCompoundReportPage === 'function') {
-    setText('pageTitle', t('nav_compound_report', 'Báo Cáo Order Liệu'));
-    renderCompoundReportPage();
-    if (typeof applyCompoundReportFilters === 'function') applyCompoundReportFilters();
+  if (activeCompoundReport) {
+    setText('pageTitle', t('nav_compound_report', 'Compound Order Report'));
   }
 
   var activeCpPlanning = document.querySelector('.nav-submenu a[data-page="cp-planning"].active');
@@ -8084,6 +8079,13 @@ function setLanguage(langCode) {
       }
     }
   }
+
+  if (window._erpLangNoAnimRaf) cancelAnimationFrame(window._erpLangNoAnimRaf);
+  window._erpLangNoAnimRaf = requestAnimationFrame(function() {
+    window._erpLangNoAnimRaf = requestAnimationFrame(function() {
+      root.classList.remove('erp-no-anim');
+    });
+  });
 }
 
 /**
