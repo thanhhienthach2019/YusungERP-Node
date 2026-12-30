@@ -5050,6 +5050,7 @@
     html.theme-dark body.theme-dark .cpd-tabs,
     html.theme-dark body.theme-dark .cpd-nav-tabs,
     html.theme-dark body.theme-dark .rmo-tabs,
+    html.theme-dark body.theme-dark .rmor-tabs,
     html.theme-dark body.theme-dark .cpdo-tabs,
     html.theme-dark body.theme-dark .cpdo-nav-tabs,
     html.theme-dark body.theme-dark .cpdr-tabs {
@@ -5070,6 +5071,7 @@
     html:not(.theme-dark) body:not(.theme-dark) .cpd-tabs,
     html:not(.theme-dark) body:not(.theme-dark) .cpd-nav-tabs,
     html:not(.theme-dark) body:not(.theme-dark) .rmo-tabs,
+    html:not(.theme-dark) body:not(.theme-dark) .rmor-tabs,
     html:not(.theme-dark) body:not(.theme-dark) .cpdo-tabs,
     html:not(.theme-dark) body:not(.theme-dark) .cpdo-nav-tabs,
     html:not(.theme-dark) body:not(.theme-dark) .cpdr-tabs {
@@ -5090,6 +5092,7 @@
     html.theme-dark body.theme-dark .mapset-tab,
     html.theme-dark body.theme-dark .cpd-tab-btn,
     html.theme-dark body.theme-dark .rmo-tab-btn,
+    html.theme-dark body.theme-dark .rmor-tab-btn,
     html.theme-dark body.theme-dark .cpdo-tab-btn,
     html.theme-dark body.theme-dark .cpdr-tab-btn {
       background: transparent !important;
@@ -5105,6 +5108,7 @@
     html.theme-dark body.theme-dark .mapset-tab:hover,
     html.theme-dark body.theme-dark .cpd-tab-btn:hover,
     html.theme-dark body.theme-dark .rmo-tab-btn:hover,
+    html.theme-dark body.theme-dark .rmor-tab-btn:hover,
     html.theme-dark body.theme-dark .cpdo-tab-btn:hover,
     html.theme-dark body.theme-dark .cpdr-tab-btn:hover {
       color: #ffffff !important;
@@ -5115,6 +5119,7 @@
     html.theme-dark body.theme-dark .mapset-tab.active,
     html.theme-dark body.theme-dark .cpd-tab-btn.active,
     html.theme-dark body.theme-dark .rmo-tab-btn.active,
+    html.theme-dark body.theme-dark .rmor-tab-btn.active,
     html.theme-dark body.theme-dark .cpdo-tab-btn.active,
     html.theme-dark body.theme-dark .cpdr-tab-btn.active {
       background: #1e2433 !important;
@@ -5128,6 +5133,7 @@
     html:not(.theme-dark) body:not(.theme-dark) .mapset-tab,
     html:not(.theme-dark) body:not(.theme-dark) .cpd-tab-btn,
     html:not(.theme-dark) body:not(.theme-dark) .rmo-tab-btn,
+    html:not(.theme-dark) body:not(.theme-dark) .rmor-tab-btn,
     html:not(.theme-dark) body:not(.theme-dark) .cpdo-tab-btn,
     html:not(.theme-dark) body:not(.theme-dark) .cpdr-tab-btn {
       background: transparent !important;
@@ -5143,6 +5149,7 @@
     html:not(.theme-dark) body:not(.theme-dark) .mapset-tab.active,
     html:not(.theme-dark) body:not(.theme-dark) .cpd-tab-btn.active,
     html:not(.theme-dark) body:not(.theme-dark) .rmo-tab-btn.active,
+    html:not(.theme-dark) body:not(.theme-dark) .rmor-tab-btn.active,
     html:not(.theme-dark) body:not(.theme-dark) .cpdo-tab-btn.active,
     html:not(.theme-dark) body:not(.theme-dark) .cpdr-tab-btn.active {
       background: #ffffff !important;
@@ -5738,6 +5745,135 @@
       background: #f8fafc !important;
     }
     html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tfoot td {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+
+    /* ======================================================================
+       RAW MATERIAL ORDER REPORT (.rmor-*) - LUCIAN OBSIDIAN & LIGHT 4-LAYER SYNC
+       ====================================================================== */
+    html.theme-dark body.theme-dark #mainContent .rmor-header-card,
+    html.theme-dark body.theme-dark #mainContent .rmor-kpi-card,
+    html.theme-dark body.theme-dark #mainContent .rmor-filter-card,
+    html.theme-dark body.theme-dark #mainContent .rmor-card,
+    html.theme-dark body.theme-dark #mainContent .rmor-chart-card,
+    html.theme-dark body.theme-dark #mainContent .rmor-table-wrap,
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-card,
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-table-wrap {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      color: #f4f4f5 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.32) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-subtitle,
+    html.theme-dark body.theme-dark #mainContent .rmor-kpi-lbl,
+    html.theme-dark body.theme-dark #mainContent .rmor-kpi-sub,
+    html.theme-dark body.theme-dark #mainContent .rmor-fgroup label,
+    html.theme-dark body.theme-dark #mainContent .rmor-combo-ico,
+    html.theme-dark body.theme-dark #mainContent .rmor-prompt-sub,
+    html.theme-dark body.theme-dark #mainContent #rmorSummaryNote,
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-subtitle {
+      color: #a1a1aa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-prompt-icon {
+      background: #18181f !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #60a5fa !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-preset-group {
+      background: #16161d !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-preset-btn {
+      color: #a1a1aa !important;
+      background: transparent !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-preset-btn:hover {
+      background: #1c1c24 !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-preset-btn.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-btn:not(.rmor-btn-primary):not(.rmor-btn-success),
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-btn {
+      background: #1c1c24 !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      color: #e4e4e7 !important;
+      border-radius: 9px !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-btn:not(.rmor-btn-primary):not(.rmor-btn-success):hover,
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-btn:hover {
+      background: #24242f !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-input {
+      background: #1c1c24 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #f4f4f5 !important;
+      border-radius: 9px !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-badge {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #d4d4d8 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-tab-btn.active .rmor-badge {
+      background: rgba(96, 165, 250, 0.18) !important;
+      color: #93c5fd !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-table thead th,
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-table thead th {
+      background: #18181f !important;
+      color: #e4e4e7 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-table tbody td,
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-table tbody td {
+      background: #111116 !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+      color: #f4f4f5 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-table tbody tr:hover td,
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-table tbody tr:hover td {
+      background: #181820 !important;
+    }
+    html.theme-dark body.theme-dark #mainContent .rmor-table tfoot td,
+    html.theme-dark body.theme-dark #rmorDetailModalWrap .rmor-table tfoot td {
+      background: #16161d !important;
+      color: #60a5fa !important;
+      border-top: 2px solid rgba(255, 255, 255, 0.12) !important;
+      border-bottom: 2px solid #2563eb !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-header-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-kpi-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-filter-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-card,
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-chart-card,
+    html:not(.theme-dark) body:not(.theme-dark) #rmorDetailModalWrap .rmor-card {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-table thead th,
+    html:not(.theme-dark) body:not(.theme-dark) #rmorDetailModalWrap .rmor-table thead th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-table tbody td,
+    html:not(.theme-dark) body:not(.theme-dark) #rmorDetailModalWrap .rmor-table tbody td {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-table tbody tr:hover td,
+    html:not(.theme-dark) body:not(.theme-dark) #rmorDetailModalWrap .rmor-table tbody tr:hover td {
+      background: #f8fafc !important;
+    }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .rmor-table tfoot td,
+    html:not(.theme-dark) body:not(.theme-dark) #rmorDetailModalWrap .rmor-table tfoot td {
       background: #f1f5f9 !important;
       color: #0f172a !important;
     }

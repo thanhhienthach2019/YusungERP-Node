@@ -150,33 +150,76 @@
   .rmor-chart-title { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
   .rmor-chart-wrap { position: relative; height: 270px; width: 100%; }
 
-  /* Dark Mode */
-  body.theme-dark .rmor-page { color: #f8fafc; }
+  .rmor-prompt-box { text-align: center; padding: 54px 20px; }
+  .rmor-prompt-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: rgba(37, 99, 235, 0.12); color: #3b82f6;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 12px;
+  }
+  .rmor-prompt-sub { font-size: 12.5px; color: #64748b; max-width: 520px; margin: 0 auto; }
+  .rmor-modal-backdrop {
+    position: fixed; inset: 0; z-index: 2600;
+    background: rgba(9, 9, 11, 0.72); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+
+  /* Dark Mode (Lucian Obsidian Sync) */
+  body.theme-dark .rmor-page { color: #f4f4f5; }
   body.theme-dark .rmor-header-card,
   body.theme-dark .rmor-kpi-card,
   body.theme-dark .rmor-filter-card,
-  body.theme-dark .rmor-tabs,
   body.theme-dark .rmor-card,
   body.theme-dark .rmor-chart-card {
-    background: #0f172a; border-color: #1e293b; color: #f8fafc;
+    background: #111116; border-color: rgba(255, 255, 255, 0.08); color: #f4f4f5;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.32);
   }
-  body.theme-dark .rmor-preset-group { background: #1e293b; }
-  body.theme-dark .rmor-preset-btn { color: #cbd5e1; }
-  body.theme-dark .rmor-preset-btn:hover { color: #ffffff; }
-  body.theme-dark .rmor-btn { background: #1e293b; border-color: #334155; color: #f8fafc; }
-  body.theme-dark .rmor-btn:hover { background: #334155; }
+  body.theme-dark .rmor-subtitle,
+  body.theme-dark .rmor-kpi-lbl,
+  body.theme-dark .rmor-kpi-sub,
+  body.theme-dark .rmor-fgroup label,
+  body.theme-dark .rmor-combo-ico,
+  body.theme-dark .rmor-prompt-sub,
+  body.theme-dark #rmorSummaryNote { color: #a1a1aa !important; }
+  body.theme-dark .rmor-prompt-icon {
+    background: #18181f; border: 1px solid rgba(255, 255, 255, 0.08); color: #60a5fa;
+  }
+  body.theme-dark .rmor-preset-group {
+    background: #16161d; border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  body.theme-dark .rmor-preset-btn { color: #a1a1aa; }
+  body.theme-dark .rmor-preset-btn:hover { background: #1c1c24; color: #f4f4f5; }
+  body.theme-dark .rmor-btn {
+    background: #1c1c24; border-color: rgba(255, 255, 255, 0.10); color: #e4e4e7;
+  }
+  body.theme-dark .rmor-btn:hover { background: #24242f; border-color: rgba(255, 255, 255, 0.18); color: #ffffff; }
   body.theme-dark .rmor-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  body.theme-dark .rmor-btn-primary:hover { background: #1d4ed8; }
   body.theme-dark .rmor-btn-success { background: #10b981; border-color: #10b981; color: #fff; }
-  body.theme-dark .rmor-input { background: #0b1220; border-color: #334155; color: #f8fafc; }
-  body.theme-dark .rmor-tab-btn { color: #e2e8f0; }
-  body.theme-dark .rmor-tab-btn:hover { color: #ffffff; background: rgba(148, 163, 184, 0.16); }
-  body.theme-dark .rmor-tab-btn.active { color: #ffffff; }
-  body.theme-dark .rmor-badge { background: rgba(148, 163, 184, 0.28); color: #f1f5f9; }
-  body.theme-dark .rmor-tab-btn.active .rmor-badge { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
-  body.theme-dark .rmor-table-wrap { border-color: #1e293b; }
-  body.theme-dark .rmor-table th { background: #1e293b; color: #cbd5e1; border-color: #334155; }
-  body.theme-dark .rmor-table td { border-color: #1e293b; color: #e2e8f0; }
-  body.theme-dark .rmor-table tfoot td { background: #172554; color: #93c5fd; border-top-color: #3b82f6; }
+  body.theme-dark .rmor-btn-success:hover { background: #059669; }
+  body.theme-dark .rmor-input {
+    background: #1c1c24; border-color: rgba(255, 255, 255, 0.10); color: #f4f4f5;
+  }
+  body.theme-dark .rmor-tabs {
+    background: #11131b; border-color: rgba(255, 255, 255, 0.09); border-radius: 12px;
+  }
+  body.theme-dark .rmor-tab-btn { color: #a1a1aa; }
+  body.theme-dark .rmor-tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
+  body.theme-dark .rmor-tab-btn.active {
+    background: #1e2433; color: #60a5fa;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  body.theme-dark .rmor-badge { background: rgba(255, 255, 255, 0.08); color: #d4d4d8; }
+  body.theme-dark .rmor-tab-btn.active .rmor-badge { background: rgba(96, 165, 250, 0.18); color: #93c5fd; }
+  body.theme-dark .rmor-table-wrap { border-color: rgba(255, 255, 255, 0.08); background: #111116; }
+  body.theme-dark .rmor-table th { background: #18181f; color: #e4e4e7; border-color: rgba(255, 255, 255, 0.08); }
+  body.theme-dark .rmor-table td { background: #111116; border-color: rgba(255, 255, 255, 0.07); color: #f4f4f5; }
+  body.theme-dark .rmor-table tbody tr:hover td { background: #181820; }
+  body.theme-dark .rmor-table tfoot td {
+    background: #16161d; color: #60a5fa;
+    border-top: 2px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 2px solid #2563eb;
+  }
 </style>
 
 <div id="rmorRootContainer"></div>
@@ -710,10 +753,10 @@
     var body = document.getElementById('rmorBodyContainer');
     if (!body) return;
     body.innerHTML =
-      '<div class="rmor-card" style="text-align:center; padding:54px 20px;">' +
-        '<div style="width:52px;height:52px;border-radius:14px;background:rgba(37,99,235,0.12);color:#3b82f6;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px;"><i class="fa-solid fa-magnifying-glass"></i></div>' +
+      '<div class="rmor-card rmor-prompt-box">' +
+        '<div class="rmor-prompt-icon"><i class="fa-solid fa-magnifying-glass"></i></div>' +
         '<div style="font-size:15px;font-weight:800;margin-bottom:6px;">' + escapeHtml(rmorT_('rmor_prompt_title', 'Select filters and click Search')) + '</div>' +
-        '<div style="font-size:12.5px;color:#64748b;max-width:520px;margin:0 auto;">' + escapeHtml(rmorT_('rmor_prompt_sub', 'Choose a date range or filter above, then click Search to load the Order Report.')) + '</div>' +
+        '<div class="rmor-prompt-sub">' + escapeHtml(rmorT_('rmor_prompt_sub', 'Choose a date range or filter above, then click Search to load the Order Report.')) + '</div>' +
       '</div>';
   }
 
@@ -1267,11 +1310,11 @@
       return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td style="font-family:monospace;font-weight:700;color:#38bdf8;">' + escapeHtml(it.materialCode) + '</td><td style="font-weight:600;">' + escapeHtml(it.materialName) + '</td><td>' + escapeHtml(it.supplier || '-') + '</td><td style="text-align:right;">' + req.toLocaleString() + '</td><td style="text-align:right;color:#10b981;">' + stk.toLocaleString() + '</td><td style="text-align:right;font-weight:800;color:#0ea5e9;">' + net.toLocaleString() + '</td><td style="text-align:right;font-weight:700;color:#f59e0b;">' + (amt ? amt.toLocaleString() : '-') + ' ' + escapeHtml(it.currency || 'VND') + '</td></tr>';
     }).join('');
     wrap.innerHTML =
-      '<div style="position:fixed;inset:0;z-index:2600;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this) document.getElementById(\'rmorDetailModalWrap\').innerHTML=\'\'">' +
+      '<div class="rmor-modal-backdrop" onclick="if(event.target===this) document.getElementById(\'rmorDetailModalWrap\').innerHTML=\'\'">' +
         '<div class="rmor-card" style="width:96%;max-width:1240px;max-height:88vh;display:flex;flex-direction:column;gap:12px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">' +
-            '<div><div style="font-size:15px;font-weight:800;">' + escapeHtml(rmorT_('rmor_slip_detail_title', 'Raw Material Order Slip Detail')) + ' — <span style="color:#38bdf8;">' + escapeHtml(s.slipNo) + '</span></div>' +
-            '<div style="font-size:12px;color:#64748b;">' + escapeHtml(rmorT_('rmor_col_req_date', 'Date')) + ': ' + escapeHtml(s.slipDate) + ' | ' + escapeHtml(rmorT_('rmor_col_loss', 'Loss (%)')) + ': ' + (Number(s.slipLossRate) || 0) + '% | ' + escapeHtml(rmorT_('rmor_col_prepared_by', 'Prepared By')) + ': ' + escapeHtml(s.createdBy || s.updatedBy || '-') + '</div></div>' +
+            '<div><div style="font-size:15px;font-weight:800;">' + escapeHtml(rmorT_('rmor_slip_detail_title', 'Raw Material Order Slip Detail')) + ' — <span style="color:#60a5fa;">' + escapeHtml(s.slipNo) + '</span></div>' +
+            '<div class="rmor-subtitle">' + escapeHtml(rmorT_('rmor_col_req_date', 'Date')) + ': ' + escapeHtml(s.slipDate) + ' | ' + escapeHtml(rmorT_('rmor_col_loss', 'Loss (%)')) + ': ' + (Number(s.slipLossRate) || 0) + '% | ' + escapeHtml(rmorT_('rmor_col_prepared_by', 'Prepared By')) + ': ' + escapeHtml(s.createdBy || s.updatedBy || '-') + '</div></div>' +
             '<button type="button" class="rmor-btn" onclick="document.getElementById(\'rmorDetailModalWrap\').innerHTML=\'\'">✕</button>' +
           '</div>' +
           '<div class="rmor-table-wrap"><table class="rmor-table" style="min-width:100%;"><thead><tr><th>' + escapeHtml(rmorT_('rmor_col_no', 'NO.')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_mat_code', 'Code')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_mat_name', 'Material Name')) + '</th><th>' + escapeHtml(rmorT_('rmor_col_supplier', 'Supplier')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_req_kg', 'Required')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_stock_kg', 'Stock')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_order_kg', 'Order Qty')) + '</th><th style="text-align:right;">' + escapeHtml(rmorT_('rmor_col_est_amount', 'Est. Amount')) + '</th></tr></thead><tbody>' + trs + '</tbody><tfoot><tr><td colspan="4" style="text-align:right;">' + escapeHtml(rmorT_('rmor_grand_total', 'GRAND TOTAL:')) + '</td><td style="text-align:right;">' + (Math.round(sumReq * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumStk * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + (Math.round(sumNet * 100) / 100).toLocaleString() + '</td><td style="text-align:right;">' + Math.round(sumAmt).toLocaleString() + '</td></tr></tfoot></table></div>' +
