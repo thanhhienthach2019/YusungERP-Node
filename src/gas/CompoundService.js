@@ -2880,3 +2880,85 @@ function deleteRawMaterialOrderSlip(sessionToken, slipNo) {
     return { status: false, message: "Lỗi xóa phiếu: " + err.message };
   }
 }
+
+function getRawMaterialOrderReportData(sessionToken, filters) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Phiên làm việc hết hạn." };
+  }
+  try {
+    filters = filters || {};
+    let slips = [];
+    let tableMissing = false;
+
+    try {
+      const rows = (typeof fetchAllSupabaseRows_ === 'function')
+        ? fetchAllSupabaseRows_("raw_material_orders", "*", "slip_date.desc,id.desc")
+        : (supabaseFetch_("/rest/v1/raw_material_orders?select=*&order=slip_date.desc,id.desc&limit=1000").json || []);
+      if (Array.isArray(rows)) {
+        slips = rows.map(function(r) {
+          return {
+            id: r.id,
+            slipNo: r.slip_no || '',
+            slipDate: r.slip_date || '',
+            slipLossRate: Number(r.slip_loss_rate) || 0,
+            slipNote: r.slip_note || '',
+            showPrice: r.show_price !== false,
+            rows: Array.isArray(r.demand_rows) ? r.demand_rows : [],
+            stockMap: (r.stock_map && typeof r.stock_map === 'object') ? r.stock_map : {},
+            calcRows: Array.isArray(r.calc_rows) ? r.calc_rows : [],
+            orderItems: Array.isArray(r.order_items) ? r.order_items : [],
+            totalRequiredKg: Number(r.total_required_kg) || 0,
+            totalStockKg: Number(r.total_stock_kg) || 0,
+            totalOrderKg: Number(r.total_order_kg) || 0,
+            totalEstimatedAmount: Number(r.total_estimated_amount) || 0,
+            createdBy: r.created_by || '',
+            updatedBy: r.updated_by || '',
+            updatedAt: r.updated_at || r.created_at || ''
+          };
+        });
+      }
+    } catch (eTbl) {
+      const msg = String(eTbl && eTbl.message || '');
+      if (msg.indexOf('42P01') !== -1 || msg.indexOf('does not exist') !== -1 || msg.indexOf('(404)') !== -1) {
+        tableMissing = true;
+      } else {
+        throw eTbl;
+      }
+    }
+
+    if (tableMissing) {
+      const res = supabaseFetch_("/rest/v1/master_mapping?category=eq.raw_material_order_slip&select=id,code,name,short_name,description&order=id.desc&limit=500");
+      const rows = (res && res.json) ? res.json : [];
+      rows.forEach(function(r) {
+        try {
+          const parsed = JSON.parse(r.description || '{}');
+          parsed.id = r.id;
+          slips.push(parsed);
+        } catch (_) {}
+      });
+    }
+
+    let logoBase64 = '';
+    try {
+      if (typeof getLocalImageBase64_ === 'function') {
+        logoBase64 = getLocalImageBase64_('src/image/logo.jpeg') || '';
+      }
+      if (!logoBase64 && typeof getCompoundLogoBase64_ === 'function') {
+        logoBase64 = getCompoundLogoBase64_() || '';
+      }
+    } catch (_) {}
+
+    return {
+      status: true,
+      data: {
+        slips: slips,
+        logoBase64: logoBase64,
+        currentUserName: (session.user && (session.user.fullName || session.user.username)) || ''
+      }
+    };
+  } catch (err) {
+    Logger.log("getRawMaterialOrderReportData error: " + err.message);
+    return { status: false, message: "Lỗi tải báo cáo Raw Material Order: " + err.message };
+  }
+}

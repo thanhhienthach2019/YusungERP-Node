@@ -855,6 +855,7 @@
     { key: "shipping-report", title: { vi: "Báo Cáo Xuất Hàng (Shipping Report)", en: "Shipping Report", ko: "출하 보고서", zh: "出货报表" } },
     { key: "compound-main", title: { vi: "Định Lượng & BOM Liệu (Compound & BOM)", en: "Compound & BOM Management", ko: "배합 및 BOM 관리", zh: "配料与 BOM 管理" } },
     { key: "raw-material-order", title: { vi: "Yêu Cầu Nguyên Liệu Thô (BOM)", en: "Raw Material Order (BOM)", ko: "원자재 발주 요청 (BOM)", zh: "原材料采购申请 (BOM)" } },
+    { key: "raw-material-order-report", title: { vi: "Báo Cáo Đặt Nguyên Liệu Thô", en: "Raw Material Order Report", ko: "원자재 발주 보고서", zh: "原材料订购报表" } },
     { key: "compound-order", title: { vi: "Yêu Cầu & Đặt Trộn Liệu (S/L)", en: "Compound Batch Order", ko: "원료 배합(S/L) 요청 & 발주", zh: "混炼料(S/L)申请与订购" } },
     { key: "compound-report", title: { vi: "Báo Cáo Đặt Trộn Liệu", en: "Compound Order Report", ko: "원료 배합 발주 보고서", zh: "混炼料订购报表" } },
     { key: "cp-planning", title: { vi: "Kế Hoạch Sản Xuất (CP)", en: "Production Planning (CP)", ko: "생산 계획 (CP)", zh: "生产计划 (CP)" } },
@@ -1040,6 +1041,7 @@
     'shipping-report': '/shipping-report',
     'compound-main': '/compound',
     'raw-material-order': '/raw-material-order',
+    'raw-material-order-report': '/raw-material-order-report',
     'compound-order': '/compound-order',
     'compound-report': '/compound-report',
     'cp-planning': '/cp-planning',
@@ -2213,7 +2215,7 @@
             page === 'production-planning' || page === 'ip-production' || page === 'production-info' ||
             page === 'barcode-production' || page === 'tm-production' || page === 'tm-report' ||
             page === 'cp-planning' || page === 'cp-production' || page === 'cp-info' || page === 'cp-barcode' || page === 'cp-report' ||
-            page === 'compound-main' || page === 'raw-material-order' || page === 'compound-order' || page === 'compound-report' ||
+            page === 'compound-main' || page === 'raw-material-order' || page === 'raw-material-order-report' || page === 'compound-order' || page === 'compound-report' ||
             page === 'packing-warehouse' || page === 'packing-production' || page === 'fg-outbound' || page === 'fg-inventory-report' ||
             page === 'mapping-settings' || page === 'users' ||
             (page && (page.startsWith('compound') || page.startsWith('cp') || page.startsWith('tm') || page === 'cp-mfg' || page === 'tm-mfg' || page.indexOf('cp') !== -1 || page.indexOf('tm') !== -1))) {
@@ -2839,6 +2841,24 @@
   }
   window.openRawMaterialOrderModule = openRawMaterialOrderModule;
 
+  function openRawMaterialOrderReportModule(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (!canAccessMenu('raw-material-order-report')) {
+      showAccessDeniedModal('raw-material-order-report');
+      return;
+    }
+    erpSetModuleUrl('/raw-material-order-report');
+    document.body.classList.remove('sidebar-open');
+    var g = document.getElementById('purchasingNavGroup'); if (g) g.classList.add('open');
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var target = document.querySelector('.nav a[data-page="raw-material-order-report"]'); if (target) target.classList.add('active');
+    loadModuleAndExecute('rawmaterialorderreport', function() {
+      if (typeof window._openRawMaterialOrderReportDirect === 'function') window._openRawMaterialOrderReportDirect(event);
+      else if (typeof renderRawMaterialOrderReportPage === 'function') renderRawMaterialOrderReportPage();
+    });
+  }
+  window.openRawMaterialOrderReportModule = openRawMaterialOrderReportModule;
+
   function openCompoundOrderModule(event, tab) {
     if (event && event.preventDefault) event.preventDefault();
     if (!canAccessMenu('compound-order')) {
@@ -2902,6 +2922,7 @@
       '/shipping-report': function() { if (typeof openShippingReport === 'function') openShippingReport(); },
       '/compound': function() { if (typeof openCompoundModule === 'function') openCompoundModule(); },
       '/raw-material-order': function() { if (typeof openRawMaterialOrderModule === 'function') openRawMaterialOrderModule(); },
+      '/raw-material-order-report': function() { if (typeof openRawMaterialOrderReportModule === 'function') openRawMaterialOrderReportModule(); },
       '/compound-order': function() { if (typeof openCompoundOrderModule === 'function') openCompoundOrderModule(); },
       '/compound-report': function() { if (typeof openCompoundReportModule === 'function') openCompoundReportModule(); },
       '/cp-planning': function() { if (typeof openCpPlanning === 'function') openCpPlanning(); },

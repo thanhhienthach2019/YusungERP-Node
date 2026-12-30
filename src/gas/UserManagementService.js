@@ -74,6 +74,12 @@ var ERP_SYSTEM_MENUS = [
     group: "purchasing"
   },
   {
+    key: "raw-material-order-report",
+    title: { vi: "Báo Cáo Đặt Nguyên Liệu Thô", en: "Raw Material Order Report", ko: "원자재 발주 보고서", zh: "原材料订购报表" },
+    icon: "fa-chart-column",
+    group: "purchasing"
+  },
+  {
     key: "compound-order",
     title: { vi: "Yêu Cầu & Đặt Trộn Liệu (S/L)", en: "Compound Batch Order", ko: "원료 배합(S/L) 요청 & 발주", zh: "混炼料(S/L)申请与订购" },
     icon: "fa-cart-flatbed",

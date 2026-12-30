@@ -336,6 +336,7 @@
         rmo_tab_slip: '4. Phiếu Đặt Nguyên Liệu Thô',
         rmo_tab_saved: '5. Phiếu Đã Lưu',
         rmo_btn_from_order_list: 'Lấy từ Order List',
+        rmo_empty_demand_hint: 'Chưa có dòng nhu cầu. Bấm "+ Add Row", "Lấy từ Order List" hoặc dán trực tiếp từ Excel (Ctrl+V).',
         rmo_btn_create_new: 'Tạo mới',
         rmo_msg_created_new: 'Đã khởi tạo mới, toàn bộ dữ liệu lưới đã được làm sạch.',
         rmo_btn_pull_orders: 'Lấy & Gộp Dữ Liệu Order List',
@@ -421,6 +422,7 @@
         rmo_tab_slip: '4. Raw Material Order Slip',
         rmo_tab_saved: '5. Saved Order Slips',
         rmo_btn_from_order_list: 'Pull from Order List',
+        rmo_empty_demand_hint: 'No demand rows yet. Click "+ Add Row" or "Pull from Order List" to begin.',
         rmo_btn_create_new: 'Create New',
         rmo_msg_created_new: 'Created new order; all grid data has been cleared.',
         rmo_btn_pull_orders: 'Load & Group Orders',
@@ -506,6 +508,7 @@
         rmo_tab_slip: '4. 원자재 발주서',
         rmo_tab_saved: '5. 저장된 발주서',
         rmo_btn_from_order_list: '주문 목록에서 가져오기',
+        rmo_empty_demand_hint: '수요 행이 없습니다. "+ Add Row" 또는 "주문 목록에서 가져오기"를 눌러 시작하세요.',
         rmo_btn_create_new: '새로 만들기',
         rmo_msg_created_new: '새로 초기화되었습니다. 모든 그리드 데이터가 비워졌습니다.',
         rmo_btn_pull_orders: '주문 데이터 불러오기 & 합산',
@@ -591,6 +594,7 @@
         rmo_tab_slip: '4. 原材料订购单',
         rmo_tab_saved: '5. 已保存订购单',
         rmo_btn_from_order_list: '从订单列表提取',
+        rmo_empty_demand_hint: '暂无需求行。请点击 "+ Add Row" 或 "从订单列表提取" 开始录入。',
         rmo_btn_create_new: '新建',
         rmo_msg_created_new: '已新建，所有表格数据已清空。',
         rmo_btn_pull_orders: '加载并汇总订单数据',
@@ -787,9 +791,7 @@
         if (!rawMaterialOrderState.slipNo && d.suggestedSlipNo) {
           rawMaterialOrderState.slipNo = d.suggestedSlipNo;
         }
-        if (rawMaterialOrderState.rows.length === 0) {
-          rawMaterialOrderState.rows.push(createEmptyRmoRow_());
-        } else {
+        if (rawMaterialOrderState.rows.length > 0) {
           rawMaterialOrderState.rows.forEach(function(r) {
             if (!r.batchType) {
               r.batchType = rawMaterialOrderState.defaultBatchType;
@@ -797,6 +799,8 @@
             }
           });
         }
+        var dBadge = document.getElementById('rmoDemandCountBadge');
+        if (dBadge) dBadge.textContent = rawMaterialOrderState.rows.length;
         renderRawMaterialOrderTabContent();
       })
       .withFailureHandler(function(err) {
@@ -1043,7 +1047,7 @@
       return '<th style="min-width:52px;">' + escapeHtml(sz) + mm + '</th>';
     }).join('');
 
-    var rowsHtml = rawMaterialOrderState.rows.map(function(row, idx) {
+    var rowsHtml = rawMaterialOrderState.rows.length ? rawMaterialOrderState.rows.map(function(row, idx) {
       var bt = (row.batchType === 'M') ? 'M' : 'L/S';
       var isM = bt === 'M';
       var rL = isM ? '' : ((row.ratioL === '' || row.ratioL === null || row.ratioL === undefined || isNaN(Number(row.ratioL)) || Number(row.ratioL) < 0) ? 1 : Number(row.ratioL));
@@ -1070,7 +1074,7 @@
         '<td style="text-align:right; font-weight:800; padding:0 8px;" id="rmoRowTotal_' + idx + '">' + totalPairs.toLocaleString() + '</td>' +
         sizeTds +
       '</tr>';
-    }).join('');
+    }).join('') : ('<tr><td colspan="' + (10 + sizes.length) + '" style="text-align:center; padding:38px 16px; color:#64748b; font-size:13px;">' + escapeHtml(t('rmo_empty_demand_hint', 'No demand rows yet. Click "+ Add Row" or "Pull from Order List" to begin.')) + '</td></tr>');
 
     var grandTotal = 0;
     var sizeSums = {};
@@ -1168,21 +1172,20 @@
 
   function removeRmoRow(idx) {
     rawMaterialOrderState.rows.splice(idx, 1);
-    if (rawMaterialOrderState.rows.length === 0) rawMaterialOrderState.rows.push(createEmptyRmoRow_());
     var badge = document.getElementById('rmoDemandCountBadge');
     if (badge) badge.textContent = rawMaterialOrderState.rows.length;
     renderRmoDemandTab(document.getElementById('rmoTabBody'));
   }
 
   function clearAllRmoRows() {
-    rawMaterialOrderState.rows = [createEmptyRmoRow_()];
+    rawMaterialOrderState.rows = [];
     var badge = document.getElementById('rmoDemandCountBadge');
-    if (badge) badge.textContent = 1;
+    if (badge) badge.textContent = 0;
     renderRmoDemandTab(document.getElementById('rmoTabBody'));
   }
 
   function createNewRmoOrder() {
-    rawMaterialOrderState.rows = [createEmptyRmoRow_()];
+    rawMaterialOrderState.rows = [];
     rawMaterialOrderState.calcRows = [];
     rawMaterialOrderState.stockMap = {};
     rawMaterialOrderState.orderItems = [];
@@ -1193,12 +1196,14 @@
     rawMaterialOrderState.slipLossRate = 0;
     rawMaterialOrderState.slipNote = '';
     var dBadge = document.getElementById('rmoDemandCountBadge');
-    if (dBadge) dBadge.textContent = 1;
+    if (dBadge) dBadge.textContent = 0;
     var mBadge = document.getElementById('rmoMatCountBadge');
     if (mBadge) mBadge.textContent = 0;
     renderRmoDemandTab(document.getElementById('rmoTabBody'));
-    if (typeof showRmoToast_ === 'function') {
-      showRmoToast_(t('rmo_msg_created_new', 'Đã khởi tạo mới, toàn bộ dữ liệu lưới đã được làm sạch.'), 'success');
+    if (typeof showToast === 'function') {
+      showToast(t('rmo_msg_created_new', 'Created new order; all grid data has been cleared.'), 'success');
+    } else if (typeof showRmoToast_ === 'function') {
+      showRmoToast_(t('rmo_msg_created_new', 'Created new order; all grid data has been cleared.'), 'success');
     }
   }
 
