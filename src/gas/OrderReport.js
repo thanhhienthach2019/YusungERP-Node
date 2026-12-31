@@ -1873,6 +1873,17 @@ function toOrderDateNumber_(val) {
  *   3. By Customer Name (Gộp theo Customer Name)
  * ============================================================
  */
+var _orOrderDatasetCache = new Map();
+var _orMappingCache = { ts: 0, mapping: null };
+var OR_CACHE_TTL_MS = 30000;
+var OR_MAPPING_TTL_MS = 60000;
+
+function invalidateOrderReportCache_() {
+  try {
+    _orOrderDatasetCache.clear();
+  } catch (_) {}
+}
+
 function getSalesOrderReportData(sessionToken, options) {
   const session = validateSession(sessionToken);
   if (!session || session.status !== true) {
@@ -1889,90 +1900,18 @@ function getSalesOrderReportData(sessionToken, options) {
   let pageSize = (viewMode === 'period') ? 99999 : Math.min(500, Math.max(10, Number(options.pageSize || 40)));
   const search = String(options.search || '').trim().toLowerCase();
   const includeLossSample = (options.includeLossSample !== false);
-  const sortBy = String(options.sortBy || 'default').trim();
+  const sortBy = String(options.sortBy || 'model_pantone').trim();
   const filters = options.filters || {};
   const exportAll = (options.exportAll === true);
+  const includeAllItems = (options.includeAllItems === true);
+  const bypassCache = (options.bypassCache === true);
 
-  let orderData = null;
-  let supabaseModelTabs = null;
   let activeModel = String(options.modelCode || filters.modelCode || 'ALL').trim() || 'ALL';
-
-  if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled()) {
-    try {
-      if (typeof getSupabaseOrderModelTabs_ === 'function') {
-        supabaseModelTabs = getSupabaseOrderModelTabs_();
-      }
-      if (activeModel.toUpperCase() !== 'ALL' && typeof getSupabaseOrderRowsByModel_ === 'function') {
-        orderData = getSupabaseOrderRowsByModel_(activeModel);
-      } else {
-        orderData = getAllSupabaseOrderRows();
-      }
-    } catch (e) {
-      Logger.log("getSalesOrderReportData Supabase error, fallback to Sheet: " + e.message);
-      orderData = null;
-    }
-  }
-
-  if (!orderData) {
-    try {
-      const orderSheet = getDataSheet("ERP_MASTER", "ORDER_LIST");
-      orderData = orderSheet.getDataRange().getDisplayValues();
-    } catch (err) {
-      return {
-        status: false,
-        code: "DATABASE_ERROR",
-        message: "Cannot open ORDER_LIST: " + err.message
-      };
-    }
-  }
+  if (bypassCache) invalidateOrderReportCache_();
 
   const STANDARD_SIZES = [];
   for (let s = 1; s <= 15; s += 0.5) {
     STANDARD_SIZES.push(String(s));
-  }
-
-  if (!orderData || orderData.length < 2) {
-    return {
-      status: true,
-      data: {
-        standardSizes: STANDARD_SIZES,
-        allItems: [],
-        mapping: {
-          customerNames: [],
-          modelCodes: [],
-          pantoneCodes: [],
-          separators: [],
-          planningCodes: [],
-          orderTypes: [],
-          divisions: [],
-          stages: [],
-          periods: []
-        }
-      }
-    };
-  }
-
-  const oHeaders = orderData[0];
-  const oIdxPO = findColumnIndex_(oHeaders, ['CUSTOMER PO NUMBER', 'PO NUMBER', 'PO']);
-  const oIdxCustomer = findColumnIndex_(oHeaders, ['CUSTOMER NAME', 'CUSTOMER']);
-  const oIdxModel = findColumnIndex_(oHeaders, ['MODEL CODE', 'MODEL']);
-  const oIdxPantone = findColumnIndex_(oHeaders, ['PANTONE CODE', 'PANTONE']);
-  const oIdxSeparator = findColumnIndex_(oHeaders, ['SEPARATOR']);
-  const oIdxOrderType = findColumnIndex_(oHeaders, ['ORDER TYPE', 'ORDER_TYPE']);
-  const oIdxDivision = findColumnIndex_(oHeaders, ['DIVISION', 'IP']);
-  const oIdxStage = findColumnIndex_(oHeaders, ['STAGE']);
-  const oIdxPlanning = findColumnIndex_(oHeaders, ['PLANNING CODE', 'PLANNING_CODE', 'PLANNING']);
-  const oIdxFixedETD = findColumnIndex_(oHeaders, ['FIXED ETD', 'ETD']);
-  const oIdxPeriod = findColumnIndex_(oHeaders, ['PERIOD']);
-  const oIdxOrderDate = findColumnIndex_(oHeaders, ['ORDER DATE', 'ORDER_DATE']);
-  const oIdxDivide = findColumnIndex_(oHeaders, ['DIVIDE']);
-  const oIdxRemark = findColumnIndex_(oHeaders, ['REMARK', 'NOTE']);
-  const oIdxTotal = findColumnIndex_(oHeaders, ['TOTAL']);
-
-  const oSizeCols = {};
-  for (let c = 0; c < oHeaders.length; c++) {
-    const sNorm = normalizeSizeHeader_(oHeaders[c]);
-    if (sNorm) oSizeCols[sNorm] = c;
   }
 
   const filterMappings = {
@@ -1987,85 +1926,286 @@ function getSalesOrderReportData(sessionToken, options) {
     periods: new Set()
   };
 
-  if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled()) {
+  if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled() && typeof getSupabaseMappingAllData === 'function') {
     try {
-      const sbMap = getSupabaseMappingAllData(sessionToken);
-      if (sbMap && sbMap.status && sbMap.data) {
-        const d = sbMap.data;
-        (d.customer || []).forEach(function(it) { if (it.name) filterMappings.customerNames.add(it.name); });
-        (d.model || []).forEach(function(it) { if (it.code) filterMappings.modelCodes.add(it.code); });
-        (d.pantone || []).forEach(function(it) { if (it.code) filterMappings.pantoneCodes.add(it.code); });
-        (d.separator || []).forEach(function(it) { if (it.code) filterMappings.separators.add(it.code); });
-        (d.orderType || []).forEach(function(it) { if (it.code) filterMappings.orderTypes.add(it.code); });
-        (d.division || []).forEach(function(it) { if (it.code) filterMappings.divisions.add(it.code); });
+      const nowMapTs = Date.now();
+      let cachedMapData = (!bypassCache && _orMappingCache.mapping && (nowMapTs - _orMappingCache.ts) < OR_MAPPING_TTL_MS)
+        ? _orMappingCache.mapping
+        : null;
+      if (!cachedMapData) {
+        const sbMap = getSupabaseMappingAllData(sessionToken);
+        if (sbMap && sbMap.status && sbMap.data) {
+          cachedMapData = sbMap.data;
+          _orMappingCache.mapping = cachedMapData;
+          _orMappingCache.ts = nowMapTs;
+        }
+      }
+      if (cachedMapData) {
+        (cachedMapData.customer || []).forEach(function(it) { if (it.name) filterMappings.customerNames.add(it.name); });
+        (cachedMapData.model || []).forEach(function(it) { if (it.code) filterMappings.modelCodes.add(it.code); });
+        (cachedMapData.pantone || []).forEach(function(it) { if (it.code) filterMappings.pantoneCodes.add(it.code); });
+        (cachedMapData.separator || []).forEach(function(it) { if (it.code) filterMappings.separators.add(it.code); });
+        (cachedMapData.orderType || []).forEach(function(it) { if (it.code) filterMappings.orderTypes.add(it.code); });
+        (cachedMapData.division || []).forEach(function(it) { if (it.code) filterMappings.divisions.add(it.code); });
       }
     } catch (err) {
       Logger.log("getSalesOrderReportData mapping load note: " + err.message);
     }
   }
 
-  const allItems = [];
+  let allItems = null;
+  let orderData = null;
 
-  for (let r = 1; r < orderData.length; r++) {
-    const row = orderData[r];
-    const po = oIdxPO >= 0 ? String(row[oIdxPO] || '').trim() : '';
-    const customer = oIdxCustomer >= 0 ? String(row[oIdxCustomer] || '').trim() : '';
-    const model = oIdxModel >= 0 ? String(row[oIdxModel] || '').trim() : '';
-    const pantone = oIdxPantone >= 0 ? String(row[oIdxPantone] || '').trim() : '';
-    const separator = oIdxSeparator >= 0 ? String(row[oIdxSeparator] || '').trim() : '';
-    const orderType = oIdxOrderType >= 0 ? String(row[oIdxOrderType] || '').trim() : '';
-    const division = oIdxDivision >= 0 ? String(row[oIdxDivision] || '').trim() : '';
-    const stage = oIdxStage >= 0 ? String(row[oIdxStage] || '').trim() : '';
-    const planningCode = oIdxPlanning >= 0 ? String(row[oIdxPlanning] || '').trim() : '';
-    const fixedETD = oIdxFixedETD >= 0 ? normalizeOrderReportDate_(row[oIdxFixedETD]) : '';
-    const period = oIdxPeriod >= 0 ? String(row[oIdxPeriod] || '').trim() : '';
-    const orderDate = oIdxOrderDate >= 0 ? normalizeOrderReportDate_(row[oIdxOrderDate]) : '';
-    const divide = oIdxDivide >= 0 ? String(row[oIdxDivide] || '').trim() : '';
-    const remark = oIdxRemark >= 0 ? String(row[oIdxRemark] || '').trim() : '';
-
-    if (!po && !customer && !model) continue;
-
-    const orderedBySize = {};
-    let rowSizeSum = 0;
-    for (const sNorm in oSizeCols) {
-      const col = oSizeCols[sNorm];
-      const valStr = String(row[col] ?? '').replace(/,/g, '').trim();
-      const val = (valStr === '-' || valStr === '') ? 0 : (Number(valStr) || 0);
-      if (val > 0) {
-        orderedBySize[sNorm] = val;
-        rowSizeSum += val;
+  if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled() && typeof fetchAllSupabaseRows_ === 'function') {
+    try {
+      const pushFilters = [];
+      const addPushEq = function(col, val) {
+        const v = String(val || '').trim();
+        if (!v || /[%*]/.test(v)) return '';
+        return col + '=ilike.' + encodeURIComponent(v);
+      };
+      if (activeModel.toUpperCase() !== 'ALL') {
+        const fMod = addPushEq('model_code', activeModel);
+        if (fMod) pushFilters.push(fMod);
       }
-    }
+      if (filters.customerName) {
+        const fCust = addPushEq('customer_name', filters.customerName);
+        if (fCust) pushFilters.push(fCust);
+      }
+      if (filters.orderType) {
+        const fOt = addPushEq('order_type', filters.orderType);
+        if (fOt) pushFilters.push(fOt);
+      }
+      if (filters.pantoneCode) {
+        const fPan = addPushEq('pantone_code', filters.pantoneCode);
+        if (fPan) pushFilters.push(fPan);
+      }
+      if (filters.separator) {
+        const fSep = addPushEq('separator', filters.separator);
+        if (fSep) pushFilters.push(fSep);
+      }
+      if (filters.division) {
+        const fDiv = addPushEq('division', filters.division);
+        if (fDiv) pushFilters.push(fDiv);
+      }
+      const cacheKey = pushFilters.join('&') || 'ALL';
+      const nowTs = Date.now();
+      const cachedEntry = (!bypassCache && _orOrderDatasetCache.get(cacheKey)) || null;
+      if (cachedEntry && (nowTs - cachedEntry.ts) < OR_CACHE_TTL_MS) {
+        allItems = cachedEntry.items;
+      } else {
+        const selectCols = 'id,no,planning_code,order_type,division,stage,customer_po,customer_name,model_code,pantone_code,separator,fixed_etd,period,order_date,divide,remark,total,size_1,size_1_5,size_2,size_2_5,size_3,size_3_5,size_4,size_4_5,size_5,size_5_5,size_6,size_6_5,size_7,size_7_5,size_8,size_8_5,size_9,size_9_5,size_10,size_10_5,size_11,size_11_5,size_12,size_12_5,size_13,size_13_5,size_14,size_14_5,size_15';
+        const records = fetchAllSupabaseRows_("order_list", selectCols, "no.asc,id.asc", pushFilters.join('&'));
+        const sbSizeCols = (typeof SUPABASE_SIZE_COLS !== 'undefined' && Array.isArray(SUPABASE_SIZE_COLS))
+          ? SUPABASE_SIZE_COLS
+          : STANDARD_SIZES.map(function(sz) { return { size: sz, col: 'size_' + sz.replace('.', '_') }; });
 
-    let rowTotal = 0;
-    if (oIdxTotal >= 0) {
-      const totalStr = String(row[oIdxTotal] ?? '').replace(/,/g, '').trim();
-      rowTotal = (totalStr === '-' || totalStr === '') ? 0 : (Number(totalStr) || 0);
-    }
-    const finalTotal = rowTotal > 0 ? rowTotal : rowSizeSum;
+        allItems = [];
+        for (let i = 0; i < records.length; i++) {
+          const rec = records[i];
+          const po = String(rec.customer_po || '').trim();
+          const customer = String(rec.customer_name || '').trim();
+          const model = String(rec.model_code || '').trim();
+          if (!po && !customer && !model) continue;
 
-    allItems.push({
-      rowIndex: r,
-      poNumber: po,
-      customerName: customer,
-      modelCode: model,
-      pantoneCode: pantone,
-      separator: separator,
-      orderType: orderType || 'Normal',
-      division: division,
-      stage: stage,
-      planningCode: planningCode,
-      fixedETD: fixedETD,
-      period: period,
-      orderDate: orderDate,
-      divide: divide,
-      remark: remark,
-      orderTotal: finalTotal,
-      orderedBySize: orderedBySize
-    });
+          const orderedBySize = {};
+          let rowSizeSum = 0;
+          for (let j = 0; j < sbSizeCols.length; j++) {
+            const sc = sbSizeCols[j];
+            const val = Number(rec[sc.col]) || 0;
+            if (val > 0) {
+              orderedBySize[sc.size] = val;
+              rowSizeSum += val;
+            }
+          }
+          const rowTotal = Number(rec.total) || 0;
+          const finalTotal = rowTotal > 0 ? rowTotal : rowSizeSum;
+
+          allItems.push({
+            rowIndex: rec.id || (i + 1),
+            poNumber: po,
+            customerName: customer,
+            modelCode: model,
+            pantoneCode: String(rec.pantone_code || '').trim(),
+            separator: String(rec.separator || '').trim(),
+            orderType: String(rec.order_type || '').trim() || 'Normal',
+            division: String(rec.division || '').trim(),
+            stage: String(rec.stage || '').trim(),
+            planningCode: String(rec.planning_code || '').trim(),
+            fixedETD: normalizeOrderReportDate_(rec.fixed_etd),
+            period: String(rec.period || '').trim(),
+            orderDate: normalizeOrderReportDate_(rec.order_date),
+            divide: String(rec.divide || '').trim(),
+            remark: String(rec.remark || '').trim(),
+            orderTotal: finalTotal,
+            orderedBySize: orderedBySize
+          });
+        }
+        allItems.sort(sortCompareModelPantoneEtd_);
+        if (_orOrderDatasetCache.size >= 24) {
+          const firstKey = _orOrderDatasetCache.keys().next().value;
+          _orOrderDatasetCache.delete(firstKey);
+        }
+        _orOrderDatasetCache.set(cacheKey, { ts: nowTs, items: allItems });
+      }
+    } catch (e) {
+      Logger.log("getSalesOrderReportData Supabase error, fallback to Sheet: " + e.message);
+      allItems = null;
+    }
   }
 
-  allItems.sort(sortCompareModelPantoneEtd_);
+  if (!allItems) {
+    try {
+      const orderSheet = getDataSheet("ERP_MASTER", "ORDER_LIST");
+      orderData = orderSheet.getDataRange().getDisplayValues();
+    } catch (err) {
+      return {
+        status: false,
+        code: "DATABASE_ERROR",
+        message: "Cannot open ORDER_LIST: " + err.message
+      };
+    }
+
+    if (!orderData || orderData.length < 2) {
+      return {
+        status: true,
+        data: {
+          standardSizes: STANDARD_SIZES,
+          allItems: [],
+          rows: [],
+          totalRows: 0,
+          filteredItemCount: 0,
+          page: 1,
+          pageSize: pageSize,
+          totalPages: 1,
+          grandTotalQty: 0,
+          sizeTotals: {},
+          modelTabs: [{ modelCode: 'ALL', label: 'Tất Cả Model', count: 0 }],
+          orderTypeCounts: {},
+          kpis: { totalOrders: 0, totalPOs: 0, totalPlanningCodes: 0, totalOrderedQty: 0, avgPerOrder: 0, activeCustomers: 0, topCustomer: '-', topCustomerPct: 0, modelCount: 0, colorwayCount: 0, etdRange: '-', periodCount: 0 },
+          mapping: {
+            customerNames: [], modelCodes: [], pantoneCodes: [], separators: [],
+            planningCodes: [], orderTypes: [], divisions: [], stages: [], periods: []
+          }
+        }
+      };
+    }
+
+    const oHeaders = orderData[0];
+    const oIdxPO = findColumnIndex_(oHeaders, ['CUSTOMER PO NUMBER', 'PO NUMBER', 'PO']);
+    const oIdxCustomer = findColumnIndex_(oHeaders, ['CUSTOMER NAME', 'CUSTOMER']);
+    const oIdxModel = findColumnIndex_(oHeaders, ['MODEL CODE', 'MODEL']);
+    const oIdxPantone = findColumnIndex_(oHeaders, ['PANTONE CODE', 'PANTONE']);
+    const oIdxSeparator = findColumnIndex_(oHeaders, ['SEPARATOR']);
+    const oIdxOrderType = findColumnIndex_(oHeaders, ['ORDER TYPE', 'ORDER_TYPE']);
+    const oIdxDivision = findColumnIndex_(oHeaders, ['DIVISION', 'IP']);
+    const oIdxStage = findColumnIndex_(oHeaders, ['STAGE']);
+    const oIdxPlanning = findColumnIndex_(oHeaders, ['PLANNING CODE', 'PLANNING_CODE', 'PLANNING']);
+    const oIdxFixedETD = findColumnIndex_(oHeaders, ['FIXED ETD', 'ETD']);
+    const oIdxPeriod = findColumnIndex_(oHeaders, ['PERIOD']);
+    const oIdxOrderDate = findColumnIndex_(oHeaders, ['ORDER DATE', 'ORDER_DATE']);
+    const oIdxDivide = findColumnIndex_(oHeaders, ['DIVIDE']);
+    const oIdxRemark = findColumnIndex_(oHeaders, ['REMARK', 'NOTE']);
+    const oIdxTotal = findColumnIndex_(oHeaders, ['TOTAL']);
+
+    const oSizeCols = {};
+    for (let c = 0; c < oHeaders.length; c++) {
+      const sNorm = normalizeSizeHeader_(oHeaders[c]);
+      if (sNorm) oSizeCols[sNorm] = c;
+    }
+
+    allItems = [];
+    for (let r = 1; r < orderData.length; r++) {
+      const row = orderData[r];
+      const po = oIdxPO >= 0 ? String(row[oIdxPO] || '').trim() : '';
+      const customer = oIdxCustomer >= 0 ? String(row[oIdxCustomer] || '').trim() : '';
+      const model = oIdxModel >= 0 ? String(row[oIdxModel] || '').trim() : '';
+      const pantone = oIdxPantone >= 0 ? String(row[oIdxPantone] || '').trim() : '';
+      const separator = oIdxSeparator >= 0 ? String(row[oIdxSeparator] || '').trim() : '';
+      const orderType = oIdxOrderType >= 0 ? String(row[oIdxOrderType] || '').trim() : '';
+      const division = oIdxDivision >= 0 ? String(row[oIdxDivision] || '').trim() : '';
+      const stage = oIdxStage >= 0 ? String(row[oIdxStage] || '').trim() : '';
+      const planningCode = oIdxPlanning >= 0 ? String(row[oIdxPlanning] || '').trim() : '';
+      const fixedETD = oIdxFixedETD >= 0 ? normalizeOrderReportDate_(row[oIdxFixedETD]) : '';
+      const period = oIdxPeriod >= 0 ? String(row[oIdxPeriod] || '').trim() : '';
+      const orderDate = oIdxOrderDate >= 0 ? normalizeOrderReportDate_(row[oIdxOrderDate]) : '';
+      const divide = oIdxDivide >= 0 ? String(row[oIdxDivide] || '').trim() : '';
+      const remark = oIdxRemark >= 0 ? String(row[oIdxRemark] || '').trim() : '';
+
+      if (!po && !customer && !model) continue;
+
+      const orderedBySize = {};
+      let rowSizeSum = 0;
+      for (const sNorm in oSizeCols) {
+        const col = oSizeCols[sNorm];
+        const val = parseQty_(row[col]);
+        if (val > 0) {
+          orderedBySize[sNorm] = val;
+          rowSizeSum += val;
+        }
+      }
+
+      const rowTotal = oIdxTotal >= 0 ? parseQty_(row[oIdxTotal]) : 0;
+      const finalTotal = rowTotal > 0 ? rowTotal : rowSizeSum;
+
+      allItems.push({
+        rowIndex: r,
+        poNumber: po,
+        customerName: customer,
+        modelCode: model,
+        pantoneCode: pantone,
+        separator: separator,
+        orderType: orderType || 'Normal',
+        division: division,
+        stage: stage,
+        planningCode: planningCode,
+        fixedETD: fixedETD,
+        period: period,
+        orderDate: orderDate,
+        divide: divide,
+        remark: remark,
+        orderTotal: finalTotal,
+        orderedBySize: orderedBySize
+      });
+    }
+
+    allItems.sort(sortCompareModelPantoneEtd_);
+  }
+
+  if (allItems.length === 0) {
+    return {
+      status: true,
+      data: {
+        standardSizes: STANDARD_SIZES,
+        activeModel: activeModel,
+        modelTabs: [{ modelCode: 'ALL', label: 'Tất Cả Model', count: 0 }],
+        viewMode: viewMode,
+        kpis: { totalOrders: 0, totalPOs: 0, totalPlanningCodes: 0, totalOrderedQty: 0, avgPerOrder: 0, activeCustomers: 0, topCustomer: '-', topCustomerPct: 0, modelCount: 0, colorwayCount: 0, etdRange: '-', periodCount: 0 },
+        orderTypeCounts: {},
+        rows: [],
+        totalRows: 0,
+        filteredItemCount: 0,
+        page: 1,
+        pageSize: pageSize,
+        totalPages: 1,
+        grandTotalQty: 0,
+        sizeTotals: {},
+        analytics: { topCustomers: [], topModels: [], byPeriod: [] },
+        allItems: [],
+        mapping: {
+          customerNames: Array.from(filterMappings.customerNames).sort(),
+          modelCodes: Array.from(filterMappings.modelCodes).sort(),
+          pantoneCodes: Array.from(filterMappings.pantoneCodes).sort(),
+          separators: Array.from(filterMappings.separators).sort(),
+          planningCodes: [],
+          orderTypes: Array.from(filterMappings.orderTypes).sort(),
+          divisions: Array.from(filterMappings.divisions).sort(),
+          stages: [],
+          periods: []
+        }
+      }
+    };
+  }
 
   const sortNat = function(arr) {
     return Array.from(arr).filter(Boolean).sort(function(a, b) {
@@ -2076,7 +2216,7 @@ function getSalesOrderReportData(sessionToken, options) {
   // 1. Lọc theo bộ lọc & search trên server
   const matchBase = function(item, opts) {
     opts = opts || {};
-    if (!includeLossSample) {
+    if (!opts.ignoreLossSample && !includeLossSample) {
       const otUp = String(item.orderType || '').trim().toUpperCase();
       const plUp = String(item.planningCode || '').trim().toUpperCase();
       const poUp = String(item.poNumber || '').trim().toUpperCase();
@@ -2085,7 +2225,7 @@ function getSalesOrderReportData(sessionToken, options) {
         return false;
       }
     }
-    if (search) {
+    if (!opts.ignoreSearch && search) {
       const haystack = [
         item.poNumber, item.customerName, item.modelCode, item.pantoneCode,
         item.separator, item.planningCode, item.orderType, item.division, item.period, item.remark
@@ -2365,6 +2505,21 @@ function getSalesOrderReportData(sessionToken, options) {
   const startIdx = (page - 1) * pageSize;
   const pageRows = exportAll ? groupedRows : groupedRows.slice(startIdx, startIdx + pageSize);
 
+  let clientAllItems = [];
+  let clientAllItemsIncluded = false;
+  if (viewMode === 'period' || exportAll) {
+    clientAllItems = filteredItems;
+    clientAllItemsIncluded = true;
+  } else if (includeAllItems) {
+    const clientBase = allItems.filter(function(it) {
+      return matchBase(it, { ignoreLossSample: true, ignoreOrderTypePill: true, ignoreSearch: true });
+    });
+    if (clientBase.length <= 10000) {
+      clientAllItems = clientBase;
+      clientAllItemsIncluded = true;
+    }
+  }
+
   return {
     status: true,
     data: {
@@ -2383,7 +2538,8 @@ function getSalesOrderReportData(sessionToken, options) {
       grandTotalQty: grandTotalQty,
       sizeTotals: sizeTotals,
       analytics: analyticsData,
-      allItems: (viewMode === 'period' || exportAll) ? filteredItems : [],
+      allItems: clientAllItems,
+      allItemsIncluded: clientAllItemsIncluded,
       mapping: {
         customerNames: sortNat(filterMappings.customerNames),
         modelCodes: sortNat(filterMappings.modelCodes),

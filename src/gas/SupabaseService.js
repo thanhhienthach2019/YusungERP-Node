@@ -499,6 +499,7 @@ function updateSupabaseOrderListRows(sessionToken, changes) {
       payload: records,
       prefer: "resolution=merge-duplicates"
     });
+    if (typeof invalidateOrderReportCache_ === 'function') invalidateOrderReportCache_();
 
     return {
       status: true,
@@ -566,6 +567,7 @@ function addSupabaseOrderListRows(sessionToken, rows) {
       payload: records,
       prefer: "return=representation"
     });
+    if (typeof invalidateOrderReportCache_ === 'function') invalidateOrderReportCache_();
 
     return {
       status: true,
@@ -600,6 +602,7 @@ function deleteSupabaseOrderListRows(sessionToken, rowNumbers) {
     supabaseFetch_("/rest/v1/order_list?id=in.(" + inList + ")", {
       method: "delete"
     });
+    if (typeof invalidateOrderReportCache_ === 'function') invalidateOrderReportCache_();
 
     return {
       status: true,

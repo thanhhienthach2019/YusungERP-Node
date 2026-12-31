@@ -1244,6 +1244,7 @@
     var isSwitchingRoute = (normKey !== curKey);
 
     if (isSwitchingRoute) {
+      if (typeof window.erpClearBusyLocks === 'function') window.erpClearBusyLocks();
       erpCleanupActiveModule(normKey);
       window._erpCurrentCacheKey = normKey;
       var mc = document.getElementById('mainContent');

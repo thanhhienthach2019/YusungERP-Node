@@ -192,6 +192,15 @@
     #mainContent > * {
       animation: none;
     }
+    /* Native busy lock while any form is loading or saving */
+    #mainContent.erp-busy-locking {
+      cursor: progress;
+    }
+    [data-erp-busy-locked="1"] {
+      cursor: wait !important;
+      opacity: 0.72 !important;
+      pointer-events: none !important;
+    }
     #mainContent, #mainContent table, #mainContent input, #mainContent select, #mainContent button {
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     }
