@@ -1655,6 +1655,7 @@ function resetSalesOrderReportState_() {
   if (salesOrderReportState.expandedGroups && salesOrderReportState.expandedGroups.clear) salesOrderReportState.expandedGroups.clear();
   salesOrderReportState.hasLoadedData = false;
   salesOrderReportState.lastAllModelTabs = null;
+  salesOrderReportState.loading = false;
   salesOrderReportState.rawItems = [];
   salesOrderReportState.fetchedScope = null;
   salesOrderReportState.fetchedModelCode = '';
@@ -2194,7 +2195,7 @@ function loadSalesOrderReport(forceRefresh) {
       includeLossSample: salesOrderReportState.includeLossSample,
       sortBy: salesOrderReportState.sortBy || 'model_pantone',
       filters: salesOrderReportState.filters || {},
-      includeAllItems: true,
+      includeAllItems: false,
       bypassCache: !!forceRefresh
     });
 }
@@ -3420,8 +3421,16 @@ function toggleSalesOrderFilterBar() {
 
 function toggleSalesOrderHideEmptySizes(checked) {
   salesOrderReportState.hideEmptySizes = !!checked;
-  if (salesOrderReportState.hasLoadedData) {
-    applySalesOrderReportView();
+  if (salesOrderReportState.hasLoadedData && salesOrderReportState.computed) {
+    var comp = salesOrderReportState.computed;
+    var sizes = (salesOrderReportState.standardSizes && salesOrderReportState.standardSizes.length) ? salesOrderReportState.standardSizes : OR_DEFAULT_SIZES;
+    var sizeTotals = comp.sizeTotals || {};
+    var visibleSizes = salesOrderReportState.hideEmptySizes
+      ? sizes.filter(function(sz) { return (sizeTotals[sz] || 0) > 0; })
+      : sizes.slice();
+    if (visibleSizes.length === 0) visibleSizes = sizes.slice();
+    comp.visibleSizes = visibleSizes;
+    renderSalesOrderTable();
   }
 }
 

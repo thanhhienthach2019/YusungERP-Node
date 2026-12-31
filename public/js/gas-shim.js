@@ -116,11 +116,15 @@
           if (lockAcquired) {
             _acquireBusyLock();
           }
-          fetch('/api/rpc/' + encodeURIComponent(String(prop)), {
+          var fetchOpts = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ args: args })
-          })
+          };
+          if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+            fetchOpts.signal = AbortSignal.timeout(45000);
+          }
+          fetch('/api/rpc/' + encodeURIComponent(String(prop)), fetchOpts)
             .then(function (res) {
               return res.json().then(function (payload) {
                 if (!res.ok || (payload && payload.__rpcError)) {

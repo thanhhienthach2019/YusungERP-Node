@@ -10,6 +10,9 @@ async function executeOne(req) {
   }
 
   const fetchOpts = { method, headers };
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    fetchOpts.signal = AbortSignal.timeout(20000);
+  }
   if (method !== 'GET' && method !== 'HEAD' && opts.payload !== undefined) {
     fetchOpts.body = typeof opts.payload === 'string' ? opts.payload : JSON.stringify(opts.payload);
   }
