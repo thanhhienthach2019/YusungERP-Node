@@ -3905,7 +3905,8 @@
     body.theme-dark tr:hover td[class*="cpdo-ord-sticky"] {
       background: #273549 !important;
     }
-    body.theme-dark td.cpdo-req-sticky-slip { background: rgba(37, 99, 235, 0.2) !important; color: #60a5fa !important; }
+    body.theme-dark td.cpdo-req-sticky-slip { background: #132038 !important; color: #93c5fd !important; }
+    body.theme-dark tr:hover td.cpdo-req-sticky-slip { background: #1a2b4a !important; }
     body.theme-dark td.cpdo-req-sticky-model { color: #f8fafc !important; }
     body.theme-dark .cpdo-cell-input { color: #f8fafc !important; background: transparent !important; }
     body.theme-dark .cpdo-cell-input:focus { background: #0f172a !important; box-shadow: inset 0 0 0 2px #38bdf8 !important; }
@@ -5789,7 +5790,10 @@
     html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-l .cpdo-cell-input { color: #fcd34d !important; }
     html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-s { background: rgba(249, 115, 22, 0.10) !important; }
     html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-s .cpdo-cell-input { color: #fdba74 !important; }
-    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-req-sticky-slip { background: rgba(59, 130, 246, 0.14) !important; color: #93c5fd !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-req-sticky-slip { background: #132038 !important; color: #93c5fd !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody tr:hover td.cpdo-req-sticky-slip { background: #1a2b4a !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-req-sticky-slip { background: #eff6ff !important; color: #2563eb !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody tr:hover td.cpdo-req-sticky-slip { background: #dbeafe !important; }
 
     /* ======================================================================
        COMPOUND ORDER REPORT (.cpdr-*) - LUCIAN OBSIDIAN & LIGHT 4-LAYER SYNC
