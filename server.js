@@ -537,7 +537,7 @@ const ERP_NON_DASHBOARD_FNS = new Set(['saveUserLanguage', 'updateUserLanguage',
 const ALLOWED_HTML_MODULES = new Set([
   'orderlist', 'shippinglist', 'orderbalance', 'salesorderreport', 'shippingreport',
   'ipproduction', 'productionplanning', 'productioninfo', 'barcodeproduction',
-  'compound', 'compoundorder', 'compoundreport', 'rawmaterialorder', 'rawmaterialorderreport',
+  'rawmaterial', 'compound', 'compoundorder', 'compoundreport', 'supplier', 'materialprice', 'rawmaterialorder', 'rawmaterialorderreport',
   'cpplanning', 'cpproduction', 'cpoutbound', 'cpinventory', 'cpinfo', 'cpbarcode', 'cpreport',
   'tmproduction', 'tmreport',
   'packingproduction', 'fgoutbound', 'fginventoryreport',
