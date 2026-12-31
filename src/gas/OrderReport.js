@@ -1884,10 +1884,26 @@ function invalidateOrderReportCache_() {
   } catch (_) {}
 }
 
+function supabaseFetchWithRetry_(path, options, maxRetries) {
+  const attempts = Math.max(1, Number(maxRetries || 2));
+  let lastErr = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return supabaseFetch_(path, options);
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts - 1 && typeof Utilities !== 'undefined' && typeof Utilities.sleep === 'function') {
+        try { Utilities.sleep(300 * (i + 1)); } catch (_) {}
+      }
+    }
+  }
+  throw lastErr;
+}
+
 function fetchSupabaseOrderRowsFast_(selectCols, extraFilter) {
   const limit = 1000;
   const basePath = '/rest/v1/order_list?select=' + selectCols + '&order=no.asc,id.asc' + (extraFilter ? '&' + extraFilter : '');
-  const firstRes = supabaseFetch_(basePath + '&limit=' + limit + '&offset=0', { prefer: 'count=exact' });
+  const firstRes = supabaseFetchWithRetry_(basePath + '&limit=' + limit + '&offset=0', { prefer: 'count=exact' }, 2);
   const firstRows = (firstRes && Array.isArray(firstRes.json)) ? firstRes.json : [];
   if (firstRows.length < limit) return firstRows;
 
@@ -1900,7 +1916,9 @@ function fetchSupabaseOrderRowsFast_(selectCols, extraFilter) {
 
   if (totalCount > limit && typeof UrlFetchApp !== 'undefined' && typeof UrlFetchApp.fetchAll === 'function') {
     const reqs = [];
+    const offsets = [];
     for (let off = limit; off < totalCount; off += limit) {
+      offsets.push(off);
       reqs.push({
         url: SUPABASE_CONFIG.URL + basePath + '&limit=' + limit + '&offset=' + off,
         method: 'get',
@@ -1914,12 +1932,19 @@ function fetchSupabaseOrderRowsFast_(selectCols, extraFilter) {
     }
     if (reqs.length > 0) {
       const batchRes = UrlFetchApp.fetchAll(reqs);
-      batchRes.forEach(function(r) {
+      for (let i = 0; i < batchRes.length; i++) {
+        const r = batchRes[i];
         if (r && r.getResponseCode() >= 200 && r.getResponseCode() < 300) {
           const parsed = JSON.parse(r.getContentText());
           if (Array.isArray(parsed)) Array.prototype.push.apply(firstRows, parsed);
+        } else {
+          // Retry failed chunk individually instead of dropping rows or failing the whole request
+          const retryRes = supabaseFetchWithRetry_(basePath + '&limit=' + limit + '&offset=' + offsets[i], {}, 2);
+          if (retryRes && Array.isArray(retryRes.json)) {
+            Array.prototype.push.apply(firstRows, retryRes.json);
+          }
         }
-      });
+      }
       return firstRows;
     }
   }
@@ -1997,6 +2022,7 @@ function getSalesOrderReportData(sessionToken, options) {
 
   let allItems = null;
   let orderData = null;
+  let lastSupabaseError = '';
 
   if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled() && typeof fetchAllSupabaseRows_ === 'function') {
     try {
@@ -2099,12 +2125,20 @@ function getSalesOrderReportData(sessionToken, options) {
         _orOrderDatasetCache.set(cacheKey, { ts: nowTs, items: allItems });
       }
     } catch (e) {
-      Logger.log("getSalesOrderReportData Supabase error, fallback to Sheet: " + e.message);
+      lastSupabaseError = (e && e.message) ? e.message : String(e);
+      Logger.log("getSalesOrderReportData Supabase error: " + lastSupabaseError);
       allItems = null;
     }
   }
 
   if (!allItems) {
+    if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled() && lastSupabaseError) {
+      return {
+        status: false,
+        code: "SUPABASE_ERROR",
+        message: "Lỗi kết nối dữ liệu (Supabase): " + lastSupabaseError
+      };
+    }
     try {
       const orderSheet = getDataSheet("ERP_MASTER", "ORDER_LIST");
       orderData = orderSheet.getDataRange().getDisplayValues();

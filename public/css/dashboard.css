@@ -192,13 +192,19 @@
     #mainContent > * {
       animation: none;
     }
-    /* Native busy lock while any form is loading or saving */
+    /* Native busy lock while any form is loading or saving (blocks buttons, inputs, div model tabs, pills, rows) */
     #mainContent.erp-busy-locking {
-      cursor: progress;
+      cursor: wait !important;
+      pointer-events: none !important;
+      user-select: none;
     }
+    #mainContent.erp-busy-locking [class*="model-tab"],
+    #mainContent.erp-busy-locking [class*="-tab"],
+    #mainContent.erp-busy-locking [class*="-pill"],
+    #mainContent.erp-busy-locking [role="tab"],
     [data-erp-busy-locked="1"] {
       cursor: wait !important;
-      opacity: 0.72 !important;
+      opacity: 0.68 !important;
       pointer-events: none !important;
     }
     #mainContent, #mainContent table, #mainContent input, #mainContent select, #mainContent button {
