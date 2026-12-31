@@ -530,10 +530,45 @@ app.get('/api/events/erp', (req, res) => {
 const ERP_MUTATION_REGEX = /^(save|delete|add|update|adjust|seed|sync|create|remove)/i;
 const ERP_NON_DASHBOARD_FNS = new Set(['saveUserLanguage', 'updateUserLanguage', 'createUserSession', 'updateSession']);
 
+// Fast in-memory HTML module cache served directly from Express event loop (never blocked by rpcWorker)
+const ALLOWED_HTML_MODULES = new Set([
+  'orderlist', 'shippinglist', 'orderbalance', 'salesorderreport', 'shippingreport',
+  'ipproduction', 'productionplanning', 'productioninfo', 'barcodeproduction',
+  'compound', 'compoundorder', 'compoundreport', 'rawmaterialorder', 'rawmaterialorderreport',
+  'cpplanning', 'cpproduction', 'cpoutbound', 'cpinventory', 'cpinfo', 'cpbarcode', 'cpreport',
+  'tmproduction', 'tmreport',
+  'packingproduction', 'fgoutbound', 'fginventoryreport',
+  'qualitydefects', 'qualityscrap', 'qualityreport',
+  'mappingsettings', 'usermanagement', 'settings'
+]);
+const _moduleHtmlCache = new Map();
+
+function serveModuleHtmlFast(moduleName) {
+  const m = String(moduleName || '').toLowerCase().trim();
+  if (!ALLOWED_HTML_MODULES.has(m)) {
+    return { status: false, message: 'Phân hệ không hợp lệ: ' + moduleName };
+  }
+  if (_moduleHtmlCache.has(m)) {
+    return { status: true, moduleName: m, html: _moduleHtmlCache.get(m) };
+  }
+  const filePath = path.join(VIEWS_DIR, m + '.html');
+  if (!fs.existsSync(filePath)) {
+    return { status: false, moduleName: m, message: 'File not found: ' + m + '.html' };
+  }
+  const content = fs.readFileSync(filePath, 'utf8');
+  _moduleHtmlCache.set(m, content);
+  return { status: true, moduleName: m, html: content };
+}
+
 app.post('/api/rpc/:fn', async (req, res) => {
   const fnName = String(req.params.fn || '').trim();
   const args = (req.body && Array.isArray(req.body.args)) ? req.body.args : [];
   try {
+    // 0. Bypass single-threaded rpcWorker completely for static module HTML loads (instant menu switching)
+    if (fnName === 'getModuleHtml') {
+      return res.json({ result: serveModuleHtmlFast(args[0]) });
+    }
+
     // 1. Redis Cache Read for Executive Dashboard
     if (fnName === 'getExecutiveErpDashboardData') {
       const f = (args[1] && typeof args[1] === 'object') ? args[1] : {};
