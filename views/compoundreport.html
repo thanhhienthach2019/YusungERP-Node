@@ -3017,13 +3017,13 @@
           <td class="cpdr-align-center" style="color:#64748b;">${escapeCpdHtml(g.separator)}</td>
           <td class="cpdr-align-center"><span class="cpdr-badge cpdr-badge-slate">${g.slipCount} slips</span></td>
           <td class="cpdr-align-right" style="font-weight:700; color:#0f172a;">${formatCpdNum(g.totalPrs)}</td>
-          <td class="cpdr-align-right" style="font-weight:800; color:#0f172a;">${formatCpdNum(Math.round(g.reqMaterialKg * 100) / 100)}</td>
-          <td class="cpdr-align-right" style="color:#059669; font-weight:700;">${g.invTotalKg > 0 ? formatCpdNum(Math.round(g.invTotalKg * 100) / 100) : '-'}</td>
-          <td class="cpdr-align-right cpdr-cell-shortage">${g.shortageTotalKg > 0 ? formatCpdNum(Math.round(g.shortageTotalKg * 100) / 100) : 'STOCK'}</td>
-          <td class="cpdr-align-right cpdr-cell-net-l">${g.netMKg > 0 ? formatCpdNum(Math.round(g.netMKg * 100) / 100) : '0'}</td>
-          <td class="cpdr-align-right cpdr-cell-net-l">${g.netLKg > 0 ? formatCpdNum(Math.round(g.netLKg * 100) / 100) : '0'}</td>
-          <td class="cpdr-align-right cpdr-cell-net-s">${g.netSKg > 0 ? formatCpdNum(Math.round(g.netSKg * 100) / 100) : '0'}</td>
-          <td class="cpdr-align-right cpdr-cell-net-tot" style="font-size:13px;">${g.netTotalKg > 0 ? formatCpdNum(Math.round(g.netTotalKg * 100) / 100) : 'STOCK'}</td>
+          <td class="cpdr-align-right cpdr-col-req">${formatCpdNum(Math.round(g.reqMaterialKg * 100) / 100)}</td>
+          <td class="cpdr-align-right cpdr-col-inv">${g.invTotalKg > 0 ? formatCpdNum(Math.round(g.invTotalKg * 100) / 100) : '-'}</td>
+          <td class="cpdr-align-right cpdr-col-short ${g.shortageTotalKg > 0 ? 'has-val' : 'is-stock'}">${g.shortageTotalKg > 0 ? formatCpdNum(Math.round(g.shortageTotalKg * 100) / 100) : 'STOCK'}</td>
+          <td class="cpdr-align-right cpdr-col-m">${g.netMKg > 0 ? formatCpdNum(Math.round(g.netMKg * 100) / 100) : '0'}</td>
+          <td class="cpdr-align-right cpdr-col-l">${g.netLKg > 0 ? formatCpdNum(Math.round(g.netLKg * 100) / 100) : '0'}</td>
+          <td class="cpdr-align-right cpdr-col-s">${g.netSKg > 0 ? formatCpdNum(Math.round(g.netSKg * 100) / 100) : '0'}</td>
+          <td class="cpdr-align-right cpdr-col-net" style="font-size:13px;">${g.netTotalKg > 0 ? formatCpdNum(Math.round(g.netTotalKg * 100) / 100) : 'STOCK'}</td>
         </tr>
       `;
     });
@@ -3042,13 +3042,13 @@
                 <th class="cpdr-align-center">Separator</th>
                 <th class="cpdr-align-center">Slips</th>
                 <th class="cpdr-align-right">Total (Pairs)</th>
-                <th class="cpdr-align-right">Required Material (Kg)</th>
-                <th class="cpdr-align-right">Deducted Inventory (Kg)</th>
-                <th class="cpdr-align-right" style="background:#fff1f2; color:#be123c;">Shortage (Kg)</th>
-                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net Batch M (Kg)</th>
-                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net Batch L (Kg)</th>
-                <th class="cpdr-align-right" style="background:#fef3c7; color:#92400e;">Net Batch S (Kg)</th>
-                <th class="cpdr-align-right" style="background:#e0e7ff; color:#3730a3;">Total Net Order (Kg)</th>
+                <th class="cpdr-align-right cpdr-th-req">Required Material (Kg)</th>
+                <th class="cpdr-align-right cpdr-th-inv">Deducted Inventory (Kg)</th>
+                <th class="cpdr-align-right cpdr-th-short">Shortage (Kg)</th>
+                <th class="cpdr-align-right cpdr-th-m">Net Batch M (Kg)</th>
+                <th class="cpdr-align-right cpdr-th-l">Net Batch L (Kg)</th>
+                <th class="cpdr-align-right cpdr-th-s">Net Batch S (Kg)</th>
+                <th class="cpdr-align-right cpdr-th-net">Total Net Order (Kg)</th>
               </tr>
             </thead>
             <tbody>

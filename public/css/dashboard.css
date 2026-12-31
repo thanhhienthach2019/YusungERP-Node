@@ -202,9 +202,15 @@
     #mainContent.erp-busy-locking [class*="-tab"],
     #mainContent.erp-busy-locking [class*="-pill"],
     #mainContent.erp-busy-locking [role="tab"],
-    [data-erp-busy-locked="1"] {
+    [data-erp-busy-locked="1"]:not(.cpdr-native-date-picker) {
       cursor: wait !important;
       opacity: 0.68 !important;
+      pointer-events: none !important;
+    }
+    /* Keep transparent native date picker overlay invisible even while locked */
+    .cpdr-native-date-picker[data-erp-busy-locked="1"],
+    .cpdr-native-date-picker:disabled {
+      opacity: 0 !important;
       pointer-events: none !important;
     }
     #mainContent, #mainContent table, #mainContent input, #mainContent select, #mainContent button {
@@ -5659,6 +5665,45 @@
     body.theme-dark .cpdo-th-title-en {
       color: #93c5fd !important;
     }
+
+    /* Compound Order Report semantic column colors (Dark & Light, instant atomic switch) */
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead th.cpdr-th-req { background: #eff6ff !important; color: #1d4ed8 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead th.cpdr-th-inv { background: #ecfdf5 !important; color: #047857 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead th.cpdr-th-short { background: #fff1f2 !important; color: #be123c !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead th.cpdr-th-m { background: #ecfdf5 !important; color: #047857 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead th.cpdr-th-l { background: #fef3c7 !important; color: #b45309 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead th.cpdr-th-s { background: #ffedd5 !important; color: #c2410c !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table thead th.cpdr-th-net { background: #e0e7ff !important; color: #3730a3 !important; }
+
+    html.theme-dark body.theme-dark #mainContent .cpdr-table thead th.cpdr-th-req { background: #172033 !important; color: #93c5fd !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table thead th.cpdr-th-inv { background: #0f241d !important; color: #6ee7b7 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table thead th.cpdr-th-short { background: #2c151b !important; color: #fda4af !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table thead th.cpdr-th-m { background: #0f241d !important; color: #6ee7b7 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table thead th.cpdr-th-l { background: #2b2110 !important; color: #fcd34d !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table thead th.cpdr-th-s { background: #2c1a12 !important; color: #fdba74 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table thead th.cpdr-th-net { background: #1c1d36 !important; color: #a5b4fc !important; }
+
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tbody td.cpdr-col-req { color: #1d4ed8 !important; font-weight: 800; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tbody td.cpdr-col-inv { color: #059669 !important; font-weight: 700; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tbody td.cpdr-col-short.has-val { background: #fff1f2 !important; color: #be123c !important; font-weight: 800; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tbody td.cpdr-col-short.is-stock { color: #059669 !important; font-weight: 700; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tbody td.cpdr-col-m { background: rgba(16, 185, 129, 0.06) !important; color: #047857 !important; font-weight: 700; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tbody td.cpdr-col-l { background: rgba(245, 158, 11, 0.07) !important; color: #b45309 !important; font-weight: 700; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tbody td.cpdr-col-s { background: rgba(249, 115, 22, 0.07) !important; color: #c2410c !important; font-weight: 700; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdr-table tbody td.cpdr-col-net { background: rgba(99, 102, 241, 0.08) !important; color: #3730a3 !important; font-weight: 800; }
+
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td.cpdr-col-req { color: #93c5fd !important; font-weight: 800; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td.cpdr-col-inv { color: #34d399 !important; font-weight: 700; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td.cpdr-col-short.has-val { background: rgba(244, 63, 94, 0.14) !important; color: #fda4af !important; font-weight: 800; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td.cpdr-col-short.is-stock { color: #34d399 !important; font-weight: 700; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td.cpdr-col-m { background: rgba(16, 185, 129, 0.09) !important; color: #6ee7b7 !important; font-weight: 700; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td.cpdr-col-l { background: rgba(245, 158, 11, 0.09) !important; color: #fcd34d !important; font-weight: 700; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td.cpdr-col-s { background: rgba(249, 115, 22, 0.09) !important; color: #fdba74 !important; font-weight: 700; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td.cpdr-col-net { background: rgba(99, 102, 241, 0.14) !important; color: #a5b4fc !important; font-weight: 800; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td[style*="color:#0f172a"],
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td[style*="color: #0f172a"] { color: #f4f4f5 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td[style*="color:#334155"],
+    html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td[style*="color: #334155"] { color: #d4d4d8 !important; }
 
     /* ======================================================================
        COMPOUND ORDER REPORT (.cpdr-*) - LUCIAN OBSIDIAN & LIGHT 4-LAYER SYNC

@@ -4,7 +4,7 @@
   }
 
   var _erpBusyCount = 0;
-  var _SILENT_RPC_RE = /^(checkLogin|checkSession|verifySession|logout|ping|getModuleHtml|getPrintLogo|getOrderFilterDropdownOptions|getRawMaterialOrderReportMeta|getErpSettings|getPublicSettings|getSystemHealth)/i;
+  var _SILENT_RPC_RE = /^(checkLogin|checkSession|verifySession|logout|ping|getModuleHtml|getPrintLogo|getOrderFilterDropdownOptions|getRawMaterialOrderReportMeta|getCompoundMappingData|getErpSettings|getPublicSettings|getSystemHealth)/i;
 
   function _shouldSkipBusyLock(methodName) {
     var fn = String(methodName || '');
