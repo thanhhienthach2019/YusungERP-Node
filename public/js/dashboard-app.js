@@ -868,7 +868,10 @@
     { key: "order-balance", title: { vi: "Báo Cáo Tồn Đơn Hàng (Order Balance)", en: "Order Balance Report", ko: "주문 잔량 보고서", zh: "订单余量报表" } },
     { key: "order-report", title: { vi: "Báo Cáo Đơn Hàng (Order Report)", en: "Order Report", ko: "주문 보고서", zh: "订单报表" } },
     { key: "shipping-report", title: { vi: "Báo Cáo Xuất Hàng (Shipping Report)", en: "Shipping Report", ko: "출하 보고서", zh: "出货报表" } },
-    { key: "compound-main", title: { vi: "Định Lượng & BOM Liệu (Compound & BOM)", en: "Compound & BOM Management", ko: "배합 및 BOM 관리", zh: "配料与 BOM 管理" } },
+    { key: "supplier", title: { vi: "Nhà Cung Cấp (Supplier)", en: "Supplier", ko: "공급업체", zh: "供应商" } },
+    { key: "material-price", title: { vi: "Đơn Giá Nguyên Liệu", en: "Material Unit Price", ko: "원자재 단가", zh: "原材料单价" } },
+    { key: "raw-material", title: { vi: "Nguyên Liệu Thô (Raw Material)", en: "Raw Material", ko: "원자재", zh: "原材料" } },
+    { key: "compound-main", title: { vi: "BOM (Batch M, L, S & Size BOM)", en: "BOM", ko: "BOM 관리", zh: "BOM 管理" } },
     { key: "raw-material-order", title: { vi: "Yêu Cầu Nguyên Liệu Thô (BOM)", en: "Raw Material Order (BOM)", ko: "원자재 발주 요청 (BOM)", zh: "原材料采购申请 (BOM)" } },
     { key: "raw-material-order-report", title: { vi: "Báo Cáo Đặt Hàng", en: "Order Report", ko: "발주 보고서", zh: "订购报表" } },
     { key: "compound-order", title: { vi: "Yêu Cầu & Đặt Trộn Liệu (S/L)", en: "Compound Batch Order", ko: "원료 배합(S/L) 요청 & 발주", zh: "混炼料(S/L)申请与订购" } },
@@ -1057,6 +1060,9 @@
     'order-balance': '/order-balance',
     'order-report': '/order-report',
     'shipping-report': '/shipping-report',
+    'supplier': '/supplier',
+    'material-price': '/material-price',
+    'raw-material': '/raw-material',
     'compound-main': '/compound',
     'raw-material-order': '/raw-material-order',
     'raw-material-order-report': '/raw-material-order-report',
@@ -1094,6 +1100,9 @@
     'orderbalance': 'order-balance',
     'salesorderreport': 'order-report',
     'shippingreport': 'shipping-report',
+    'supplier': 'supplier',
+    'materialprice': 'material-price',
+    'rawmaterial': 'raw-material',
     'compound': 'compound-main',
     'rawmaterialorder': 'raw-material-order',
     'rawmaterialorderreport': 'raw-material-order-report',
@@ -3007,6 +3016,60 @@
   window.openQualityReport = openQualityReport;
 
   // --- 4. Compound ---
+  function openSupplierModule(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (!canAccessMenu('supplier')) {
+      showAccessDeniedModal('supplier');
+      return;
+    }
+    erpSetModuleUrl('/supplier');
+    document.body.classList.remove('sidebar-open');
+    var g = document.getElementById('purchasingNavGroup'); if (g) g.classList.add('open');
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var target = document.querySelector('.nav a[data-page="supplier"]'); if (target) target.classList.add('active');
+    loadModuleAndExecute('supplier', function() {
+      if (typeof window._openSupplierDirect === 'function') window._openSupplierDirect(event);
+      else if (typeof renderSupplierPage === 'function') renderSupplierPage();
+    });
+  }
+  window.openSupplierModule = openSupplierModule;
+
+  function openMaterialPriceModule(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (!canAccessMenu('material-price')) {
+      showAccessDeniedModal('material-price');
+      return;
+    }
+    erpSetModuleUrl('/material-price');
+    document.body.classList.remove('sidebar-open');
+    var g = document.getElementById('purchasingNavGroup'); if (g) g.classList.add('open');
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var target = document.querySelector('.nav a[data-page="material-price"]'); if (target) target.classList.add('active');
+    loadModuleAndExecute('materialprice', function() {
+      if (typeof window._openMaterialPriceDirect === 'function') window._openMaterialPriceDirect(event);
+      else if (typeof renderMaterialPricePage === 'function') renderMaterialPricePage();
+    });
+  }
+  window.openMaterialPriceModule = openMaterialPriceModule;
+
+  function openRawMaterialModule(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (!canAccessMenu('raw-material')) {
+      showAccessDeniedModal('raw-material');
+      return;
+    }
+    erpSetModuleUrl('/raw-material');
+    document.body.classList.remove('sidebar-open');
+    var g = document.getElementById('compoundNavGroup'); if (g) g.classList.add('open');
+    document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
+    var target = document.querySelector('.nav a[data-page="raw-material"]'); if (target) target.classList.add('active');
+    loadModuleAndExecute('rawmaterial', function() {
+      if (typeof window._openRawMaterialDirect === 'function') window._openRawMaterialDirect(event);
+      else if (typeof renderRawMaterialPage === 'function') renderRawMaterialPage();
+    });
+  }
+  window.openRawMaterialModule = openRawMaterialModule;
+
   function openCompoundModule(event, tab) {
     if (event && event.preventDefault) event.preventDefault();
     if (!canAccessMenu('compound-main')) {
@@ -3018,9 +3081,10 @@
     var g = document.getElementById('compoundNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="compound-main"]'); if (target) target.classList.add('active');
+    var targetTab = (!tab || tab === 'materials' || tab === 'prices') ? 'bom_batch_m' : tab;
     loadModuleAndExecute('compound', function() {
-      if (typeof window._openCompoundModule === 'function') window._openCompoundModule(event, tab);
-      else if (typeof renderCompoundPage === 'function') renderCompoundPage(tab);
+      if (typeof window._openCompoundModule === 'function') window._openCompoundModule(event, targetTab);
+      else if (typeof renderCompoundPage === 'function') renderCompoundPage(targetTab);
     });
   }
   window.openCompoundModule = openCompoundModule;
@@ -3122,6 +3186,9 @@
       '/order-balance': function() { if (typeof openOrderBalance === 'function') openOrderBalance(); },
       '/order-report': function() { if (typeof openOrderReport === 'function') openOrderReport(); },
       '/shipping-report': function() { if (typeof openShippingReport === 'function') openShippingReport(); },
+      '/supplier': function() { if (typeof openSupplierModule === 'function') openSupplierModule(); },
+      '/material-price': function() { if (typeof openMaterialPriceModule === 'function') openMaterialPriceModule(); },
+      '/raw-material': function() { if (typeof openRawMaterialModule === 'function') openRawMaterialModule(); },
       '/compound': function() { if (typeof openCompoundModule === 'function') openCompoundModule(); },
       '/raw-material-order': function() { if (typeof openRawMaterialOrderModule === 'function') openRawMaterialOrderModule(); },
       '/raw-material-order-report': function() { if (typeof openRawMaterialOrderReportModule === 'function') openRawMaterialOrderReportModule(); },

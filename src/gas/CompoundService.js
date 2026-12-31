@@ -2357,6 +2357,15 @@ function getRawMaterialOrderBundle(sessionToken) {
       };
     });
 
+    // 4b. Active Suppliers list from suppliers table (fallback gracefully if not initialized)
+    let suppliersList = [];
+    try {
+      const supRes = getSuppliersDropdown(sessionToken);
+      if (supRes && supRes.status && Array.isArray(supRes.data)) {
+        suppliersList = supRes.data;
+      }
+    } catch (_) {}
+
     const today = new Date();
     const ymd = today.getFullYear() +
       String(today.getMonth() + 1).padStart(2, '0') +
@@ -2388,6 +2397,7 @@ function getRawMaterialOrderBundle(sessionToken) {
         defaultBatchType: defaultBatchType,
         latestPriceMap: latestPriceMap,
         materialMetaMap: materialMetaMap,
+        suppliers: suppliersList,
         suggestedSlipNo: 'PO-RM-' + ymd + '-' + slipSeq,
         logoBase64: logoBase64,
         currentUserName: (session.user && (session.user.fullName || session.user.username)) || ''
@@ -3018,5 +3028,197 @@ function getRawMaterialOrderReportMeta(sessionToken) {
     };
   } catch (err) {
     return { status: false, message: err.message };
+  }
+}
+
+/**
+ * ============================================================
+ * API: QUẢN LÝ SUPPLIERS (NHÀ CUNG CẤP - PURCHASING) - SUPABASE
+ * ============================================================
+ */
+function isSuppliersTableMissingError_(errMsg) {
+  const msg = String(errMsg || '');
+  return msg.indexOf('PGRST205') !== -1 ||
+         msg.indexOf('suppliers') !== -1 && (msg.indexOf('Could not find the table') !== -1 || msg.indexOf('does not exist') !== -1 || msg.indexOf('42P01') !== -1);
+}
+
+function getSuppliers(sessionToken, search, statusFilter, categoryFilter) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Session expired." };
+  }
+
+  const q = String(search || '').trim().toLowerCase();
+  const st = String(statusFilter || 'ALL').trim().toUpperCase();
+  const catFilter = String(categoryFilter || 'ALL').trim().toUpperCase();
+
+  try {
+    const res = supabaseFetch_("/rest/v1/suppliers?select=*&order=supplier_code.asc&limit=5000");
+    const rows = (res && Array.isArray(res.json)) ? res.json : [];
+    const catSet = {};
+    let activeCount = 0;
+    let inactiveCount = 0;
+    const items = [];
+
+    rows.forEach(function(r) {
+      const code = String(r.supplier_code || '').trim();
+      const name = String(r.supplier_name || '').trim();
+      if (!code && !name) return;
+      const cat = String(r.category || '').trim();
+      const rowStatus = String(r.status || 'ACTIVE').trim().toUpperCase();
+      if (cat) catSet[cat] = true;
+      if (rowStatus === 'ACTIVE') activeCount++;
+      else inactiveCount++;
+
+      if (st && st !== 'ALL' && rowStatus !== st) return;
+      if (catFilter && catFilter !== 'ALL' && cat.toUpperCase() !== catFilter) return;
+
+      if (q) {
+        const hay = [
+          code, name, r.short_name, cat, r.contact_person, r.phone, r.email, r.tax_code, r.address, r.note
+        ].map(function(v) { return String(v || '').toLowerCase(); }).join(' ');
+        if (hay.indexOf(q) === -1) return;
+      }
+
+      items.push({
+        id: r.id,
+        supplierCode: code,
+        supplierName: name,
+        shortName: String(r.short_name || '').trim(),
+        category: cat,
+        contactPerson: String(r.contact_person || '').trim(),
+        phone: String(r.phone || '').trim(),
+        email: String(r.email || '').trim(),
+        address: String(r.address || '').trim(),
+        taxCode: String(r.tax_code || '').trim(),
+        paymentTerms: String(r.payment_terms || '').trim(),
+        currency: String(r.currency || 'VND').trim().toUpperCase(),
+        status: rowStatus,
+        note: String(r.note || '').trim(),
+        updatedAt: formatCompoundDateTime_(r.updated_at || r.created_at)
+      });
+    });
+
+    return {
+      status: true,
+      source: "SUPABASE",
+      tableMissing: false,
+      data: {
+        items: items,
+        total: rows.length,
+        activeCount: activeCount,
+        inactiveCount: inactiveCount,
+        categories: Object.keys(catSet).sort()
+      }
+    };
+  } catch (err) {
+    if (isSuppliersTableMissingError_(err.message)) {
+      return {
+        status: true,
+        source: "SUPABASE_MISSING_TABLE",
+        tableMissing: true,
+        message: "Table public.suppliers is not initialized yet. Run database/create_suppliers_table.sql in Supabase SQL Editor.",
+        data: { items: [], total: 0, activeCount: 0, inactiveCount: 0, categories: [] }
+      };
+    }
+    Logger.log("getSuppliers error: " + err.message);
+    return { status: false, message: "Error loading suppliers: " + err.message };
+  }
+}
+
+function getSuppliersDropdown(sessionToken) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Session expired." };
+  }
+  try {
+    const res = supabaseFetch_("/rest/v1/suppliers?select=supplier_code,supplier_name,short_name,currency,status&status=eq.ACTIVE&order=supplier_name.asc&limit=5000");
+    const rows = (res && Array.isArray(res.json)) ? res.json : [];
+    const list = rows.map(function(r) {
+      return {
+        supplierCode: String(r.supplier_code || '').trim(),
+        supplierName: String(r.supplier_name || '').trim(),
+        shortName: String(r.short_name || '').trim(),
+        currency: String(r.currency || 'VND').trim().toUpperCase()
+      };
+    }).filter(function(x) { return x.supplierName; });
+    return { status: true, data: list };
+  } catch (err) {
+    if (isSuppliersTableMissingError_(err.message)) {
+      return { status: true, tableMissing: true, data: [] };
+    }
+    return { status: false, message: err.message, data: [] };
+  }
+}
+
+function saveSupplier(sessionToken, supplier) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Session expired." };
+  }
+  if (!supplier || !supplier.supplierCode || !supplier.supplierName) {
+    return { status: false, message: "Supplier Code and Supplier Name are required." };
+  }
+
+  const targetCode = String(supplier.supplierCode).trim().toUpperCase();
+  const userName = session.user ? (session.user.fullName || session.user.username || '') : '';
+  const sbRecord = {
+    supplier_code: targetCode,
+    supplier_name: String(supplier.supplierName || '').trim(),
+    short_name: String(supplier.shortName || '').trim(),
+    category: String(supplier.category || '').trim(),
+    contact_person: String(supplier.contactPerson || '').trim(),
+    phone: String(supplier.phone || '').trim(),
+    email: String(supplier.email || '').trim(),
+    address: String(supplier.address || '').trim(),
+    tax_code: String(supplier.taxCode || '').trim(),
+    payment_terms: String(supplier.paymentTerms || 'Net 30').trim(),
+    currency: String(supplier.currency || 'VND').trim().toUpperCase(),
+    status: String(supplier.status || 'ACTIVE').trim().toUpperCase(),
+    note: String(supplier.note || '').trim(),
+    updated_by: userName,
+    updated_at: new Date().toISOString()
+  };
+
+  try {
+    const checkRes = supabaseFetch_("/rest/v1/suppliers?supplier_code=eq." + encodeURIComponent(targetCode) + "&select=id");
+    const exists = checkRes && Array.isArray(checkRes.json) && checkRes.json.length > 0;
+    if (exists) {
+      supabaseFetch_("/rest/v1/suppliers?supplier_code=eq." + encodeURIComponent(targetCode), {
+        method: "patch",
+        payload: sbRecord
+      });
+      return { status: true, message: "Updated supplier " + targetCode + " successfully." };
+    } else {
+      sbRecord.created_by = userName;
+      supabaseFetch_("/rest/v1/suppliers", {
+        method: "post",
+        payload: [sbRecord],
+        prefer: "return=representation"
+      });
+      return { status: true, message: "Added supplier " + targetCode + " successfully." };
+    }
+  } catch (err) {
+    if (isSuppliersTableMissingError_(err.message)) {
+      return { status: false, tableMissing: true, message: "Table public.suppliers is not initialized yet. Run database/create_suppliers_table.sql in Supabase SQL Editor." };
+    }
+    return { status: false, message: "Error saving supplier: " + err.message };
+  }
+}
+
+function deleteSupplier(sessionToken, supplierCode) {
+  const session = validateSession(sessionToken);
+  if (!session || session.status !== true) {
+    return { status: false, code: "UNAUTHORIZED", message: "Session expired." };
+  }
+  const target = String(supplierCode || '').trim().toUpperCase();
+  if (!target) return { status: false, message: "Missing supplier code." };
+  try {
+    supabaseFetch_("/rest/v1/suppliers?supplier_code=eq." + encodeURIComponent(target), {
+      method: "delete"
+    });
+    return { status: true, message: "Deleted supplier " + target + " successfully." };
+  } catch (err) {
+    return { status: false, message: "Error deleting supplier: " + err.message };
   }
 }

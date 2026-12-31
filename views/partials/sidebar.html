@@ -38,6 +38,14 @@
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </a>
         <div class="nav-submenu" id="purchasingSubmenu">
+          <a href="/supplier" data-page="supplier" onclick="openSupplierModule(event)">
+            <i class="fa-solid fa-truck-field"></i>
+            <span data-i18n="nav_supplier">Supplier</span>
+          </a>
+          <a href="/material-price" data-page="material-price" onclick="openMaterialPriceModule(event)">
+            <i class="fa-solid fa-tags"></i>
+            <span data-i18n="nav_material_price">Material Unit Price</span>
+          </a>
           <a href="/raw-material-order" data-page="raw-material-order" onclick="openRawMaterialOrderModule(event)">
             <i class="fa-solid fa-flask-vial"></i>
             <span data-i18n="nav_raw_material_order">Raw Material Order</span>
@@ -87,9 +95,13 @@
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </a>
         <div class="nav-submenu" id="compoundSubmenu">
-          <a href="/compound" data-page="compound-main" onclick="openCompoundModule(event, 'materials')">
+          <a href="/raw-material" data-page="raw-material" onclick="openRawMaterialModule(event)">
+            <i class="fa-solid fa-cubes"></i>
+            <span data-i18n="nav_raw_material">Raw Material</span>
+          </a>
+          <a href="/compound" data-page="compound-main" onclick="openCompoundModule(event, 'bom_batch_m')">
             <i class="fa-solid fa-layer-group"></i>
-            <span data-i18n="nav_compound_bom_management">Compound & BOM</span>
+            <span data-i18n="nav_bom">BOM</span>
           </a>
           <a href="/compound-order" data-page="compound-order" onclick="openCompoundOrderModule(event, 'order')">
             <i class="fa-solid fa-cart-flatbed"></i>

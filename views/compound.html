@@ -1261,7 +1261,7 @@
      GLOBAL COMPOUND STATE
   ======================================================== */
   var compoundState = {
-    activeTab: 'materials', // 'materials', 'prices', 'bom_batch_m', 'bom_l', 'bom_s', 'bom_m'
+    activeTab: 'bom_batch_m', // 'bom_batch_m', 'bom_l', 'bom_s', 'bom_m'
     summary: {},
     bomMLoss: {}, // { [bomMCode]: lossRate }
     tabLoaded: { materials: false, prices: false, bom_batch_m: false, bom_s: false, bom_l: false, bom_m: false },
@@ -1529,8 +1529,8 @@
               <i class="fa-solid fa-flask-vial"></i>
             </div>
             <div>
-              <div class="cpd-title" data-i18n="cpd_title">Phần Hành Pha Chế & Định Lượng (Compound)</div>
-              <div class="cpd-subtitle" data-i18n="cpd_subtitle">Quản lý danh mục nguyên liệu, bảng giá tháng (active tháng cao nhất) và công thức định lượng BOM S, L, M</div>
+              <div class="cpd-title" data-i18n="bom_page_title">BOM Management</div>
+              <div class="cpd-subtitle" data-i18n="bom_page_subtitle">Manage Batch M, Batch L, Batch S mixing formulas and Size BOM formulations</div>
             </div>
           </div>
           <div class="cpd-header-actions" style="display:flex;align-items:center;gap:10px;">
@@ -1541,25 +1541,19 @@
         </div>
 
         <!-- 2. KPI Cards -->
-        <!-- 3. Navigation Tabs -->
+        <!-- 3. Navigation Tabs (BOM: Batch M, Batch L, Batch S, Size BOM) -->
         <div class="cpd-nav-tabs">
-          <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'materials' ? 'active' : ''}" onclick="switchCompoundTab('materials')">
-            <i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="tab_raw_material">Nguyên Vật Liệu</span>
-          </button>
-          <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'prices' ? 'active' : ''}" onclick="switchCompoundTab('prices')">
-            <i class="fa-solid fa-tags"></i> <span data-i18n="tab_raw_price">Bảng Giá Theo Tháng</span>
-          </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_batch_m' ? 'active' : ''}" onclick="switchCompoundTab('bom_batch_m')">
             <i class="fa-solid fa-cubes"></i> <span data-i18n="tab_bom_batch_m">Batch M</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_l' ? 'active' : ''}" onclick="switchCompoundTab('bom_l')">
-            <i class="fa-solid fa-weight-hanging"></i> <span data-i18n="tab_bom_l">Định Lượng Mẻ L</span>
+            <i class="fa-solid fa-weight-hanging"></i> <span data-i18n="tab_bom_l">Batch L</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_s' ? 'active' : ''}" onclick="switchCompoundTab('bom_s')">
-            <i class="fa-solid fa-mortar-pestle"></i> <span data-i18n="tab_bom_s">Định Lượng Mẻ S</span>
+            <i class="fa-solid fa-mortar-pestle"></i> <span data-i18n="tab_bom_s">Batch S</span>
           </button>
           <button type="button" class="cpd-tab-btn ${compoundState.activeTab === 'bom_m' ? 'active' : ''}" onclick="switchCompoundTab('bom_m')">
-            <i class="fa-solid fa-shoe-prints"></i> <span data-i18n="tab_bom_m">Định Lượng Size</span>
+            <i class="fa-solid fa-shoe-prints"></i> <span data-i18n="tab_bom_m">Size BOM</span>
           </button>
         </div>
 
@@ -1673,6 +1667,7 @@
 
   /* Switch Tabs */
   function switchCompoundTab(tab, forceReload) {
+    if (!tab || tab === 'materials' || tab === 'prices') tab = 'bom_batch_m';
     compoundState.activeTab = tab;
     document.querySelectorAll('.cpd-tab-btn').forEach(function(btn) { btn.classList.remove('active'); });
     var targetBtn = document.querySelector('.cpd-tab-btn[onclick*="switchCompoundTab(\'' + tab + '\')"]');

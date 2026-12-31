@@ -1,4 +1,44 @@
 <style>
+  /* Searchable Supplier Dropdown in Tab 4 */
+  .rmo-sup-wrap { position: relative; min-width: 185px; width: 100%; }
+  .rmo-sup-input-box {
+    display: flex; align-items: center; gap: 4px;
+    border: 1px solid #cbd5e1; border-radius: 7px; background: #ffffff;
+    height: 30px; padding: 0 6px;
+  }
+  body.theme-dark .rmo-sup-input-box, html.theme-dark .rmo-sup-input-box {
+    background: #181b24; border-color: rgba(255,255,255,0.14);
+  }
+  .rmo-sup-input {
+    border: none !important; outline: none !important; background: transparent !important;
+    width: 100%; min-width: 0; font-size: 12px; color: #0f172a; padding: 0 !important;
+    box-shadow: none !important;
+  }
+  body.theme-dark .rmo-sup-input, html.theme-dark .rmo-sup-input { color: #f1f5f9 !important; }
+  .rmo-sup-caret { font-size: 10px; color: #64748b; cursor: pointer; padding: 2px 3px; flex-shrink: 0; }
+  .rmo-sup-menu {
+    position: absolute; top: calc(100% + 4px); left: 0; min-width: 240px; max-width: 320px;
+    max-height: 210px; overflow-y: auto; z-index: 9999; display: none;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px;
+    box-shadow: 0 12px 28px rgba(15,23,42,0.2); padding: 4px;
+  }
+  .rmo-sup-wrap.is-open .rmo-sup-menu { display: block; }
+  body.theme-dark .rmo-sup-menu, html.theme-dark .rmo-sup-menu {
+    background: #13161f; border-color: rgba(255,255,255,0.16);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+  }
+  .rmo-sup-opt {
+    padding: 6px 9px; border-radius: 6px; cursor: pointer; font-size: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    color: #0f172a;
+  }
+  .rmo-sup-opt:hover { background: #eff6ff; color: #1d4ed8; }
+  body.theme-dark .rmo-sup-opt, html.theme-dark .rmo-sup-opt { color: #e2e8f0; }
+  body.theme-dark .rmo-sup-opt:hover, html.theme-dark .rmo-sup-opt:hover { background: rgba(59,130,246,0.2); color: #93c5fd; }
+  .rmo-sup-opt-code { font-size: 10px; font-family: monospace; color: #64748b; flex-shrink: 0; }
+  body.theme-dark .rmo-sup-opt-code, html.theme-dark .rmo-sup-opt-code { color: #94a3b8; }
+  .rmo-sup-empty { padding: 8px 10px; font-size: 11.5px; color: #94a3b8; text-align: center; }
+
   .rmo-page {
     display: flex;
     flex-direction: column;
@@ -817,6 +857,7 @@
         rawMaterialOrderState.defaultBatchType = (d.defaultBatchType === 'M' || d.defaultBatchType === 'L/S') ? d.defaultBatchType : 'L/S';
         rawMaterialOrderState.latestPriceMap = d.latestPriceMap || {};
         rawMaterialOrderState.materialMetaMap = d.materialMetaMap || {};
+        rawMaterialOrderState.suppliers = Array.isArray(d.suppliers) ? d.suppliers : [];
         if (d.logoBase64) rawMaterialOrderState.logoBase64 = d.logoBase64;
         if (d.currentUserName) rawMaterialOrderState.currentUserName = d.currentUserName;
         if (!rawMaterialOrderState.slipNo && d.suggestedSlipNo) {
@@ -1878,6 +1919,104 @@
     refreshRmoSlipSummaryAndTotals_();
   }
 
+  function buildRmoSupplierDropdownHtml_(idx, isManual, mIdx, currentVal) {
+    var safeVal = escapeHtml(currentVal || '');
+    return '<div class="rmo-sup-wrap" id="rmoSupWrap_' + idx + '" data-idx="' + idx + '" data-manual="' + (isManual ? '1' : '0') + '" data-midx="' + mIdx + '">' +
+      '<div class="rmo-sup-input-box">' +
+        '<input type="text" class="rmo-sup-input" placeholder="Select supplier..." value="' + safeVal + '" ' +
+          'onfocus="openRmoSupMenu(' + idx + ', this)" ' +
+          'oninput="filterRmoSupMenu(' + idx + ', this)">' +
+        '<i class="fa-solid fa-chevron-down rmo-sup-caret" onclick="toggleRmoSupMenu(' + idx + ')"></i>' +
+      '</div>' +
+      '<div class="rmo-sup-menu" id="rmoSupMenu_' + idx + '"></div>' +
+    '</div>';
+  }
+
+  function renderRmoSupMenuItems_(idx, query) {
+    var menu = document.getElementById('rmoSupMenu_' + idx);
+    if (!menu) return;
+    var list = Array.isArray(rawMaterialOrderState.suppliers) ? rawMaterialOrderState.suppliers : [];
+    var q = String(query || '').trim().toLowerCase();
+    var filtered = list.filter(function(s) {
+      if (!q) return true;
+      return String(s.supplierName || '').toLowerCase().indexOf(q) !== -1 ||
+             String(s.supplierCode || '').toLowerCase().indexOf(q) !== -1 ||
+             String(s.shortName || '').toLowerCase().indexOf(q) !== -1;
+    });
+    if (!filtered.length) {
+      menu.innerHTML = '<div class="rmo-sup-empty">No matching supplier</div>';
+      return;
+    }
+    menu.innerHTML = filtered.slice(0, 60).map(function(s) {
+      var nm = String(s.supplierName || '');
+      var cd = String(s.supplierCode || '');
+      return '<div class="rmo-sup-opt" onmousedown="event.preventDefault(); selectRmoSupplier(' + idx + ', \'' + escapeHtml(nm).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')">' +
+        '<span>' + escapeHtml(nm) + '</span>' +
+        '<span class="rmo-sup-opt-code">' + escapeHtml(cd) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openRmoSupMenu(idx, inputEl) {
+    document.querySelectorAll('.rmo-sup-wrap.is-open').forEach(function(el) {
+      if (el.id !== 'rmoSupWrap_' + idx) el.classList.remove('is-open');
+    });
+    var wrap = document.getElementById('rmoSupWrap_' + idx);
+    if (!wrap) return;
+    wrap.classList.add('is-open');
+    renderRmoSupMenuItems_(idx, inputEl ? inputEl.value : '');
+  }
+
+  function toggleRmoSupMenu(idx) {
+    var wrap = document.getElementById('rmoSupWrap_' + idx);
+    if (!wrap) return;
+    var input = wrap.querySelector('.rmo-sup-input');
+    if (wrap.classList.contains('is-open')) {
+      wrap.classList.remove('is-open');
+    } else {
+      openRmoSupMenu(idx, input);
+      if (input) input.focus();
+    }
+  }
+
+  function filterRmoSupMenu(idx, inputEl) {
+    var val = inputEl ? inputEl.value : '';
+    var wrap = document.getElementById('rmoSupWrap_' + idx);
+    if (wrap) wrap.classList.add('is-open');
+    renderRmoSupMenuItems_(idx, val);
+    var it = (rawMaterialOrderState.orderItems || [])[idx];
+    if (it) it.supplier = val;
+    if (wrap && wrap.getAttribute('data-manual') === '1') {
+      var mIdx = Number(wrap.getAttribute('data-midx'));
+      var m = (rawMaterialOrderState.manualItems || [])[mIdx];
+      if (m) m.supplier = val;
+    }
+  }
+
+  function selectRmoSupplier(idx, supplierName) {
+    var wrap = document.getElementById('rmoSupWrap_' + idx);
+    if (wrap) {
+      var input = wrap.querySelector('.rmo-sup-input');
+      if (input) input.value = supplierName;
+      wrap.classList.remove('is-open');
+      if (wrap.getAttribute('data-manual') === '1') {
+        var mIdx = Number(wrap.getAttribute('data-midx'));
+        var m = (rawMaterialOrderState.manualItems || [])[mIdx];
+        if (m) m.supplier = supplierName;
+      }
+    }
+    var it = (rawMaterialOrderState.orderItems || [])[idx];
+    if (it) it.supplier = supplierName;
+  }
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest || !e.target.closest('.rmo-sup-wrap')) {
+      document.querySelectorAll('.rmo-sup-wrap.is-open').forEach(function(el) {
+        el.classList.remove('is-open');
+      });
+    }
+  });
+
   function onRmoOrderQtyInput(idx, el) {
     var items = rawMaterialOrderState.orderItems || [];
     var it = items[idx];
@@ -1968,7 +2107,7 @@
           '<td style="padding:0 4px;"><input type="text" class="rmo-cell-input" data-manual-field="materialName" placeholder="..." value="' + escapeHtml(it.materialName || '') + '" oninput="onManualRmoInput(' + mIdx + ', \'materialName\', this)"></td>' +
           '<td style="padding:0 4px;"><input type="text" class="rmo-cell-input" data-manual-field="category" placeholder="-" value="' + escapeHtml(it.category || '') + '" oninput="onManualRmoInput(' + mIdx + ', \'category\', this)"></td>' +
           '<td style="padding:0 4px;"><input type="text" class="rmo-cell-input" style="text-align:center; width:60px;" data-manual-field="unit" value="' + escapeHtml(it.unit || 'KG') + '" oninput="onManualRmoInput(' + mIdx + ', \'unit\', this)"></td>' +
-          '<td style="padding:0 4px;"><input type="text" class="rmo-cell-input" data-manual-field="supplier" placeholder="-" value="' + escapeHtml(it.supplier || '') + '" oninput="onManualRmoInput(' + mIdx + ', \'supplier\', this)"></td>' +
+          '<td style="padding:2px 4px;">' + buildRmoSupplierDropdownHtml_(idx, true, mIdx, it.supplier || '') + '</td>' +
           '<td style="padding:0 4px;"><input type="number" min="0" step="0.01" class="rmo-cell-input rmo-cell-num" data-manual-field="requiredKg" value="' + (Number(it.requiredKg) || 0) + '" oninput="onManualRmoInput(' + mIdx + ', \'requiredKg\', this)"></td>' +
           '<td style="padding:0 4px;"><input type="number" min="0" step="0.01" class="rmo-cell-input rmo-cell-num" style="color:#d97706;" data-manual-field="stockKg" value="' + stockKg + '" oninput="onManualRmoInput(' + mIdx + ', \'stockKg\', this)"></td>' +
           '<td style="padding:0 4px;"><input type="number" min="0" step="0.01" id="rmoOrderQtyInput_' + idx + '" data-manual-net="1" class="rmo-cell-input rmo-cell-num" style="font-weight:800; color:#2563eb;" value="' + netKg + '" oninput="onRmoOrderQtyInput(' + idx + ', this)"></td>' +
@@ -1986,7 +2125,7 @@
         '<td style="padding:6px 10px; font-weight:600;">' + escapeHtml(it.materialName) + '</td>' +
         '<td style="padding:6px 10px;">' + escapeHtml(it.category || '-') + '</td>' +
         '<td style="text-align:center; padding:6px;">' + escapeHtml(it.unit || 'KG') + '</td>' +
-        '<td style="padding:6px 10px;">' + escapeHtml(it.supplier || '-') + '</td>' +
+        '<td style="padding:2px 4px;">' + buildRmoSupplierDropdownHtml_(idx, false, -1, it.supplier || '') + '</td>' +
         '<td style="text-align:right; padding:6px 10px;">' + it.requiredKg.toLocaleString() + '</td>' +
         '<td style="text-align:right; padding:6px 10px; color:#d97706;">' + stockKg.toLocaleString() + '</td>' +
         '<td style="padding:0 4px;"><input type="number" min="0" step="0.01" id="rmoOrderQtyInput_' + idx + '" class="rmo-cell-input rmo-cell-num" style="font-weight:800; color:#2563eb;" value="' + netKg + '" oninput="onRmoOrderQtyInput(' + idx + ', this)"></td>' +

@@ -1,0 +1,410 @@
+<!--
+  ============================================================
+  MATERIAL UNIT PRICE MODULE (PURCHASING)
+  Đơn giá nguyên liệu - Without Supplier column/field
+  ============================================================
+-->
+<style>
+  .mpr-page { padding: 20px 24px; min-height: calc(100vh - 72px); color: #0f172a; background: #f8fafc; }
+  body.theme-dark .mpr-page, html.theme-dark .mpr-page { background: #0a0c10; color: #f1f5f9; }
+  .mpr-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px 22px; margin-bottom: 16px;
+  }
+  body.theme-dark .mpr-header, html.theme-dark .mpr-header { background: #11131a; border-color: rgba(255,255,255,0.08); }
+  .mpr-title-box { display: flex; align-items: center; gap: 14px; }
+  .mpr-icon-badge {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, #059669, #10b981);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px;
+    box-shadow: 0 8px 18px rgba(16,185,129,0.25);
+  }
+  .mpr-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .mpr-subtitle { font-size: 12px; color: #64748b; margin-top: 2px; }
+  body.theme-dark .mpr-subtitle, html.theme-dark .mpr-subtitle { color: #94a3b8; }
+  .mpr-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mpr-btn {
+    height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1;
+    background: #fff; color: #334155; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap;
+  }
+  body.theme-dark .mpr-btn, html.theme-dark .mpr-btn { background: #181b24; border-color: rgba(255,255,255,0.12); color: #e2e8f0; }
+  .mpr-btn-primary { background: linear-gradient(135deg, #2563eb, #3b82f6) !important; border-color: transparent !important; color: #fff !important; }
+  .mpr-btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444) !important; border-color: transparent !important; color: #fff !important; }
+  .mpr-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 900px) { .mpr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mpr-kpi {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  body.theme-dark .mpr-kpi, html.theme-dark .mpr-kpi { background: #11131a; border-color: rgba(255,255,255,0.08); }
+  .mpr-kpi-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+  body.theme-dark .mpr-kpi-label, html.theme-dark .mpr-kpi-label { color: #94a3b8; }
+  .mpr-kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .mpr-kpi-icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .mpr-toolbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  body.theme-dark .mpr-toolbar, html.theme-dark .mpr-toolbar { background: #11131a; border-color: rgba(255,255,255,0.08); }
+  .mpr-input, .mpr-select, .mpr-textarea {
+    height: 36px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; padding: 0 12px; font-size: 12.5px; outline: none;
+  }
+  .mpr-textarea { height: auto; padding: 8px 12px; min-height: 64px; resize: vertical; }
+  body.theme-dark .mpr-input, body.theme-dark .mpr-select, body.theme-dark .mpr-textarea,
+  html.theme-dark .mpr-input, html.theme-dark .mpr-select, html.theme-dark .mpr-textarea {
+    background: #181b24; border-color: rgba(255,255,255,0.12); color: #f1f5f9;
+  }
+  .mpr-search { min-width: 260px; flex: 1; max-width: 420px; }
+  .mpr-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+  body.theme-dark .mpr-card, html.theme-dark .mpr-card { background: #11131a; border-color: rgba(255,255,255,0.08); }
+  .mpr-table-wrap { overflow-x: auto; max-height: calc(100vh - 340px); }
+  .mpr-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 860px; }
+  .mpr-table thead th {
+    position: sticky; top: 0; z-index: 5; background: #0f172a; color: #f8fafc;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 11px 12px; text-align: left; border-bottom: 1px solid #1e293b; white-space: nowrap;
+  }
+  .mpr-table tbody td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; white-space: nowrap; }
+  body.theme-dark .mpr-table tbody td, html.theme-dark .mpr-table tbody td { border-bottom-color: rgba(255,255,255,0.06); }
+  .mpr-table tbody tr:hover td { background: #f8fafc; }
+  body.theme-dark .mpr-table tbody tr:hover td, html.theme-dark .mpr-table tbody tr:hover td { background: #181c26; }
+  .mpr-code { display: inline-block; padding: 3px 8px; border-radius: 6px; font-family: monospace; font-weight: 700; font-size: 11.5px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  body.theme-dark .mpr-code, html.theme-dark .mpr-code { background: rgba(59,130,246,0.16); color: #93c5fd; border-color: rgba(59,130,246,0.35); }
+  .mpr-price-val { font-weight: 800; color: #059669; font-variant-numeric: tabular-nums; }
+  body.theme-dark .mpr-price-val, html.theme-dark .mpr-price-val { color: #34d399; }
+  .mpr-badge-high { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #15803d; }
+  body.theme-dark .mpr-badge-high, html.theme-dark .mpr-badge-high { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+  .mpr-badge-hist { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f1f5f9; color: #475569; }
+  body.theme-dark .mpr-badge-hist, html.theme-dark .mpr-badge-hist { background: rgba(148,163,184,0.16); color: #cbd5e1; }
+  .mpr-icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .mpr-icon-edit { background: rgba(59,130,246,0.12); color: #2563eb; border-color: rgba(59,130,246,0.28); }
+  body.theme-dark .mpr-icon-edit { color: #93c5fd; }
+  .mpr-icon-del { background: rgba(239,68,68,0.12); color: #dc2626; border-color: rgba(239,68,68,0.28); }
+  body.theme-dark .mpr-icon-del { color: #fda4af; }
+  .mpr-empty { text-align: center; padding: 48px 20px; color: #64748b; }
+  .mpr-modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.65); z-index: 9500; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .mpr-modal-bg.open { display: flex; }
+  .mpr-modal { width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+  body.theme-dark .mpr-modal, html.theme-dark .mpr-modal { background: #11131a; border-color: rgba(255,255,255,0.12); color: #f1f5f9; }
+  .mpr-modal-hd { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #e2e8f0; }
+  body.theme-dark .mpr-modal-hd, html.theme-dark .mpr-modal-hd { border-bottom-color: rgba(255,255,255,0.08); }
+  .mpr-modal-bd { padding: 18px 20px; }
+  .mpr-modal-ft { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid #e2e8f0; }
+  body.theme-dark .mpr-modal-ft, html.theme-dark .mpr-modal-ft { border-top-color: rgba(255,255,255,0.08); }
+  .mpr-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  @media (max-width: 640px) { .mpr-form-grid { grid-template-columns: 1fr; } }
+  .mpr-field { display: flex; flex-direction: column; gap: 5px; }
+  .mpr-field.full { grid-column: 1 / -1; }
+  .mpr-field label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+  body.theme-dark .mpr-field label, html.theme-dark .mpr-field label { color: #94a3b8; }
+</style>
+
+<div class="mpr-page">
+  <div class="mpr-header">
+    <div class="mpr-title-box">
+      <div class="mpr-icon-badge"><i class="fa-solid fa-tags"></i></div>
+      <div>
+        <div class="mpr-title" data-i18n="mpr_title">Material Unit Price</div>
+        <div class="mpr-subtitle" data-i18n="mpr_subtitle">Monthly raw material unit prices (highest effective month is active automatically)</div>
+      </div>
+    </div>
+    <div class="mpr-actions">
+      <button type="button" class="mpr-btn" onclick="loadMaterialPricesList()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Refresh</span></button>
+      <button type="button" class="mpr-btn mpr-btn-primary" onclick="openMatPriceModal()"><i class="fa-solid fa-plus"></i> <span data-i18n="mpr_add_btn">Add Unit Price</span></button>
+    </div>
+  </div>
+
+  <div class="mpr-kpi-grid">
+    <div class="mpr-kpi">
+      <div><div class="mpr-kpi-label">Total Price Records</div><div class="mpr-kpi-val" id="mprKpiTotal">0</div></div>
+      <div class="mpr-kpi-icon" style="background:rgba(59,130,246,0.14); color:#3b82f6;"><i class="fa-solid fa-list-ol"></i></div>
+    </div>
+    <div class="mpr-kpi">
+      <div><div class="mpr-kpi-label">Active Month</div><div class="mpr-kpi-val" style="color:#10b981;" id="mprKpiMonth">-</div></div>
+      <div class="mpr-kpi-icon" style="background:rgba(16,185,129,0.14); color:#10b981;"><i class="fa-solid fa-calendar-check"></i></div>
+    </div>
+    <div class="mpr-kpi">
+      <div><div class="mpr-kpi-label">Materials Priced</div><div class="mpr-kpi-val" style="color:#8b5cf6;" id="mprKpiMats">0</div></div>
+      <div class="mpr-kpi-icon" style="background:rgba(139,92,246,0.14); color:#8b5cf6;"><i class="fa-solid fa-cubes"></i></div>
+    </div>
+    <div class="mpr-kpi">
+      <div><div class="mpr-kpi-label">Currencies</div><div class="mpr-kpi-val" style="color:#f59e0b;" id="mprKpiCurr">0</div></div>
+      <div class="mpr-kpi-icon" style="background:rgba(245,158,11,0.14); color:#f59e0b;"><i class="fa-solid fa-coins"></i></div>
+    </div>
+  </div>
+
+  <div class="mpr-toolbar">
+    <input type="text" class="mpr-input mpr-search" id="mprSearchInput" placeholder="Search material code, name, note..." oninput="renderMaterialPricesTable()">
+    <select class="mpr-select" id="mprMonthFilter" onchange="renderMaterialPricesTable()">
+      <option value="ALL">All Months</option>
+    </select>
+    <select class="mpr-select" id="mprCurrFilter" onchange="renderMaterialPricesTable()">
+      <option value="ALL">All Currencies</option>
+      <option value="VND">VND</option>
+      <option value="USD">USD</option>
+      <option value="KRW">KRW</option>
+      <option value="CNY">CNY</option>
+    </select>
+  </div>
+
+  <div class="mpr-card">
+    <div class="mpr-table-wrap">
+      <table class="mpr-table">
+        <thead>
+          <tr>
+            <th style="width:52px; text-align:center;">No.</th>
+            <th>Material Code</th>
+            <th>Material Name</th>
+            <th style="text-align:center;">Effective Month</th>
+            <th style="text-align:right;">Unit Price</th>
+            <th style="text-align:center;">Currency</th>
+            <th style="text-align:center;">Status</th>
+            <th>Note</th>
+            <th style="width:96px; text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="mprTableBody">
+          <tr><td colspan="9" class="mpr-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading unit prices...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Price Modal (No Supplier field) -->
+<div class="mpr-modal-bg" id="mprModalBg">
+  <div class="mpr-modal">
+    <div class="mpr-modal-hd">
+      <div style="font-size:15px; font-weight:800;" id="mprModalTitle">Add Unit Price</div>
+      <button type="button" class="mpr-btn" style="height:30px; padding:0 10px;" onclick="closeMatPriceModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="mpr-modal-bd">
+      <div class="mpr-form-grid">
+        <div class="mpr-field">
+          <label>Material Code *</label>
+          <select class="mpr-select" id="mprFormCode" onchange="onMprMaterialChange()">
+            <option value="">-- Select Material --</option>
+          </select>
+        </div>
+        <div class="mpr-field">
+          <label>Material Name</label>
+          <input type="text" class="mpr-input" id="mprFormName" readonly>
+        </div>
+        <div class="mpr-field">
+          <label>Effective Month *</label>
+          <input type="month" class="mpr-input" id="mprFormMonth">
+        </div>
+        <div class="mpr-field">
+          <label>Unit Price *</label>
+          <input type="number" step="0.01" min="0" class="mpr-input" id="mprFormPrice" value="0">
+        </div>
+        <div class="mpr-field">
+          <label>Currency</label>
+          <select class="mpr-select" id="mprFormCurr">
+            <option value="VND">VND</option>
+            <option value="USD">USD</option>
+            <option value="KRW">KRW</option>
+            <option value="CNY">CNY</option>
+          </select>
+        </div>
+        <div class="mpr-field">
+          <label>Active</label>
+          <select class="mpr-select" id="mprFormActive">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </div>
+        <div class="mpr-field full">
+          <label>Note</label>
+          <textarea class="mpr-textarea" id="mprFormNote" placeholder="Additional remarks..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="mpr-modal-ft">
+      <button type="button" class="mpr-btn" onclick="closeMatPriceModal()">Cancel</button>
+      <button type="button" class="mpr-btn mpr-btn-primary" id="mprSaveBtn" onclick="submitMatPriceForm()"><i class="fa-solid fa-floppy-disk"></i> Save Price</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="mpr-modal-bg" id="mprDelBg">
+  <div class="mpr-modal" style="max-width:420px;">
+    <div class="mpr-modal-hd">
+      <div style="font-size:15px; font-weight:800;">Delete Unit Price</div>
+      <button type="button" class="mpr-btn" style="height:30px; padding:0 10px;" onclick="closeMatPriceDelModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="mpr-modal-bd" style="font-size:13px;">Are you sure you want to delete price record <strong id="mprDelLabel"></strong>?</div>
+    <div class="mpr-modal-ft">
+      <button type="button" class="mpr-btn" onclick="closeMatPriceDelModal()">Cancel</button>
+      <button type="button" class="mpr-btn mpr-btn-danger" id="mprDelBtn" onclick="confirmDeleteMatPrice()"><i class="fa-solid fa-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var mprState = { items: [], months: [], materials: [], activeMonth: '', editingId: '', deletingId: '' };
+  function mprEsc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function mprToken() {
+    if (typeof getSessionToken === 'function') return getSessionToken();
+    try { return localStorage.getItem('ERP_SESSION_TOKEN') || sessionStorage.getItem('ERP_SESSION_TOKEN') || ''; } catch(e) { return ''; }
+  }
+  function mprNotify(msg, isErr) {
+    if (typeof showToast === 'function') showToast(msg, isErr ? 'error' : 'success');
+    else if (typeof showErpToast === 'function') showErpToast(msg, isErr ? 'error' : 'success');
+  }
+  function renderMaterialPricePage() { loadMaterialPricesList(); }
+  window.renderMaterialPricePage = renderMaterialPricePage;
+  window._openMaterialPriceDirect = renderMaterialPricePage;
+
+  function loadMaterialPricesList() {
+    var tbody = document.getElementById('mprTableBody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="mpr-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading unit prices...</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(function(matRes) {
+        if (matRes && matRes.status && matRes.data && Array.isArray(matRes.data.items)) {
+          mprState.materials = matRes.data.items;
+          var sel = document.getElementById('mprFormCode');
+          if (sel) {
+            sel.innerHTML = '<option value="">-- Select Material --</option>' +
+              mprState.materials.map(function(m) {
+                return '<option value="' + mprEsc(m.materialCode) + '" data-name="' + mprEsc(m.materialName) + '">' + mprEsc(m.materialCode + ' — ' + m.materialName) + '</option>';
+              }).join('');
+          }
+        }
+      })
+      .getRawMaterials(mprToken(), '', 'ALL');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || res.status === false) {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="mpr-empty" style="color:#ef4444;">' + mprEsc((res && res.message) || 'Load failed') + '</td></tr>';
+          return;
+        }
+        var d = res.data || {};
+        mprState.items = Array.isArray(d.items) ? d.items : [];
+        mprState.months = Array.isArray(d.months) ? d.months : [];
+        mprState.activeMonth = d.activeMonth || '';
+
+        var matSet = {}, curSet = {};
+        mprState.items.forEach(function(it) { if (it.materialCode) matSet[it.materialCode] = 1; if (it.currency) curSet[it.currency] = 1; });
+        document.getElementById('mprKpiTotal').textContent = mprState.items.length;
+        document.getElementById('mprKpiMonth').textContent = mprState.activeMonth || '-';
+        document.getElementById('mprKpiMats').textContent = Object.keys(matSet).length;
+        document.getElementById('mprKpiCurr').textContent = Object.keys(curSet).length;
+
+        var mSel = document.getElementById('mprMonthFilter');
+        if (mSel) {
+          var prev = mSel.value || 'ALL';
+          mSel.innerHTML = '<option value="ALL">All Months (' + mprState.months.length + ')</option>' +
+            mprState.months.map(function(m) { return '<option value="' + mprEsc(m) + '">' + mprEsc(m) + (m === mprState.activeMonth ? ' (Active)' : '') + '</option>'; }).join('');
+          if (mprState.months.indexOf(prev) !== -1) mSel.value = prev;
+        }
+        renderMaterialPricesTable();
+      })
+      .withFailureHandler(function(err) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="mpr-empty" style="color:#ef4444;">' + mprEsc(err && err.message || err) + '</td></tr>';
+      })
+      .getRawPrices(mprToken(), 'ALL');
+  }
+
+  function renderMaterialPricesTable() {
+    var tbody = document.getElementById('mprTableBody');
+    if (!tbody) return;
+    var q = String((document.getElementById('mprSearchInput') || {}).value || '').trim().toLowerCase();
+    var m = String((document.getElementById('mprMonthFilter') || {}).value || 'ALL');
+    var cur = String((document.getElementById('mprCurrFilter') || {}).value || 'ALL');
+    var rows = mprState.items.filter(function(r) {
+      if (m !== 'ALL' && r.effectiveMonth !== m) return false;
+      if (cur !== 'ALL' && r.currency !== cur) return false;
+      if (q) {
+        var hay = [r.materialCode, r.materialName, r.effectiveMonth, r.note].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="9" class="mpr-empty">No unit price records found.</td></tr>'; return; }
+    tbody.innerHTML = rows.map(function(r, idx) {
+      var st = r.isHighestMonth && r.isActive
+        ? '<span class="mpr-badge-high">Active</span>'
+        : '<span class="mpr-badge-hist">' + (r.isActive ? 'History' : 'Inactive') + '</span>';
+      return '<tr>' +
+        '<td style="text-align:center; font-weight:700;">' + (idx + 1) + '</td>' +
+        '<td><span class="mpr-code">' + mprEsc(r.materialCode) + '</span></td>' +
+        '<td style="font-weight:700;">' + mprEsc(r.materialName) + '</td>' +
+        '<td style="text-align:center; font-family:monospace; font-weight:700;">' + mprEsc(r.effectiveMonth) + '</td>' +
+        '<td style="text-align:right;" class="mpr-price-val">' + (Number(r.price) || 0).toLocaleString(undefined, { maximumFractionDigits: 4 }) + '</td>' +
+        '<td style="text-align:center; font-weight:700;">' + mprEsc(r.currency || 'VND') + '</td>' +
+        '<td style="text-align:center;">' + st + '</td>' +
+        '<td>' + mprEsc(r.note || '-') + '</td>' +
+        '<td style="text-align:center;">' +
+          '<button type="button" class="mpr-icon-btn mpr-icon-edit" title="Edit" onclick="openMatPriceModal(\'' + mprEsc(r.priceId).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-pen-to-square"></i></button> ' +
+          '<button type="button" class="mpr-icon-btn mpr-icon-del" title="Delete" onclick="askDeleteMatPrice(\'' + mprEsc(r.priceId).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-trash"></i></button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function onMprMaterialChange() {
+    var sel = document.getElementById('mprFormCode');
+    var opt = sel && sel.options[sel.selectedIndex];
+    document.getElementById('mprFormName').value = (opt && opt.getAttribute('data-name')) || '';
+  }
+
+  function openMatPriceModal(priceId) {
+    var it = priceId ? mprState.items.find(function(x) { return x.priceId === priceId; }) : null;
+    mprState.editingId = it ? it.priceId : '';
+    document.getElementById('mprModalTitle').textContent = it ? ('Edit Price: ' + it.materialCode + ' (' + it.effectiveMonth + ')') : 'Add Unit Price';
+    document.getElementById('mprFormCode').value = it ? it.materialCode : '';
+    document.getElementById('mprFormCode').disabled = !!it;
+    document.getElementById('mprFormName').value = it ? (it.materialName || '') : '';
+    var now = new Date();
+    var defM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    document.getElementById('mprFormMonth').value = it ? (it.effectiveMonth || defM) : defM;
+    document.getElementById('mprFormMonth').disabled = !!it;
+    document.getElementById('mprFormPrice').value = it ? (Number(it.price) || 0) : 0;
+    document.getElementById('mprFormCurr').value = it ? (it.currency || 'VND') : 'VND';
+    document.getElementById('mprFormActive').value = (it && it.isActive === false) ? 'false' : 'true';
+    document.getElementById('mprFormNote').value = it ? (it.note || '') : '';
+    document.getElementById('mprModalBg').classList.add('open');
+  }
+  function closeMatPriceModal() { document.getElementById('mprModalBg').classList.remove('open'); }
+  function submitMatPriceForm() {
+    var payload = {
+      priceId: mprState.editingId || '',
+      materialCode: document.getElementById('mprFormCode').value.trim().toUpperCase(),
+      materialName: document.getElementById('mprFormName').value.trim(),
+      effectiveMonth: document.getElementById('mprFormMonth').value.trim(),
+      price: Number(document.getElementById('mprFormPrice').value) || 0,
+      currency: document.getElementById('mprFormCurr').value,
+      isActive: document.getElementById('mprFormActive').value === 'true',
+      note: document.getElementById('mprFormNote').value.trim()
+    };
+    if (!payload.materialCode || !payload.effectiveMonth) { mprNotify('Material Code and Effective Month are required.', true); return; }
+    var btn = document.getElementById('mprSaveBtn'); btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (!res || res.status === false) { mprNotify((res && res.message) || 'Save failed', true); return; }
+        mprNotify(res.message || 'Saved successfully'); closeMatPriceModal(); loadMaterialPricesList();
+      })
+      .withFailureHandler(function(err) { btn.disabled = false; mprNotify(err && err.message || String(err), true); })
+      .saveRawPrice(mprToken(), payload);
+  }
+  function askDeleteMatPrice(id) { mprState.deletingId = id; document.getElementById('mprDelLabel').textContent = id; document.getElementById('mprDelBg').classList.add('open'); }
+  function closeMatPriceDelModal() { document.getElementById('mprDelBg').classList.remove('open'); }
+  function confirmDeleteMatPrice() {
+    if (!mprState.deletingId) return;
+    var btn = document.getElementById('mprDelBtn'); btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; closeMatPriceDelModal();
+        if (!res || res.status === false) { mprNotify((res && res.message) || 'Delete failed', true); return; }
+        mprNotify(res.message || 'Deleted successfully'); loadMaterialPricesList();
+      })
+      .withFailureHandler(function(err) { btn.disabled = false; mprNotify(err && err.message || String(err), true); })
+      .deleteRawPrice(mprToken(), mprState.deletingId);
+  }
+</script>

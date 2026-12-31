@@ -1,0 +1,572 @@
+<!--
+  ============================================================
+  SUPPLIER MANAGEMENT MODULE (PURCHASING)
+  ============================================================
+-->
+<style>
+  .sup-page {
+    padding: 20px 24px;
+    min-height: calc(100vh - 72px);
+    color: #0f172a;
+    background: #f8fafc;
+  }
+  body.theme-dark .sup-page, html.theme-dark .sup-page {
+    background: #0a0c10;
+    color: #f1f5f9;
+  }
+  .sup-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+    padding: 18px 22px; margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+  }
+  body.theme-dark .sup-header, html.theme-dark .sup-header {
+    background: #11131a; border-color: rgba(255,255,255,0.08);
+  }
+  .sup-title-box { display: flex; align-items: center; gap: 14px; }
+  .sup-icon-badge {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+  }
+  .sup-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .sup-subtitle { font-size: 12px; color: #64748b; margin-top: 2px; }
+  body.theme-dark .sup-subtitle, html.theme-dark .sup-subtitle { color: #94a3b8; }
+  .sup-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sup-btn {
+    height: 36px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid #cbd5e1; background: #fff; color: #334155;
+    font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .sup-btn:hover { background: #f1f5f9; }
+  body.theme-dark .sup-btn, html.theme-dark .sup-btn {
+    background: #181b24; border-color: rgba(255,255,255,0.12); color: #e2e8f0;
+  }
+  body.theme-dark .sup-btn:hover, html.theme-dark .sup-btn:hover { background: #222633; }
+  .sup-btn-primary {
+    background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+    border-color: transparent !important; color: #fff !important;
+  }
+  .sup-btn-primary:hover { filter: brightness(1.06); }
+  .sup-btn-danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+    border-color: transparent !important; color: #fff !important;
+  }
+  .sup-kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
+  }
+  @media (max-width: 900px) { .sup-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sup-kpi {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  body.theme-dark .sup-kpi, html.theme-dark .sup-kpi {
+    background: #11131a; border-color: rgba(255,255,255,0.08);
+  }
+  .sup-kpi-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+  body.theme-dark .sup-kpi-label, html.theme-dark .sup-kpi-label { color: #94a3b8; }
+  .sup-kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .sup-kpi-icon {
+    width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .sup-warn-banner {
+    background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 14px; display: none; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600;
+  }
+  body.theme-dark .sup-warn-banner, html.theme-dark .sup-warn-banner {
+    background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.35); color: #fcd34d;
+  }
+  .sup-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  body.theme-dark .sup-toolbar, html.theme-dark .sup-toolbar {
+    background: #11131a; border-color: rgba(255,255,255,0.08);
+  }
+  .sup-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+  .sup-input, .sup-select, .sup-textarea {
+    height: 36px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+    padding: 0 12px; font-size: 12.5px; outline: none;
+  }
+  .sup-textarea { height: auto; padding: 8px 12px; resize: vertical; min-height: 68px; }
+  body.theme-dark .sup-input, body.theme-dark .sup-select, body.theme-dark .sup-textarea,
+  html.theme-dark .sup-input, html.theme-dark .sup-select, html.theme-dark .sup-textarea {
+    background: #181b24; border-color: rgba(255,255,255,0.12); color: #f1f5f9;
+  }
+  .sup-search { min-width: 260px; flex: 1; max-width: 400px; }
+  .sup-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden;
+  }
+  body.theme-dark .sup-card, html.theme-dark .sup-card {
+    background: #11131a; border-color: rgba(255,255,255,0.08);
+  }
+  .sup-table-wrap { overflow-x: auto; max-height: calc(100vh - 340px); }
+  .sup-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 1050px; }
+  .sup-table thead th {
+    position: sticky; top: 0; z-index: 5; background: #0f172a; color: #f8fafc;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 11px 12px; text-align: left; border-bottom: 1px solid #1e293b; white-space: nowrap;
+  }
+  .sup-table tbody td {
+    padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; white-space: nowrap;
+  }
+  body.theme-dark .sup-table tbody td, html.theme-dark .sup-table tbody td {
+    border-bottom-color: rgba(255,255,255,0.06);
+  }
+  .sup-table tbody tr:hover td { background: #f8fafc; }
+  body.theme-dark .sup-table tbody tr:hover td, html.theme-dark .sup-table tbody tr:hover td { background: #181c26; }
+  .sup-code-badge {
+    display: inline-block; padding: 3px 8px; border-radius: 6px; font-family: monospace; font-weight: 700; font-size: 11.5px;
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+  }
+  body.theme-dark .sup-code-badge, html.theme-dark .sup-code-badge {
+    background: rgba(59,130,246,0.16); color: #93c5fd; border-color: rgba(59,130,246,0.35);
+  }
+  .sup-cat-badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: #f1f5f9; color: #334155;
+  }
+  body.theme-dark .sup-cat-badge, html.theme-dark .sup-cat-badge {
+    background: rgba(148,163,184,0.16); color: #cbd5e1;
+  }
+  .sup-status-active {
+    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: #dcfce7; color: #15803d;
+  }
+  body.theme-dark .sup-status-active, html.theme-dark .sup-status-active {
+    background: rgba(16,185,129,0.18); color: #6ee7b7;
+  }
+  .sup-status-inactive {
+    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: #fee2e2; color: #b91c1c;
+  }
+  body.theme-dark .sup-status-inactive, html.theme-dark .sup-status-inactive {
+    background: rgba(244,63,94,0.18); color: #fda4af;
+  }
+  .sup-icon-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .sup-icon-edit { background: rgba(59,130,246,0.12); color: #2563eb; border-color: rgba(59,130,246,0.28); }
+  body.theme-dark .sup-icon-edit { color: #93c5fd; }
+  .sup-icon-del { background: rgba(239,68,68,0.12); color: #dc2626; border-color: rgba(239,68,68,0.28); }
+  body.theme-dark .sup-icon-del { color: #fda4af; }
+  .sup-empty { text-align: center; padding: 48px 20px; color: #64748b; }
+  /* Modal */
+  .sup-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.65); z-index: 9500;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .sup-modal-backdrop.open { display: flex; }
+  .sup-modal {
+    width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  }
+  body.theme-dark .sup-modal, html.theme-dark .sup-modal {
+    background: #11131a; border-color: rgba(255,255,255,0.12); color: #f1f5f9;
+  }
+  .sup-modal-hd {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 20px; border-bottom: 1px solid #e2e8f0;
+  }
+  body.theme-dark .sup-modal-hd, html.theme-dark .sup-modal-hd { border-bottom-color: rgba(255,255,255,0.08); }
+  .sup-modal-bd { padding: 18px 20px; }
+  .sup-modal-ft {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 14px 20px; border-top: 1px solid #e2e8f0;
+  }
+  body.theme-dark .sup-modal-ft, html.theme-dark .sup-modal-ft { border-top-color: rgba(255,255,255,0.08); }
+  .sup-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  @media (max-width: 640px) { .sup-form-grid { grid-template-columns: 1fr; } }
+  .sup-field { display: flex; flex-direction: column; gap: 5px; }
+  .sup-field.full { grid-column: 1 / -1; }
+  .sup-field label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+  body.theme-dark .sup-field label, html.theme-dark .sup-field label { color: #94a3b8; }
+</style>
+
+<div class="sup-page">
+  <div class="sup-header">
+    <div class="sup-title-box">
+      <div class="sup-icon-badge"><i class="fa-solid fa-truck-field"></i></div>
+      <div>
+        <div class="sup-title" data-i18n="sup_title">Supplier Management</div>
+        <div class="sup-subtitle" data-i18n="sup_subtitle">Manage vendors, contacts, payment terms, and currencies for Purchasing</div>
+      </div>
+    </div>
+    <div class="sup-actions">
+      <button type="button" class="sup-btn" onclick="loadSuppliersList(true)"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Refresh</span></button>
+      <button type="button" class="sup-btn sup-btn-primary" onclick="openSupplierModal()"><i class="fa-solid fa-plus"></i> <span data-i18n="sup_add_btn">Add Supplier</span></button>
+    </div>
+  </div>
+
+  <div class="sup-warn-banner" id="supMissingTableBanner">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span id="supMissingTableText">Table <code>public.suppliers</code> is not initialized in Supabase yet. Run <code>database/create_suppliers_table.sql</code> in Supabase SQL Editor.</span>
+  </div>
+
+  <div class="sup-kpi-grid">
+    <div class="sup-kpi">
+      <div><div class="sup-kpi-label" data-i18n="sup_kpi_total">Total Suppliers</div><div class="sup-kpi-val" id="supKpiTotal">0</div></div>
+      <div class="sup-kpi-icon" style="background:rgba(59,130,246,0.14); color:#3b82f6;"><i class="fa-solid fa-building"></i></div>
+    </div>
+    <div class="sup-kpi">
+      <div><div class="sup-kpi-label" data-i18n="sup_kpi_active">Active</div><div class="sup-kpi-val" style="color:#10b981;" id="supKpiActive">0</div></div>
+      <div class="sup-kpi-icon" style="background:rgba(16,185,129,0.14); color:#10b981;"><i class="fa-solid fa-circle-check"></i></div>
+    </div>
+    <div class="sup-kpi">
+      <div><div class="sup-kpi-label" data-i18n="sup_kpi_inactive">Inactive</div><div class="sup-kpi-val" style="color:#f43f5e;" id="supKpiInactive">0</div></div>
+      <div class="sup-kpi-icon" style="background:rgba(244,63,94,0.14); color:#f43f5e;"><i class="fa-solid fa-circle-pause"></i></div>
+    </div>
+    <div class="sup-kpi">
+      <div><div class="sup-kpi-label" data-i18n="sup_kpi_categories">Categories</div><div class="sup-kpi-val" style="color:#8b5cf6;" id="supKpiCats">0</div></div>
+      <div class="sup-kpi-icon" style="background:rgba(139,92,246,0.14); color:#8b5cf6;"><i class="fa-solid fa-tags"></i></div>
+    </div>
+  </div>
+
+  <div class="sup-toolbar">
+    <div class="sup-filters">
+      <input type="text" class="sup-input sup-search" id="supSearchInput" placeholder="Search code, name, contact, phone, email..." oninput="renderSuppliersTable()">
+      <select class="sup-select" id="supCategoryFilter" onchange="renderSuppliersTable()">
+        <option value="ALL">All Categories</option>
+      </select>
+      <select class="sup-select" id="supStatusFilter" onchange="renderSuppliersTable()">
+        <option value="ALL">All Status</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sup-card">
+    <div class="sup-table-wrap">
+      <table class="sup-table">
+        <thead>
+          <tr>
+            <th style="width:52px; text-align:center;">No.</th>
+            <th>Supplier Code</th>
+            <th>Supplier Name</th>
+            <th>Category</th>
+            <th>Contact Person</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Payment Terms</th>
+            <th style="text-align:center;">Currency</th>
+            <th style="text-align:center;">Status</th>
+            <th style="width:96px; text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="supTableBody">
+          <tr><td colspan="11" class="sup-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading suppliers...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Supplier Modal -->
+<div class="sup-modal-backdrop" id="supModalBackdrop">
+  <div class="sup-modal">
+    <div class="sup-modal-hd">
+      <div style="font-size:15px; font-weight:800;" id="supModalTitle">Add Supplier</div>
+      <button type="button" class="sup-btn" style="height:30px; padding:0 10px;" onclick="closeSupplierModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="sup-modal-bd">
+      <div class="sup-form-grid">
+        <div class="sup-field">
+          <label>Supplier Code *</label>
+          <input type="text" class="sup-input" id="supFormCode" placeholder="e.g. SUP-012">
+        </div>
+        <div class="sup-field">
+          <label>Supplier Name *</label>
+          <input type="text" class="sup-input" id="supFormName" placeholder="Full legal / trade name">
+        </div>
+        <div class="sup-field">
+          <label>Short Name</label>
+          <input type="text" class="sup-input" id="supFormShort" placeholder="e.g. Formosa">
+        </div>
+        <div class="sup-field">
+          <label>Category</label>
+          <input type="text" class="sup-input" id="supFormCategory" list="supCategorySuggestions" placeholder="Polymer/Resin, Rubber, Additive...">
+          <datalist id="supCategorySuggestions">
+            <option value="Polymer/Resin"></option>
+            <option value="Rubber"></option>
+            <option value="Curing Agent"></option>
+            <option value="Foaming Agent"></option>
+            <option value="Additive"></option>
+            <option value="Filler"></option>
+            <option value="Pigment"></option>
+            <option value="Packaging"></option>
+            <option value="Other"></option>
+          </datalist>
+        </div>
+        <div class="sup-field">
+          <label>Contact Person</label>
+          <input type="text" class="sup-input" id="supFormContact" placeholder="Contact name">
+        </div>
+        <div class="sup-field">
+          <label>Phone</label>
+          <input type="text" class="sup-input" id="supFormPhone" placeholder="+84 ...">
+        </div>
+        <div class="sup-field">
+          <label>Email</label>
+          <input type="email" class="sup-input" id="supFormEmail" placeholder="sales@company.com">
+        </div>
+        <div class="sup-field">
+          <label>Tax Code</label>
+          <input type="text" class="sup-input" id="supFormTax" placeholder="Tax ID">
+        </div>
+        <div class="sup-field">
+          <label>Payment Terms</label>
+          <select class="sup-select" id="supFormTerms">
+            <option value="Net 30">Net 30</option>
+            <option value="Net 45">Net 45</option>
+            <option value="Net 60">Net 60</option>
+            <option value="COD">COD</option>
+            <option value="T/T">T/T</option>
+            <option value="L/C">L/C</option>
+          </select>
+        </div>
+        <div class="sup-field">
+          <label>Currency</label>
+          <select class="sup-select" id="supFormCurrency">
+            <option value="VND">VND</option>
+            <option value="USD">USD</option>
+            <option value="KRW">KRW</option>
+            <option value="CNY">CNY</option>
+          </select>
+        </div>
+        <div class="sup-field">
+          <label>Status</label>
+          <select class="sup-select" id="supFormStatus">
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </div>
+        <div class="sup-field full">
+          <label>Address</label>
+          <input type="text" class="sup-input" id="supFormAddress" placeholder="Company address">
+        </div>
+        <div class="sup-field full">
+          <label>Note</label>
+          <textarea class="sup-textarea" id="supFormNote" placeholder="Additional remarks..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="sup-modal-ft">
+      <button type="button" class="sup-btn" onclick="closeSupplierModal()">Cancel</button>
+      <button type="button" class="sup-btn sup-btn-primary" id="supSaveBtn" onclick="submitSupplierForm()"><i class="fa-solid fa-floppy-disk"></i> Save Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="sup-modal-backdrop" id="supDelBackdrop">
+  <div class="sup-modal" style="max-width:420px;">
+    <div class="sup-modal-hd">
+      <div style="font-size:15px; font-weight:800;">Delete Supplier</div>
+      <button type="button" class="sup-btn" style="height:30px; padding:0 10px;" onclick="closeSupplierDeleteModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="sup-modal-bd" style="font-size:13px;">
+      Are you sure you want to delete supplier <strong id="supDelLabel"></strong>?
+    </div>
+    <div class="sup-modal-ft">
+      <button type="button" class="sup-btn" onclick="closeSupplierDeleteModal()">Cancel</button>
+      <button type="button" class="sup-btn sup-btn-danger" id="supDelConfirmBtn" onclick="confirmDeleteSupplier()"><i class="fa-solid fa-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var supState = { items: [], categories: [], editingCode: '', deletingCode: '' };
+
+  function supEsc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function supNotify(msg, isErr) {
+    if (typeof showToast === 'function') showToast(msg, isErr ? 'error' : 'success');
+    else if (typeof showErpToast === 'function') showErpToast(msg, isErr ? 'error' : 'success');
+    else console.log(isErr ? '[ERR]' : '[OK]', msg);
+  }
+  function getSupToken() {
+    if (typeof getSessionToken === 'function') return getSessionToken();
+    try { return localStorage.getItem('ERP_SESSION_TOKEN') || sessionStorage.getItem('ERP_SESSION_TOKEN') || ''; } catch(e) { return ''; }
+  }
+
+  function renderSupplierPage() {
+    loadSuppliersList(true);
+  }
+  window.renderSupplierPage = renderSupplierPage;
+  window._openSupplierDirect = renderSupplierPage;
+
+  function loadSuppliersList() {
+    var tbody = document.getElementById('supTableBody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="11" class="sup-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading suppliers...</td></tr>';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        var banner = document.getElementById('supMissingTableBanner');
+        if (!res || res.status === false) {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="11" class="sup-empty" style="color:#ef4444;">' + supEsc((res && res.message) || 'Failed to load suppliers') + '</td></tr>';
+          return;
+        }
+        if (res.tableMissing) {
+          if (banner) banner.style.display = 'flex';
+        } else if (banner) {
+          banner.style.display = 'none';
+        }
+        var d = res.data || {};
+        supState.items = Array.isArray(d.items) ? d.items : [];
+        supState.categories = Array.isArray(d.categories) ? d.categories : [];
+        document.getElementById('supKpiTotal').textContent = d.total || 0;
+        document.getElementById('supKpiActive').textContent = d.activeCount || 0;
+        document.getElementById('supKpiInactive').textContent = d.inactiveCount || 0;
+        document.getElementById('supKpiCats').textContent = supState.categories.length;
+
+        var catSel = document.getElementById('supCategoryFilter');
+        if (catSel) {
+          var prev = catSel.value || 'ALL';
+          catSel.innerHTML = '<option value="ALL">All Categories (' + supState.categories.length + ')</option>' +
+            supState.categories.map(function(c) { return '<option value="' + supEsc(c) + '">' + supEsc(c) + '</option>'; }).join('');
+          if (supState.categories.indexOf(prev) !== -1) catSel.value = prev;
+        }
+        renderSuppliersTable();
+      })
+      .withFailureHandler(function(err) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="11" class="sup-empty" style="color:#ef4444;">' + supEsc(err && err.message || err) + '</td></tr>';
+      })
+      .getSuppliers(getSupToken(), '', 'ALL', 'ALL');
+  }
+
+  function renderSuppliersTable() {
+    var tbody = document.getElementById('supTableBody');
+    if (!tbody) return;
+    var q = String((document.getElementById('supSearchInput') || {}).value || '').trim().toLowerCase();
+    var cat = String((document.getElementById('supCategoryFilter') || {}).value || 'ALL');
+    var st = String((document.getElementById('supStatusFilter') || {}).value || 'ALL');
+
+    var rows = supState.items.filter(function(r) {
+      if (cat !== 'ALL' && r.category !== cat) return false;
+      if (st !== 'ALL' && r.status !== st) return false;
+      if (q) {
+        var hay = [r.supplierCode, r.supplierName, r.shortName, r.category, r.contactPerson, r.phone, r.email, r.taxCode].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="11" class="sup-empty">No suppliers found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(function(r, idx) {
+      var stBadge = r.status === 'ACTIVE'
+        ? '<span class="sup-status-active">Active</span>'
+        : '<span class="sup-status-inactive">Inactive</span>';
+      return '<tr>' +
+        '<td style="text-align:center; font-weight:700;">' + (idx + 1) + '</td>' +
+        '<td><span class="sup-code-badge">' + supEsc(r.supplierCode) + '</span></td>' +
+        '<td style="font-weight:700;">' + supEsc(r.supplierName) + '</td>' +
+        '<td>' + (r.category ? '<span class="sup-cat-badge">' + supEsc(r.category) + '</span>' : '-') + '</td>' +
+        '<td>' + supEsc(r.contactPerson || '-') + '</td>' +
+        '<td>' + supEsc(r.phone || '-') + '</td>' +
+        '<td>' + supEsc(r.email || '-') + '</td>' +
+        '<td>' + supEsc(r.paymentTerms || '-') + '</td>' +
+        '<td style="text-align:center; font-weight:700;">' + supEsc(r.currency || 'VND') + '</td>' +
+        '<td style="text-align:center;">' + stBadge + '</td>' +
+        '<td style="text-align:center;">' +
+          '<button type="button" class="sup-icon-btn sup-icon-edit" title="Edit" onclick="openSupplierModal(\'' + supEsc(r.supplierCode).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-pen-to-square"></i></button> ' +
+          '<button type="button" class="sup-icon-btn sup-icon-del" title="Delete" onclick="askDeleteSupplier(\'' + supEsc(r.supplierCode).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-trash"></i></button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function openSupplierModal(code) {
+    var item = code ? supState.items.find(function(x) { return x.supplierCode === code; }) : null;
+    supState.editingCode = item ? item.supplierCode : '';
+    document.getElementById('supModalTitle').textContent = item ? ('Edit Supplier: ' + item.supplierCode) : 'Add Supplier';
+    var codeInput = document.getElementById('supFormCode');
+    codeInput.value = item ? item.supplierCode : ('SUP-' + String(supState.items.length + 1).padStart(3, '0'));
+    codeInput.readOnly = !!item;
+    document.getElementById('supFormName').value = item ? item.supplierName : '';
+    document.getElementById('supFormShort').value = item ? (item.shortName || '') : '';
+    document.getElementById('supFormCategory').value = item ? (item.category || '') : '';
+    document.getElementById('supFormContact').value = item ? (item.contactPerson || '') : '';
+    document.getElementById('supFormPhone').value = item ? (item.phone || '') : '';
+    document.getElementById('supFormEmail').value = item ? (item.email || '') : '';
+    document.getElementById('supFormTax').value = item ? (item.taxCode || '') : '';
+    document.getElementById('supFormTerms').value = item ? (item.paymentTerms || 'Net 30') : 'Net 30';
+    document.getElementById('supFormCurrency').value = item ? (item.currency || 'VND') : 'VND';
+    document.getElementById('supFormStatus').value = item ? (item.status || 'ACTIVE') : 'ACTIVE';
+    document.getElementById('supFormAddress').value = item ? (item.address || '') : '';
+    document.getElementById('supFormNote').value = item ? (item.note || '') : '';
+    document.getElementById('supModalBackdrop').classList.add('open');
+  }
+  function closeSupplierModal() {
+    document.getElementById('supModalBackdrop').classList.remove('open');
+  }
+  function submitSupplierForm() {
+    var payload = {
+      supplierCode: document.getElementById('supFormCode').value.trim().toUpperCase(),
+      supplierName: document.getElementById('supFormName').value.trim(),
+      shortName: document.getElementById('supFormShort').value.trim(),
+      category: document.getElementById('supFormCategory').value.trim(),
+      contactPerson: document.getElementById('supFormContact').value.trim(),
+      phone: document.getElementById('supFormPhone').value.trim(),
+      email: document.getElementById('supFormEmail').value.trim(),
+      taxCode: document.getElementById('supFormTax').value.trim(),
+      paymentTerms: document.getElementById('supFormTerms').value,
+      currency: document.getElementById('supFormCurrency').value,
+      status: document.getElementById('supFormStatus').value,
+      address: document.getElementById('supFormAddress').value.trim(),
+      note: document.getElementById('supFormNote').value.trim()
+    };
+    if (!payload.supplierCode || !payload.supplierName) {
+      supNotify('Supplier Code and Supplier Name are required.', true);
+      return;
+    }
+    var btn = document.getElementById('supSaveBtn');
+    btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (!res || res.status === false) { supNotify((res && res.message) || 'Save failed', true); return; }
+        supNotify(res.message || 'Saved successfully');
+        closeSupplierModal();
+        loadSuppliersList();
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        supNotify(err && err.message || String(err), true);
+      })
+      .saveSupplier(getSupToken(), payload);
+  }
+  function askDeleteSupplier(code) {
+    supState.deletingCode = code;
+    document.getElementById('supDelLabel').textContent = code;
+    document.getElementById('supDelBackdrop').classList.add('open');
+  }
+  function closeSupplierDeleteModal() {
+    document.getElementById('supDelBackdrop').classList.remove('open');
+  }
+  function confirmDeleteSupplier() {
+    if (!supState.deletingCode) return;
+    var btn = document.getElementById('supDelConfirmBtn');
+    btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        closeSupplierDeleteModal();
+        if (!res || res.status === false) { supNotify((res && res.message) || 'Delete failed', true); return; }
+        supNotify(res.message || 'Deleted successfully');
+        loadSuppliersList();
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        supNotify(err && err.message || String(err), true);
+      })
+      .deleteSupplier(getSupToken(), supState.deletingCode);
+  }
+</script>

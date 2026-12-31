@@ -60,10 +60,28 @@ var ERP_SYSTEM_MENUS = [
     group: "sales"
   },
 
-  // 3. Material Management (Compound)
+  // 3. Purchasing & Material Management
+  {
+    key: "supplier",
+    title: { vi: "Nhà Cung Cấp (Supplier)", en: "Supplier", ko: "공급업체", zh: "供应商" },
+    icon: "fa-truck-field",
+    group: "purchasing"
+  },
+  {
+    key: "material-price",
+    title: { vi: "Đơn Giá Nguyên Liệu", en: "Material Unit Price", ko: "원자재 단가", zh: "原材料单价" },
+    icon: "fa-tags",
+    group: "purchasing"
+  },
+  {
+    key: "raw-material",
+    title: { vi: "Nguyên Liệu Thô (Raw Material)", en: "Raw Material", ko: "원자재", zh: "原材料" },
+    icon: "fa-cubes",
+    group: "compound"
+  },
   {
     key: "compound-main",
-    title: { vi: "Định Lượng & BOM Liệu (Compound & BOM)", en: "Compound & BOM", ko: "배합 및 BOM 관리", zh: "配料与 BOM 管理" },
+    title: { vi: "BOM (Batch M, L, S & Size BOM)", en: "BOM", ko: "BOM 관리", zh: "BOM 管理" },
     icon: "fa-layer-group",
     group: "compound"
   },
