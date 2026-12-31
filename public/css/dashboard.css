@@ -5704,6 +5704,92 @@
     html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td[style*="color: #0f172a"] { color: #f4f4f5 !important; }
     html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td[style*="color:#334155"],
     html.theme-dark body.theme-dark #mainContent .cpdr-table tbody td[style*="color: #334155"] { color: #d4d4d8 !important; }
+    #mainContent .cpdr-table th, #mainContent .cpdr-table td,
+    #mainContent .cpdo-table th, #mainContent .cpdo-table td,
+    #mainContent .cpdo-table .cpdo-cell-input, #mainContent .cpdo-table .cpdo-combo {
+      transition: none !important;
+    }
+
+    /* Compound Batch Order (3 tabs) semantic column colors (Dark & Light, instant 1-frame switch) */
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-ratio { background: #ecfeff !important; color: #0e7490 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-loss { background: #fff7ed !important; color: #c2410c !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-total { background: #eff6ff !important; color: #1d4ed8 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-stock-tot { background: #dbeafe !important; color: #1e40af !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-stock-ip { background: #ecfdf5 !important; color: #047857 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-stock-cmp { background: #fef3c7 !important; color: #b45309 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-stock-bkl { background: #f3e8ff !important; color: #6d28d9 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-req { background: #eff6ff !important; color: #1d4ed8 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-inv { background: #ecfdf5 !important; color: #047857 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-short { background: #fff1f2 !important; color: #be123c !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-net { background: #e0e7ff !important; color: #3730a3 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-m { background: #ecfdf5 !important; color: #047857 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-l { background: #fef3c7 !important; color: #b45309 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table thead th.cpdo-th-s { background: #ffedd5 !important; color: #c2410c !important; }
+
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-ratio { background: #0d252b !important; color: #67e8f9 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-loss { background: #2c1a12 !important; color: #fdba74 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-total { background: #172033 !important; color: #93c5fd !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-stock-tot { background: #172554 !important; color: #93c5fd !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-stock-ip { background: #0f241d !important; color: #6ee7b7 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-stock-cmp { background: #2b2110 !important; color: #fcd34d !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-stock-bkl { background: #241738 !important; color: #c4b5fd !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-req { background: #172033 !important; color: #93c5fd !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-inv { background: #0f241d !important; color: #6ee7b7 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-short { background: #2c151b !important; color: #fda4af !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-net { background: #1c1d36 !important; color: #a5b4fc !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-m { background: #0f241d !important; color: #6ee7b7 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-l { background: #2b2110 !important; color: #fcd34d !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table thead th.cpdo-th-s { background: #2c1a12 !important; color: #fdba74 !important; }
+
+    /* Body cell semantic accents */
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-ratio { background: rgba(6, 182, 212, 0.06) !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-ratio .cpdo-cell-input { color: #0e7490 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-loss { background: rgba(249, 115, 22, 0.06) !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-loss .cpdo-cell-input { color: #c2410c !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-total { background: rgba(37, 99, 235, 0.06) !important; color: #1d4ed8 !important; font-weight: 800; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-stock-tot { background: rgba(37, 99, 235, 0.08) !important; color: #1e40af !important; font-weight: 800; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-stock-ip { background: rgba(16, 185, 129, 0.06) !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-stock-ip .cpdo-cell-input { color: #047857 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-stock-cmp { background: rgba(245, 158, 11, 0.07) !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-stock-cmp .cpdo-cell-input { color: #b45309 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-stock-bkl { background: rgba(139, 92, 246, 0.06) !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-stock-bkl .cpdo-cell-input { color: #6d28d9 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-req { color: #1d4ed8 !important; font-weight: 800; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-inv { color: #059669 !important; font-weight: 700; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-short.has-val { background: #fff1f2 !important; color: #be123c !important; font-weight: 800; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-short.is-stock { color: #059669 !important; font-weight: 700; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-net { background: rgba(99, 102, 241, 0.09) !important; color: #3730a3 !important; font-weight: 900; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-m { background: rgba(16, 185, 129, 0.07) !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-m .cpdo-cell-input { color: #047857 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-l { background: rgba(245, 158, 11, 0.08) !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-l .cpdo-cell-input { color: #b45309 !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-s { background: rgba(249, 115, 22, 0.08) !important; }
+    html:not(.theme-dark) body:not(.theme-dark) #mainContent .cpdo-table tbody td.cpdo-col-s .cpdo-cell-input { color: #c2410c !important; }
+
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-ratio { background: rgba(6, 182, 212, 0.09) !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-ratio .cpdo-cell-input { color: #67e8f9 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-loss { background: rgba(249, 115, 22, 0.09) !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-loss .cpdo-cell-input { color: #fdba74 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-total { background: rgba(59, 130, 246, 0.12) !important; color: #93c5fd !important; font-weight: 800; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-stock-tot { background: rgba(59, 130, 246, 0.14) !important; color: #93c5fd !important; font-weight: 800; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-stock-ip { background: rgba(16, 185, 129, 0.09) !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-stock-ip .cpdo-cell-input { color: #6ee7b7 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-stock-cmp { background: rgba(245, 158, 11, 0.09) !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-stock-cmp .cpdo-cell-input { color: #fcd34d !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-stock-bkl { background: rgba(139, 92, 246, 0.10) !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-stock-bkl .cpdo-cell-input { color: #c4b5fd !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-req { color: #93c5fd !important; font-weight: 800; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-inv { color: #34d399 !important; font-weight: 700; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-short.has-val { background: rgba(244, 63, 94, 0.15) !important; color: #fda4af !important; font-weight: 800; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-short.is-stock { color: #34d399 !important; font-weight: 700; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-net { background: rgba(99, 102, 241, 0.16) !important; color: #a5b4fc !important; font-weight: 900; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-m { background: rgba(16, 185, 129, 0.10) !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-m .cpdo-cell-input { color: #6ee7b7 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-l { background: rgba(245, 158, 11, 0.10) !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-l .cpdo-cell-input { color: #fcd34d !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-s { background: rgba(249, 115, 22, 0.10) !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-col-s .cpdo-cell-input { color: #fdba74 !important; }
+    html.theme-dark body.theme-dark #mainContent .cpdo-table tbody td.cpdo-req-sticky-slip { background: rgba(59, 130, 246, 0.14) !important; color: #93c5fd !important; }
 
     /* ======================================================================
        COMPOUND ORDER REPORT (.cpdr-*) - LUCIAN OBSIDIAN & LIGHT 4-LAYER SYNC
