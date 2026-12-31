@@ -959,35 +959,45 @@ function getShippingReportData(sessionToken, options) {
   }
 
   options = options || {};
-  const viewMode = String(options.viewMode || 'items').trim().toLowerCase(); // 'items' | 'po' | 'customer' | 'shipdate'
+  const viewMode = String(options.viewMode || 'items').trim().toLowerCase(); // 'items' | 'model' | 'planning' | 'customer' | 'shipdate' | 'period'
   let page = Math.max(1, Number(options.page || 1));
-  let pageSize = Math.min(500, Math.max(10, Number(options.pageSize || 40)));
+  let pageSize = (viewMode === 'period') ? 99999 : Math.min(500, Math.max(10, Number(options.pageSize || 40)));
   const includeLossSample = (options.includeLossSample !== false);
-  const sortBy = String(options.sortBy || 'default').trim();
+  const sortBy = String(options.sortBy || 'model_pantone').trim();
   const filters = options.filters || {};
   const exportAll = (options.exportAll === true);
 
   let shippedData = null;
-  let supabaseModelTabs = null;
+  let rawShippingRecords = null;
+  let orderMetaRecords = null;
   let activeModel = String(options.modelCode || filters.modelCode || 'ALL').trim() || 'ALL';
 
-  if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled()) {
+  const STANDARD_SIZES = [];
+  for (let s = 1; s <= 15; s += 0.5) {
+    STANDARD_SIZES.push(String(s));
+  }
+
+  if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled() && typeof fetchAllSupabaseRows_ === 'function') {
     try {
-      if (typeof getSupabaseShippingModelTabs_ === 'function') {
-        supabaseModelTabs = getSupabaseShippingModelTabs_();
-      }
-      if (activeModel.toUpperCase() !== 'ALL' && typeof getSupabaseShippingRowsByModel_ === 'function') {
-        shippedData = getSupabaseShippingRowsByModel_(activeModel);
-      } else if (typeof getAllSupabaseShippingRows === 'function') {
-        shippedData = getAllSupabaseShippingRows();
+      const modelFilter = activeModel.toUpperCase() !== 'ALL' ? ('model_code=ilike.' + encodeURIComponent(activeModel)) : '';
+      rawShippingRecords = fetchAllSupabaseRows_("shipped_list", "*", "no.asc,id.asc", modelFilter);
+      try {
+        orderMetaRecords = fetchAllSupabaseRows_(
+          "order_list",
+          "customer_po,customer_name,model_code,pantone_code,separator,order_type,planning_code,order_date,fixed_etd,period",
+          "id.asc",
+          modelFilter
+        );
+      } catch (oe) {
+        Logger.log("getShippingReportData order_list lookup note: " + oe.message);
       }
     } catch (e) {
       Logger.log("getShippingReportData Supabase error, fallback to Sheet: " + e.message);
-      shippedData = null;
+      rawShippingRecords = null;
     }
   }
 
-  if (!shippedData) {
+  if (!rawShippingRecords) {
     try {
       const shippedSheet = (typeof getShippedListSheet === 'function')
         ? getShippedListSheet()
@@ -1002,12 +1012,9 @@ function getShippingReportData(sessionToken, options) {
     }
   }
 
-  const STANDARD_SIZES = [];
-  for (let s = 1; s <= 15; s += 0.5) {
-    STANDARD_SIZES.push(String(s));
-  }
-
-  if (!shippedData || shippedData.length < 2) {
+  const hasRaw = Array.isArray(rawShippingRecords) && rawShippingRecords.length > 0;
+  const hasSheet = Array.isArray(shippedData) && shippedData.length >= 2;
+  if (!hasRaw && !hasSheet) {
     return {
       status: true,
       data: {
@@ -1016,9 +1023,9 @@ function getShippingReportData(sessionToken, options) {
         modelTabs: [{ modelCode: 'ALL', label: 'ALL', count: 0 }],
         viewMode: viewMode,
         kpis: {
-          totalShipments: 0, totalPOs: 0, totalShippedQty: 0, avgPerShipment: 0,
+          totalShipments: 0, totalPOs: 0, totalPlanningCodes: 0, totalShippedQty: 0, avgPerShipment: 0,
           activeCustomers: 0, topCustomer: '-', topCustomerPct: 0,
-          modelCount: 0, colorwayCount: 0, shipDateRange: '-', shipMonthCount: 0
+          modelCount: 0, colorwayCount: 0, shipDateRange: '-', shipMonthCount: 0, periodCount: 0
         },
         orderTypeCounts: {},
         rows: [],
@@ -1029,37 +1036,15 @@ function getShippingReportData(sessionToken, options) {
         totalPages: 1,
         grandTotalQty: 0,
         sizeTotals: {},
+        periodData: null,
         analytics: { topCustomers: [], topModels: [], byShipMonth: [] },
         allItems: [],
-        mapping: { customerNames: [], modelCodes: [], pantoneCodes: [], separators: [], orderTypes: [], divisions: [] }
+        mapping: {
+          customerNames: [], modelCodes: [], pantoneCodes: [], separators: [],
+          planningCodes: [], orderTypes: [], divisions: [], periods: []
+        }
       }
     };
-  }
-
-  const headers = shippedData[0].map(function(h) { return String(h || '').trim().toUpperCase(); });
-  const idxOrderType = findColumnIndex_(headers, ["ORDER TYPE", "ORDERTYPE"]);
-  const idxDivision = findColumnIndex_(headers, ["DIVISION"]);
-  const idxStage = findColumnIndex_(headers, ["STAGE"]);
-  const idxPO = findColumnIndex_(headers, ["CUSTOMER PO NUMBER", "CUSTOMER PO", "PO#", "PO"]);
-  const idxCustomer = findColumnIndex_(headers, ["CUSTOMER NAME", "CUSTOMER"]);
-  const idxModel = findColumnIndex_(headers, ["MODEL CODE", "MODEL"]);
-  const idxPantone = findColumnIndex_(headers, ["PANTONE CODE", "PANTONE", "COLOR"]);
-  const idxSep = findColumnIndex_(headers, ["SEPARATOR", "SEP"]);
-  const idxPayment = findColumnIndex_(headers, ["PAYMENT CODE", "PAYMENT"]);
-  const idxShipDate = findColumnIndex_(headers, ["SHIP DATE", "SHIPPED DATE", "DATE"]);
-  const idxTotal = findColumnIndex_(headers, ["TOTAL", "TOTAL QTY", "QTY"]);
-
-  const sizeColMap = {};
-  if (typeof normalizeSizeHeader_ === 'function') {
-    for (let c = 0; c < headers.length; c++) {
-      const sNorm = normalizeSizeHeader_(headers[c]);
-      if (sNorm && sizeColMap[sNorm] === undefined) sizeColMap[sNorm] = c;
-    }
-  } else {
-    STANDARD_SIZES.forEach(function(sz) {
-      const idx = headers.indexOf(sz);
-      if (idx !== -1) sizeColMap[sz] = idx;
-    });
   }
 
   const filterMappings = {
@@ -1067,8 +1052,10 @@ function getShippingReportData(sessionToken, options) {
     modelCodes: new Set(),
     pantoneCodes: new Set(),
     separators: new Set(),
+    planningCodes: new Set(),
     orderTypes: new Set(),
-    divisions: new Set()
+    divisions: new Set(),
+    periods: new Set()
   };
 
   if (typeof isSupabaseEnabled === 'function' && isSupabaseEnabled() && typeof getSupabaseMappingAllData === 'function') {
@@ -1088,55 +1075,196 @@ function getShippingReportData(sessionToken, options) {
     }
   }
 
-  const allItems = [];
-  for (let i = 1; i < shippedData.length; i++) {
-    const row = shippedData[i];
-    if (!row || row.join('').trim() === '') continue;
-
-    const po = idxPO >= 0 ? String(row[idxPO] || '').trim() : '';
-    const customer = idxCustomer >= 0 ? String(row[idxCustomer] || '').trim() : '';
-    const model = idxModel >= 0 ? String(row[idxModel] || '').trim() : '';
-    const pantone = idxPantone >= 0 ? String(row[idxPantone] || '').trim() : '';
-    const separator = idxSep >= 0 ? String(row[idxSep] || '').trim() : '';
-    const orderType = idxOrderType >= 0 ? String(row[idxOrderType] || '').trim() : '';
-    const division = idxDivision >= 0 ? String(row[idxDivision] || '').trim() : '';
-    const stage = idxStage >= 0 ? String(row[idxStage] || '').trim() : '';
-    const paymentCode = idxPayment >= 0 ? String(row[idxPayment] || '').trim() : '';
-    const shipDate = idxShipDate >= 0 ? normalizeOrderReportDate_(row[idxShipDate]) : '';
-
-    const shippedBySize = {};
-    let rowSum = 0;
-    STANDARD_SIZES.forEach(function(sz) {
-      const cIdx = sizeColMap[sz];
-      const q = cIdx !== undefined ? parseQty_(row[cIdx]) : 0;
-      if (q > 0) {
-        shippedBySize[sz] = q;
-        rowSum += q;
-      } else {
-        shippedBySize[sz] = 0;
-      }
-    });
-
-    const totalCell = idxTotal >= 0 ? parseQty_(row[idxTotal]) : 0;
-    const shippedTotal = rowSum > 0 ? rowSum : totalCell;
-    if (shippedTotal <= 0 && !po && !model) continue;
-
-    allItems.push({
-      id: 'SHP_' + i,
-      poNumber: po,
-      customerName: customer,
-      modelCode: model,
-      pantoneCode: pantone,
-      separator: separator,
-      orderType: orderType || 'Normal',
-      division: division,
-      stage: stage,
-      paymentCode: paymentCode,
-      shipDate: shipDate,
-      shippedTotal: shippedTotal,
-      shippedBySize: shippedBySize
+  // Build fast lookup from order_list to enrich planning_code / period / order_date / fixed_etd
+  const orderMetaFullMap = new Map();
+  const orderMetaPoModelPanMap = new Map();
+  const normSepClean = function(s) {
+    const v = String(s || '').trim().toUpperCase();
+    return (v === '-' || v === '--' || v === 'NONE' || v === 'N/A') ? '' : v;
+  };
+  if (Array.isArray(orderMetaRecords)) {
+    orderMetaRecords.forEach(function(o) {
+      const poK = String(o.customer_po || '').trim().toUpperCase();
+      const modK = String(o.model_code || '').trim().toUpperCase();
+      const panK = String(o.pantone_code || '').trim().toUpperCase();
+      const sepK = normSepClean(o.separator);
+      const fullK = poK + '|' + modK + '|' + panK + '|' + sepK;
+      const shortK = poK + '|' + modK + '|' + panK;
+      if (poK && !orderMetaFullMap.has(fullK)) orderMetaFullMap.set(fullK, o);
+      if (poK && !orderMetaPoModelPanMap.has(shortK)) orderMetaPoModelPanMap.set(shortK, o);
     });
   }
+
+  const allItems = [];
+  const pushEnrichedItem = function(rawItem) {
+    const poK = String(rawItem.poNumber || '').trim().toUpperCase();
+    const modK = String(rawItem.modelCode || '').trim().toUpperCase();
+    const panK = String(rawItem.pantoneCode || '').trim().toUpperCase();
+    const sepK = normSepClean(rawItem.separator);
+    const matchedOrder = poK
+      ? (orderMetaFullMap.get(poK + '|' + modK + '|' + panK + '|' + sepK) || orderMetaPoModelPanMap.get(poK + '|' + modK + '|' + panK) || null)
+      : null;
+
+    if (matchedOrder) {
+      if (!rawItem.planningCode && matchedOrder.planning_code) rawItem.planningCode = String(matchedOrder.planning_code).trim();
+      if (!rawItem.period && matchedOrder.period) rawItem.period = String(matchedOrder.period).trim();
+      if (!rawItem.orderDate && matchedOrder.order_date) rawItem.orderDate = normalizeOrderReportDate_(matchedOrder.order_date);
+      if (!rawItem.fixedETD && matchedOrder.fixed_etd) rawItem.fixedETD = normalizeOrderReportDate_(matchedOrder.fixed_etd);
+    }
+
+    if (rawItem.planningCode) filterMappings.planningCodes.add(rawItem.planningCode);
+    if (rawItem.period) filterMappings.periods.add(rawItem.period);
+    if (rawItem.customerName) filterMappings.customerNames.add(rawItem.customerName);
+    if (rawItem.modelCode) filterMappings.modelCodes.add(rawItem.modelCode);
+    if (rawItem.pantoneCode) filterMappings.pantoneCodes.add(rawItem.pantoneCode);
+    if (rawItem.separator) filterMappings.separators.add(rawItem.separator);
+    if (rawItem.orderType) filterMappings.orderTypes.add(rawItem.orderType);
+    if (rawItem.division) filterMappings.divisions.add(rawItem.division);
+
+    allItems.push(rawItem);
+  };
+
+  if (hasRaw) {
+    const sbSizeList = (typeof SUPABASE_SIZE_COLS !== 'undefined' && Array.isArray(SUPABASE_SIZE_COLS))
+      ? SUPABASE_SIZE_COLS
+      : STANDARD_SIZES.map(function(sz) { return { size: sz, col: 'size_' + sz.replace('.', '_') }; });
+
+    rawShippingRecords.forEach(function(rec, idx) {
+      const po = String(rec.customer_po || '').trim();
+      const customer = String(rec.customer_name || '').trim();
+      const model = String(rec.model_code || '').trim();
+      const pantone = String(rec.pantone_code || '').trim();
+      const separator = String(rec.separator || '').trim();
+      const orderType = String(rec.order_type || '').trim();
+      const division = String(rec.division || '').trim();
+      const stage = String(rec.stage || '').trim();
+      const paymentCode = String(rec.payment_code || '').trim();
+      const planningCode = String(rec.planning_code || '').trim();
+      const period = String(rec.period || '').trim();
+      const shipDate = normalizeOrderReportDate_(rec.ship_date);
+
+      const shippedBySize = {};
+      let rowSum = 0;
+      sbSizeList.forEach(function(item) {
+        const q = parseQty_(rec[item.col]);
+        if (q > 0) {
+          shippedBySize[item.size] = q;
+          rowSum += q;
+        } else {
+          shippedBySize[item.size] = 0;
+        }
+      });
+
+      const totalCell = parseQty_(rec.total);
+      const shippedTotal = rowSum > 0 ? rowSum : totalCell;
+      if (shippedTotal <= 0 && !po && !model) return;
+
+      pushEnrichedItem({
+        id: 'SHP_' + (rec.id || idx + 1),
+        poNumber: po,
+        customerName: customer,
+        modelCode: model,
+        pantoneCode: pantone,
+        separator: separator,
+        planningCode: planningCode,
+        orderType: orderType || 'Normal',
+        division: division,
+        stage: stage,
+        paymentCode: paymentCode,
+        shipDate: shipDate,
+        period: period,
+        orderDate: '',
+        fixedETD: '',
+        shippedTotal: shippedTotal,
+        shippedBySize: shippedBySize
+      });
+    });
+  } else {
+    const headers = shippedData[0].map(function(h) { return String(h || '').trim().toUpperCase(); });
+    const idxOrderType = findColumnIndex_(headers, ["ORDER TYPE", "ORDERTYPE"]);
+    const idxDivision = findColumnIndex_(headers, ["DIVISION"]);
+    const idxStage = findColumnIndex_(headers, ["STAGE"]);
+    const idxPlanning = findColumnIndex_(headers, ["PLANNING CODE", "PLANNING_CODE", "PLANNING"]);
+    const idxPO = findColumnIndex_(headers, ["CUSTOMER PO NUMBER", "CUSTOMER PO", "PO#", "PO"]);
+    const idxCustomer = findColumnIndex_(headers, ["CUSTOMER NAME", "CUSTOMER"]);
+    const idxModel = findColumnIndex_(headers, ["MODEL CODE", "MODEL"]);
+    const idxPantone = findColumnIndex_(headers, ["PANTONE CODE", "PANTONE", "COLOR"]);
+    const idxSep = findColumnIndex_(headers, ["SEPARATOR", "SEP"]);
+    const idxPayment = findColumnIndex_(headers, ["PAYMENT CODE", "PAYMENT"]);
+    const idxShipDate = findColumnIndex_(headers, ["SHIP DATE", "SHIPPED DATE", "DATE"]);
+    const idxPeriod = findColumnIndex_(headers, ["PERIOD"]);
+    const idxTotal = findColumnIndex_(headers, ["TOTAL", "TOTAL QTY", "QTY"]);
+
+    const sizeColMap = {};
+    if (typeof normalizeSizeHeader_ === 'function') {
+      for (let c = 0; c < headers.length; c++) {
+        const sNorm = normalizeSizeHeader_(headers[c]);
+        if (sNorm && sizeColMap[sNorm] === undefined) sizeColMap[sNorm] = c;
+      }
+    } else {
+      STANDARD_SIZES.forEach(function(sz) {
+        const idx = headers.indexOf(sz);
+        if (idx !== -1) sizeColMap[sz] = idx;
+      });
+    }
+
+    for (let i = 1; i < shippedData.length; i++) {
+      const row = shippedData[i];
+      if (!row || row.join('').trim() === '') continue;
+
+      const po = idxPO >= 0 ? String(row[idxPO] || '').trim() : '';
+      const customer = idxCustomer >= 0 ? String(row[idxCustomer] || '').trim() : '';
+      const model = idxModel >= 0 ? String(row[idxModel] || '').trim() : '';
+      const pantone = idxPantone >= 0 ? String(row[idxPantone] || '').trim() : '';
+      const separator = idxSep >= 0 ? String(row[idxSep] || '').trim() : '';
+      const planningCode = idxPlanning >= 0 ? String(row[idxPlanning] || '').trim() : '';
+      const orderType = idxOrderType >= 0 ? String(row[idxOrderType] || '').trim() : '';
+      const division = idxDivision >= 0 ? String(row[idxDivision] || '').trim() : '';
+      const stage = idxStage >= 0 ? String(row[idxStage] || '').trim() : '';
+      const paymentCode = idxPayment >= 0 ? String(row[idxPayment] || '').trim() : '';
+      const shipDate = idxShipDate >= 0 ? normalizeOrderReportDate_(row[idxShipDate]) : '';
+      const period = idxPeriod >= 0 ? String(row[idxPeriod] || '').trim() : '';
+
+      const shippedBySize = {};
+      let rowSum = 0;
+      STANDARD_SIZES.forEach(function(sz) {
+        const cIdx = sizeColMap[sz];
+        const q = cIdx !== undefined ? parseQty_(row[cIdx]) : 0;
+        if (q > 0) {
+          shippedBySize[sz] = q;
+          rowSum += q;
+        } else {
+          shippedBySize[sz] = 0;
+        }
+      });
+
+      const totalCell = idxTotal >= 0 ? parseQty_(row[idxTotal]) : 0;
+      const shippedTotal = rowSum > 0 ? rowSum : totalCell;
+      if (shippedTotal <= 0 && !po && !model) continue;
+
+      pushEnrichedItem({
+        id: 'SHP_' + i,
+        poNumber: po,
+        customerName: customer,
+        modelCode: model,
+        pantoneCode: pantone,
+        separator: separator,
+        planningCode: planningCode,
+        orderType: orderType || 'Normal',
+        division: division,
+        stage: stage,
+        paymentCode: paymentCode,
+        shipDate: shipDate,
+        period: period,
+        orderDate: '',
+        fixedETD: '',
+        shippedTotal: shippedTotal,
+        shippedBySize: shippedBySize
+      });
+    }
+  }
+
+  allItems.sort(sortCompareModelPantoneEtd_);
 
   const sortNat = function(setObj) {
     return Array.from(setObj).filter(Boolean).sort(function(a, b) {
@@ -1148,7 +1276,12 @@ function getShippingReportData(sessionToken, options) {
     opts = opts || {};
     if (!includeLossSample) {
       const otUp = String(item.orderType || '').trim().toUpperCase();
-      if (otUp.indexOf('LOSS') !== -1 || otUp.indexOf('SAMPLE') !== -1) return false;
+      const plUp = String(item.planningCode || '').trim().toUpperCase();
+      const poUp = String(item.poNumber || '').trim().toUpperCase();
+      if (otUp.indexOf('LOSS') !== -1 || plUp.indexOf('/LOSS') !== -1 || poUp.indexOf('LOSS') !== -1 ||
+          otUp.indexOf('SAMPLE') !== -1 || otUp === 'SMP' || plUp.indexOf('/SAMPLE') !== -1) {
+        return false;
+      }
     }
     if (!opts.ignoreOrderTypePill && filters.orderTypePill && filters.orderTypePill !== 'ALL') {
       if (String(item.orderType || '').trim().toUpperCase() !== String(filters.orderTypePill).toUpperCase()) return false;
@@ -1158,8 +1291,26 @@ function getShippingReportData(sessionToken, options) {
     if (!opts.ignoreModel && activeModel && activeModel.toUpperCase() !== 'ALL' && String(item.modelCode || '').trim().toUpperCase() !== activeModel.toUpperCase()) return false;
     if (filters.pantoneCode && String(item.pantoneCode || '').trim().toUpperCase() !== String(filters.pantoneCode).trim().toUpperCase()) return false;
     if (filters.separator && String(item.separator || '').trim().toUpperCase() !== String(filters.separator).trim().toUpperCase()) return false;
+    if (filters.planningCode && String(item.planningCode || '').trim().toUpperCase() !== String(filters.planningCode).trim().toUpperCase()) return false;
     if (filters.customerPO && String(item.poNumber || '').toUpperCase().indexOf(String(filters.customerPO).trim().toUpperCase()) === -1) return false;
     if (filters.division && String(item.division || '').trim().toUpperCase() !== String(filters.division).trim().toUpperCase()) return false;
+
+    if (filters.periodFrom || filters.periodTo) {
+      const parsePeriodNum = function(val) {
+        const s = String(val || '').trim();
+        if (!s) return null;
+        let m = s.match(/^(\d{4})[\/\-\.](\d{1,2})/);
+        if (m) return Number(m[1]) * 100 + Number(m[2]);
+        m = s.match(/^(\d{1,2})[\/\-\.](\d{4})/);
+        if (m) return Number(m[2]) * 100 + Number(m[1]);
+        return null;
+      };
+      const pNum = parsePeriodNum(item.period) || parsePeriodNum(item.shipDate);
+      const fromP = parsePeriodNum(filters.periodFrom);
+      const toP = parsePeriodNum(filters.periodTo);
+      if (fromP && (!pNum || pNum < fromP)) return false;
+      if (toP && (!pNum || pNum > toP)) return false;
+    }
 
     if (filters.shipDateFrom || filters.shipDateTo) {
       const sdNum = toOrderDateNumber_(item.shipDate);
@@ -1193,11 +1344,13 @@ function getShippingReportData(sessionToken, options) {
 
   let kpiGrandQty = 0;
   const kpiPoSet = new Set();
+  const kpiPlanSet = new Set();
   const kpiCustTotals = {};
   const kpiModelTotals = {};
   const kpiMonthTotals = {};
   const kpiModelSet = new Set();
   const kpiColorwaySet = new Set();
+  const kpiPeriodSet = new Set();
   const kpiDateList = [];
 
   const getShipMonthKey = function(dateStr) {
@@ -1212,6 +1365,7 @@ function getShippingReportData(sessionToken, options) {
     const qty = Number(it.shippedTotal) || 0;
     kpiGrandQty += qty;
     if (it.poNumber) kpiPoSet.add(it.poNumber);
+    if (it.planningCode) kpiPlanSet.add(it.planningCode);
     const cKey = it.customerName || '(No Customer)';
     kpiCustTotals[cKey] = (kpiCustTotals[cKey] || 0) + qty;
     const mKey = it.modelCode || '(No Model)';
@@ -1220,6 +1374,7 @@ function getShippingReportData(sessionToken, options) {
     kpiMonthTotals[moKey] = (kpiMonthTotals[moKey] || 0) + qty;
     if (it.modelCode) kpiModelSet.add(it.modelCode);
     kpiColorwaySet.add((it.modelCode || '') + '|' + (it.pantoneCode || '') + '|' + (it.separator || ''));
+    if (it.period) kpiPeriodSet.add(it.period);
     const sdN = toOrderDateNumber_(it.shipDate);
     if (sdN > 0) kpiDateList.push({ num: sdN, str: it.shipDate });
   });
@@ -1248,6 +1403,7 @@ function getShippingReportData(sessionToken, options) {
   const kpis = {
     totalShipments: filteredItems.length,
     totalPOs: kpiPoSet.size,
+    totalPlanningCodes: kpiPlanSet.size,
     totalShippedQty: kpiGrandQty,
     avgPerShipment: filteredItems.length > 0 ? Math.round(kpiGrandQty / filteredItems.length) : 0,
     activeCustomers: Object.keys(kpiCustTotals).length,
@@ -1256,138 +1412,273 @@ function getShippingReportData(sessionToken, options) {
     modelCount: kpiModelSet.size,
     colorwayCount: kpiColorwaySet.size,
     shipDateRange: shipDateRange,
-    shipMonthCount: Object.keys(kpiMonthTotals).filter(function(k) { return k !== 'N/A'; }).length
+    shipMonthCount: Object.keys(kpiMonthTotals).filter(function(k) { return k !== 'N/A'; }).length,
+    periodCount: kpiPeriodSet.size
   };
 
-  // Grouping
-  const map = new Map();
   const sizeTotals = {};
   STANDARD_SIZES.forEach(function(sz) { sizeTotals[sz] = 0; });
   let grandTotalQty = 0;
+  let groupedRows = [];
+  let periodData = null;
 
-  filteredItems.forEach(function(it) {
-    let key = '';
-    if (viewMode === 'po') {
-      key = (String(it.poNumber || '').trim() || '(NO PO)').toUpperCase();
-    } else if (viewMode === 'customer') {
-      key = (String(it.customerName || '').trim() || '(NO CUSTOMER)').toUpperCase();
-    } else if (viewMode === 'shipdate') {
-      key = (String(it.shipDate || '').trim() || '(NO DATE)').toUpperCase();
-    } else {
-      key = [
-        (it.modelCode || '-').toUpperCase(),
-        (it.pantoneCode || '-').toUpperCase(),
-        (it.separator || '-').toUpperCase()
-      ].join('|');
-    }
-
-    if (!map.has(key)) {
-      const sizesObj = {};
-      STANDARD_SIZES.forEach(function(sz) { sizesObj[sz] = 0; });
-      map.set(key, {
-        groupId: viewMode + '_' + encodeURIComponent(key),
-        modelCode: viewMode === 'items' ? (it.modelCode || '-') : '',
-        pantoneCode: viewMode === 'items' ? (it.pantoneCode || '-') : '',
-        separator: viewMode === 'items' ? (it.separator || '-') : '',
-        poNumber: viewMode === 'po' ? (it.poNumber || '(No PO)') : '',
-        customerName: viewMode === 'customer' ? (it.customerName || '(No Customer)') : '',
-        shipDate: viewMode === 'shipdate' ? (it.shipDate || '(No Date)') : '',
-        customerSet: new Set(),
-        modelSet: new Set(),
-        pantoneSet: new Set(),
-        separatorSet: new Set(),
-        poSet: new Set(),
-        shipDateSet: new Set(),
-        orderTypeSet: new Set(),
-        divisionSet: new Set(),
-        itemCount: 0,
-        shippedTotal: 0,
-        shippedBySize: sizesObj,
-        items: []
-      });
-    }
-
-    const rec = map.get(key);
-    rec.itemCount++;
-    if (it.customerName) rec.customerSet.add(it.customerName);
-    if (it.modelCode) rec.modelSet.add(it.modelCode);
-    if (it.pantoneCode) rec.pantoneSet.add(it.pantoneCode);
-    if (it.separator) rec.separatorSet.add(it.separator);
-    if (it.poNumber) rec.poSet.add(it.poNumber);
-    if (it.shipDate) rec.shipDateSet.add(it.shipDate);
-    if (it.orderType) rec.orderTypeSet.add(it.orderType);
-    if (it.division) rec.divisionSet.add(it.division);
-
-    const qty = Number(it.shippedTotal) || 0;
-    rec.shippedTotal += qty;
-    grandTotalQty += qty;
-
-    STANDARD_SIZES.forEach(function(sz) {
-      const sq = Number(it.shippedBySize[sz] || 0);
-      if (sq > 0) {
-        rec.shippedBySize[sz] += sq;
-        sizeTotals[sz] += sq;
+  if (viewMode !== 'period') {
+    const map = new Map();
+    filteredItems.forEach(function(it) {
+      let key = '';
+      if (viewMode === 'model') {
+        key = (String(it.modelCode || '').trim() || '(NO MODEL)').toUpperCase();
+      } else if (viewMode === 'planning') {
+        key = (String(it.planningCode || '').trim() || '(NO PLANNING CODE)').toUpperCase();
+      } else if (viewMode === 'customer') {
+        key = (String(it.customerName || '').trim() || '(NO CUSTOMER)').toUpperCase();
+      } else if (viewMode === 'shipdate') {
+        key = (String(it.shipDate || '').trim() || '(NO DATE)').toUpperCase();
+      } else {
+        key = [
+          (it.modelCode || '-').toUpperCase(),
+          (it.pantoneCode || '-').toUpperCase(),
+          (it.separator || '-').toUpperCase()
+        ].join('|');
       }
+
+      if (!map.has(key)) {
+        const sizesObj = {};
+        STANDARD_SIZES.forEach(function(sz) { sizesObj[sz] = 0; });
+        map.set(key, {
+          groupId: viewMode + '_' + encodeURIComponent(key),
+          modelCode: (viewMode === 'items' || viewMode === 'model') ? (it.modelCode || (viewMode === 'model' ? '(No Model)' : '-')) : '',
+          pantoneCode: viewMode === 'items' ? (it.pantoneCode || '-') : '',
+          separator: viewMode === 'items' ? (it.separator || '-') : '',
+          planningCode: viewMode === 'planning' ? (it.planningCode || '(No Planning Code)') : '',
+          poNumber: '',
+          customerName: viewMode === 'customer' ? (it.customerName || '(No Customer)') : '',
+          shipDate: viewMode === 'shipdate' ? (it.shipDate || '(No Date)') : '',
+          customerSet: new Set(),
+          modelSet: new Set(),
+          pantoneSet: new Set(),
+          separatorSet: new Set(),
+          planningSet: new Set(),
+          poSet: new Set(),
+          shipDateSet: new Set(),
+          orderTypeSet: new Set(),
+          divisionSet: new Set(),
+          itemCount: 0,
+          shippedTotal: 0,
+          shippedBySize: sizesObj,
+          items: []
+        });
+      }
+
+      const rec = map.get(key);
+      rec.itemCount++;
+      if (it.customerName) rec.customerSet.add(it.customerName);
+      if (it.modelCode) rec.modelSet.add(it.modelCode);
+      if (it.pantoneCode) rec.pantoneSet.add(it.pantoneCode);
+      if (it.separator) rec.separatorSet.add(it.separator);
+      if (it.planningCode) rec.planningSet.add(it.planningCode);
+      if (it.poNumber) rec.poSet.add(it.poNumber);
+      if (it.shipDate) rec.shipDateSet.add(it.shipDate);
+      if (it.orderType) rec.orderTypeSet.add(it.orderType);
+      if (it.division) rec.divisionSet.add(it.division);
+
+      const qty = Number(it.shippedTotal) || 0;
+      rec.shippedTotal += qty;
+      grandTotalQty += qty;
+
+      STANDARD_SIZES.forEach(function(sz) {
+        const sq = Number(it.shippedBySize[sz] || 0);
+        if (sq > 0) {
+          rec.shippedBySize[sz] += sq;
+          sizeTotals[sz] += sq;
+        }
+      });
+      rec.items.push(it);
     });
-    rec.items.push(it);
-  });
 
-  const groupedRows = [];
-  map.forEach(function(g) {
-    const custArr = sortNat(g.customerSet);
-    const modArr = sortNat(g.modelSet);
-    const panArr = sortNat(g.pantoneSet);
-    const sepArr = sortNat(g.separatorSet);
-    const poArr = sortNat(g.poSet);
-    const sdArr = Array.from(g.shipDateSet).filter(Boolean).sort(function(a, b) { return toOrderDateNumber_(b) - toOrderDateNumber_(a); });
+    map.forEach(function(g) {
+      const custArr = sortNat(g.customerSet);
+      const modArr = sortNat(g.modelSet);
+      const panArr = sortNat(g.pantoneSet);
+      const sepArr = sortNat(g.separatorSet);
+      const poArr = sortNat(g.poSet);
+      const sdArr = Array.from(g.shipDateSet).filter(Boolean).sort(function(a, b) { return toOrderDateNumber_(b) - toOrderDateNumber_(a); });
 
-    if (viewMode !== 'customer') g.customerName = custArr.join(', ') || '-';
-    if (viewMode !== 'items') {
-      g.modelCode = modArr.join(', ') || '-';
-      g.pantoneCode = panArr.join(', ') || '-';
-      g.separator = sepArr.join(', ') || '-';
+      if (viewMode !== 'customer') g.customerName = custArr.join(', ') || '-';
+      if (viewMode !== 'items' && viewMode !== 'model') g.modelCode = modArr.join(', ') || '-';
+      if (viewMode !== 'items') {
+        g.pantoneCode = panArr.join(', ') || '-';
+        g.separator = sepArr.join(', ') || '-';
+      }
+      if (viewMode !== 'planning') g.planningCode = sortNat(g.planningSet).join(', ') || '-';
+      g.poNumber = poArr.join(', ') || '-';
+      if (viewMode !== 'shipdate') {
+        g.shipDate = sdArr.length > 2 ? (sdArr[sdArr.length - 1] + ' → ' + sdArr[0]) : (sdArr.join(', ') || '-');
+      }
+      g.latestShipDateNum = sdArr.length > 0 ? toOrderDateNumber_(sdArr[0]) : 0;
+      g.poCount = g.poSet.size;
+      g.modelCount = modArr.length;
+      g.pantoneCount = panArr.length;
+      g.customerCount = custArr.length;
+      g.planningCount = g.planningSet.size;
+      g.orderType = sortNat(g.orderTypeSet).join(', ') || '-';
+      g.division = sortNat(g.divisionSet).join(', ') || '-';
+      g.sharePct = kpiGrandQty > 0 ? Math.round((g.shippedTotal / kpiGrandQty) * 1000) / 10 : 0;
+
+      delete g.customerSet; delete g.modelSet; delete g.pantoneSet; delete g.separatorSet;
+      delete g.planningSet; delete g.poSet; delete g.shipDateSet; delete g.orderTypeSet; delete g.divisionSet;
+
+      groupedRows.push(g);
+    });
+
+    groupedRows.sort(function(a, b) {
+      if (sortBy === 'model_pantone') {
+        if (viewMode === 'shipdate') return (b.latestShipDateNum - a.latestShipDateNum) || (b.shippedTotal - a.shippedTotal);
+        if (viewMode === 'customer') return (b.shippedTotal - a.shippedTotal) || String(a.customerName || '').localeCompare(String(b.customerName || ''));
+        const ma = String(a.modelCode || '').trim().toUpperCase();
+        const mb = String(b.modelCode || '').trim().toUpperCase();
+        if (ma !== mb) return ma < mb ? -1 : 1;
+        const pa = String(a.pantoneCode || '').trim().toUpperCase();
+        const pb = String(b.pantoneCode || '').trim().toUpperCase();
+        if (pa !== pb) return pa < pb ? -1 : 1;
+        return b.latestShipDateNum - a.latestShipDateNum;
+      }
+      if (sortBy === 'qty_desc') return (b.shippedTotal - a.shippedTotal) || String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
+      if (sortBy === 'qty_asc') return (a.shippedTotal - b.shippedTotal) || String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
+      if (sortBy === 'shipdate_desc') return (b.latestShipDateNum - a.latestShipDateNum) || (b.shippedTotal - a.shippedTotal);
+      if (sortBy === 'shipdate_asc') return (a.latestShipDateNum - b.latestShipDateNum) || (b.shippedTotal - a.shippedTotal);
+      if (sortBy === 'customer_asc') {
+        const cComp = String(a.customerName || '').localeCompare(String(b.customerName || ''), undefined, { numeric: true, sensitivity: 'base' });
+        if (cComp !== 0) return cComp;
+        return b.shippedTotal - a.shippedTotal;
+      }
+      if (viewMode === 'shipdate') return (b.latestShipDateNum - a.latestShipDateNum) || (b.shippedTotal - a.shippedTotal);
+      if (viewMode === 'customer') return (b.shippedTotal - a.shippedTotal) || String(a.customerName || '').localeCompare(String(b.customerName || ''));
+      const mComp = String(a.modelCode || '').localeCompare(String(b.modelCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+      if (mComp !== 0) return mComp;
+      return String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+    });
+  } else {
+    // 3 Most Recent Periods grouped by Customer Name + Model Code
+    const parsePeriodKey_ = function(item) {
+      let raw = String((item && item.period) || '').trim();
+      if (!raw && item) raw = String(item.shipDate || item.fixedETD || '').trim();
+      if (!raw) return '';
+      let m = raw.match(/^(\d{4})[\/-](\d{1,2})/);
+      if (m) return m[1] + '-' + String(Number(m[2])).padStart(2, '0');
+      m = raw.match(/^(\d{1,2})[\/-](\d{4})$/);
+      if (m) return m[2] + '-' + String(Number(m[1])).padStart(2, '0');
+      m = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+      if (m) return m[3] + '-' + String(Number(m[2])).padStart(2, '0');
+      return raw;
+    };
+    const formatPeriodDisplay_ = function(ymKey) {
+      if (!ymKey) return '-';
+      const m = String(ymKey).match(/^(\d{4})-(\d{2})$/);
+      return m ? (m[2] + '-' + m[1]) : String(ymKey);
+    };
+    const shiftMonthKey_ = function(ymKey, delta) {
+      const m = String(ymKey || '').match(/^(\d{4})-(\d{2})$/);
+      let y, mo;
+      if (m) { y = Number(m[1]); mo = Number(m[2]) - 1; }
+      else { const now = new Date(); y = now.getFullYear(); mo = now.getMonth(); }
+      const d = new Date(y, mo + delta, 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    };
+
+    const periodMap = new Map();
+    filteredItems.forEach(function(it) {
+      const pk = parsePeriodKey_(it);
+      if (!pk) return;
+      if (!periodMap.has(pk)) periodMap.set(pk, []);
+      periodMap.get(pk).push(it);
+    });
+
+    const sortedKeys = Array.from(periodMap.keys()).sort(function(a, b) { return b.localeCompare(a); });
+    let targetKeys = sortedKeys.slice(0, 3);
+    if (targetKeys.length === 0) {
+      const now = new Date();
+      const curYm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      targetKeys = [curYm, shiftMonthKey_(curYm, -1), shiftMonthKey_(curYm, -2)];
+    } else {
+      const baseYm = targetKeys[targetKeys.length - 1];
+      let step = -1;
+      while (targetKeys.length < 3) {
+        const prevYm = shiftMonthKey_(baseYm, step);
+        if (targetKeys.indexOf(prevYm) === -1) targetKeys.push(prevYm);
+        step--;
+        if (step < -12) break;
+      }
     }
-    if (viewMode !== 'po') g.poNumber = poArr.join(', ') || '-';
-    if (viewMode !== 'shipdate') {
-      g.shipDate = sdArr.length > 2 ? (sdArr[sdArr.length - 1] + ' → ' + sdArr[0]) : (sdArr.join(', ') || '-');
-    }
-    g.latestShipDateNum = sdArr.length > 0 ? toOrderDateNumber_(sdArr[0]) : 0;
-    g.poCount = g.poSet.size;
-    g.modelCount = modArr.length;
-    g.pantoneCount = panArr.length;
-    g.orderType = sortNat(g.orderTypeSet).join(', ') || '-';
-    g.division = sortNat(g.divisionSet).join(', ') || '-';
-    g.sharePct = grandTotalQty > 0 ? Math.round((g.shippedTotal / grandTotalQty) * 1000) / 10 : 0;
 
-    delete g.customerSet;
-    delete g.modelSet;
-    delete g.pantoneSet;
-    delete g.separatorSet;
-    delete g.poSet;
-    delete g.shipDateSet;
-    delete g.orderTypeSet;
-    delete g.divisionSet;
+    const sections = [];
+    let pGrandOrderCount = 0;
+    let pGrandGroupCount = 0;
 
-    groupedRows.push(g);
-  });
+    targetKeys.forEach(function(pk, pIdx) {
+      const pItems = periodMap.get(pk) || [];
+      const pDisplay = formatPeriodDisplay_(pk);
+      const pGroupMap = new Map();
+      let pTotalQty = 0;
 
-  groupedRows.sort(function(a, b) {
-    if (sortBy === 'qty_desc') return (b.shippedTotal - a.shippedTotal) || String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
-    if (sortBy === 'qty_asc') return (a.shippedTotal - b.shippedTotal) || String(a.modelCode || '').localeCompare(String(b.modelCode || ''));
-    if (sortBy === 'shipdate_desc') return (b.latestShipDateNum - a.latestShipDateNum) || (b.shippedTotal - a.shippedTotal);
-    if (sortBy === 'shipdate_asc') return (a.latestShipDateNum - b.latestShipDateNum) || (b.shippedTotal - a.shippedTotal);
-    if (sortBy === 'customer_asc') {
-      const cComp = String(a.customerName || '').localeCompare(String(b.customerName || ''), undefined, { numeric: true, sensitivity: 'base' });
-      if (cComp !== 0) return cComp;
-      return b.shippedTotal - a.shippedTotal;
-    }
-    if (viewMode === 'shipdate') return (b.latestShipDateNum - a.latestShipDateNum) || (b.shippedTotal - a.shippedTotal);
-    if (viewMode === 'customer') return (b.shippedTotal - a.shippedTotal) || String(a.customerName || '').localeCompare(String(b.customerName || ''));
-    if (viewMode === 'po') return String(a.poNumber || '').localeCompare(String(b.poNumber || ''), undefined, { numeric: true, sensitivity: 'base' });
-    const mComp = String(a.modelCode || '').localeCompare(String(b.modelCode || ''), undefined, { numeric: true, sensitivity: 'base' });
-    if (mComp !== 0) return mComp;
-    return String(a.pantoneCode || '').localeCompare(String(b.pantoneCode || ''), undefined, { numeric: true, sensitivity: 'base' });
-  });
+      pItems.forEach(function(it) {
+        const cName = String(it.customerName || '').trim() || '(No Customer)';
+        const mCode = String(it.modelCode || '').trim() || '(No Model)';
+        const gKey = cName.toUpperCase() + '___' + mCode.toUpperCase() + '___' + pk;
+        if (!pGroupMap.has(gKey)) {
+          pGroupMap.set(gKey, {
+            groupId: 'period_' + encodeURIComponent(gKey),
+            customerName: cName,
+            modelCode: mCode,
+            periodKey: pk,
+            periodDisplay: pDisplay,
+            itemCount: 0,
+            shippedTotal: 0,
+            items: []
+          });
+        }
+        const rec = pGroupMap.get(gKey);
+        rec.itemCount++;
+        const q = Number(it.shippedTotal) || 0;
+        rec.shippedTotal += q;
+        pTotalQty += q;
+        rec.items.push(it);
+      });
+
+      const pRows = Array.from(pGroupMap.values()).sort(function(a, b) {
+        if (sortBy === 'qty_desc') return (b.shippedTotal - a.shippedTotal) || a.customerName.localeCompare(b.customerName);
+        if (sortBy === 'qty_asc') return (a.shippedTotal - b.shippedTotal) || a.customerName.localeCompare(b.customerName);
+        const cCmp = a.customerName.localeCompare(b.customerName, undefined, { numeric: true, sensitivity: 'base' });
+        if (cCmp !== 0) return cCmp;
+        return a.modelCode.localeCompare(b.modelCode, undefined, { numeric: true, sensitivity: 'base' });
+      });
+
+      grandTotalQty += pTotalQty;
+      pGrandOrderCount += pItems.length;
+      pGrandGroupCount += pRows.length;
+
+      sections.push({
+        index: pIdx,
+        periodKey: pk,
+        periodDisplay: pDisplay,
+        rows: pRows,
+        orderCount: pItems.length,
+        totalQty: pTotalQty
+      });
+    });
+
+    filteredItems.forEach(function(it) {
+      const szMap = it.shippedBySize || {};
+      STANDARD_SIZES.forEach(function(sz) { sizeTotals[sz] += (Number(szMap[sz]) || 0); });
+    });
+
+    periodData = {
+      sections: sections,
+      grandTotalQty: grandTotalQty,
+      grandOrderCount: pGrandOrderCount,
+      grandGroupCount: pGrandGroupCount
+    };
+  }
 
   const totalRows = groupedRows.length;
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
@@ -1412,6 +1703,7 @@ function getShippingReportData(sessionToken, options) {
       totalPages: totalPages,
       grandTotalQty: grandTotalQty,
       sizeTotals: sizeTotals,
+      periodData: periodData,
       analytics: analyticsData,
       allItems: exportAll ? filteredItems : [],
       mapping: {
@@ -1419,8 +1711,10 @@ function getShippingReportData(sessionToken, options) {
         modelCodes: sortNat(filterMappings.modelCodes),
         pantoneCodes: sortNat(filterMappings.pantoneCodes),
         separators: sortNat(filterMappings.separators),
+        planningCodes: sortNat(filterMappings.planningCodes),
         orderTypes: sortNat(filterMappings.orderTypes),
-        divisions: sortNat(filterMappings.divisions)
+        divisions: sortNat(filterMappings.divisions),
+        periods: sortNat(filterMappings.periods)
       }
     }
   };

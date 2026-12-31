@@ -420,8 +420,75 @@ table.sr-table tfoot td {
   border-right: 1px solid #dbeafe;
   white-space: nowrap;
 }
+table.sr-table thead th.sr-th-size {
+  text-align: center;
+  min-width: 46px;
+  padding: 6px 6px;
+}
+.sr-size-header-top { font-size: 11px; font-weight: 800; line-height: 1.1; }
+.sr-size-header-sub { font-size: 9.5px; font-weight: 600; color: #94a3b8; margin-top: 2px; }
+table.sr-table thead th.sr-th-total {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  text-align: right !important;
+}
+.sr-sticky-col-1 {
+  position: sticky;
+  left: 0;
+  z-index: 12;
+  background: #ffffff;
+  width: 38px;
+  min-width: 38px;
+  text-align: center !important;
+}
+.sr-sticky-col-2 {
+  position: sticky;
+  left: 38px;
+  z-index: 12;
+  background: #ffffff;
+  box-shadow: 4px 0 8px rgba(15, 23, 42, .06);
+}
+table.sr-table thead th.sr-sticky-col-1,
+table.sr-table thead th.sr-sticky-col-2 {
+  z-index: 25;
+  background: #f8fafc;
+}
+table.sr-table tbody tr.sr-main-row:hover .sr-sticky-col-1,
+table.sr-table tbody tr.sr-main-row:hover .sr-sticky-col-2 {
+  background: #f1f5f9;
+}
+table.sr-table tfoot td.sr-sticky-col-1,
+table.sr-table tfoot td.sr-sticky-col-2 {
+  z-index: 22;
+  background: #eff6ff;
+}
 .sr-num { text-align: right; font-variant-numeric: tabular-nums; }
-.sr-total-cell { background: #ecfdf5 !important; color: #065f46 !important; font-weight: 800; }
+.sr-total-cell { background: rgba(37, 99, 235, .04) !important; color: #1d4ed8 !important; font-weight: 800; text-align: right !important; }
+.sr-sub-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.sr-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.sr-type-badge.loss { background: #fee2e2; color: #b91c1c; }
+.sr-type-badge.sample { background: #fef3c7; color: #b45309; }
+.sr-share-wrap { display: inline-flex; align-items: center; gap: 6px; min-width: 78px; }
+.sr-share-bar { width: 38px; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; flex-shrink: 0; }
+.sr-share-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #06b6d4); }
 .sr-expand-btn {
   width: 24px;
   height: 24px;
@@ -434,7 +501,210 @@ table.sr-table tfoot td {
   align-items: center;
   justify-content: center;
 }
-.sr-expand-btn:hover { background: #eff6ff; color: #2563eb; border-color: #93c5fd; }
+.sr-expand-btn:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+
+/* Child Expanded Table (matching Order Report) */
+.sr-child-row { background: #f8fafc !important; }
+.sr-child-wrapper {
+  padding: 10px 14px 14px 44px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #cbd5e1;
+}
+.sr-child-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  font-size: 11.5px;
+}
+.sr-child-table th {
+  background: #e2e8f0;
+  color: #334155;
+  font-weight: 700;
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid #cbd5e1;
+  border-right: 1px solid #cbd5e1;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.sr-child-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+/* 3-Period Side-by-Side Matrix (By Period Tab) */
+.sr-period-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+.sr-period-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1100px) { .sr-period-grid { grid-template-columns: 1fr; } }
+.sr-period-col {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: clip;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sr-period-col.p-accent-0 { border-top: 3px solid #2563eb; }
+.sr-period-col.p-accent-1 { border-top: 3px solid #10b981; }
+.sr-period-col.p-accent-2 { border-top: 3px solid #8b5cf6; }
+.sr-period-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 15;
+}
+.sr-period-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.sr-period-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.sr-period-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: monospace;
+}
+.sr-period-badge.p-accent-0 { background: #dbeafe; color: #1d4ed8; }
+.sr-period-badge.p-accent-1 { background: #dcfce7; color: #047857; }
+.sr-period-badge.p-accent-2 { background: #ede9fe; color: #6d28d9; }
+.sr-period-mini-table {
+  width: 100%;
+  min-width: 0 !important;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  table-layout: fixed;
+}
+.sr-period-mini-table thead th {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 0 8px;
+  height: 36px;
+  text-align: left;
+  border-bottom: 1.5px solid #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: sticky;
+  top: 46px;
+  z-index: 14;
+}
+.sr-period-mini-table thead th.sr-pm-total-th { text-align: right; color: #1d4ed8; }
+.sr-period-mini-table tbody tr.sr-period-data-row { height: 36px; }
+.sr-period-mini-table tbody td {
+  padding: 0 8px;
+  height: 36px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.sr-period-mini-table tbody td.sr-pm-total-td {
+  text-align: right;
+  font-weight: 800;
+  color: #1d4ed8;
+  font-variant-numeric: tabular-nums;
+}
+.sr-period-mini-table tbody tr.sr-period-data-row:hover { background: #f8fafc; }
+.sr-period-mini-table tfoot td {
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-weight: 800;
+  padding: 0 8px;
+  height: 38px;
+  border-top: 1.5px solid #93c5fd;
+  font-size: 11.5px;
+  white-space: nowrap;
+  position: sticky;
+  bottom: 0;
+  z-index: 14;
+}
+.sr-period-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  line-height: 1;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: none;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sr-period-sub-btn:hover { background: #7c3aed; color: #ffffff; }
+.sr-period-child-box {
+  padding: 6px 8px 8px;
+  background: #f8fafc;
+  border-bottom: 1px solid #cbd5e1;
+}
+.sr-period-child-table {
+  width: 100%;
+  min-width: 0 !important;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.sr-period-child-table th { background: #e2e8f0; color: #334155; padding: 4px 6px; font-size: 9.5px; font-weight: 700; text-align: left; }
+.sr-period-child-table td { padding: 4px 6px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+.sr-period-empty { padding: 28px 14px; text-align: center; color: #94a3b8; font-size: 12px; font-weight: 600; }
+.sr-period-grand-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1e3a8a, #2563eb);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
 
 .sr-pagination-bar {
   display: flex;
@@ -502,24 +772,66 @@ body.theme-dark .sr-page-btn {
 body.theme-dark .sr-pill.active,
 body.theme-dark .sr-page-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
 body.theme-dark .sr-bar-track { background: #18181f; }
-body.theme-dark table.sr-table thead th {
+body.theme-dark table.sr-table thead th,
+body.theme-dark table.sr-table thead th.sr-sticky-col-1,
+body.theme-dark table.sr-table thead th.sr-sticky-col-2 {
   background: #18181f;
   color: #e4e4e7;
   border-color: rgba(255, 255, 255, 0.08);
 }
-body.theme-dark table.sr-table tbody td {
+body.theme-dark table.sr-table thead th.sr-th-total {
+  background: #182234 !important;
+  color: #93c5fd !important;
+}
+body.theme-dark table.sr-table tbody tr.sr-main-row td,
+body.theme-dark table.sr-table tbody tr.sr-main-row td.sr-sticky-col-1,
+body.theme-dark table.sr-table tbody tr.sr-main-row td.sr-sticky-col-2 {
+  background: #111116;
   border-color: rgba(255, 255, 255, 0.06);
   color: #f4f4f5;
 }
-body.theme-dark table.sr-table tbody tr.sr-main-row:hover td { background: #18181f; }
-body.theme-dark table.sr-table tbody tr.sr-sub-row td { background: #0c0c10; color: #a1a1aa; }
-body.theme-dark table.sr-table tfoot td {
-  background: #131c31;
-  color: #93c5fd;
+body.theme-dark table.sr-table tbody tr.sr-main-row:hover td,
+body.theme-dark table.sr-table tbody tr.sr-main-row:hover td.sr-sticky-col-1,
+body.theme-dark table.sr-table tbody tr.sr-main-row:hover td.sr-sticky-col-2 {
+  background: #18181f;
+}
+body.theme-dark table.sr-table tfoot td,
+body.theme-dark table.sr-table tfoot td.sr-sticky-col-1,
+body.theme-dark table.sr-table tfoot td.sr-sticky-col-2 {
+  background: #172554 !important;
+  color: #93c5fd !important;
   border-color: rgba(59, 130, 246, 0.35);
 }
-body.theme-dark .sr-total-cell { background: #0d241e !important; color: #34d399 !important; }
+body.theme-dark .sr-total-cell { background: rgba(59, 130, 246, .12) !important; color: #60a5fa !important; }
+body.theme-dark .sr-share-bar { background: #18181f; }
+body.theme-dark .sr-sub-badge { background: rgba(139, 92, 246, .25); color: #c4b5fd; }
+body.theme-dark .sr-type-badge { background: rgba(14, 165, 233, .22); color: #38bdf8; }
+body.theme-dark .sr-type-badge.loss { background: rgba(239, 68, 68, .22); color: #fca5a5; }
+body.theme-dark .sr-type-badge.sample { background: rgba(245, 158, 11, .22); color: #fcd34d; }
 body.theme-dark .sr-expand-btn { background: #18181f; border-color: rgba(255, 255, 255, 0.08); color: #e4e4e7; }
+body.theme-dark .sr-child-wrapper { background: #0b0c10 !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+body.theme-dark .sr-child-table { background: #111116 !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+body.theme-dark .sr-child-table th { background: #18181f !important; color: #a1a1aa !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+body.theme-dark .sr-child-table td { border-color: rgba(255, 255, 255, 0.06) !important; color: #e4e4e7 !important; }
+body.theme-dark .sr-period-col { background: #111116 !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+body.theme-dark .sr-period-header { background: #18181f !important; border-bottom-color: rgba(255, 255, 255, 0.08) !important; }
+body.theme-dark .sr-period-title { color: #f4f4f5 !important; }
+body.theme-dark .sr-period-badge.p-accent-0 { background: rgba(37, 99, 235, .28) !important; color: #93c5fd !important; }
+body.theme-dark .sr-period-badge.p-accent-1 { background: rgba(16, 185, 129, .28) !important; color: #6ee7b7 !important; }
+body.theme-dark .sr-period-badge.p-accent-2 { background: rgba(139, 92, 246, .28) !important; color: #c4b5fd !important; }
+body.theme-dark .sr-period-mini-table thead th { background: #18181f !important; color: #a1a1aa !important; border-bottom-color: rgba(255, 255, 255, 0.08) !important; }
+body.theme-dark .sr-period-mini-table thead th.sr-pm-total-th { color: #60a5fa !important; }
+body.theme-dark .sr-period-mini-table tbody td { color: #e4e4e7 !important; border-bottom-color: rgba(255, 255, 255, 0.06) !important; }
+body.theme-dark .sr-period-mini-table tbody td.sr-pm-total-td { color: #60a5fa !important; }
+body.theme-dark .sr-period-mini-table tbody tr.sr-period-data-row:hover { background: #18181f !important; }
+body.theme-dark .sr-period-mini-table tfoot td { background: #172554 !important; color: #93c5fd !important; border-top-color: #1d4ed8 !important; }
+body.theme-dark .sr-period-sub-btn { background: rgba(139, 92, 246, .25) !important; color: #c4b5fd !important; }
+body.theme-dark .sr-period-sub-btn:hover { background: #7c3aed !important; color: #ffffff !important; }
+body.theme-dark .sr-period-child-box { background: #0b0c10 !important; border-bottom-color: rgba(255, 255, 255, 0.08) !important; }
+body.theme-dark .sr-period-child-table { background: #111116 !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+body.theme-dark .sr-period-child-table th { background: #18181f !important; color: #a1a1aa !important; }
+body.theme-dark .sr-period-child-table td { color: #e4e4e7 !important; border-bottom-color: rgba(255, 255, 255, 0.06) !important; }
+body.theme-dark .sr-period-grand-bar { background: linear-gradient(135deg, #172554, #1d4ed8) !important; border: 1px solid #3b82f6; }
 </style>
 
 <script>
@@ -527,13 +839,13 @@ body.theme-dark .sr-expand-btn { background: #18181f; border-color: rgba(255, 25
    SHIPPING REPORT STATE & HELPERS
    ============================================================ */
 var shippingReportState = {
-  viewMode: 'items', // 'items' | 'po' | 'customer' | 'shipdate'
+  viewMode: 'items', // 'items' | 'model' | 'planning' | 'customer' | 'shipdate' | 'period'
   page: 1,
   pageSize: 40,
   hideEmptySizes: false,
   includeLossSample: true,
   showAnalytics: false,
-  sortBy: 'default',
+  sortBy: 'model_pantone',
   filters: {
     orderTypePill: 'ALL',
     orderType: '',
@@ -541,8 +853,11 @@ var shippingReportState = {
     modelCode: '',
     pantoneCode: '',
     separator: '',
+    planningCode: '',
     customerPO: '',
     division: '',
+    periodFrom: '',
+    periodTo: '',
     shipDateFrom: '',
     shipDateTo: ''
   },
@@ -592,7 +907,7 @@ function resetShippingReportState_() {
   shippingReportState.hideEmptySizes = false;
   shippingReportState.includeLossSample = true;
   shippingReportState.showAnalytics = false;
-  shippingReportState.sortBy = 'default';
+  shippingReportState.sortBy = 'model_pantone';
   shippingReportState.filters = {
     orderTypePill: 'ALL',
     orderType: '',
@@ -600,8 +915,11 @@ function resetShippingReportState_() {
     modelCode: '',
     pantoneCode: '',
     separator: '',
+    planningCode: '',
     customerPO: '',
     division: '',
+    periodFrom: '',
+    periodTo: '',
     shipDateFrom: '',
     shipDateTo: ''
   };
@@ -719,14 +1037,20 @@ function renderShippingReportPage() {
             <button type="button" class="sr-segment-btn ${shippingReportState.viewMode === 'items' ? 'active' : ''}" data-view="items" onclick="switchShippingReportView('items')">
               <i class="fa-solid fa-layer-group"></i> <span data-i18n="sr_tab_items">By Items</span>
             </button>
-            <button type="button" class="sr-segment-btn ${shippingReportState.viewMode === 'po' ? 'active' : ''}" data-view="po" onclick="switchShippingReportView('po')">
-              <i class="fa-solid fa-file-invoice"></i> <span data-i18n="sr_tab_po">By Customer PO</span>
+            <button type="button" class="sr-segment-btn ${shippingReportState.viewMode === 'model' ? 'active' : ''}" data-view="model" onclick="switchShippingReportView('model')">
+              <i class="fa-solid fa-shoe-prints"></i> <span data-i18n="sr_tab_model">By Model</span>
+            </button>
+            <button type="button" class="sr-segment-btn ${shippingReportState.viewMode === 'planning' ? 'active' : ''}" data-view="planning" onclick="switchShippingReportView('planning')">
+              <i class="fa-solid fa-sitemap"></i> <span data-i18n="sr_tab_planning">By Planning Code</span>
             </button>
             <button type="button" class="sr-segment-btn ${shippingReportState.viewMode === 'customer' ? 'active' : ''}" data-view="customer" onclick="switchShippingReportView('customer')">
               <i class="fa-solid fa-users"></i> <span data-i18n="sr_tab_customer">By Customer Name</span>
             </button>
             <button type="button" class="sr-segment-btn ${shippingReportState.viewMode === 'shipdate' ? 'active' : ''}" data-view="shipdate" onclick="switchShippingReportView('shipdate')">
               <i class="fa-solid fa-calendar-day"></i> <span data-i18n="sr_tab_shipdate">By Ship Date</span>
+            </button>
+            <button type="button" class="sr-segment-btn ${shippingReportState.viewMode === 'period' ? 'active' : ''}" data-view="period" onclick="switchShippingReportView('period')">
+              <i class="fa-solid fa-calendar-days"></i> <span data-i18n="sr_tab_period">By Period</span>
             </button>
           </div>
 
@@ -820,6 +1144,11 @@ function renderShippingReportPage() {
 
         <div class="sr-filter-row">
           <div class="sr-filter-group">
+            <label data-i18n="lbl_planning_code">Planning Code</label>
+            <input type="text" id="srFilterPlanningCode" class="sr-filter-input" list="srDatalistPlanningCode" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
+            <datalist id="srDatalistPlanningCode"></datalist>
+          </div>
+          <div class="sr-filter-group">
             <label data-i18n="lbl_customer_po">Customer PO</label>
             <input type="text" id="srFilterCustomerPO" class="sr-filter-input" data-i18n-placeholder="lbl_enter_customer_po" placeholder="Nhập Customer PO...">
           </div>
@@ -828,6 +1157,17 @@ function renderShippingReportPage() {
             <input type="text" id="srFilterDivision" class="sr-filter-input" list="srDatalistDivision" data-i18n-placeholder="lbl_choose_or_type" placeholder="Chọn hoặc gõ...">
             <datalist id="srDatalistDivision"></datalist>
           </div>
+          <div class="sr-filter-group">
+            <label data-i18n="lbl_period_from">Period Từ</label>
+            <input type="month" id="srFilterPeriodFrom" class="sr-filter-input">
+          </div>
+          <div class="sr-filter-group">
+            <label data-i18n="lbl_period_to">Period Đến</label>
+            <input type="month" id="srFilterPeriodTo" class="sr-filter-input">
+          </div>
+        </div>
+
+        <div class="sr-filter-row">
           <div class="sr-filter-group">
             <label data-i18n="lbl_ship_date_from">Ship Date Từ</label>
             <input type="date" id="srFilterShipDateFrom" class="sr-filter-input">
@@ -839,6 +1179,7 @@ function renderShippingReportPage() {
           <div class="sr-filter-group">
             <label data-i18n="sr_lbl_sort_by">Sắp Xếp Theo</label>
             <select id="srSortBySelect" class="sr-filter-input" onchange="changeShippingSort(this.value)">
+              <option value="model_pantone" selected data-i18n="sr_sort_model_pantone">Model / Pantone</option>
               <option value="default" data-i18n="sr_sort_default">Mặc định (Model / Pantone)</option>
               <option value="qty_desc" data-i18n="sr_sort_qty_desc">Số lượng (Cao → Thấp)</option>
               <option value="qty_asc" data-i18n="sr_sort_qty_asc">Số lượng (Thấp → Cao)</option>
@@ -962,6 +1303,7 @@ function populateShippingDatalists(mapping) {
   fill('srDatalistModelCode', (mapping.modelCodes || []).filter(function(m) { return String(m).toUpperCase() !== 'ALL'; }));
   fill('srDatalistPantoneCode', mapping.pantoneCodes);
   fill('srDatalistSeparator', mapping.separators);
+  fill('srDatalistPlanningCode', mapping.planningCodes);
   fill('srDatalistDivision', mapping.divisions);
 }
 
@@ -1019,6 +1361,7 @@ function loadShippingReport(forceRefresh) {
         totalPages: d.totalPages || 1,
         grandTotalQty: d.grandTotalQty || 0,
         sizeTotals: sizeTotals,
+        periodData: d.periodData || null,
         analytics: d.analytics || null,
         visibleSizes: visibleSizes
       };
@@ -1052,7 +1395,7 @@ function loadShippingReport(forceRefresh) {
       page: shippingReportState.page || 1,
       pageSize: Number(shippingReportState.pageSize) || 40,
       includeLossSample: shippingReportState.includeLossSample,
-      sortBy: shippingReportState.sortBy || 'default',
+      sortBy: shippingReportState.sortBy || 'model_pantone',
       filters: shippingReportState.filters || {}
     });
 }
@@ -1174,61 +1517,251 @@ function renderShippingAnalytics(grandTotalQty, sizeTotals, sizes, analytics) {
 }
 
 /* ============================================================
-   TABLE & PAGINATION RENDERING
+   TABLE & PAGINATION RENDERING (SYNCED WITH ORDER REPORT)
    ============================================================ */
+function srBuildAlignedPeriodRows_(secs) {
+  var masterMap = {};
+  var secMaps = (secs || []).map(function(sec) {
+    var m = {};
+    (sec.rows || []).forEach(function(r) {
+      var cName = String(r.customerName || '').trim();
+      var mCode = String(r.modelCode || '').trim();
+      var key = cName.toUpperCase() + '|||' + mCode.toUpperCase();
+      m[key] = r;
+      if (!masterMap[key]) {
+        masterMap[key] = { key: key, customerName: cName, modelCode: mCode };
+      }
+    });
+    return m;
+  });
+  var masterKeys = Object.keys(masterMap).map(function(k) { return masterMap[k]; })
+    .sort(function(a, b) {
+      var cCmp = a.customerName.localeCompare(b.customerName);
+      if (cCmp !== 0) return cCmp;
+      return a.modelCode.localeCompare(b.modelCode);
+    });
+  return { masterKeys: masterKeys, secMaps: secMaps };
+}
+
+function renderShippingPeriodView(container, comp) {
+  if (!comp || !comp.periodData || !comp.periodData.sections) {
+    container.innerHTML = '<div style="padding:44px 20px; text-align:center; color:#64748b; font-size:13px;"><i class="fa-solid fa-inbox" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i><div>' + srEsc(srTr('msg_no_data', 'Không có dữ liệu')) + '</div></div>';
+    return;
+  }
+
+  var pData = comp.periodData;
+  var sections = pData.sections;
+  var shipWord = srTr('sr_unit_ship_short', 'ships');
+  var periodLbl = srTr('or_lbl_period_section', 'Period');
+  var latestTag = srTr('or_lbl_latest_period', 'Latest');
+  var emptyPeriodTxt = srTr('sr_msg_no_shipments_in_period', 'No shipments in this period.');
+
+  var colCust = srTr('col_customer_name', 'CUSTOMER NAME');
+  var colModel = srTr('col_model_code', 'MODEL CODE');
+  var colSub = srTr('sr_col_shipments', 'SHIPMENTS');
+  var colTotal = srTr('sr_col_total_shipped', 'TOTAL SHIPPED');
+
+  var aligned = srBuildAlignedPeriodRows_(sections);
+  var secMaps = aligned.secMaps;
+  var masterKeys = aligned.masterKeys;
+
+  var html = '<div class="sr-period-wrapper"><div class="sr-period-grid">';
+
+  sections.forEach(function(sec, idx) {
+    var accentCls = 'p-accent-' + (idx % 3);
+    var accentColor = idx === 0 ? '#2563eb' : (idx === 1 ? '#10b981' : '#8b5cf6');
+    var secLabel = periodLbl + ' ' + (idx + 1) + (idx === 0 ? (' (' + latestTag + ')') : '');
+
+    html += '<div class="sr-period-col ' + accentCls + '">';
+    html += '  <div class="sr-period-header">';
+    html += '    <div class="sr-period-header-top">';
+    html += '      <div class="sr-period-title"><i class="fa-solid fa-calendar-days" style="color:' + accentColor + ';"></i><span>' + srEsc(secLabel) + '</span></div>';
+    html += '      <span class="sr-period-badge ' + accentCls + '">' + srEsc(sec.periodDisplay) + '</span>';
+    html += '    </div>';
+    html += '  </div>';
+
+    if (masterKeys.length === 0) {
+      html += '  <div class="sr-period-empty"><i class="fa-regular fa-calendar-xmark" style="font-size:20px; display:block; margin-bottom:6px; opacity:.55;"></i>' + srEsc(emptyPeriodTxt) + '</div>';
+      html += '</div>';
+      return;
+    }
+
+    html += '  <table class="sr-period-mini-table">';
+    html += '    <colgroup><col style="width:28%;"><col style="width:22%;"><col style="width:22%;"><col style="width:28%;"></colgroup>';
+    html += '    <thead><tr>';
+    html += '      <th>' + srEsc(colCust) + '</th>';
+    html += '      <th>' + srEsc(colModel) + '</th>';
+    html += '      <th style="text-align:center;">' + srEsc(colSub) + '</th>';
+    html += '      <th class="sr-pm-total-th">' + srEsc(colTotal) + '</th>';
+    html += '    </tr></thead><tbody>';
+
+    var secMap = secMaps[idx];
+    masterKeys.forEach(function(mk) {
+      var r = secMap[mk.key];
+      if (!r) {
+        html += '<tr class="sr-period-data-row" style="opacity:0.55;">';
+        html += '  <td title="' + srEsc(mk.customerName) + '">' + srEsc(mk.customerName) + '</td>';
+        html += '  <td title="' + srEsc(mk.modelCode) + '">' + srEsc(mk.modelCode) + '</td>';
+        html += '  <td style="text-align:center; color:#64748b;">-</td>';
+        html += '  <td class="sr-pm-total-td" style="color:#64748b;">-</td>';
+        html += '</tr>';
+        return;
+      }
+
+      var isExp = shippingReportState.expandedGroups.has(r.groupId);
+      var safeId = r.groupId.replace(/'/g, "\\'");
+
+      html += '<tr class="sr-period-data-row">';
+      html += '  <td title="' + srEsc(r.customerName) + '"><strong>' + srEsc(r.customerName) + '</strong></td>';
+      html += '  <td title="' + srEsc(r.modelCode) + '"><strong>' + srEsc(r.modelCode) + '</strong></td>';
+      html += '  <td style="text-align:center;"><button type="button" class="sr-period-sub-btn" onclick="toggleShippingRowExpand(\'' + safeId + '\')" title="' + srEsc(srTr('lbl_click_to_toggle', 'Mở rộng / Thu gọn')) + '"><i class="fa-solid ' + (isExp ? 'fa-chevron-up' : 'fa-chevron-down') + '" style="font-size:9px;"></i> ' + r.itemCount + '</button></td>';
+      html += '  <td class="sr-pm-total-td">' + srFmtNum(r.shippedTotal) + '</td>';
+      html += '</tr>';
+
+      if (isExp && r.items && r.items.length > 0) {
+        html += '<tr><td colspan="4" style="padding:0; white-space:normal;">';
+        html += '  <div class="sr-period-child-box"><table class="sr-period-child-table"><thead><tr>';
+        html += '    <th>PO</th><th>PANTONE</th><th>SHIP DATE</th><th style="text-align:right;">QTY</th>';
+        html += '  </tr></thead><tbody>';
+        r.items.forEach(function(sub) {
+          html += '  <tr>';
+          html += '    <td><strong>' + srEsc(sub.poNumber || '-') + '</strong></td>';
+          html += '    <td>' + srEsc(sub.pantoneCode || '-') + '</td>';
+          html += '    <td>' + srEsc(sub.shipDate || '-') + '</td>';
+          html += '    <td style="text-align:right; font-weight:700; color:#2563eb;">' + srFmtNum(sub.shippedTotal) + '</td>';
+          html += '  </tr>';
+        });
+        html += '  </tbody></table></div>';
+        html += '</td></tr>';
+      }
+    });
+
+    html += '    </tbody><tfoot><tr>';
+    html += '      <td colspan="2">' + srEsc(srTr('or_lbl_period_subtotal', 'TỔNG KỲ')) + ' ' + srEsc(sec.periodDisplay) + '</td>';
+    html += '      <td style="text-align:center;">' + srFmtNum(sec.orderCount) + '</td>';
+    html += '      <td style="text-align:right; font-variant-numeric:tabular-nums;">' + srFmtNum(sec.totalQty) + '</td>';
+    html += '    </tr></tfoot>';
+    html += '  </table>';
+    html += '</div>';
+  });
+
+  html += '</div>';
+  html += '<div class="sr-period-grand-bar">';
+  html += '  <span><i class="fa-solid fa-layer-group" style="margin-right:8px;"></i>' + srEsc(srTr('sr_lbl_three_period_total', 'TỔNG CỘNG 3 KỲ GẦN NHẤT')) + ' (' + sections.map(function(s) { return s.periodDisplay; }).join(' / ') + ')</span>';
+  html += '  <span>' + srFmtNum(pData.grandGroupCount) + ' ' + srEsc(srTr('or_unit_groups', 'nhóm')) + ' &bull; ' + srFmtNum(pData.grandOrderCount) + ' ' + srEsc(shipWord) + ' &bull; ' + srFmtNum(pData.grandTotalQty) + ' PRS</span>';
+  html += '</div>';
+  html += '</div>';
+
+  container.innerHTML = html;
+}
+
 function renderShippingTable() {
   var container = document.getElementById('srTableContainer');
   var comp = shippingReportState.computed;
   if (!container || !comp) return;
 
+  var viewMode = shippingReportState.viewMode || 'items';
+  if (viewMode === 'period') {
+    renderShippingPeriodView(container, comp);
+    return;
+  }
+
   var rows = comp.pageRows || [];
   var sizes = comp.visibleSizes || SR_DEFAULT_SIZES;
-  var viewMode = shippingReportState.viewMode || 'items';
 
   if (rows.length === 0) {
-    container.innerHTML = '<div style="padding:44px 20px; text-align:center; color:#64748b; font-size:13px;">' + srEsc(srTr('msg_no_data', 'Không có dữ liệu')) + '</div>';
+    container.innerHTML = '<div style="padding:44px 20px; text-align:center; color:#64748b; font-size:13px;"><i class="fa-solid fa-inbox" style="font-size:32px; color:#94a3b8; margin-bottom:8px; display:block;"></i><div>' + srEsc(srTr('msg_no_data', 'Không có dữ liệu')) + '</div></div>';
     return;
   }
 
   var colsHeader = '';
+  var fixedColCount = 0;
   if (viewMode === 'items') {
-    colsHeader = '<th>MODEL CODE</th><th>PANTONE CODE</th><th>SEPARATOR</th><th>SHIPMENTS</th>';
-  } else if (viewMode === 'po') {
-    colsHeader = '<th>CUSTOMER PO</th><th>CUSTOMER</th><th>MODEL</th><th>SHIPMENTS</th>';
+    colsHeader = '<th class="sr-sticky-col-2">' + srEsc(srTr('col_model_code', 'MODEL CODE')) + '</th>' +
+                 '<th>' + srEsc(srTr('col_pantone_code', 'PANTONE CODE')) + '</th>' +
+                 '<th>' + srEsc(srTr('col_separator', 'SEPARATOR')) + '</th>' +
+                 '<th>' + srEsc(srTr('sr_col_shipments', 'SHIPMENTS')) + '</th>';
+    fixedColCount = 7;
+  } else if (viewMode === 'model') {
+    colsHeader = '<th class="sr-sticky-col-2">' + srEsc(srTr('col_model_code', 'MODEL CODE')) + '</th>' +
+                 '<th>POs</th>' +
+                 '<th>' + srEsc(srTr('or_col_pantones_cnt', 'PANTONES')) + '</th>' +
+                 '<th>' + srEsc(srTr('sr_col_shipments', 'SHIPMENTS')) + '</th>';
+    fixedColCount = 7;
+  } else if (viewMode === 'planning') {
+    colsHeader = '<th class="sr-sticky-col-2">' + srEsc(srTr('col_planning_code', 'PLANNING CODE')) + '</th>' +
+                 '<th>' + srEsc(srTr('col_customer_name', 'CUSTOMER NAME')) + '</th>' +
+                 '<th>' + srEsc(srTr('col_model_code', 'MODEL CODE')) + '</th>' +
+                 '<th>' + srEsc(srTr('col_pantone_code', 'PANTONE CODE')) + '</th>' +
+                 '<th>' + srEsc(srTr('col_separator', 'SEPARATOR')) + '</th>' +
+                 '<th>' + srEsc(srTr('col_ship_date', 'SHIP DATE')) + '</th>' +
+                 '<th>' + srEsc(srTr('lbl_order_type', 'ORDER TYPE')) + '</th>' +
+                 '<th>' + srEsc(srTr('sr_col_shipments', 'SHIPMENTS')) + '</th>';
+    fixedColCount = 11;
   } else if (viewMode === 'customer') {
-    colsHeader = '<th>CUSTOMER NAME</th><th>POs</th><th>MODELS</th><th>SHIPMENTS</th>';
+    colsHeader = '<th class="sr-sticky-col-2">' + srEsc(srTr('col_customer_name', 'CUSTOMER NAME')) + '</th>' +
+                 '<th>POs</th>' +
+                 '<th>' + srEsc(srTr('or_col_models_cnt', 'MODELS')) + '</th>' +
+                 '<th>' + srEsc(srTr('or_col_pantones_cnt', 'PANTONES')) + '</th>' +
+                 '<th>' + srEsc(srTr('sr_col_shipments', 'SHIPMENTS')) + '</th>';
+    fixedColCount = 8;
   } else {
-    colsHeader = '<th>SHIP DATE</th><th>CUSTOMER</th><th>POs</th><th>SHIPMENTS</th>';
+    // 'shipdate'
+    colsHeader = '<th class="sr-sticky-col-2">' + srEsc(srTr('col_ship_date', 'SHIP DATE')) + '</th>' +
+                 '<th>POs</th>' +
+                 '<th>' + srEsc(srTr('or_col_models_cnt', 'MODELS')) + '</th>' +
+                 '<th>' + srEsc(srTr('sr_col_customers_cnt', 'CUSTOMERS')) + '</th>' +
+                 '<th>' + srEsc(srTr('sr_col_shipments', 'SHIPMENTS')) + '</th>';
+    fixedColCount = 8;
   }
 
   var sizeHeaders = sizes.map(function(sz) {
-    return '<th><div>' + srEsc(sz) + '</div><div style="font-size:9px; color:#94a3b8; font-weight:600;">' + srGetSizeMm(sz) + '</div></th>';
+    return '<th class="sr-th-size"><div class="sr-size-header-top">' + srEsc(sz) + '</div><div class="sr-size-header-sub">' + srGetSizeMm(sz) + '</div></th>';
   }).join('');
 
+  var totalColSpan = fixedColCount + sizes.length;
+  var shipWord = srTr('sr_unit_ship_short', 'ships');
   var bodyHtml = '';
+
   rows.forEach(function(r) {
     var isExp = shippingReportState.expandedGroups.has(r.groupId);
+    var safeId = srEsc(r.groupId).replace(/'/g, "\\'");
+    var shareCell = '<td><div class="sr-share-wrap"><div class="sr-share-bar"><div class="sr-share-fill" style="width:' + Math.min(100, r.sharePct || 0) + '%;"></div></div><span style="font-weight:700; font-size:11px;">' + (r.sharePct || 0) + '%</span></div></td>';
+
     var firstCols = '';
     if (viewMode === 'items') {
-      firstCols = '<td style="font-weight:700;">' + srEsc(r.modelCode) + '</td>' +
+      firstCols = '<td class="sr-sticky-col-2"><strong>' + srEsc(r.modelCode) + '</strong></td>' +
+                  '<td><strong>' + srEsc(r.pantoneCode) + '</strong></td>' +
+                  '<td style="text-align:center;">' + srEsc(r.separator || '-') + '</td>' +
+                  '<td style="text-align:center;"><span class="sr-sub-badge">' + (r.itemCount || 0) + ' ' + srEsc(shipWord) + '</span></td>';
+    } else if (viewMode === 'model') {
+      firstCols = '<td class="sr-sticky-col-2"><strong><i class="fa-solid fa-shoe-prints" style="color:#3b82f6; margin-right:6px;"></i>' + srEsc(r.modelCode) + '</strong></td>' +
+                  '<td style="text-align:center; font-weight:700;">' + srFmtNum(r.poCount || 0) + '</td>' +
+                  '<td style="text-align:center; font-weight:700;">' + srFmtNum(r.pantoneCount || 0) + '</td>' +
+                  '<td style="text-align:center;"><span class="sr-sub-badge">' + (r.itemCount || 0) + ' ' + srEsc(shipWord) + '</span></td>';
+    } else if (viewMode === 'planning') {
+      var otLower = String(r.orderType || '').toLowerCase();
+      var otClass = otLower.indexOf('loss') !== -1 ? 'loss' : (otLower.indexOf('sample') !== -1 ? 'sample' : '');
+      firstCols = '<td class="sr-sticky-col-2"><strong style="font-family:monospace;">' + srEsc(r.planningCode) + '</strong></td>' +
+                  '<td>' + srEsc(r.customerName) + '</td>' +
+                  '<td><strong>' + srEsc(r.modelCode) + '</strong></td>' +
                   '<td>' + srEsc(r.pantoneCode) + '</td>' +
-                  '<td style="text-align:center;">' + srEsc(r.separator) + '</td>' +
-                  '<td style="text-align:center;"><span class="sr-kpi-badge sr-badge-blue">' + (r.itemCount || 0) + ' rows</span></td>';
-    } else if (viewMode === 'po') {
-      firstCols = '<td style="font-weight:700; color:#2563eb;">' + srEsc(r.poNumber) + '</td>' +
-                  '<td>' + srEsc(r.customerName) + '</td>' +
-                  '<td>' + srEsc(r.modelCode) + '</td>' +
-                  '<td style="text-align:center;"><span class="sr-kpi-badge sr-badge-blue">' + (r.itemCount || 0) + ' rows</span></td>';
+                  '<td style="text-align:center;">' + srEsc(r.separator || '-') + '</td>' +
+                  '<td style="text-align:center;">' + srEsc(r.shipDate || '-') + '</td>' +
+                  '<td style="text-align:center;"><span class="sr-type-badge ' + otClass + '">' + srEsc(r.orderType || '-') + '</span></td>' +
+                  '<td style="text-align:center;"><span class="sr-sub-badge">' + (r.itemCount || 0) + ' ' + srEsc(shipWord) + '</span></td>';
     } else if (viewMode === 'customer') {
-      firstCols = '<td style="font-weight:700;">' + srEsc(r.customerName) + '</td>' +
-                  '<td style="text-align:center;">' + (r.poCount || 0) + '</td>' +
-                  '<td style="text-align:center;">' + (r.modelCount || 0) + '</td>' +
-                  '<td style="text-align:center;"><span class="sr-kpi-badge sr-badge-blue">' + (r.itemCount || 0) + ' rows</span></td>';
+      firstCols = '<td class="sr-sticky-col-2"><strong><i class="fa-solid fa-building" style="color:#10b981; margin-right:6px;"></i>' + srEsc(r.customerName) + '</strong></td>' +
+                  '<td style="text-align:center; font-weight:700;">' + srFmtNum(r.poCount || 0) + '</td>' +
+                  '<td style="text-align:center; font-weight:700;">' + srFmtNum(r.modelCount || 0) + '</td>' +
+                  '<td style="text-align:center; font-weight:700;">' + srFmtNum(r.pantoneCount || 0) + '</td>' +
+                  '<td style="text-align:center;"><span class="sr-sub-badge">' + (r.itemCount || 0) + ' ' + srEsc(shipWord) + '</span></td>';
     } else {
-      firstCols = '<td style="font-weight:700;">' + srEsc(r.shipDate) + '</td>' +
-                  '<td>' + srEsc(r.customerName) + '</td>' +
-                  '<td style="text-align:center;">' + (r.poCount || 0) + '</td>' +
-                  '<td style="text-align:center;"><span class="sr-kpi-badge sr-badge-blue">' + (r.itemCount || 0) + ' rows</span></td>';
+      firstCols = '<td class="sr-sticky-col-2"><strong><i class="fa-solid fa-calendar-day" style="color:#8b5cf6; margin-right:6px;"></i>' + srEsc(r.shipDate) + '</strong></td>' +
+                  '<td style="text-align:center; font-weight:700;">' + srFmtNum(r.poCount || 0) + '</td>' +
+                  '<td style="text-align:center; font-weight:700;">' + srFmtNum(r.modelCount || 0) + '</td>' +
+                  '<td style="text-align:center; font-weight:700;">' + srFmtNum(r.customerCount || 0) + '</td>' +
+                  '<td style="text-align:center;"><span class="sr-sub-badge">' + (r.itemCount || 0) + ' ' + srEsc(shipWord) + '</span></td>';
     }
 
     var szCells = sizes.map(function(sz) {
@@ -1237,30 +1770,43 @@ function renderShippingTable() {
     }).join('');
 
     bodyHtml += '<tr class="sr-main-row">' +
-      '<td style="text-align:center;"><button type="button" class="sr-expand-btn" onclick="toggleShippingRowExpand(\'' + srEsc(r.groupId).replace(/'/g, "\\'") + '\')"><i class="fa-solid ' + (isExp ? 'fa-minus' : 'fa-plus') + '"></i></button></td>' +
+      '<td class="sr-sticky-col-1"><button type="button" class="sr-expand-btn" onclick="toggleShippingRowExpand(\'' + safeId + '\')"><i class="fa-solid ' + (isExp ? 'fa-minus' : 'fa-plus') + '"></i></button></td>' +
       firstCols +
-      '<td class="sr-num sr-total-cell">' + srFmtNum(r.shippedTotal || 0) + '</td>' +
-      '<td class="sr-num">' + (r.sharePct || 0) + '%</td>' +
+      '<td class="sr-total-cell">' + srFmtNum(r.shippedTotal || 0) + '</td>' +
+      shareCell +
       szCells +
     '</tr>';
 
-    if (isExp && Array.isArray(r.items)) {
-      r.items.forEach(function(sub) {
-        var subSz = sizes.map(function(sz) {
-          var v = (sub.shippedBySize && sub.shippedBySize[sz]) || 0;
-          return '<td class="sr-num">' + (v > 0 ? srFmtNum(v) : '-') + '</td>';
-        }).join('');
-        bodyHtml += '<tr class="sr-sub-row">' +
-          '<td></td>' +
-          '<td>PO: <b>' + srEsc(sub.poNumber || '-') + '</b></td>' +
-          '<td>' + srEsc(sub.customerName || '-') + '</td>' +
-          '<td>' + srEsc(sub.modelCode || '-') + ' / ' + srEsc(sub.pantoneCode || '-') + '</td>' +
-          '<td style="text-align:center;">' + srEsc(sub.shipDate || '-') + '</td>' +
-          '<td class="sr-num" style="font-weight:700;">' + srFmtNum(sub.shippedTotal || 0) + '</td>' +
-          '<td style="text-align:center;">' + srEsc(sub.orderType || '-') + '</td>' +
-          subSz +
-        '</tr>';
+    if (isExp && Array.isArray(r.items) && r.items.length > 0) {
+      bodyHtml += '<tr class="sr-child-row"><td colspan="' + totalColSpan + '" style="padding:0;">';
+      bodyHtml += '<div class="sr-child-wrapper"><table class="sr-child-table"><thead><tr>';
+      bodyHtml += '<th>#</th><th>PO NUMBER</th><th>PLANNING CODE</th><th>CUSTOMER</th><th>MODEL</th><th>PANTONE</th><th>SEP</th><th>ORDER TYPE</th><th>SHIP DATE</th><th>PERIOD</th><th style="text-align:right;">TOTAL</th>';
+      sizes.forEach(function(sz) {
+        bodyHtml += '<th style="text-align:right;">' + srEsc(sz) + '</th>';
       });
+      bodyHtml += '</tr></thead><tbody>';
+
+      r.items.forEach(function(sub, sIdx) {
+        bodyHtml += '<tr>';
+        bodyHtml += '<td style="text-align:center;">' + (sIdx + 1) + '</td>';
+        bodyHtml += '<td><strong>' + srEsc(sub.poNumber || '-') + '</strong></td>';
+        bodyHtml += '<td style="font-family:monospace;">' + srEsc(sub.planningCode || '-') + '</td>';
+        bodyHtml += '<td>' + srEsc(sub.customerName || '-') + '</td>';
+        bodyHtml += '<td><strong>' + srEsc(sub.modelCode || '-') + '</strong></td>';
+        bodyHtml += '<td>' + srEsc(sub.pantoneCode || '-') + '</td>';
+        bodyHtml += '<td style="text-align:center;">' + srEsc(sub.separator || '-') + '</td>';
+        bodyHtml += '<td>' + srEsc(sub.orderType || '-') + '</td>';
+        bodyHtml += '<td style="text-align:center;">' + srEsc(sub.shipDate || '-') + '</td>';
+        bodyHtml += '<td style="text-align:center;">' + srEsc(sub.period || '-') + '</td>';
+        bodyHtml += '<td style="text-align:right; font-weight:800; color:#2563eb;">' + srFmtNum(sub.shippedTotal || 0) + '</td>';
+        sizes.forEach(function(sz) {
+          var v = (sub.shippedBySize && sub.shippedBySize[sz]) || 0;
+          bodyHtml += '<td style="text-align:right;">' + (v > 0 ? srFmtNum(v) : '<span style="color:#cbd5e1;">-</span>') + '</td>';
+        });
+        bodyHtml += '</tr>';
+      });
+
+      bodyHtml += '</tbody></table></div></td></tr>';
     }
   });
 
@@ -1269,16 +1815,21 @@ function renderShippingTable() {
     return '<td class="sr-num">' + (v > 0 ? srFmtNum(v) : '-') + '</td>';
   }).join('');
 
+  var emptyFootCols = fixedColCount - 4;
+  var footSpacerTds = '';
+  for (var ec = 0; ec < emptyFootCols; ec++) footSpacerTds += '<td></td>';
+
   var tfootHtml = '<tfoot><tr>' +
-    '<td></td>' +
-    '<td colspan="4">' + srEsc(srTr('lbl_grand_total', 'TỔNG CỘNG')) + ' (' + srFmtNum(comp.filteredItemCount || 0) + ' rows)</td>' +
-    '<td class="sr-num">' + srFmtNum(comp.grandTotalQty || 0) + '</td>' +
-    '<td class="sr-num">100%</td>' +
+    '<td class="sr-sticky-col-1"><i class="fa-solid fa-sigma"></i></td>' +
+    '<td class="sr-sticky-col-2">' + srEsc(srTr('lbl_grand_total', 'TỔNG CỘNG')) + ' (' + srFmtNum(comp.totalRows || 0) + ')</td>' +
+    footSpacerTds +
+    '<td class="sr-num" style="font-size:13px;">' + srFmtNum(comp.grandTotalQty || 0) + '</td>' +
+    '<td style="text-align:center;">100%</td>' +
     footSzCells +
   '</tr></tfoot>';
 
   container.innerHTML = '<table class="sr-table">' +
-    '<thead><tr><th style="width:36px;">#</th>' + colsHeader + '<th>TOTAL SHIPPED</th><th>% SHARE</th>' + sizeHeaders + '</tr></thead>' +
+    '<thead><tr><th class="sr-sticky-col-1">#</th>' + colsHeader + '<th class="sr-th-total">' + srEsc(srTr('sr_col_total_shipped', 'TOTAL SHIPPED')) + '</th><th>' + srEsc(srTr('or_col_share_pct', '% SHARE')) + '</th>' + sizeHeaders + '</tr></thead>' +
     '<tbody>' + bodyHtml + '</tbody>' +
     tfootHtml +
   '</table>';
@@ -1289,6 +1840,17 @@ function renderShippingPagination() {
   var btnsEl = document.getElementById('srPageButtons');
   var comp = shippingReportState.computed;
   if (!infoEl || !btnsEl || !comp) return;
+
+  if (shippingReportState.viewMode === 'period' && comp.periodData) {
+    var pd = comp.periodData;
+    var pNames = (pd.sections || []).map(function(s) { return s.periodDisplay; }).join(', ');
+    infoEl.removeAttribute('data-i18n');
+    infoEl.innerHTML = '<strong>' + srEsc(srTr('sr_lbl_three_period_total', '3 Kỳ gần nhất')) + ':</strong> ' + srEsc(pNames) +
+      ' &bull; <strong>' + srFmtNum(pd.grandGroupCount || 0) + '</strong> ' + srEsc(srTr('or_unit_groups', 'nhóm')) +
+      ' (' + srFmtNum(pd.grandOrderCount || 0) + ' ' + srEsc(srTr('sr_unit_ship_short', 'ships')) + ')';
+    btnsEl.innerHTML = '';
+    return;
+  }
 
   var total = comp.totalRows || 0;
   var page = comp.page || 1;
@@ -1390,7 +1952,21 @@ function toggleShippingRowExpand(groupId) {
 
 function toggleShippingExpandAll() {
   var comp = shippingReportState.computed;
-  if (!comp || !comp.pageRows) return;
+  if (!comp) return;
+  if (shippingReportState.viewMode === 'period' && comp.periodData && comp.periodData.sections) {
+    var pGroups = [];
+    comp.periodData.sections.forEach(function(sec) {
+      (sec.rows || []).forEach(function(r) { pGroups.push(r.groupId); });
+    });
+    var pAllExpanded = pGroups.length > 0 && pGroups.every(function(gid) { return shippingReportState.expandedGroups.has(gid); });
+    if (pAllExpanded) shippingReportState.expandedGroups.clear();
+    else pGroups.forEach(function(gid) { shippingReportState.expandedGroups.add(gid); });
+    var lblP = document.getElementById('srExpandAllLabel');
+    if (lblP) lblP.textContent = pAllExpanded ? srTr('or_btn_expand_all', 'Mở Rộng Tất Cả') : srTr('or_btn_collapse_all', 'Thu Gọn Tất Cả');
+    renderShippingTable();
+    return;
+  }
+  if (!comp.pageRows) return;
   var allExpanded = comp.pageRows.every(function(r) { return shippingReportState.expandedGroups.has(r.groupId); });
   if (allExpanded) shippingReportState.expandedGroups.clear();
   else comp.pageRows.forEach(function(r) { shippingReportState.expandedGroups.add(r.groupId); });
@@ -1400,7 +1976,7 @@ function toggleShippingExpandAll() {
 }
 
 function changeShippingSort(val) {
-  shippingReportState.sortBy = val || 'default';
+  shippingReportState.sortBy = val || 'model_pantone';
   shippingReportState.page = 1;
   if (shippingReportState.hasLoadedData) applyShippingReportView();
 }
@@ -1424,7 +2000,7 @@ function changeShippingPage(newPage) {
 function updateShippingFilterBadge() {
   var count = 0;
   var f = shippingReportState.filters;
-  ['orderType','customerName','modelCode','pantoneCode','separator','customerPO','division','shipDateFrom','shipDateTo'].forEach(function(k) {
+  ['orderType','customerName','modelCode','pantoneCode','separator','planningCode','customerPO','division','periodFrom','periodTo','shipDateFrom','shipDateTo'].forEach(function(k) {
     if (f[k]) count++;
   });
   var badge = document.getElementById('srFilterCountBadge');
@@ -1442,8 +2018,11 @@ function applyShippingFilters() {
   f.modelCode = getVal('srFilterModelCode');
   f.pantoneCode = getVal('srFilterPantoneCode');
   f.separator = getVal('srFilterSeparator');
+  f.planningCode = getVal('srFilterPlanningCode');
   f.customerPO = getVal('srFilterCustomerPO');
   f.division = getVal('srFilterDivision');
+  f.periodFrom = getVal('srFilterPeriodFrom');
+  f.periodTo = getVal('srFilterPeriodTo');
   f.shipDateFrom = getVal('srFilterShipDateFrom');
   f.shipDateTo = getVal('srFilterShipDateTo');
 
@@ -1456,16 +2035,17 @@ function applyShippingFilters() {
 
 function resetShippingFilters() {
   ['srFilterOrderType','srFilterCustomerName','srFilterModelCode','srFilterPantoneCode','srFilterSeparator',
-   'srFilterCustomerPO','srFilterDivision','srFilterShipDateFrom','srFilterShipDateTo'].forEach(function(id) {
+   'srFilterPlanningCode','srFilterCustomerPO','srFilterDivision','srFilterPeriodFrom','srFilterPeriodTo',
+   'srFilterShipDateFrom','srFilterShipDateTo'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.value = '';
   });
   var sortSel = document.getElementById('srSortBySelect');
-  if (sortSel) sortSel.value = 'default';
+  if (sortSel) sortSel.value = 'model_pantone';
   var lossChk = document.getElementById('srIncludeLossSampleChk');
   if (lossChk) lossChk.checked = true;
 
-  shippingReportState.sortBy = 'default';
+  shippingReportState.sortBy = 'model_pantone';
   shippingReportState.includeLossSample = true;
   shippingReportState.hasLoadedData = false;
   shippingReportState.lastAllModelTabs = null;
@@ -1477,8 +2057,11 @@ function resetShippingFilters() {
     modelCode: '',
     pantoneCode: '',
     separator: '',
+    planningCode: '',
     customerPO: '',
     division: '',
+    periodFrom: '',
+    periodTo: '',
     shipDateFrom: '',
     shipDateTo: ''
   };
@@ -1506,6 +2089,7 @@ function exportShippingReportExcel() {
         return;
       }
       var d = res.data;
+      var viewMode = shippingReportState.viewMode || 'items';
       var rows = d.rows || [];
       var sizes = shippingReportState.hideEmptySizes
         ? (d.standardSizes || SR_DEFAULT_SIZES).filter(function(sz) { return ((d.sizeTotals && d.sizeTotals[sz]) || 0) > 0; })
@@ -1514,24 +2098,149 @@ function exportShippingReportExcel() {
 
       var finishExport = function() {
         var wb = new ExcelJS.Workbook();
-        var ws = wb.addWorksheet('Shipping Report');
-        var headers = ['NO.', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'CUSTOMER PO', 'CUSTOMER', 'SHIP DATE', 'TOTAL SHIPPED', '% SHARE'].concat(sizes);
-        ws.addRow(headers).font = { bold: true };
-        rows.forEach(function(r, idx) {
-          var line = [idx + 1, r.modelCode || '-', r.pantoneCode || '-', r.separator || '-', r.poNumber || '-', r.customerName || '-', r.shipDate || '-', r.shippedTotal || 0, (r.sharePct || 0) + '%'];
-          sizes.forEach(function(sz) { line.push((r.shippedBySize && r.shippedBySize[sz]) || 0); });
-          ws.addRow(line);
-        });
-        var totLine = ['', 'TOTAL', '', '', '', '', '', d.grandTotalQty || 0, '100%'];
-        sizes.forEach(function(sz) { totLine.push((d.sizeTotals && d.sizeTotals[sz]) || 0); });
-        ws.addRow(totLine).font = { bold: true };
+        wb.creator = 'YUSUNG ADVANCED TECH CO., LTD';
+        wb.created = new Date();
+        var sheetName = viewMode === 'model' ? 'By_Model'
+          : (viewMode === 'planning' ? 'By_Planning_Code'
+          : (viewMode === 'customer' ? 'By_Customer_Name'
+          : (viewMode === 'shipdate' ? 'By_Ship_Date'
+          : (viewMode === 'period' ? 'By_Period_3_Recent' : 'By_Items'))));
+        var ws = wb.addWorksheet(sheetName);
+
+        if (viewMode === 'period' && d.periodData && d.periodData.sections) {
+          var secs = d.periodData.sections;
+          var pTotalCols = 14;
+          var colStarts = [1, 6, 11];
+          var secBgFills = ['FF1E40AF', 'FF047857', 'FF6D28D9'];
+          var secSubFills = ['FFDBEAFE', 'FFD1FAE5', 'FFEDE9FE'];
+          var secSubText = ['FF1E3A8A', 'FF065F46', 'FF5B21B6'];
+
+          var pTitleRow = ws.addRow(['YUSUNG ADVANCED TECH CO., LTD - SHIPPING REPORT (BY PERIOD)']);
+          ws.mergeCells(1, 1, 1, pTotalCols);
+          pTitleRow.height = 28;
+          pTitleRow.getCell(1).font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+          pTitleRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+          pTitleRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+          var pSubRow = ws.addRow(['Exported: ' + new Date().toLocaleString() + ' | Model: ' + (shippingReportState.filters.modelCode || 'ALL') + ' | Total Shipped (3 Periods): ' + srFmtNum(d.periodData.grandTotalQty) + ' PRS']);
+          ws.mergeCells(2, 1, 2, pTotalCols);
+          pSubRow.height = 18;
+          pSubRow.getCell(1).font = { name: 'Arial', size: 9.5, italic: true, color: { argb: 'FF475569' } };
+          pSubRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+          ws.addRow([]);
+
+          var banArr = new Array(pTotalCols).fill('');
+          secs.forEach(function(sec, i) {
+            banArr[colStarts[i] - 1] = 'PERIOD ' + (i + 1) + ': ' + sec.periodDisplay + '  (' + srFmtNum(sec.totalQty) + ' PRS)';
+          });
+          var banRow = ws.addRow(banArr);
+          banRow.height = 24;
+          secs.forEach(function(sec, i) {
+            var cs = colStarts[i];
+            ws.mergeCells(4, cs, 4, cs + 3);
+            var c = banRow.getCell(cs);
+            c.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: secBgFills[i % 3] } };
+            c.alignment = { vertical: 'middle', horizontal: 'center' };
+          });
+
+          var hdrArr = new Array(pTotalCols).fill('');
+          secs.forEach(function(sec, i) {
+            var cs = colStarts[i];
+            hdrArr[cs - 1] = srTr('col_customer_name', 'Customer Name');
+            hdrArr[cs] = srTr('col_model_code', 'Model Code');
+            hdrArr[cs + 1] = srTr('sr_col_shipments', 'Shipments');
+            hdrArr[cs + 2] = srTr('sr_col_total_shipped', 'Total Shipped');
+          });
+          var pHdrRow = ws.addRow(hdrArr);
+          pHdrRow.height = 24;
+          secs.forEach(function(sec, i) {
+            var cs = colStarts[i];
+            for (var k = 0; k < 4; k++) {
+              var hc = pHdrRow.getCell(cs + k);
+              hc.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: secSubText[i % 3] } };
+              hc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: secSubFills[i % 3] } };
+              hc.alignment = { vertical: 'middle', horizontal: k >= 2 ? 'center' : 'left' };
+            }
+          });
+
+          var alignedEx = srBuildAlignedPeriodRows_(secs);
+          alignedEx.masterKeys.forEach(function(mkEx) {
+            var lineArr = new Array(pTotalCols).fill('');
+            secs.forEach(function(sec, i) {
+              var cs = colStarts[i];
+              var r = alignedEx.secMaps[i][mkEx.key];
+              lineArr[cs - 1] = mkEx.customerName;
+              lineArr[cs] = mkEx.modelCode;
+              lineArr[cs + 1] = r ? r.itemCount : '-';
+              lineArr[cs + 2] = r ? r.shippedTotal : '-';
+            });
+            ws.addRow(lineArr);
+          });
+
+          var subArr = new Array(pTotalCols).fill('');
+          secs.forEach(function(sec, i) {
+            var cs = colStarts[i];
+            subArr[cs - 1] = 'SUBTOTAL ' + sec.periodDisplay;
+            subArr[cs + 1] = sec.orderCount;
+            subArr[cs + 2] = sec.totalQty;
+          });
+          var pSubTotRow = ws.addRow(subArr);
+          secs.forEach(function(sec, i) {
+            var cs = colStarts[i];
+            for (var k = 0; k < 4; k++) {
+              var sc = pSubTotRow.getCell(cs + k);
+              sc.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: secSubText[i % 3] } };
+              sc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: secSubFills[i % 3] } };
+            }
+          });
+          var colWidths = [22, 14, 12, 15, 3, 22, 14, 12, 15, 3, 22, 14, 12, 15];
+          ws.columns.forEach(function(col, idx) { col.width = colWidths[idx] || 14; });
+        } else {
+          var baseHeaders = [];
+          if (viewMode === 'items') {
+            baseHeaders = ['NO.', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'SHIPMENTS', 'TOTAL SHIPPED', '% SHARE'];
+          } else if (viewMode === 'model') {
+            baseHeaders = ['NO.', 'MODEL CODE', 'POs', 'PANTONES', 'SHIPMENTS', 'TOTAL SHIPPED', '% SHARE'];
+          } else if (viewMode === 'planning') {
+            baseHeaders = ['NO.', 'PLANNING CODE', 'CUSTOMER NAME', 'MODEL CODE', 'PANTONE CODE', 'SEPARATOR', 'SHIP DATE', 'ORDER TYPE', 'SHIPMENTS', 'TOTAL SHIPPED', '% SHARE'];
+          } else if (viewMode === 'customer') {
+            baseHeaders = ['NO.', 'CUSTOMER NAME', 'POs', 'MODELS', 'PANTONES', 'SHIPMENTS', 'TOTAL SHIPPED', '% SHARE'];
+          } else {
+            baseHeaders = ['NO.', 'SHIP DATE', 'POs', 'MODELS', 'CUSTOMERS', 'SHIPMENTS', 'TOTAL SHIPPED', '% SHARE'];
+          }
+          var headers = baseHeaders.concat(sizes);
+          ws.addRow(headers).font = { bold: true };
+          rows.forEach(function(r, idx) {
+            var meta = [];
+            if (viewMode === 'items') {
+              meta = [idx + 1, r.modelCode || '-', r.pantoneCode || '-', r.separator || '-', r.itemCount || 0, r.shippedTotal || 0, (r.sharePct || 0) + '%'];
+            } else if (viewMode === 'model') {
+              meta = [idx + 1, r.modelCode || '-', r.poCount || 0, r.pantoneCount || 0, r.itemCount || 0, r.shippedTotal || 0, (r.sharePct || 0) + '%'];
+            } else if (viewMode === 'planning') {
+              meta = [idx + 1, r.planningCode || '-', r.customerName || '-', r.modelCode || '-', r.pantoneCode || '-', r.separator || '-', r.shipDate || '-', r.orderType || '-', r.itemCount || 0, r.shippedTotal || 0, (r.sharePct || 0) + '%'];
+            } else if (viewMode === 'customer') {
+              meta = [idx + 1, r.customerName || '-', r.poCount || 0, r.modelCount || 0, r.pantoneCount || 0, r.itemCount || 0, r.shippedTotal || 0, (r.sharePct || 0) + '%'];
+            } else {
+              meta = [idx + 1, r.shipDate || '-', r.poCount || 0, r.modelCount || 0, r.customerCount || 0, r.itemCount || 0, r.shippedTotal || 0, (r.sharePct || 0) + '%'];
+            }
+            sizes.forEach(function(sz) { meta.push((r.shippedBySize && r.shippedBySize[sz]) || 0); });
+            ws.addRow(meta);
+          });
+          var totLine = new Array(baseHeaders.length - 2).fill('');
+          totLine[1] = 'TOTAL (' + rows.length + ')';
+          totLine.push(d.grandTotalQty || 0, '100%');
+          sizes.forEach(function(sz) { totLine.push((d.sizeTotals && d.sizeTotals[sz]) || 0); });
+          ws.addRow(totLine).font = { bold: true };
+          ws.columns.forEach(function(col) { col.width = 14; });
+        }
 
         wb.xlsx.writeBuffer().then(function(buf) {
           var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url;
-          a.download = 'Shipping_Report_' + (shippingReportState.filters.modelCode || 'ALL') + '.xlsx';
+          a.download = 'Shipping_Report_' + viewMode.toUpperCase() + '_' + (shippingReportState.filters.modelCode || 'ALL') + '.xlsx';
           a.click();
           URL.revokeObjectURL(url);
         });
@@ -1552,13 +2261,13 @@ function exportShippingReportExcel() {
       pageSize: 500,
       exportAll: true,
       includeLossSample: shippingReportState.includeLossSample,
-      sortBy: shippingReportState.sortBy || 'default',
+      sortBy: shippingReportState.sortBy || 'model_pantone',
       filters: shippingReportState.filters || {}
     });
 }
 
 /* ============================================================
-   PRINT REPORT (FULL TAB DATA)
+   PRINT REPORT (FULL TAB DATA - ALL 6 VIEWS)
    ============================================================ */
 function printShippingReport() {
   if (!shippingReportState.hasLoadedData || !shippingReportState.computed) {
@@ -1572,30 +2281,114 @@ function printShippingReport() {
     .withSuccessHandler(function(res) {
       if (!res || !res.status || !res.data) return;
       var d = res.data;
+      var viewMode = shippingReportState.viewMode || 'items';
       var rows = d.rows || [];
       var sizes = shippingReportState.hideEmptySizes
         ? (d.standardSizes || SR_DEFAULT_SIZES).filter(function(sz) { return ((d.sizeTotals && d.sizeTotals[sz]) || 0) > 0; })
         : (d.standardSizes || SR_DEFAULT_SIZES);
       if (!sizes.length) sizes = SR_DEFAULT_SIZES;
 
-      var thSizes = sizes.map(function(sz) { return '<th>' + srEsc(sz) + '</th>'; }).join('');
-      var trRows = rows.map(function(r, idx) {
-        var tds = sizes.map(function(sz) {
-          var v = (r.shippedBySize && r.shippedBySize[sz]) || 0;
-          return '<td style="text-align:right;">' + (v > 0 ? srFmtNum(v) : '-') + '</td>';
-        }).join('');
-        return '<tr><td>' + (idx + 1) + '</td><td>' + srEsc(r.modelCode) + '</td><td>' + srEsc(r.pantoneCode) + '</td><td>' + srEsc(r.poNumber) + '</td><td>' + srEsc(r.customerName) + '</td><td style="text-align:right;font-weight:bold;">' + srFmtNum(r.shippedTotal || 0) + '</td>' + tds + '</tr>';
-      }).join('');
+      var viewTitle = viewMode === 'model' ? srTr('sr_print_title_model', 'SHIPPING REPORT BY MODEL CODE')
+        : (viewMode === 'planning' ? srTr('sr_print_title_planning', 'SHIPPING REPORT BY PLANNING CODE')
+        : (viewMode === 'customer' ? srTr('sr_print_title_customer', 'SHIPPING REPORT BY CUSTOMER NAME')
+        : (viewMode === 'shipdate' ? srTr('sr_print_title_shipdate', 'SHIPPING REPORT BY SHIP DATE')
+        : (viewMode === 'period' ? srTr('sr_print_title_period', 'SHIPPING REPORT BY PERIOD (3 MOST RECENT PERIODS)')
+        : srTr('sr_print_title_items', 'SHIPPING REPORT BY ITEMS')))));
 
-      var tfootSz = sizes.map(function(sz) {
-        var v = (d.sizeTotals && d.sizeTotals[sz]) || 0;
-        return '<td style="text-align:right;font-weight:bold;">' + (v > 0 ? srFmtNum(v) : '-') + '</td>';
-      }).join('');
+      var bodySectionHtml = '';
+      if (viewMode === 'period' && d.periodData && d.periodData.sections) {
+        var accColors = ['#1e40af', '#047857', '#6d28d9'];
+        var accSoft = ['#dbeafe', '#d1fae5', '#ede9fe'];
+        var alignedPr = srBuildAlignedPeriodRows_(d.periodData.sections);
+        var pCols = d.periodData.sections.map(function(sec, sIdx) {
+          var pRowsHtml = '';
+          if (!alignedPr.masterKeys.length) {
+            pRowsHtml = '<tr><td colspan="4" style="text-align:center;color:#64748b;padding:12px;">-</td></tr>';
+          } else {
+            var pMap = alignedPr.secMaps[sIdx];
+            alignedPr.masterKeys.forEach(function(mk, rIdx) {
+              var r = pMap[mk.key];
+              var bg = rIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
+              pRowsHtml += '<tr style="background:' + bg + ';height:22px;">' +
+                '<td><b>' + srEsc(mk.customerName) + '</b></td>' +
+                '<td><b>' + srEsc(mk.modelCode) + '</b></td>' +
+                '<td style="text-align:center;">' + (r ? srFmtNum(r.itemCount) : '-') + '</td>' +
+                '<td style="text-align:right;font-weight:bold;color:#1d4ed8;">' + (r ? srFmtNum(r.shippedTotal) : '-') + '</td>' +
+              '</tr>';
+            });
+          }
+          return '<div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;">' +
+            '<div style="background:' + accColors[sIdx % 3] + ';color:#fff;padding:6px 8px;font-weight:bold;display:flex;justify-content:space-between;">' +
+              '<span>Period ' + (sIdx + 1) + ': ' + srEsc(sec.periodDisplay) + '</span><span>' + srFmtNum(sec.totalQty) + ' PRS</span>' +
+            '</div>' +
+            '<table style="margin-top:0;"><thead><tr>' +
+              '<th style="background:' + accSoft[sIdx % 3] + ';color:#0f172a;">Customer</th>' +
+              '<th style="background:' + accSoft[sIdx % 3] + ';color:#0f172a;">Model</th>' +
+              '<th style="background:' + accSoft[sIdx % 3] + ';color:#0f172a;">Shipments</th>' +
+              '<th style="background:' + accSoft[sIdx % 3] + ';color:#0f172a;">Total</th>' +
+            '</tr></thead><tbody>' + pRowsHtml + '</tbody>' +
+            '<tfoot><tr style="background:' + accSoft[sIdx % 3] + ';font-weight:bold;"><td colspan="2">SUBTOTAL</td><td style="text-align:center;">' + srFmtNum(sec.orderCount) + '</td><td style="text-align:right;">' + srFmtNum(sec.totalQty) + '</td></tr></tfoot></table>' +
+          '</div>';
+        }).join('');
+        bodySectionHtml = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">' + pCols + '</div>' +
+          '<div style="margin-top:8px;padding:7px 12px;background:#1e3a8a;color:#fff;font-weight:bold;display:flex;justify-content:space-between;border-radius:4px;">' +
+            '<span>' + srEsc(srTr('sr_lbl_three_period_total', 'TOTAL (3 MOST RECENT PERIODS)')) + '</span>' +
+            '<span>' + srFmtNum(d.periodData.grandOrderCount) + ' Ships • ' + srFmtNum(d.periodData.grandTotalQty) + ' PRS</span>' +
+          '</div>';
+      } else {
+        var headCols = '<th>#</th>';
+        var metaSpan = 5;
+        if (viewMode === 'items') {
+          headCols += '<th>Model</th><th>Pantone</th><th>Sep</th><th>Ships</th><th>Total</th><th>%</th>';
+          metaSpan = 5;
+        } else if (viewMode === 'model') {
+          headCols += '<th>Model</th><th>POs</th><th>Pantones</th><th>Ships</th><th>Total</th><th>%</th>';
+          metaSpan = 5;
+        } else if (viewMode === 'planning') {
+          headCols += '<th>Planning Code</th><th>Customer</th><th>Model</th><th>Pantone</th><th>Sep</th><th>Ship Date</th><th>Type</th><th>Ships</th><th>Total</th><th>%</th>';
+          metaSpan = 9;
+        } else if (viewMode === 'customer') {
+          headCols += '<th>Customer</th><th>POs</th><th>Models</th><th>Pantones</th><th>Ships</th><th>Total</th><th>%</th>';
+          metaSpan = 6;
+        } else {
+          headCols += '<th>Ship Date</th><th>POs</th><th>Models</th><th>Customers</th><th>Ships</th><th>Total</th><th>%</th>';
+          metaSpan = 6;
+        }
+        var thSizes = sizes.map(function(sz) { return '<th>' + srEsc(sz) + '</th>'; }).join('');
+        var trRows = rows.map(function(r, idx) {
+          var metaTds = '<td>' + (idx + 1) + '</td>';
+          if (viewMode === 'items') {
+            metaTds += '<td><b>' + srEsc(r.modelCode) + '</b></td><td>' + srEsc(r.pantoneCode) + '</td><td style="text-align:center;">' + srEsc(r.separator || '-') + '</td><td style="text-align:center;">' + r.itemCount + '</td>';
+          } else if (viewMode === 'model') {
+            metaTds += '<td><b>' + srEsc(r.modelCode) + '</b></td><td style="text-align:center;">' + r.poCount + '</td><td style="text-align:center;">' + r.pantoneCount + '</td><td style="text-align:center;">' + r.itemCount + '</td>';
+          } else if (viewMode === 'planning') {
+            metaTds += '<td><b>' + srEsc(r.planningCode) + '</b></td><td>' + srEsc(r.customerName) + '</td><td><b>' + srEsc(r.modelCode) + '</b></td><td>' + srEsc(r.pantoneCode) + '</td><td style="text-align:center;">' + srEsc(r.separator || '-') + '</td><td style="text-align:center;">' + srEsc(r.shipDate) + '</td><td style="text-align:center;">' + srEsc(r.orderType) + '</td><td style="text-align:center;">' + r.itemCount + '</td>';
+          } else if (viewMode === 'customer') {
+            metaTds += '<td><b>' + srEsc(r.customerName) + '</b></td><td style="text-align:center;">' + r.poCount + '</td><td style="text-align:center;">' + r.modelCount + '</td><td style="text-align:center;">' + r.pantoneCount + '</td><td style="text-align:center;">' + r.itemCount + '</td>';
+          } else {
+            metaTds += '<td><b>' + srEsc(r.shipDate) + '</b></td><td style="text-align:center;">' + r.poCount + '</td><td style="text-align:center;">' + r.modelCount + '</td><td style="text-align:center;">' + r.customerCount + '</td><td style="text-align:center;">' + r.itemCount + '</td>';
+          }
+          var tds = sizes.map(function(sz) {
+            var v = (r.shippedBySize && r.shippedBySize[sz]) || 0;
+            return '<td style="text-align:right;">' + (v > 0 ? srFmtNum(v) : '-') + '</td>';
+          }).join('');
+          return '<tr>' + metaTds + '<td style="text-align:right;font-weight:bold;">' + srFmtNum(r.shippedTotal || 0) + '</td><td style="text-align:right;">' + (r.sharePct || 0) + '%</td>' + tds + '</tr>';
+        }).join('');
+
+        var tfootSz = sizes.map(function(sz) {
+          var v = (d.sizeTotals && d.sizeTotals[sz]) || 0;
+          return '<td style="text-align:right;font-weight:bold;">' + (v > 0 ? srFmtNum(v) : '-') + '</td>';
+        }).join('');
+
+        bodySectionHtml = '<table><thead><tr>' + headCols + thSizes + '</tr></thead>' +
+          '<tbody>' + trRows + '</tbody>' +
+          '<tfoot><tr style="background:#eff6ff;"><td colspan="' + metaSpan + '"><b>TOTAL (' + rows.length + ')</b></td><td style="text-align:right;"><b>' + srFmtNum(d.grandTotalQty || 0) + '</b></td><td style="text-align:right;"><b>100%</b></td>' + tfootSz + '</tr></tfoot></table>';
+      }
 
       var doPrint = function(logoHtml) {
         var hdrHtml = (typeof window.buildErpPrintHeaderHtml === 'function')
-          ? window.buildErpPrintHeaderHtml('Sales & Shipping Management System', 'SHIPPING REPORT - ' + (shippingReportState.filters.modelCode || 'ALL'), logoHtml)
-          : '<h2>SHIPPING REPORT — ' + srEsc(shippingReportState.filters.modelCode || 'ALL') + '</h2>';
+          ? window.buildErpPrintHeaderHtml('Sales & Shipping Management System', viewTitle + ' - ' + (shippingReportState.filters.modelCode || 'ALL'), logoHtml)
+          : '<h2>' + srEsc(viewTitle) + ' — ' + srEsc(shippingReportState.filters.modelCode || 'ALL') + '</h2>';
         var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shipping Report</title><style>' +
           '@page{size:A4 landscape;margin:9mm;}' +
           'body{font-family:Arial,sans-serif;font-size:10px;color:#0f172a;margin:0;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
@@ -1603,9 +2396,7 @@ function printShippingReport() {
           '</style></head><body>' +
           hdrHtml +
           '<div style="font-size:9.5px;color:#475569;margin-bottom:4px;">Print Date: ' + new Date().toLocaleString() + '</div>' +
-          '<table><thead><tr><th>#</th><th>Model</th><th>Pantone</th><th>Customer PO</th><th>Customer</th><th>Total</th>' + thSizes + '</tr></thead>' +
-          '<tbody>' + trRows + '</tbody>' +
-          '<tfoot><tr style="background:#eff6ff;"><td colspan="5"><b>TOTAL</b></td><td style="text-align:right;"><b>' + srFmtNum(d.grandTotalQty || 0) + '</b></td>' + tfootSz + '</tr></tfoot></table></body></html>';
+          bodySectionHtml + '</body></html>';
 
         if (typeof window.printErpHtmlDocument === 'function') {
           window.printErpHtmlDocument('srPrintIframe', html);
@@ -1630,7 +2421,7 @@ function printShippingReport() {
       pageSize: 500,
       exportAll: true,
       includeLossSample: shippingReportState.includeLossSample,
-      sortBy: shippingReportState.sortBy || 'default',
+      sortBy: shippingReportState.sortBy || 'model_pantone',
       filters: shippingReportState.filters || {}
     });
 }
