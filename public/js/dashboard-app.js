@@ -3573,3 +3573,114 @@
       try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {}
     }, 220);
   };
+
+
+  /* ==========================================================================
+     GLOBAL UNIFIED GRID LOADING & PAGINATION HELPERS (ALL FORMS)
+     ========================================================================== */
+  window._erpPagerHandlers = window._erpPagerHandlers || {};
+
+  window.erpRenderTableLoading = function(colspan, title, subtitle) {
+    var cs = Number(colspan) > 0 ? Number(colspan) : 1;
+    var msg = title || (typeof t === 'function' ? t('msg_loading_data', 'Loading data...') : 'Loading data...');
+    var sub = subtitle || (typeof t === 'function' ? t('msg_please_wait', 'Please wait a moment') : 'Please wait a moment');
+    var esc = function(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    return '<tr><td colspan="' + cs + '" class="erp-grid-loading-cell">' +
+      '<div class="erp-grid-loading-box">' +
+        '<div class="erp-grid-spinner"></div>' +
+        '<div class="erp-grid-loading-title">' + esc(msg) + '</div>' +
+        '<div class="erp-grid-loading-sub">' + esc(sub) + '</div>' +
+      '</div>' +
+    '</td></tr>';
+  };
+
+  window.erpPaginateArray = function(items, page, pageSize) {
+    var list = Array.isArray(items) ? items : [];
+    var total = list.length;
+    var size = Math.max(1, Number(pageSize) || 15);
+    var totalPages = Math.max(1, Math.ceil(total / size));
+    var p = Math.min(Math.max(1, Number(page) || 1), totalPages);
+    var startIdx = (p - 1) * size;
+    var endIdx = Math.min(startIdx + size, total);
+    return {
+      slice: list.slice(startIdx, endIdx),
+      page: p,
+      pageSize: size,
+      total: total,
+      totalPages: totalPages,
+      start: total === 0 ? 0 : startIdx + 1,
+      end: endIdx
+    };
+  };
+
+  window.erpRenderPagination = function(targetEl, opts) {
+    var el = typeof targetEl === 'string' ? document.getElementById(targetEl) : targetEl;
+    if (!el || !opts) return;
+    var id = el.id || ('erpPager_' + Math.random().toString(36).slice(2, 8));
+    if (!el.id) el.id = id;
+
+    var total = Math.max(0, Number(opts.total) || 0);
+    var pageSize = Math.max(1, Number(opts.pageSize) || 15);
+    var totalPages = Math.max(1, Math.ceil(total / pageSize));
+    var page = Math.min(Math.max(1, Number(opts.page) || 1), totalPages);
+    var start = total === 0 ? 0 : (page - 1) * pageSize + 1;
+    var end = Math.min(page * pageSize, total);
+    var sizes = Array.isArray(opts.pageSizes) && opts.pageSizes.length ? opts.pageSizes : [15, 25, 50, 100];
+    var unit = opts.unit || 'records';
+
+    window._erpPagerHandlers[id] = {
+      onPage: typeof opts.onPage === 'function' ? opts.onPage : null,
+      onPageSize: typeof opts.onPageSize === 'function' ? opts.onPageSize : null
+    };
+
+    var pages = [];
+    if (totalPages <= 7) {
+      for (var i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (page > 3) pages.push('...');
+      var s = Math.max(2, page - 1);
+      var e = Math.min(totalPages - 1, page + 1);
+      for (var j = s; j <= e; j++) pages.push(j);
+      if (page < totalPages - 2) pages.push('...');
+      pages.push(totalPages);
+    }
+
+    var safeId = id.replace(/'/g, "\\'");
+    var btnsHtml =
+      '<button type="button" class="erp-pager-btn" title="First" ' + (page <= 1 ? 'disabled' : '') + ' onclick="window._erpPagerGo(\'' + safeId + '\', 1)"><i class="fa-solid fa-angles-left"></i></button>' +
+      '<button type="button" class="erp-pager-btn" title="Previous" ' + (page <= 1 ? 'disabled' : '') + ' onclick="window._erpPagerGo(\'' + safeId + '\', ' + (page - 1) + ')"><i class="fa-solid fa-chevron-left"></i></button>' +
+      pages.map(function(p) {
+        if (p === '...') return '<span class="erp-pager-ellipsis">&hellip;</span>';
+        return '<button type="button" class="erp-pager-btn ' + (p === page ? 'active' : '') + '" onclick="window._erpPagerGo(\'' + safeId + '\', ' + p + ')">' + p + '</button>';
+      }).join('') +
+      '<button type="button" class="erp-pager-btn" title="Next" ' + (page >= totalPages ? 'disabled' : '') + ' onclick="window._erpPagerGo(\'' + safeId + '\', ' + (page + 1) + ')"><i class="fa-solid fa-chevron-right"></i></button>' +
+      '<button type="button" class="erp-pager-btn" title="Last" ' + (page >= totalPages ? 'disabled' : '') + ' onclick="window._erpPagerGo(\'' + safeId + '\', ' + totalPages + ')"><i class="fa-solid fa-angles-right"></i></button>';
+
+    var sizeOpts = sizes.map(function(sz) {
+      return '<option value="' + sz + '" ' + (sz === pageSize ? 'selected' : '') + '>' + sz + ' / page</option>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="erp-pager">' +
+        '<div class="erp-pager-left">' +
+          '<span class="erp-pager-info">Showing <strong>' + start.toLocaleString() + '</strong> &ndash; <strong>' + end.toLocaleString() + '</strong> of <strong>' + total.toLocaleString() + '</strong> ' + unit + '</span>' +
+          (window._erpPagerHandlers[id].onPageSize
+            ? '<select class="erp-pager-size" onchange="window._erpPagerResize(\'' + safeId + '\', this.value)">' + sizeOpts + '</select>'
+            : '') +
+        '</div>' +
+        '<div class="erp-pager-btns">' + btnsHtml + '</div>' +
+      '</div>';
+  };
+
+  window._erpPagerGo = function(id, page) {
+    var h = window._erpPagerHandlers && window._erpPagerHandlers[id];
+    if (h && typeof h.onPage === 'function') h.onPage(Number(page) || 1);
+  };
+
+  window._erpPagerResize = function(id, size) {
+    var h = window._erpPagerHandlers && window._erpPagerHandlers[id];
+    if (h && typeof h.onPageSize === 'function') h.onPageSize(Number(size) || 15);
+  };
