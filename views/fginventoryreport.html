@@ -181,7 +181,7 @@ function openFgInventoryReportPage() {
         <div class="fgi-table-wrap">
           <table class="fgi-table">
             <thead><tr id="fgiSumHead"></tr></thead>
-            <tbody id="fgiSumBody"><tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Loading inventory...</td></tr></tbody>
+            <tbody id="fgiSumBody"><tr><td colspan="40" class="erp-grid-loading-cell"><div class="erp-grid-loading-box"><div class="erp-grid-spinner"></div><div class="erp-grid-loading-title">Loading inventory...</div></div></td></tr></tbody>
             <tfoot><tr id="fgiSumFoot"></tr></tfoot>
           </table>
         </div>
@@ -352,7 +352,7 @@ function loadFgInventoryReport(logPage) {
   var p = Math.max(1, Number(logPage) || fgInventoryState.logsPagination.page || 1);
 
   var sumBody = document.getElementById('fgiSumBody');
-  if (sumBody) sumBody.innerHTML = '<tr><td colspan="40" style="text-align:center; padding:42px; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="color:#38bdf8;"></i> Loading...</td></tr>';
+  if (sumBody) sumBody.innerHTML = '<tr><td colspan="40" class="erp-grid-loading-cell"><div class="erp-grid-loading-box"><div class="erp-grid-spinner"></div><div class="erp-grid-loading-title">Loading...</div></div></td></tr>';
 
   var filters = {
     reportDate: (document.getElementById('fgiReportDate') || {}).value || '',

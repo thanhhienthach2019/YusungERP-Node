@@ -867,8 +867,8 @@
     var tbodyRem = document.getElementById('cpPlanRemainTableBody');
     var loadingPlansText = typeof t === 'function' ? t('msg_loading_plans', 'Đang tải danh sách tờ gạch...') : 'Đang tải danh sách tờ gạch...';
     var loadingOrdersText = typeof t === 'function' ? t('msg_loading_orders', 'Đang tải dữ liệu đơn hàng...') : 'Đang tải dữ liệu đơn hàng...';
-    if (tbodyPlan) tbodyPlan.innerHTML = '<tr><td colspan="13" style="padding:16px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> ' + loadingPlansText + '</td></tr>';
-    if (tbodyRem) tbodyRem.innerHTML = '<tr><td colspan="10" style="padding:16px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> ' + loadingOrdersText + '</td></tr>';
+    if (tbodyPlan) tbodyPlan.innerHTML = '<tr><td colspan="13" class="erp-grid-loading-cell"><div class="erp-grid-loading-box"><div class="erp-grid-spinner"></div><div class="erp-grid-loading-title">' + loadingPlansText + '</div></div></td></tr>';
+    if (tbodyRem) tbodyRem.innerHTML = '<tr><td colspan="10" class="erp-grid-loading-cell"><div class="erp-grid-loading-box"><div class="erp-grid-spinner"></div><div class="erp-grid-loading-title">' + loadingOrdersText + '</div></div></td></tr>';
 
     google.script.run
       .withSuccessHandler(function(res) {

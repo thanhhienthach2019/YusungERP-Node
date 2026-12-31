@@ -9802,14 +9802,22 @@ body.theme-dark .erp-grid-loading-sub {
   color: #94a3b8;
 }
 
-/* Unified Pagination Bar */
+/* Unified Pagination Bar - covers ALL ERP forms */
 .erp-pager-host { width: 100%; }
 .erp-pager,
 .or-pagination-bar,
+.ob-pagination-bar,
+.sr-pagination-bar,
 .ol-pagination,
 .cpd-pagination,
+.cpdr-pagination,
+.cpi-pagination-container,
 .mapset-pagination,
-.qcr-pager {
+.fgi-pager,
+.fgo-pager,
+.qcd-pager,
+.qcr-pager,
+.qcs-pager {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -9826,14 +9834,30 @@ html.theme-dark .erp-pager,
 body.theme-dark .erp-pager,
 html.theme-dark .or-pagination-bar,
 body.theme-dark .or-pagination-bar,
+html.theme-dark .ob-pagination-bar,
+body.theme-dark .ob-pagination-bar,
+html.theme-dark .sr-pagination-bar,
+body.theme-dark .sr-pagination-bar,
 html.theme-dark .ol-pagination,
 body.theme-dark .ol-pagination,
 html.theme-dark .cpd-pagination,
 body.theme-dark .cpd-pagination,
+html.theme-dark .cpdr-pagination,
+body.theme-dark .cpdr-pagination,
+html.theme-dark .cpi-pagination-container,
+body.theme-dark .cpi-pagination-container,
 html.theme-dark .mapset-pagination,
 body.theme-dark .mapset-pagination,
+html.theme-dark .fgi-pager,
+body.theme-dark .fgi-pager,
+html.theme-dark .fgo-pager,
+body.theme-dark .fgo-pager,
+html.theme-dark .qcd-pager,
+body.theme-dark .qcd-pager,
 html.theme-dark .qcr-pager,
-body.theme-dark .qcr-pager {
+body.theme-dark .qcr-pager,
+html.theme-dark .qcs-pager,
+body.theme-dark .qcs-pager {
   background: #0f1219 !important;
   border-top-color: rgba(255, 255, 255, 0.08) !important;
   color: #94a3b8 !important;
@@ -9881,7 +9905,9 @@ body.theme-dark .erp-pager-size {
   color: #e2e8f0;
 }
 .erp-pager-btns,
-.or-page-btns {
+.or-page-btns,
+.ob-page-btns,
+.sr-page-btns {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -9889,9 +9915,18 @@ body.theme-dark .erp-pager-size {
 }
 .erp-pager-btn,
 .or-page-btn,
+.ob-page-btn,
+.sr-page-btn,
 .ol-page-btn,
 .mapset-page-btn,
-.cpd-page-btn {
+.cpd-page-btn,
+.cpdr-page-btn,
+.cpi-page-btn,
+.fgi-pager button,
+.fgo-pager button,
+.qcd-pager button,
+.qcr-pager button,
+.qcs-pager button {
   min-width: 30px !important;
   height: 30px !important;
   padding: 0 9px !important;
@@ -9913,21 +9948,48 @@ html.theme-dark .erp-pager-btn,
 body.theme-dark .erp-pager-btn,
 html.theme-dark .or-page-btn,
 body.theme-dark .or-page-btn,
+html.theme-dark .ob-page-btn,
+body.theme-dark .ob-page-btn,
+html.theme-dark .sr-page-btn,
+body.theme-dark .sr-page-btn,
 html.theme-dark .ol-page-btn,
 body.theme-dark .ol-page-btn,
 html.theme-dark .mapset-page-btn,
 body.theme-dark .mapset-page-btn,
 html.theme-dark .cpd-page-btn,
-body.theme-dark .cpd-page-btn {
+body.theme-dark .cpd-page-btn,
+html.theme-dark .cpdr-page-btn,
+body.theme-dark .cpdr-page-btn,
+html.theme-dark .cpi-page-btn,
+body.theme-dark .cpi-page-btn,
+html.theme-dark .fgi-pager button,
+body.theme-dark .fgi-pager button,
+html.theme-dark .fgo-pager button,
+body.theme-dark .fgo-pager button,
+html.theme-dark .qcd-pager button,
+body.theme-dark .qcd-pager button,
+html.theme-dark .qcr-pager button,
+body.theme-dark .qcr-pager button,
+html.theme-dark .qcs-pager button,
+body.theme-dark .qcs-pager button {
   background: #171b24 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   color: #cbd5e1 !important;
 }
 .erp-pager-btn:hover:not(:disabled):not(.active),
 .or-page-btn:hover:not(:disabled):not(.active),
+.ob-page-btn:hover:not(:disabled):not(.active),
+.sr-page-btn:hover:not(:disabled):not(.active),
 .ol-page-btn:hover:not(:disabled):not(.active),
 .mapset-page-btn:hover:not(:disabled):not(.active),
-.cpd-page-btn:hover:not(:disabled):not(.active) {
+.cpd-page-btn:hover:not(:disabled):not(.active),
+.cpdr-page-btn:hover:not(:disabled):not(.active),
+.cpi-page-btn:hover:not(:disabled):not(.active),
+.fgi-pager button:hover:not(:disabled):not(.active),
+.fgo-pager button:hover:not(:disabled):not(.active),
+.qcd-pager button:hover:not(:disabled):not(.active),
+.qcr-pager button:hover:not(:disabled):not(.active),
+.qcs-pager button:hover:not(:disabled):not(.active) {
   background: #eff6ff !important;
   border-color: #93c5fd !important;
   color: #1d4ed8 !important;
@@ -9936,21 +9998,48 @@ html.theme-dark .erp-pager-btn:hover:not(:disabled):not(.active),
 body.theme-dark .erp-pager-btn:hover:not(:disabled):not(.active),
 html.theme-dark .or-page-btn:hover:not(:disabled):not(.active),
 body.theme-dark .or-page-btn:hover:not(:disabled):not(.active),
+html.theme-dark .ob-page-btn:hover:not(:disabled):not(.active),
+body.theme-dark .ob-page-btn:hover:not(:disabled):not(.active),
+html.theme-dark .sr-page-btn:hover:not(:disabled):not(.active),
+body.theme-dark .sr-page-btn:hover:not(:disabled):not(.active),
 html.theme-dark .ol-page-btn:hover:not(:disabled):not(.active),
 body.theme-dark .ol-page-btn:hover:not(:disabled):not(.active),
 html.theme-dark .mapset-page-btn:hover:not(:disabled):not(.active),
 body.theme-dark .mapset-page-btn:hover:not(:disabled):not(.active),
 html.theme-dark .cpd-page-btn:hover:not(:disabled):not(.active),
-body.theme-dark .cpd-page-btn:hover:not(:disabled):not(.active) {
+body.theme-dark .cpd-page-btn:hover:not(:disabled):not(.active),
+html.theme-dark .cpdr-page-btn:hover:not(:disabled):not(.active),
+body.theme-dark .cpdr-page-btn:hover:not(:disabled):not(.active),
+html.theme-dark .cpi-page-btn:hover:not(:disabled):not(.active),
+body.theme-dark .cpi-page-btn:hover:not(:disabled):not(.active),
+html.theme-dark .fgi-pager button:hover:not(:disabled):not(.active),
+body.theme-dark .fgi-pager button:hover:not(:disabled):not(.active),
+html.theme-dark .fgo-pager button:hover:not(:disabled):not(.active),
+body.theme-dark .fgo-pager button:hover:not(:disabled):not(.active),
+html.theme-dark .qcd-pager button:hover:not(:disabled):not(.active),
+body.theme-dark .qcd-pager button:hover:not(:disabled):not(.active),
+html.theme-dark .qcr-pager button:hover:not(:disabled):not(.active),
+body.theme-dark .qcr-pager button:hover:not(:disabled):not(.active),
+html.theme-dark .qcs-pager button:hover:not(:disabled):not(.active),
+body.theme-dark .qcs-pager button:hover:not(:disabled):not(.active) {
   background: rgba(59, 130, 246, 0.18) !important;
   border-color: rgba(96, 165, 250, 0.45) !important;
   color: #93c5fd !important;
 }
 .erp-pager-btn.active,
 .or-page-btn.active,
+.ob-page-btn.active,
+.sr-page-btn.active,
 .ol-page-btn.active,
 .mapset-page-btn.active,
-.cpd-page-btn.active {
+.cpd-page-btn.active,
+.cpdr-page-btn.active,
+.cpi-page-btn.active,
+.fgi-pager button.active,
+.fgo-pager button.active,
+.qcd-pager button.active,
+.qcr-pager button.active,
+.qcs-pager button.active {
   background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
   border-color: #2563eb !important;
   color: #ffffff !important;
@@ -9958,9 +10047,18 @@ body.theme-dark .cpd-page-btn:hover:not(:disabled):not(.active) {
 }
 .erp-pager-btn:disabled,
 .or-page-btn:disabled,
+.ob-page-btn:disabled,
+.sr-page-btn:disabled,
 .ol-page-btn:disabled,
 .mapset-page-btn:disabled,
-.cpd-page-btn:disabled {
+.cpd-page-btn:disabled,
+.cpdr-page-btn:disabled,
+.cpi-page-btn:disabled,
+.fgi-pager button:disabled,
+.fgo-pager button:disabled,
+.qcd-pager button:disabled,
+.qcr-pager button:disabled,
+.qcs-pager button:disabled {
   opacity: 0.38 !important;
   cursor: not-allowed !important;
   pointer-events: none !important;

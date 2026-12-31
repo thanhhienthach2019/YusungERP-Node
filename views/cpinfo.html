@@ -939,8 +939,8 @@
     var tbodyDet = document.getElementById('cpInfoDetailsBody');
     var loadingSumText = typeof t === 'function' ? t('msg_loading_summary', 'Đang tải báo cáo tổng hợp...') : 'Đang tải báo cáo tổng hợp...';
     var loadingDetText = typeof t === 'function' ? t('msg_loading_details', 'Đang tải chi tiết sản xuất & kế hoạch...') : 'Đang tải chi tiết sản xuất & kế hoạch...';
-    if (tbodySum) tbodySum.innerHTML = '<tr><td colspan="14" style="padding:16px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> ' + loadingSumText + '</td></tr>';
-    if (tbodyDet) tbodyDet.innerHTML = '<tr><td colspan="13" style="padding:16px; color:#94a3b8; text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> ' + loadingDetText + '</td></tr>';
+    if (tbodySum) tbodySum.innerHTML = '<tr><td colspan="14" class="erp-grid-loading-cell"><div class="erp-grid-loading-box"><div class="erp-grid-spinner"></div><div class="erp-grid-loading-title">' + loadingSumText + '</div></div></td></tr>';
+    if (tbodyDet) tbodyDet.innerHTML = '<tr><td colspan="13" class="erp-grid-loading-cell"><div class="erp-grid-loading-box"><div class="erp-grid-spinner"></div><div class="erp-grid-loading-title">' + loadingDetText + '</div></div></td></tr>';
 
     google.script.run
       .withSuccessHandler(function(res) {
