@@ -122,7 +122,7 @@
             body: JSON.stringify({ args: args })
           };
           if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-            fetchOpts.signal = AbortSignal.timeout(45000);
+            fetchOpts.signal = AbortSignal.timeout(60000);
           }
           fetch('/api/rpc/' + encodeURIComponent(String(prop)), fetchOpts)
             .then(function (res) {

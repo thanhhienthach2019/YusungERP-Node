@@ -1902,22 +1902,31 @@ function supabaseFetchWithRetry_(path, options, maxRetries) {
 
 function fetchSupabaseOrderRowsFast_(selectCols, extraFilter) {
   const limit = 1000;
-  const basePath = '/rest/v1/order_list?select=' + selectCols + '&order=no.asc,id.asc' + (extraFilter ? '&' + extraFilter : '');
-  const firstRes = supabaseFetchWithRetry_(basePath + '&limit=' + limit + '&offset=0', { prefer: 'count=exact' }, 2);
-  const firstRows = (firstRes && Array.isArray(firstRes.json)) ? firstRes.json : [];
-  if (firstRows.length < limit) return firstRows;
+  // Use indexed PK order=id.asc and avoid Prefer: count=exact (which is ~4x slower on Supabase)
+  const basePath = '/rest/v1/order_list?select=' + selectCols + '&order=id.asc' + (extraFilter ? '&' + extraFilter : '');
+  const firstRes = supabaseFetchWithRetry_(basePath + '&limit=' + limit + '&offset=0', {}, 2);
+  const allRows = (firstRes && Array.isArray(firstRes.json)) ? firstRes.json.slice() : [];
+  if (allRows.length < limit) return allRows;
 
-  let totalCount = 0;
-  try {
-    const cr = (firstRes.headers && (firstRes.headers['content-range'] || firstRes.headers['Content-Range'])) || '';
-    const m = String(cr).match(/\/(\d+)$/);
-    if (m) totalCount = Number(m[1]) || 0;
-  } catch (_) {}
+  // Fetch remaining pages in parallel batches of 3 with zero 1000-row limit
+  const canFetchAll = (typeof UrlFetchApp !== 'undefined' && typeof UrlFetchApp.fetchAll === 'function');
+  let offset = limit;
+  const BATCH_SIZE = 3;
 
-  if (totalCount > limit && typeof UrlFetchApp !== 'undefined' && typeof UrlFetchApp.fetchAll === 'function') {
+  while (true) {
+    if (!canFetchAll) {
+      const nextRes = supabaseFetchWithRetry_(basePath + '&limit=' + limit + '&offset=' + offset, {}, 2);
+      const nextRows = (nextRes && Array.isArray(nextRes.json)) ? nextRes.json : [];
+      if (nextRows.length > 0) Array.prototype.push.apply(allRows, nextRows);
+      if (nextRows.length < limit) break;
+      offset += limit;
+      continue;
+    }
+
     const reqs = [];
     const offsets = [];
-    for (let off = limit; off < totalCount; off += limit) {
+    for (let b = 0; b < BATCH_SIZE; b++) {
+      const off = offset + b * limit;
       offsets.push(off);
       reqs.push({
         url: SUPABASE_CONFIG.URL + basePath + '&limit=' + limit + '&offset=' + off,
@@ -1930,25 +1939,30 @@ function fetchSupabaseOrderRowsFast_(selectCols, extraFilter) {
         muteHttpExceptions: true
       });
     }
-    if (reqs.length > 0) {
-      const batchRes = UrlFetchApp.fetchAll(reqs);
-      for (let i = 0; i < batchRes.length; i++) {
-        const r = batchRes[i];
-        if (r && r.getResponseCode() >= 200 && r.getResponseCode() < 300) {
-          const parsed = JSON.parse(r.getContentText());
-          if (Array.isArray(parsed)) Array.prototype.push.apply(firstRows, parsed);
-        } else {
-          // Retry failed chunk individually instead of dropping rows or failing the whole request
-          const retryRes = supabaseFetchWithRetry_(basePath + '&limit=' + limit + '&offset=' + offsets[i], {}, 2);
-          if (retryRes && Array.isArray(retryRes.json)) {
-            Array.prototype.push.apply(firstRows, retryRes.json);
-          }
-        }
+
+    const batchRes = UrlFetchApp.fetchAll(reqs);
+    let done = false;
+    for (let i = 0; i < batchRes.length; i++) {
+      const r = batchRes[i];
+      let chunk = [];
+      if (r && r.getResponseCode() >= 200 && r.getResponseCode() < 300) {
+        const parsed = JSON.parse(r.getContentText());
+        if (Array.isArray(parsed)) chunk = parsed;
+      } else {
+        const retryRes = supabaseFetchWithRetry_(basePath + '&limit=' + limit + '&offset=' + offsets[i], {}, 2);
+        if (retryRes && Array.isArray(retryRes.json)) chunk = retryRes.json;
       }
-      return firstRows;
+      if (chunk.length > 0) Array.prototype.push.apply(allRows, chunk);
+      if (chunk.length < limit) {
+        done = true;
+        break;
+      }
     }
+    if (done) break;
+    offset += BATCH_SIZE * limit;
   }
-  return fetchAllSupabaseRows_('order_list', selectCols, 'no.asc,id.asc', extraFilter);
+
+  return allRows;
 }
 
 function getSalesOrderReportData(sessionToken, options) {
