@@ -1050,10 +1050,17 @@ function getShippingReportData(sessionToken, options) {
   const idxTotal = findColumnIndex_(headers, ["TOTAL", "TOTAL QTY", "QTY"]);
 
   const sizeColMap = {};
-  STANDARD_SIZES.forEach(function(sz) {
-    const idx = headers.indexOf(sz);
-    if (idx !== -1) sizeColMap[sz] = idx;
-  });
+  if (typeof normalizeSizeHeader_ === 'function') {
+    for (let c = 0; c < headers.length; c++) {
+      const sNorm = normalizeSizeHeader_(headers[c]);
+      if (sNorm && sizeColMap[sNorm] === undefined) sizeColMap[sNorm] = c;
+    }
+  } else {
+    STANDARD_SIZES.forEach(function(sz) {
+      const idx = headers.indexOf(sz);
+      if (idx !== -1) sizeColMap[sz] = idx;
+    });
+  }
 
   const filterMappings = {
     customerNames: new Set(),
@@ -1448,6 +1455,18 @@ function findColumnIndex_(headers, names) {
     if (upperNames.indexOf(h) !== -1) return i;
   }
   return -1;
+}
+
+/**
+ * Parse numeric quantity strings cleanly (handles commas, '-', empty cells)
+ */
+function parseQty_(val) {
+  if (val === null || val === undefined || val === '') return 0;
+  if (typeof val === 'number') return isNaN(val) ? 0 : val;
+  const s = String(val).replace(/,/g, '').trim();
+  if (!s || s === '-') return 0;
+  const n = Number(s);
+  return isNaN(n) ? 0 : n;
 }
 
 /**
