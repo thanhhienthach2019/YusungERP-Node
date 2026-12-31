@@ -102,160 +102,6 @@
   body.theme-dark .rmm-field label, html.theme-dark .rmm-field label { color: #94a3b8; }
 </style>
 
-<div class="rmm-page">
-  <div class="rmm-header">
-    <div class="rmm-title-box">
-      <div class="rmm-icon-badge"><i class="fa-solid fa-cubes"></i></div>
-      <div>
-        <div class="rmm-title" data-i18n="rmm_title">Raw Material Master</div>
-        <div class="rmm-subtitle" data-i18n="rmm_subtitle">Manage raw material codes, categories, units, and technical specifications</div>
-      </div>
-    </div>
-    <div class="rmm-actions">
-      <button type="button" class="rmm-btn" onclick="loadRawMaterialsList()"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh">Refresh</span></button>
-      <button type="button" class="rmm-btn rmm-btn-primary" onclick="openRawMatModal()"><i class="fa-solid fa-plus"></i> <span data-i18n="rmm_add_btn">Add Material</span></button>
-    </div>
-  </div>
-
-  <div class="rmm-kpi-grid">
-    <div class="rmm-kpi">
-      <div><div class="rmm-kpi-label">Total Materials</div><div class="rmm-kpi-val" id="rmmKpiTotal">0</div></div>
-      <div class="rmm-kpi-icon" style="background:rgba(59,130,246,0.14); color:#3b82f6;"><i class="fa-solid fa-cubes"></i></div>
-    </div>
-    <div class="rmm-kpi">
-      <div><div class="rmm-kpi-label">Active</div><div class="rmm-kpi-val" style="color:#10b981;" id="rmmKpiActive">0</div></div>
-      <div class="rmm-kpi-icon" style="background:rgba(16,185,129,0.14); color:#10b981;"><i class="fa-solid fa-circle-check"></i></div>
-    </div>
-    <div class="rmm-kpi">
-      <div><div class="rmm-kpi-label">Categories</div><div class="rmm-kpi-val" style="color:#8b5cf6;" id="rmmKpiCats">0</div></div>
-      <div class="rmm-kpi-icon" style="background:rgba(139,92,246,0.14); color:#8b5cf6;"><i class="fa-solid fa-tags"></i></div>
-    </div>
-    <div class="rmm-kpi">
-      <div><div class="rmm-kpi-label">Inactive</div><div class="rmm-kpi-val" style="color:#f43f5e;" id="rmmKpiInactive">0</div></div>
-      <div class="rmm-kpi-icon" style="background:rgba(244,63,94,0.14); color:#f43f5e;"><i class="fa-solid fa-circle-pause"></i></div>
-    </div>
-  </div>
-
-  <div class="rmm-toolbar">
-    <input type="text" class="rmm-input rmm-search" id="rmmSearchInput" placeholder="Search code, name, category, specification..." oninput="renderRawMaterialsTable()">
-    <select class="rmm-select" id="rmmCatFilter" onchange="renderRawMaterialsTable()">
-      <option value="ALL">All Categories</option>
-    </select>
-    <select class="rmm-select" id="rmmStatusFilter" onchange="renderRawMaterialsTable()">
-      <option value="ALL">All Status</option>
-      <option value="ACTIVE">Active</option>
-      <option value="INACTIVE">Inactive</option>
-    </select>
-  </div>
-
-  <div class="rmm-card">
-    <div class="rmm-table-wrap">
-      <table class="rmm-table">
-        <thead>
-          <tr>
-            <th style="width:52px; text-align:center;">No.</th>
-            <th>Material Code</th>
-            <th>Material Name</th>
-            <th>Category</th>
-            <th style="text-align:center;">Unit</th>
-            <th>Specification</th>
-            <th style="text-align:right;">Min Stock</th>
-            <th style="text-align:center;">Status</th>
-            <th style="width:96px; text-align:center;">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="rmmTableBody">
-          <tr><td colspan="9" class="rmm-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading raw materials...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<!-- Add / Edit Raw Material Modal (No Supplier field) -->
-<div class="rmm-modal-bg" id="rmmModalBg">
-  <div class="rmm-modal">
-    <div class="rmm-modal-hd">
-      <div style="font-size:15px; font-weight:800;" id="rmmModalTitle">Add Raw Material</div>
-      <button type="button" class="rmm-btn" style="height:30px; padding:0 10px;" onclick="closeRawMatModal()"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="rmm-modal-bd">
-      <div class="rmm-form-grid">
-        <div class="rmm-field">
-          <label>Material Code *</label>
-          <input type="text" class="rmm-input" id="rmmFormCode" placeholder="e.g. RM-EVA-7350M">
-        </div>
-        <div class="rmm-field">
-          <label>Material Name *</label>
-          <input type="text" class="rmm-input" id="rmmFormName" placeholder="Material name">
-        </div>
-        <div class="rmm-field">
-          <label>Category</label>
-          <input type="text" class="rmm-input" id="rmmFormCat" list="rmmCatSuggestions" placeholder="Polymer/Resin, Rubber...">
-          <datalist id="rmmCatSuggestions">
-            <option value="Polymer/Resin"></option>
-            <option value="Rubber"></option>
-            <option value="Curing Agent"></option>
-            <option value="Foaming Agent"></option>
-            <option value="Additive"></option>
-            <option value="Filler"></option>
-            <option value="Pigment"></option>
-          </datalist>
-        </div>
-        <div class="rmm-field">
-          <label>Unit</label>
-          <select class="rmm-select" id="rmmFormUnit">
-            <option value="KG">KG</option>
-            <option value="G">G</option>
-            <option value="L">L</option>
-            <option value="PCS">PCS</option>
-            <option value="BAG">BAG</option>
-            <option value="DRUM">DRUM</option>
-          </select>
-        </div>
-        <div class="rmm-field">
-          <label>Specification</label>
-          <input type="text" class="rmm-input" id="rmmFormSpec" placeholder="Technical specification">
-        </div>
-        <div class="rmm-field">
-          <label>Min Stock</label>
-          <input type="number" step="0.01" min="0" class="rmm-input" id="rmmFormMinStock" value="0">
-        </div>
-        <div class="rmm-field">
-          <label>Status</label>
-          <select class="rmm-select" id="rmmFormStatus">
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
-        </div>
-        <div class="rmm-field full">
-          <label>Note</label>
-          <textarea class="rmm-textarea" id="rmmFormNote" placeholder="Additional remarks..."></textarea>
-        </div>
-      </div>
-    </div>
-    <div class="rmm-modal-ft">
-      <button type="button" class="rmm-btn" onclick="closeRawMatModal()">Cancel</button>
-      <button type="button" class="rmm-btn rmm-btn-primary" id="rmmSaveBtn" onclick="submitRawMatForm()"><i class="fa-solid fa-floppy-disk"></i> Save Material</button>
-    </div>
-  </div>
-</div>
-
-<!-- Delete Confirmation Modal -->
-<div class="rmm-modal-bg" id="rmmDelBg">
-  <div class="rmm-modal" style="max-width:420px;">
-    <div class="rmm-modal-hd">
-      <div style="font-size:15px; font-weight:800;">Delete Raw Material</div>
-      <button type="button" class="rmm-btn" style="height:30px; padding:0 10px;" onclick="closeRawMatDelModal()"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="rmm-modal-bd" style="font-size:13px;">Are you sure you want to delete material <strong id="rmmDelLabel"></strong>?</div>
-    <div class="rmm-modal-ft">
-      <button type="button" class="rmm-btn" onclick="closeRawMatDelModal()">Cancel</button>
-      <button type="button" class="rmm-btn rmm-btn-danger" id="rmmDelBtn" onclick="confirmDeleteRawMat()"><i class="fa-solid fa-trash"></i> Delete</button>
-    </div>
-  </div>
-</div>
-
 <script>
   var rmmState = { items: [], categories: [], deletingCode: '' };
   function rmmEsc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -267,7 +113,14 @@
     if (typeof showToast === 'function') showToast(msg, isErr ? 'error' : 'success');
     else if (typeof showErpToast === 'function') showErpToast(msg, isErr ? 'error' : 'success');
   }
-  function renderRawMaterialPage() { loadRawMaterialsList(); }
+  function renderRawMaterialPage() {
+    var container = document.getElementById('mainContent');
+    if (!container) return;
+    container.innerHTML = "<div class=\"rmm-page\">\n  <div class=\"rmm-header\">\n    <div class=\"rmm-title-box\">\n      <div class=\"rmm-icon-badge\"><i class=\"fa-solid fa-cubes\"></i></div>\n      <div>\n        <div class=\"rmm-title\" data-i18n=\"rmm_title\">Raw Material Master</div>\n        <div class=\"rmm-subtitle\" data-i18n=\"rmm_subtitle\">Manage raw material codes, categories, units, and technical specifications</div>\n      </div>\n    </div>\n    <div class=\"rmm-actions\">\n      <button type=\"button\" class=\"rmm-btn\" onclick=\"loadRawMaterialsList()\"><i class=\"fa-solid fa-rotate\"></i> <span data-i18n=\"btn_refresh\">Refresh</span></button>\n      <button type=\"button\" class=\"rmm-btn rmm-btn-primary\" onclick=\"openRawMatModal()\"><i class=\"fa-solid fa-plus\"></i> <span data-i18n=\"rmm_add_btn\">Add Material</span></button>\n    </div>\n  </div>\n\n  <div class=\"rmm-kpi-grid\">\n    <div class=\"rmm-kpi\">\n      <div><div class=\"rmm-kpi-label\">Total Materials</div><div class=\"rmm-kpi-val\" id=\"rmmKpiTotal\">0</div></div>\n      <div class=\"rmm-kpi-icon\" style=\"background:rgba(59,130,246,0.14); color:#3b82f6;\"><i class=\"fa-solid fa-cubes\"></i></div>\n    </div>\n    <div class=\"rmm-kpi\">\n      <div><div class=\"rmm-kpi-label\">Active</div><div class=\"rmm-kpi-val\" style=\"color:#10b981;\" id=\"rmmKpiActive\">0</div></div>\n      <div class=\"rmm-kpi-icon\" style=\"background:rgba(16,185,129,0.14); color:#10b981;\"><i class=\"fa-solid fa-circle-check\"></i></div>\n    </div>\n    <div class=\"rmm-kpi\">\n      <div><div class=\"rmm-kpi-label\">Categories</div><div class=\"rmm-kpi-val\" style=\"color:#8b5cf6;\" id=\"rmmKpiCats\">0</div></div>\n      <div class=\"rmm-kpi-icon\" style=\"background:rgba(139,92,246,0.14); color:#8b5cf6;\"><i class=\"fa-solid fa-tags\"></i></div>\n    </div>\n    <div class=\"rmm-kpi\">\n      <div><div class=\"rmm-kpi-label\">Inactive</div><div class=\"rmm-kpi-val\" style=\"color:#f43f5e;\" id=\"rmmKpiInactive\">0</div></div>\n      <div class=\"rmm-kpi-icon\" style=\"background:rgba(244,63,94,0.14); color:#f43f5e;\"><i class=\"fa-solid fa-circle-pause\"></i></div>\n    </div>\n  </div>\n\n  <div class=\"rmm-toolbar\">\n    <input type=\"text\" class=\"rmm-input rmm-search\" id=\"rmmSearchInput\" placeholder=\"Search code, name, category, specification...\" oninput=\"renderRawMaterialsTable()\">\n    <select class=\"rmm-select\" id=\"rmmCatFilter\" onchange=\"renderRawMaterialsTable()\">\n      <option value=\"ALL\">All Categories</option>\n    </select>\n    <select class=\"rmm-select\" id=\"rmmStatusFilter\" onchange=\"renderRawMaterialsTable()\">\n      <option value=\"ALL\">All Status</option>\n      <option value=\"ACTIVE\">Active</option>\n      <option value=\"INACTIVE\">Inactive</option>\n    </select>\n  </div>\n\n  <div class=\"rmm-card\">\n    <div class=\"rmm-table-wrap\">\n      <table class=\"rmm-table\">\n        <thead>\n          <tr>\n            <th style=\"width:52px; text-align:center;\">No.</th>\n            <th>Material Code</th>\n            <th>Material Name</th>\n            <th>Category</th>\n            <th style=\"text-align:center;\">Unit</th>\n            <th>Specification</th>\n            <th style=\"text-align:right;\">Min Stock</th>\n            <th style=\"text-align:center;\">Status</th>\n            <th style=\"width:96px; text-align:center;\">Actions</th>\n          </tr>\n        </thead>\n        <tbody id=\"rmmTableBody\">\n          <tr><td colspan=\"9\" class=\"rmm-empty\"><i class=\"fa-solid fa-spinner fa-spin\"></i> Loading raw materials...</td></tr>\n        </tbody>\n      </table>\n    </div>\n  </div>\n</div>\n\n<!-- Add / Edit Raw Material Modal (No Supplier field) -->\n<div class=\"rmm-modal-bg\" id=\"rmmModalBg\">\n  <div class=\"rmm-modal\">\n    <div class=\"rmm-modal-hd\">\n      <div style=\"font-size:15px; font-weight:800;\" id=\"rmmModalTitle\">Add Raw Material</div>\n      <button type=\"button\" class=\"rmm-btn\" style=\"height:30px; padding:0 10px;\" onclick=\"closeRawMatModal()\"><i class=\"fa-solid fa-xmark\"></i></button>\n    </div>\n    <div class=\"rmm-modal-bd\">\n      <div class=\"rmm-form-grid\">\n        <div class=\"rmm-field\">\n          <label>Material Code *</label>\n          <input type=\"text\" class=\"rmm-input\" id=\"rmmFormCode\" placeholder=\"e.g. RM-EVA-7350M\">\n        </div>\n        <div class=\"rmm-field\">\n          <label>Material Name *</label>\n          <input type=\"text\" class=\"rmm-input\" id=\"rmmFormName\" placeholder=\"Material name\">\n        </div>\n        <div class=\"rmm-field\">\n          <label>Category</label>\n          <input type=\"text\" class=\"rmm-input\" id=\"rmmFormCat\" list=\"rmmCatSuggestions\" placeholder=\"Polymer/Resin, Rubber...\">\n          <datalist id=\"rmmCatSuggestions\">\n            <option value=\"Polymer/Resin\"></option>\n            <option value=\"Rubber\"></option>\n            <option value=\"Curing Agent\"></option>\n            <option value=\"Foaming Agent\"></option>\n            <option value=\"Additive\"></option>\n            <option value=\"Filler\"></option>\n            <option value=\"Pigment\"></option>\n          </datalist>\n        </div>\n        <div class=\"rmm-field\">\n          <label>Unit</label>\n          <select class=\"rmm-select\" id=\"rmmFormUnit\">\n            <option value=\"KG\">KG</option>\n            <option value=\"G\">G</option>\n            <option value=\"L\">L</option>\n            <option value=\"PCS\">PCS</option>\n            <option value=\"BAG\">BAG</option>\n            <option value=\"DRUM\">DRUM</option>\n          </select>\n        </div>\n        <div class=\"rmm-field\">\n          <label>Specification</label>\n          <input type=\"text\" class=\"rmm-input\" id=\"rmmFormSpec\" placeholder=\"Technical specification\">\n        </div>\n        <div class=\"rmm-field\">\n          <label>Min Stock</label>\n          <input type=\"number\" step=\"0.01\" min=\"0\" class=\"rmm-input\" id=\"rmmFormMinStock\" value=\"0\">\n        </div>\n        <div class=\"rmm-field\">\n          <label>Status</label>\n          <select class=\"rmm-select\" id=\"rmmFormStatus\">\n            <option value=\"ACTIVE\">Active</option>\n            <option value=\"INACTIVE\">Inactive</option>\n          </select>\n        </div>\n        <div class=\"rmm-field full\">\n          <label>Note</label>\n          <textarea class=\"rmm-textarea\" id=\"rmmFormNote\" placeholder=\"Additional remarks...\"></textarea>\n        </div>\n      </div>\n    </div>\n    <div class=\"rmm-modal-ft\">\n      <button type=\"button\" class=\"rmm-btn\" onclick=\"closeRawMatModal()\">Cancel</button>\n      <button type=\"button\" class=\"rmm-btn rmm-btn-primary\" id=\"rmmSaveBtn\" onclick=\"submitRawMatForm()\"><i class=\"fa-solid fa-floppy-disk\"></i> Save Material</button>\n    </div>\n  </div>\n</div>\n\n<!-- Delete Confirmation Modal -->\n<div class=\"rmm-modal-bg\" id=\"rmmDelBg\">\n  <div class=\"rmm-modal\" style=\"max-width:420px;\">\n    <div class=\"rmm-modal-hd\">\n      <div style=\"font-size:15px; font-weight:800;\">Delete Raw Material</div>\n      <button type=\"button\" class=\"rmm-btn\" style=\"height:30px; padding:0 10px;\" onclick=\"closeRawMatDelModal()\"><i class=\"fa-solid fa-xmark\"></i></button>\n    </div>\n    <div class=\"rmm-modal-bd\" style=\"font-size:13px;\">Are you sure you want to delete material <strong id=\"rmmDelLabel\"></strong>?</div>\n    <div class=\"rmm-modal-ft\">\n      <button type=\"button\" class=\"rmm-btn\" onclick=\"closeRawMatDelModal()\">Cancel</button>\n      <button type=\"button\" class=\"rmm-btn rmm-btn-danger\" id=\"rmmDelBtn\" onclick=\"confirmDeleteRawMat()\"><i class=\"fa-solid fa-trash\"></i> Delete</button>\n    </div>\n  </div>\n</div>";
+    if (typeof setText === 'function') setText('pageTitle', typeof t === 'function' ? t('nav_raw_material', 'Raw Material') : 'Raw Material');
+    if (typeof applyTranslations === 'function') applyTranslations(container);
+    loadRawMaterialsList();
+  }
   window.renderRawMaterialPage = renderRawMaterialPage;
   window._openRawMaterialDirect = renderRawMaterialPage;
 

@@ -3027,6 +3027,7 @@
     var g = document.getElementById('purchasingNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="supplier"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_supplier', 'Supplier') : 'Supplier');
     loadModuleAndExecute('supplier', function() {
       if (typeof window._openSupplierDirect === 'function') window._openSupplierDirect(event);
       else if (typeof renderSupplierPage === 'function') renderSupplierPage();
@@ -3045,6 +3046,7 @@
     var g = document.getElementById('purchasingNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="material-price"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_material_price', 'Material Unit Price') : 'Material Unit Price');
     loadModuleAndExecute('materialprice', function() {
       if (typeof window._openMaterialPriceDirect === 'function') window._openMaterialPriceDirect(event);
       else if (typeof renderMaterialPricePage === 'function') renderMaterialPricePage();
@@ -3063,6 +3065,7 @@
     var g = document.getElementById('compoundNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="raw-material"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_raw_material', 'Raw Material') : 'Raw Material');
     loadModuleAndExecute('rawmaterial', function() {
       if (typeof window._openRawMaterialDirect === 'function') window._openRawMaterialDirect(event);
       else if (typeof renderRawMaterialPage === 'function') renderRawMaterialPage();
@@ -3081,6 +3084,7 @@
     var g = document.getElementById('compoundNavGroup'); if (g) g.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var target = document.querySelector('.nav a[data-page="compound-main"]'); if (target) target.classList.add('active');
+    setText('pageTitle', typeof t === 'function' ? t('nav_bom', 'BOM') : 'BOM');
     var targetTab = (!tab || tab === 'materials' || tab === 'prices') ? 'bom_batch_m' : tab;
     loadModuleAndExecute('compound', function() {
       if (typeof window._openCompoundModule === 'function') window._openCompoundModule(event, targetTab);

@@ -820,8 +820,8 @@
   function openRawMaterialOrderModule(event) {
     if (event && event.preventDefault) event.preventDefault();
     document.body.classList.remove('sidebar-open');
-    var cpdGroup = document.getElementById('compoundNavGroup');
-    if (cpdGroup) cpdGroup.classList.add('open');
+    var purGroup = document.getElementById('purchasingNavGroup');
+    if (purGroup) purGroup.classList.add('open');
     document.querySelectorAll('.nav a').forEach(function(el) { el.classList.remove('active'); });
     var navLink = document.querySelector('.nav a[data-page="raw-material-order"]');
     if (navLink) navLink.classList.add('active');
