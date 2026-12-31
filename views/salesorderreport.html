@@ -1506,10 +1506,6 @@ var salesOrderReportState = {
     orderDateTo: ''
   },
   rawItems: [],
-  fetchedScope: null,
-  fetchedModelCode: '',
-  fetchedAllModels: false,
-  canClientCompute: false,
   standardSizes: [],
   mapping: null,
   computed: null,
@@ -1518,24 +1514,6 @@ var salesOrderReportState = {
   lastAllModelTabs: null,
   loading: false
 };
-
-function orGetBaseScopeKey_() {
-  var f = salesOrderReportState.filters || {};
-  return JSON.stringify([
-    f.orderType || '',
-    f.customerName || '',
-    f.pantoneCode || '',
-    f.separator || '',
-    f.customerPO || '',
-    f.division || '',
-    f.periodFrom || '',
-    f.periodTo || '',
-    f.fixedETDFrom || '',
-    f.fixedETDTo || '',
-    f.orderDateFrom || '',
-    f.orderDateTo || ''
-  ]);
-}
 
 var OR_DEFAULT_SIZES = ['1','1.5','2','2.5','3','3.5','4','4.5','5','5.5','6','6.5','7','7.5','8','8.5','9','9.5','10','10.5','11','11.5','12','12.5','13','13.5','14','14.5','15'];
 
@@ -1656,11 +1634,6 @@ function resetSalesOrderReportState_() {
   salesOrderReportState.hasLoadedData = false;
   salesOrderReportState.lastAllModelTabs = null;
   salesOrderReportState.loading = false;
-  salesOrderReportState.rawItems = [];
-  salesOrderReportState.fetchedScope = null;
-  salesOrderReportState.fetchedModelCode = '';
-  salesOrderReportState.fetchedAllModels = false;
-  salesOrderReportState.canClientCompute = false;
 }
 if (typeof window.erpRegisterModuleReset === 'function') {
   window.erpRegisterModuleReset('order-report', resetSalesOrderReportState_);
@@ -2092,8 +2065,6 @@ function loadSalesOrderReport(forceRefresh) {
   if (tableEl) tableEl.style.display = 'none';
 
   salesOrderReportState.loading = true;
-  var reqModelCode = String(salesOrderReportState.filters.modelCode || '').trim();
-  var reqScopeKey = orGetBaseScopeKey_();
 
   google.script.run
     .withSuccessHandler(function(res) {
@@ -2121,18 +2092,6 @@ function loadSalesOrderReport(forceRefresh) {
         ? sizes.filter(function(sz) { return (sizeTotals[sz] || 0) > 0; })
         : sizes.slice();
       if (visibleSizes.length === 0) visibleSizes = sizes.slice();
-
-      if (d.allItemsIncluded) {
-        salesOrderReportState.rawItems = d.allItems || [];
-        salesOrderReportState.fetchedScope = reqScopeKey;
-        salesOrderReportState.fetchedModelCode = reqModelCode;
-        salesOrderReportState.fetchedAllModels = (!reqModelCode || reqModelCode.toUpperCase() === 'ALL');
-        salesOrderReportState.canClientCompute = true;
-      } else {
-        salesOrderReportState.rawItems = [];
-        salesOrderReportState.fetchedScope = null;
-        salesOrderReportState.canClientCompute = false;
-      }
 
       var periodData = null;
       var allGroupedRows = d.rows || [];
@@ -2187,7 +2146,7 @@ function loadSalesOrderReport(forceRefresh) {
       }
     })
     .getSalesOrderReportData(token, {
-      modelCode: reqModelCode,
+      modelCode: salesOrderReportState.filters.modelCode || '',
       viewMode: salesOrderReportState.viewMode || 'items',
       page: salesOrderReportState.page || 1,
       pageSize: Number(salesOrderReportState.pageSize) || 40,
@@ -2195,8 +2154,7 @@ function loadSalesOrderReport(forceRefresh) {
       includeLossSample: salesOrderReportState.includeLossSample,
       sortBy: salesOrderReportState.sortBy || 'model_pantone',
       filters: salesOrderReportState.filters || {},
-      includeAllItems: false,
-      bypassCache: !!forceRefresh
+      includeAllItems: false
     });
 }
 
@@ -2252,26 +2210,8 @@ function matchesSalesOrderBaseFilters(item, opts) {
   if (!opts.ignoreModelCode && f.modelCode && String(item.modelCode || '').trim().toUpperCase() !== f.modelCode.toUpperCase()) return false;
   if (f.pantoneCode && String(item.pantoneCode || '').trim().toUpperCase() !== f.pantoneCode.toUpperCase()) return false;
   if (f.separator && String(item.separator || '').trim().toUpperCase() !== f.separator.toUpperCase()) return false;
-  if (f.planningCode && String(item.planningCode || '').toUpperCase().indexOf(String(f.planningCode).trim().toUpperCase()) === -1) return false;
-  if (f.customerPO && String(item.poNumber || '').toUpperCase().indexOf(String(f.customerPO).trim().toUpperCase()) === -1) return false;
+  if (f.planningCode && String(item.planningCode || '').trim().toUpperCase() !== f.planningCode.toUpperCase()) return false;
   if (f.division && String(item.division || '').trim().toUpperCase() !== f.division.toUpperCase()) return false;
-
-  if (f.periodFrom || f.periodTo) {
-    var parsePeriodNumC = function(val) {
-      var st = String(val || '').trim();
-      if (!st) return null;
-      var m1 = st.match(/^(\d{4})[\/\-\.](\d{1,2})/);
-      if (m1) return Number(m1[1]) * 100 + Number(m1[2]);
-      var m2 = st.match(/^(\d{1,2})[\/\-\.](\d{4})/);
-      if (m2) return Number(m2[2]) * 100 + Number(m2[1]);
-      return null;
-    };
-    var pNumC = parsePeriodNumC(item.period);
-    var fromPC = parsePeriodNumC(f.periodFrom);
-    var toPC = parsePeriodNumC(f.periodTo);
-    if (fromPC && (!pNumC || pNumC < fromPC)) return false;
-    if (toPC && (!pNumC || pNumC > toPC)) return false;
-  }
 
   if (f.period) {
     var pStr = String(item.period || '').toLowerCase();
@@ -2310,8 +2250,6 @@ function groupSalesOrderItems(items, viewMode, standardSizes) {
       key = (String(it.planningCode || '').trim() || '(NO PLANNING CODE)').toUpperCase();
     } else if (viewMode === 'customer') {
       key = (String(it.customerName || '').trim() || '(NO CUSTOMER)').toUpperCase();
-    } else if (viewMode === 'model') {
-      key = (String(it.modelCode || '').trim() || '(NO MODEL)').toUpperCase();
     } else {
       // 'items': Model Code + Pantone Code + Separator
       var m = String(it.modelCode || '').trim().toUpperCase() || 'NO_MODEL';
@@ -2325,7 +2263,7 @@ function groupSalesOrderItems(items, viewMode, standardSizes) {
       standardSizes.forEach(function(sz) { sizesObj[sz] = 0; });
       map.set(key, {
         groupId: viewMode + '_' + encodeURIComponent(key),
-        modelCode: (viewMode === 'items' || viewMode === 'model') ? (it.modelCode || (viewMode === 'model' ? '(No Model)' : '-')) : '',
+        modelCode: viewMode === 'items' ? (it.modelCode || '-') : '',
         pantoneCode: viewMode === 'items' ? (it.pantoneCode || '-') : '',
         separator: viewMode === 'items' ? (it.separator || '-') : '',
         planningCode: viewMode === 'planning' ? (it.planningCode || '(No Planning Code)') : '',
@@ -2385,10 +2323,8 @@ function groupSalesOrderItems(items, viewMode, standardSizes) {
     var typeArr = sortArr(g.orderTypeSet);
 
     if (viewMode !== 'customer') g.customerName = custArr.join(', ') || '-';
-    if (viewMode !== 'items' && viewMode !== 'model') {
-      g.modelCode = modArr.join(', ') || '-';
-    }
     if (viewMode !== 'items') {
+      g.modelCode = modArr.join(', ') || '-';
       g.pantoneCode = panArr.join(', ') || '-';
       g.separator = sepArr.join(', ') || '-';
     }
@@ -2607,16 +2543,7 @@ function buildThreeRecentPeriodSections(filteredItems, standardSizes) {
 }
 
 function applySalesOrderReportView() {
-  var curModel = String(salesOrderReportState.filters.modelCode || '').trim();
-  var scopeMatches = salesOrderReportState.canClientCompute &&
-    (salesOrderReportState.fetchedScope === orGetBaseScopeKey_()) &&
-    (salesOrderReportState.fetchedAllModels || curModel.toUpperCase() === String(salesOrderReportState.fetchedModelCode || '').toUpperCase());
-
-  if (scopeMatches) {
-    recomputeSalesOrderViewClient_();
-    return;
-  }
-  loadSalesOrderReport(false);
+  loadSalesOrderReport(true);
 }
 
 function renderSalesOrderKPIsFromServer(kpis) {
@@ -2674,9 +2601,9 @@ function renderSalesOrderTypePillsFromServer(counts, totalCount) {
   container.innerHTML = html;
 }
 
-function recomputeSalesOrderViewClient_() {
+function _unusedOldApplySalesOrderReportView() {
   var allItems = salesOrderReportState.rawItems || [];
-  var sizes = (salesOrderReportState.standardSizes && salesOrderReportState.standardSizes.length) ? salesOrderReportState.standardSizes : OR_DEFAULT_SIZES;
+  var sizes = salesOrderReportState.standardSizes || OR_DEFAULT_SIZES;
   var viewMode = salesOrderReportState.viewMode || 'items';
 
   // 1. Items filtered by everything EXCEPT modelCode (for Model Tab counts)
@@ -2736,7 +2663,6 @@ function recomputeSalesOrderViewClient_() {
     periodData: periodData,
     pageRows: pageRows,
     totalRows: totalRows,
-    filteredItemCount: filteredItems.length,
     page: salesOrderReportState.page,
     pageSize: pageSize,
     totalPages: totalPages,
@@ -3421,16 +3347,8 @@ function toggleSalesOrderFilterBar() {
 
 function toggleSalesOrderHideEmptySizes(checked) {
   salesOrderReportState.hideEmptySizes = !!checked;
-  if (salesOrderReportState.hasLoadedData && salesOrderReportState.computed) {
-    var comp = salesOrderReportState.computed;
-    var sizes = (salesOrderReportState.standardSizes && salesOrderReportState.standardSizes.length) ? salesOrderReportState.standardSizes : OR_DEFAULT_SIZES;
-    var sizeTotals = comp.sizeTotals || {};
-    var visibleSizes = salesOrderReportState.hideEmptySizes
-      ? sizes.filter(function(sz) { return (sizeTotals[sz] || 0) > 0; })
-      : sizes.slice();
-    if (visibleSizes.length === 0) visibleSizes = sizes.slice();
-    comp.visibleSizes = visibleSizes;
-    renderSalesOrderTable();
+  if (salesOrderReportState.hasLoadedData) {
+    applySalesOrderReportView();
   }
 }
 
@@ -3534,11 +3452,6 @@ function resetSalesOrderFilters() {
   salesOrderReportState.hasLoadedData = false;
   salesOrderReportState.lastAllModelTabs = null;
   salesOrderReportState.computed = null;
-  salesOrderReportState.rawItems = [];
-  salesOrderReportState.fetchedScope = null;
-  salesOrderReportState.fetchedModelCode = '';
-  salesOrderReportState.fetchedAllModels = false;
-  salesOrderReportState.canClientCompute = false;
   salesOrderReportState.filters = {
     orderTypePill: 'ALL',
     orderType: '',
@@ -3581,17 +3494,6 @@ function ensureSalesOrderExcelJs(callback) {
 function fetchAllSalesOrderRowsForActiveModel(callback) {
   var comp = salesOrderReportState.computed;
   if (!comp) return;
-  var curModel = String(salesOrderReportState.filters.modelCode || '').trim();
-  if (salesOrderReportState.canClientCompute &&
-      (salesOrderReportState.fetchedScope === orGetBaseScopeKey_()) &&
-      (salesOrderReportState.fetchedAllModels || curModel.toUpperCase() === String(salesOrderReportState.fetchedModelCode || '').toUpperCase())) {
-    if ((comp.allGroupedRows || []).length < (comp.totalRows || 0)) {
-      recomputeSalesOrderViewClient_();
-      comp = salesOrderReportState.computed;
-    }
-    callback(comp);
-    return;
-  }
   var curRows = comp.allGroupedRows || [];
   var totalRows = comp.totalRows || curRows.length;
   var hasAllItems = (comp.filteredItems && comp.filteredItems.length > 0) || (comp.filteredItemCount === 0);
@@ -3639,7 +3541,8 @@ function fetchAllSalesOrderRowsForActiveModel(callback) {
       search: salesOrderReportState.search || '',
       includeLossSample: salesOrderReportState.includeLossSample,
       sortBy: salesOrderReportState.sortBy || 'model_pantone',
-      filters: salesOrderReportState.filters || {}
+      filters: salesOrderReportState.filters || {},
+      includeAllItems: false
     });
 }
 
