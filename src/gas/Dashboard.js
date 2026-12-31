@@ -3657,15 +3657,15 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     const encFrom = encodeURIComponent(fromDate);
     const encTo = encodeURIComponent(toDate);
     const batchResults = execDashFetchAllSafe_([
-      '/rest/v1/raw_material_orders?select=id,order_date,total_qty,created_at&limit=3000',
+      '/rest/v1/raw_material_orders?select=id,slip_date,total_order_kg,total_required_kg,created_at&limit=3000',
       '/rest/v1/order_list?select=id,period,order_date,fixed_etd,model_code,pantone_code,customer_name,total&order=id.desc&limit=5000',
       '/rest/v1/shipped_list?select=*&order=id.desc&limit=5000',
-      '/rest/v1/cpd_order_request?select=id,order_date,total_kg,created_at&limit=3000',
+      '/rest/v1/cpd_order_request?select=id,reg_date,total_qty,created_at&limit=3000',
       '/rest/v1/cpd_stock?select=*&limit=1000',
-      '/rest/v1/cp_production_plan?plan_date=gte.' + encFrom + '&plan_date=lte.' + encTo + '&select=id,plan_date,target_qty,planned_qty,total_qty&limit=3000',
-      '/rest/v1/cp_production?prod_date=gte.' + encFrom + '&prod_date=lte.' + encTo + '&select=id,prod_date,actual_qty,model_code&limit=3000',
-      '/rest/v1/raw_material_transactions?select=id,tx_type,qty,quantity,total_qty&limit=3000',
-      '/rest/v1/ip_production_plan?plan_date=gte.' + encFrom + '&plan_date=lte.' + encTo + '&select=id,plan_date,total&limit=3000',
+      '/rest/v1/cp_production_plan?plan_date=gte.' + encFrom + '&plan_date=lte.' + encTo + '&select=id,plan_date,plan_weight_kg&limit=3000',
+      '/rest/v1/cp_production?prod_date=gte.' + encFrom + '&prod_date=lte.' + encTo + '&select=id,prod_date,total_weight_kg,model_code&limit=3000',
+      '/rest/v1/raw_material_transactions?select=id,trans_type,total_weight_kg&limit=3000',
+      '/rest/v1/ip_production_plan?plan_date=gte.' + encFrom + '&plan_date=lte.' + encTo + '&select=id,plan_date,total_plan_qty&limit=3000',
       '/rest/v1/ip_production?product_date=gte.' + encFrom + '&product_date=lte.' + encTo + '&select=id,product_date,model_code,total&limit=3000',
       '/rest/v1/pk_production?select=id&limit=1000',
       '/rest/v1/fg_transactions?select=id,tx_id,tx_type,tx_date,model_code,total&order=id.desc&limit=4000',
@@ -3704,10 +3704,10 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     let rmOrderKg = 0;
     let rmOrderRangeCount = 0;
     rmOrders.forEach(function(r) {
-      const dt = execDashNormDate_(r.order_date || r.created_at);
+      const dt = execDashNormDate_(r.slip_date || r.created_at);
       if (!dt || inRange(dt)) {
         rmOrderRangeCount++;
-        rmOrderKg += Number(r.total_qty || 0);
+        rmOrderKg += Number(r.total_order_kg !== undefined && r.total_order_kg !== null ? r.total_order_kg : (r.total_required_kg || 0));
       }
     });
 
@@ -3829,10 +3829,10 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     let cpdTotalKg = 0;
     let cpdRangeCount = 0;
     cpdOrders.forEach(function(r) {
-      const dt = execDashNormDate_(r.order_date || r.created_at);
+      const dt = execDashNormDate_(r.reg_date || r.created_at);
       if (!dt || inRange(dt)) {
         cpdRangeCount++;
-        cpdTotalKg += Number(r.total_kg || 0);
+        cpdTotalKg += Number(r.total_qty || 0);
       }
     });
 
@@ -3855,7 +3855,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     cpPlan.forEach(function(r) {
       const dt = execDashNormDate_(r.plan_date);
       if (!dt || inRange(dt)) {
-        cpPlannedKg += Number(r.planned_qty || r.target_qty || r.total_qty || 0);
+        cpPlannedKg += Number(r.plan_weight_kg || 0);
       }
     });
 
@@ -3864,8 +3864,8 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
 
     let cpInventoryKg = 0;
     rmTx.forEach(function(r) {
-      const t = String(r.tx_type || '').toUpperCase();
-      const q = Number(r.qty !== undefined ? r.qty : (r.quantity !== undefined ? r.quantity : (r.total_qty || 0)));
+      const t = String(r.trans_type || '').toUpperCase();
+      const q = Number(r.total_weight_kg || 0);
       if (t === 'OUT') cpInventoryKg -= q;
       else cpInventoryKg += q;
     });
@@ -3911,7 +3911,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
 
     cpProd.forEach(function(r) {
       const dt = execDashNormDate_(r.prod_date || r.created_at);
-      const q = Number(r.actual_qty || 0);
+      const q = Number(r.total_weight_kg || 0);
       if (!dt || inRange(dt)) {
         cpRangeCount++;
         cpProducedKg += q;
@@ -3925,7 +3925,7 @@ function getExecutiveErpDashboardData(sessionToken, filters) {
     ipPlan.forEach(function(r) {
       const dt = execDashNormDate_(r.plan_date);
       if (!dt || inRange(dt)) {
-        ipPlannedPairs += Number(r.total || 0);
+        ipPlannedPairs += Number(r.total_plan_qty || 0);
       }
     });
     let ipProducedPairs = 0;
