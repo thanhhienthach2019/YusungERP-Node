@@ -1037,17 +1037,17 @@ function getShippingReportData(sessionToken, options) {
   }
 
   const headers = shippedData[0].map(function(h) { return String(h || '').trim().toUpperCase(); });
-  const idxOrderType = findColIndex_(headers, ["ORDER TYPE", "ORDERTYPE"]);
-  const idxDivision = findColIndex_(headers, ["DIVISION"]);
-  const idxStage = findColIndex_(headers, ["STAGE"]);
-  const idxPO = findColIndex_(headers, ["CUSTOMER PO NUMBER", "CUSTOMER PO", "PO#", "PO"]);
-  const idxCustomer = findColIndex_(headers, ["CUSTOMER NAME", "CUSTOMER"]);
-  const idxModel = findColIndex_(headers, ["MODEL CODE", "MODEL"]);
-  const idxPantone = findColIndex_(headers, ["PANTONE CODE", "PANTONE", "COLOR"]);
-  const idxSep = findColIndex_(headers, ["SEPARATOR", "SEP"]);
-  const idxPayment = findColIndex_(headers, ["PAYMENT CODE", "PAYMENT"]);
-  const idxShipDate = findColIndex_(headers, ["SHIP DATE", "SHIPPED DATE", "DATE"]);
-  const idxTotal = findColIndex_(headers, ["TOTAL", "TOTAL QTY", "QTY"]);
+  const idxOrderType = findColumnIndex_(headers, ["ORDER TYPE", "ORDERTYPE"]);
+  const idxDivision = findColumnIndex_(headers, ["DIVISION"]);
+  const idxStage = findColumnIndex_(headers, ["STAGE"]);
+  const idxPO = findColumnIndex_(headers, ["CUSTOMER PO NUMBER", "CUSTOMER PO", "PO#", "PO"]);
+  const idxCustomer = findColumnIndex_(headers, ["CUSTOMER NAME", "CUSTOMER"]);
+  const idxModel = findColumnIndex_(headers, ["MODEL CODE", "MODEL"]);
+  const idxPantone = findColumnIndex_(headers, ["PANTONE CODE", "PANTONE", "COLOR"]);
+  const idxSep = findColumnIndex_(headers, ["SEPARATOR", "SEP"]);
+  const idxPayment = findColumnIndex_(headers, ["PAYMENT CODE", "PAYMENT"]);
+  const idxShipDate = findColumnIndex_(headers, ["SHIP DATE", "SHIPPED DATE", "DATE"]);
+  const idxTotal = findColumnIndex_(headers, ["TOTAL", "TOTAL QTY", "QTY"]);
 
   const sizeColMap = {};
   STANDARD_SIZES.forEach(function(sz) {
